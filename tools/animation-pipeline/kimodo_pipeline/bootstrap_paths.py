@@ -109,7 +109,7 @@ def derive_idle_source_path(
 ) -> Path:
     """Derive the protected animated idle source under an idle category root.
 
-    Idle sources live at ``<idle root>/<variant>/source/<variant>.blend``.
+    Idle sources live at ``<idle root>/<variant>/source/idle_<variant>.blend``.
     Paths are derived only — existence is a later idle-staging-phase concern.
     """
     try:
@@ -120,5 +120,5 @@ def derive_idle_source_path(
         _character_asset_root(idle_root)
         / validated_variant
         / "source"
-        / f"{validated_variant}.blend"
+        / f"idle_{validated_variant}.blend"
     )

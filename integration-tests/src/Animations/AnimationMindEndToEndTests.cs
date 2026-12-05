@@ -82,7 +82,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
         Assert.Equal("slump", catalogue.Idle.Preference);
         Assert.Contains("`slump`", accepted, StringComparison.Ordinal);
 
-        foreach (string refused in new[] { "dance", "feminine" })
+        foreach (string refused in new[] { "dance", "default_female" })
         {
             string? message = await InvokeAsync(functions["change_stance"], refused);
             Assert.StartsWith("You cannot take up the stance", message, StringComparison.Ordinal);

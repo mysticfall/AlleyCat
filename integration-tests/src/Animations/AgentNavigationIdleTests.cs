@@ -64,7 +64,7 @@ public sealed class AgentNavigationIdleTests
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(true, false, false, true, AnimationTransitionKind.IdleToLocomotion), departure);
         Assert.Equal(new IdleBridgePlan(false, true, false, false, AnimationTransitionKind.LocomotionToIdle), arrival);
-        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "feminine"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
+        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default_female"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
             harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
         Assert.Equal("sad", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);
@@ -111,7 +111,7 @@ public sealed class AgentNavigationIdleTests
 
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(false, true, false, true, AnimationTransitionKind.LocomotionToIdle), arrival);
-        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "feminine"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
+        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default_female"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
             harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
         Assert.Equal("sad", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);
@@ -163,7 +163,7 @@ public sealed class AgentNavigationIdleTests
 
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(false, false, false, true, AnimationTransitionKind.IdleToLocomotion), departure);
-        Assert.Equal([(AnimationTransitionKind.IdleToIdle, "slump"), (AnimationTransitionKind.IdleToLocomotion, "feminine"),
+        Assert.Equal([(AnimationTransitionKind.IdleToIdle, "slump"), (AnimationTransitionKind.IdleToLocomotion, "default_female"),
             (AnimationTransitionKind.LocomotionToIdle, "slump")], harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
         Assert.Equal("slump", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);

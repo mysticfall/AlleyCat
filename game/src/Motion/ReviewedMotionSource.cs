@@ -163,7 +163,7 @@ public sealed class ReviewedMotionSource
             && review.GetProperty("decision").GetString() == "accepted"
             && !string.IsNullOrWhiteSpace(review.GetProperty("reviewer").GetString())
             && !string.IsNullOrWhiteSpace(review.GetProperty("approval_origin").GetString())
-            && review.GetProperty("preview_rig").GetString() == "Female"
+            && review.GetProperty("preview_rig").GetString() is "Female" or "Male"
             && review.GetProperty("calibration_preserved").GetBoolean()
             && JsonElement.DeepEquals(source, review.GetProperty("source"))
             && b.GetProperty("descriptor_sha256").GetString() == review.GetProperty("descriptor_sha256").GetString(), "Review identity mismatch.");

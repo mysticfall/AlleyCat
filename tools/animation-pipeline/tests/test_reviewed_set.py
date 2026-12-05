@@ -16,7 +16,7 @@ class ReviewedSetTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[3]
         task = repo / "game/temp/motionbricks/reviewed-set-tests"
         task.mkdir(parents=True, exist_ok=True)
-        feminine = repo / "game/assets/animations/locomotion/feminine"
+        feminine = repo / "game/assets/animations/locomotion/default_female"
         authoring = feminine / "source"
         # Immutable approval paths must resolve from the disposable publication CWD.
         historical = Path("game/assets/characters/animations/source/locomotion")
@@ -26,12 +26,16 @@ class ReviewedSetTests(unittest.TestCase):
             for source in {entry["source"] for entry in saved["roles"]}:
                 bundle = root / source
                 shutil.copyfile(feminine / source, bundle)
-                for path, digest in json.loads(bundle.read_text())["review"]["evidence_sha256"].items():
+                record = json.loads(bundle.read_text())
+                # Durable copies follow the catalogue naming convention; evidence keeps the old stem.
+                old_stem = Path(record["descriptor"]["source"]["path"]).stem
+                new_stem = f"locomotion_{feminine.name}"
+                for path, digest in record["review"]["evidence_sha256"].items():
                     evidence = Path(path).relative_to(historical)
                     self.assertEqual(evidence, Path(evidence.name))
                     mirror = root / historical / evidence
                     mirror.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(authoring / evidence, mirror)
+                    shutil.copyfile(authoring / evidence.name.replace(old_stem, new_stem), mirror)
                     self.assertEqual(hashlib.sha256(mirror.read_bytes()).hexdigest(), digest)
             selection = {"roles": [
                 dict(source=entry["source"], **{key: entry["cycle"][key] for key in

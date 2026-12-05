@@ -47,11 +47,11 @@ Kimodo path, which re-exports the default `sad` clip:
 ```sh
 python3 tools/animation-pipeline/commands/export_idle_clip.py kimodo \
   --character-root game/assets/animations/authoring/reference/female \
-  --source game/assets/animations/idle/sad/source/sad.blend \
+  --source game/assets/animations/idle/sad/source/idle_sad.blend \
   --action kimodo_m0a3dyf0 \
   --skeleton-scene res://assets/characters/reference/female/reference_female.blend \
   --check-skeleton-scene res://assets/characters/reference/male/reference_male.blend \
-  --output game/assets/animations/idle/sad/sad.tres
+  --output game/assets/animations/idle/sad/idle_sad.tres
 ```
 
 Control-rig (Rigify or equivalent) path:
@@ -70,6 +70,37 @@ path>` (saves the prepared copy for review in Blender), `--temp-root` (default `
 `--stage-only` (build and validate without publishing). The Kimodo path also takes `--setup`, `--target-rig` and
 `--approved-character-baselines` for disposable tests; the rig path takes `--action-blend` to append the action from
 another blend.
+
+### Prepare a Kimodo Idle Loop
+
+The exporter enables repeat playback; it does not repair the seam. Open the generated take in a SOMA authoring
+blend and choose an in-place range. Leave 30–60 frames of the take after the range (or before it): the tool uses
+that extra motion to close the loop. Prepare a separate loop Action before exporting:
+
+```sh
+blender --background --factory-startup game/assets/animations/idle/sad/source/idle_sad.blend \
+  --python-exit-code 1 --python tools/animation-pipeline/commands/prepare_idle_loop.py -- \
+  --action kimodo_m0a3dyf0 --name sad_loop --frame-start 1 --frame-end 240 \
+  --output game/temp/sad-loop.blend
+```
+
+The tool samples the Action at native frame cadence and crossfades the take into a copy of itself shifted by one
+loop period. Where the take continues after the range, the opening frames blend from that continuation into the
+original take; where it starts before the range, the closing frames blend into the pre-roll. Both ends therefore
+follow real generated motion rather than an invented correction, and the mismatch is spread over the whole
+crossfade. With post-roll only, the loop opens on the pose of the range's last frame, so that frame must be a
+settled pose: idles use frame 0 as their transition target. `--window-frames` sets the crossfade width per side (default 30; up to twice that is used when only
+one side has spare frames). With no spare frames at all, the closing offset is spread evenly across the loop.
+`--search-frames N` lets the tool move each bound by up to `N` frames to find a cheaper seam; check the printed
+export range when you use it. If the root travels, the correction is too large, or a foot or toe moves more than
+2 cm from the take, choose another range. The tool prints a JSON summary with the seam gap and the largest
+per-frame joint step of the loop, the take and the wrap; review actual contact and cadence in Blender and Godot.
+
+Open the output blend to review the active Action. Its playback range omits the duplicate closing key; the Action
+itself includes that key. Use the output blend as `--source` for `kimodo` or `--action-blend` for `rig`, with
+`--action sad_loop`. Let the exporter use the full Action range, or pass the original inclusive bounds (`1..240`
+in the example). For another preview rig, append the repaired Action and use the same rotation modes as the
+authoring rig; the exporter restores those modes automatically. The source take and retarget setup stay untouched.
 
 The export has three stages beneath a fresh staging directory:
 
@@ -93,8 +124,13 @@ The export has three stages beneath a fresh staging directory:
 The command prints an `IDLE_CLIP_JSON=` summary; `report.json`, `samples.json` and both tool logs stay in the staging
 directory. Outputs must be `.tres` files inside `game/`, outside authoring-source directories. For a check without
 republishing the shipped stance, put `--output` under `game/temp/` and add
-`--compare res://assets/animations/idle/sad/sad.tres`. The relocation check matched the earlier scratch export
+`--compare res://assets/animations/idle/sad/idle_sad.tres`. The relocation check matched the earlier scratch export
 byte-for-byte and the published data excluding the scratch export's differing UID header.
+
+Preview parity applies to the skeleton used to build the clip. A `--check-skeleton-scene` result confirms track
+binding only. Review the evaluated motion on each intended character before reusing a clip across rigs.
+The Blender constraints used for baking and MotionBricks' live Godot retargeter are separate: review live motion
+in Godot, particularly leg and hand poses, even when a baked clip matches its Blender preview.
 
 ## Animation Variant Validation
 
@@ -106,7 +142,7 @@ catalogue loading. It does not write authored files. Run `dotnet build AlleyCat.
 godot-mono --headless --xr-mode off --path game \
   --script "$PWD/tools/animation-pipeline/godot/commands/validate_animation_variants.gd" -- \
   --variant=res://assets/animations/idle/sad/variant.json \
-  --variant=res://assets/animations/locomotion/feminine/variant.json \
+  --variant=res://assets/animations/locomotion/default_female/variant.json \
   --template=res://assets/characters/templates/reference_female/reference_female_npc.tscn \
   --template=res://assets/characters/templates/reference_male/reference_male_npc.tscn \
   --template=res://assets/characters/templates/reference_female/reference_female_player.tscn \
@@ -159,7 +195,7 @@ Create a UTF-8 descriptor with schema `anim002_reviewed_descriptor_v1`:
 
 Human review is a separate `anim002_reviewed_approval_v1` JSON: `decision: accepted`, `reviewer`, `approval_origin`,
 exact `descriptor_sha256`, identical `source`, `accepted_ranges` keyed `variant/stage/role`, full action `full_window`,
-`preview_rig: Female`, `calibration_preserved: true` and `evidence_sha256` binding at least source/preview evidence.
+`preview_rig` naming the calibrated setup's target armature (`Female` or `Male`), `calibration_preserved: true` and `evidence_sha256` binding at least source/preview evidence.
 Hash the final descriptor bytes, after review. Revised ranges require a new descriptor/review identity, not editing
 failed receipts. Review is a human attestation, not a cryptographic signature or automatic aesthetic judgement.
 
@@ -178,7 +214,7 @@ and evidence paths cannot be destinations. Inputs are hashed before/after. There
 ### Shipped Feminine Source Replay
 
 The protected descriptor and review still bind the original relative paths and exact input bytes. To verify ingestion,
-use the take, descriptor, review and approval under `locomotion/feminine/source/`. Materialise Git LFS content
+use the take, descriptor, review and approval under `locomotion/default_female/source/`. Materialise Git LFS content
 first. Check their hashes against the preserved [published bundle][feminine-bundle] before staging and again inside
 the mirror. Run Blender with the mirror as its working directory; keep the descriptor and review arguments
 relative. Use absolute paths to the checkout's tool and relocated calibration and to the scratch output. Do not
@@ -194,8 +230,8 @@ scratch=$(mktemp -d "$root/game/temp/feminine-source-replay.XXXXXX")
 mirror="$scratch/mirror"
 # Original path prefix, used only inside the scratch mirror.
 old=game/assets/characters/animations/source/locomotion/locomotion_feminine_landing_ablation_01
-new=game/assets/animations/locomotion/feminine/source/locomotion_feminine_landing_ablation_01
-published="$root/game/assets/animations/locomotion/feminine/landing-ablation-01.json"
+new=game/assets/animations/locomotion/default_female/source/locomotion_default_female
+published="$root/game/assets/animations/locomotion/default_female/landing-ablation-01.json"
 calibration="$root/game/assets/animations/motionbricks/poses.json"
 output="$scratch/replayed-reviewed-source.json"
 mkdir -p "$mirror/$(dirname "$old")"
@@ -230,7 +266,34 @@ protected files. This replays approved ingestion only. The archived receipts
 and capture records do not reconstruct the historical full review, including transient review files and recordings.
 It does not regenerate motion, give new approval or verify motion quality.
 
+### Per-Role Takes With a Sample Grid
+
+Kimodo follows prompts loosely, so a usable take usually comes from picking the best of several samples rather than
+from one constrained sequence covering every role. Generate each role on its own and pick a sample by eye:
+
+```sh
+KIMODO_GEN=~/workspace/kimodo-venv/bin/kimodo_gen python3 tools/animation-pipeline/commands/role_roulette.py \
+    generate --character female --prompt "A girl walks backwards." --output game/temp/roulette/female-backward
+python3 tools/animation-pipeline/commands/role_roulette.py pick --run game/temp/roulette/female-backward \
+    --sample 4 --destination game/assets/animations/locomotion/<id>/source/locomotion_<id>_backward.blend
+```
+
+`generate` runs `kimodo_gen` once for nine samples (`--samples`) of `--duration` seconds (default 8), offline unless
+`--allow-download` is given. It imports each sample onto `Kimodo_Source` in a copy of the character's calibrated
+`kimodo_retarget_setup.blend` through the Kimodo Bridge, the same way interactive generation does, saving
+`sources/NN.blend`. It then renders `previews/NN.mp4` facing the character's opening direction (`--view side` for a
+side view, with a vertical pole to judge lean) and tiles them into `grid.mp4`, three columns wide. `--seed` is random
+unless given; it is recorded with the prompt and other settings in `roulette.json`, so a run can be repeated.
+`--constraints` passes a constraint list to `kimodo_gen`. The output directory must not exist yet.
+
+`pick` copies the chosen sample's blend to its destination, with a `.roulette.json` recipe beside it holding the
+prompt, seed, sample index and any constraints by content. Each picked blend is one source take: describe, review and
+ingest it as below, then select every role from its own bundle when publishing the set.
+
 ### Multi-Take Reviewed Sets
+
+For how to lay out and constrain a Kimodo locomotion take so each role can be cut from a clean middle cycle, see the
+[example locomotion take](examples/locomotion-take/README.md).
 
 `publish_reviewed_set.py --selection PATH/selection.json --destination PATH/set.json` binds multiple adjacent
 `anim002_reviewed_source_v1` bundles without combining their frame numbers or losing individual action/review
@@ -249,6 +312,19 @@ source-bound lift/recovery landmarks; normal navigation uses source-rate native-
 See [the shipped feminine set][feminine-set] for selections,
 controls and known quality limits. No activation flags or new generation command are involved. Coordinate the
 fixed set/angular sidecar switch with consumers stopped; the publishers do not provide a multi-file transaction.
+
+After publishing a set, write its stationary-turn sidecar from the bound turn-role samples:
+
+```sh
+python3 tools/animation-pipeline/commands/measure_turn_reference.py --set PATH/set.json
+```
+
+It writes `turn-angular-reference.json` beside the set (or `--output`). Every value is measured from the canonical
+samples the set binds, with no authored input: each foot's primary lift is the highest canonical FK foot-joint origin
+in the selected window, its toe annotation the highest toe-joint origin, and each recovery the lowest maximum
+pelvis-relative foot origin between that lift and the incoming one, leaving four original poses before the window
+end. The span and phase progress follow the unwrapped bound headings. A turn that does not progress in its role's
+direction is refused.
 
 ### Technical Transforms and Sampling
 
@@ -281,13 +357,15 @@ fixtures and disposable publication outputs stay separate from the accepted Blen
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeline/tests -p test_reviewed_source.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeline/tests -p test_reviewed_set.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeline/tests -p test_reviewed_set_source_alias.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeline/tests -p test_turn_reference.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeline/tests -p test_role_roulette.py
 ```
 
 ## Repository Source Assets
 
 Under `game/assets/animations/`, `authoring/` holds repository-fixed assets, the calibrated female setup under
 `authoring/reference/female/`, shared workspaces and generator inputs. Dedicated
-inputs live beside their outputs in `idle/<variant>/source/`, `locomotion/feminine/source/` or `player-pose/source/`.
+inputs live beside their outputs in `idle/<variant>/source/`, `locomotion/default_female/source/` or `player-pose/source/`.
 Godot ignores `authoring/` and those `source/` children, not the runtime asset directories. See the
 [animation asset guide](../../game/assets/animations/README.md#category-first-storage) for the source-to-output map.
 Generated workspaces, staged copies, published reviewed sources and sets, exported MotionBricks data,
@@ -323,10 +401,16 @@ approved replacement.
 
 The pipeline protects the calibrated `kimodo_retarget_setup.blend` and the animated idle sources.
 `--character-root` selects the character's setup directory, not the model directory or the idle output root.
-The checked-in male generator input is not a calibrated male setup.
+For both Blender preview and Kimodo baking, use
+[`female/kimodo_retarget_setup.blend`](../../game/assets/animations/authoring/reference/female/kimodo_retarget_setup.blend)
+or [`male/kimodo_retarget_setup.blend`](../../game/assets/animations/authoring/reference/male/kimodo_retarget_setup.blend).
+Both use matched shoulder and leg directions and the SOMA thumb attachment and joint directions, scaled to the
+reference hand. To stage an idle, use the `kimodo` export path with the matching `--character-root` and
+`--skeleton-scene`. Review the staged clip on that same character.
+
 [`bootstrap_paths.py`][bootstrap-paths] derives the staging destination independently:
-`game/assets/animations/idle/<variant>/source/<variant>.blend` by default. The shipped
-[`sad.blend`][sad-source] and [`sad.tres`][sad-clip] use this category-first layout. Only
+`game/assets/animations/idle/<variant>/source/idle_<variant>.blend` by default. The shipped
+[`idle_sad.blend`][sad-source] and [`idle_sad.tres`][sad-clip] use this category-first layout. Only
 [`idle_source_bootstrap`][idle-source-bootstrap] publishes new idle sources; neither it nor the exporter modifies an
 existing source. The exporter takes the animated input explicitly via `--source`.
 
@@ -416,10 +500,10 @@ oracles.
 [canonical-source]: ../../game/assets/animations/authoring/kimodo_source.blend
 [locomotion-template]: ../../game/assets/animations/authoring/locomotion/locomotion_template.blend
 [locomotion-source]: ../../game/assets/animations/authoring/locomotion/locomotion.blend
-[feminine-set]: ../../game/assets/animations/locomotion/feminine/README.md
-[feminine-bundle]: ../../game/assets/animations/locomotion/feminine/landing-ablation-01.json
-[sad-source]: ../../game/assets/animations/idle/sad/source/sad.blend
-[sad-clip]: ../../game/assets/animations/idle/sad/sad.tres
+[feminine-set]: ../../game/assets/animations/locomotion/default_female/README.md
+[feminine-bundle]: ../../game/assets/animations/locomotion/default_female/landing-ablation-01.json
+[sad-source]: ../../game/assets/animations/idle/sad/source/idle_sad.blend
+[sad-clip]: ../../game/assets/animations/idle/sad/idle_sad.tres
 [bootstrap-paths]: kimodo_pipeline/bootstrap_paths.py
 [bootstrap-workspace]: kimodo_pipeline/bootstrap_workspace.py
 [bootstrap-extraction]: kimodo_pipeline/bootstrap_extraction.py
@@ -430,8 +514,11 @@ oracles.
 `export_motionbricks.py` publishes `poses.json` with the canonical SOMA skeleton identity (`names`, `parents`,
 `rest`), the Blender source rests (`blenderRest`) and the input hashes (`sources`). It carries no samples and no
 target-helper, LOOK or target-rest calibration rows, and takes no arguments (see
-[MotionBricks Exports](#motionbricks-exports)). To derive each native source skeleton from the reviewed F6 donor's
-named rest/bind table and the current imported body, from the checkout root run:
+[MotionBricks Exports](#motionbricks-exports)). The native source skeletons calibrate the shoulders against the
+approved Blender T-pose direction and the digits against the reviewed F6 donor's named rest/bind table. Thumb
+calibration uses the canonical wrist-relative attachment and segment directions, with each MakeHuman rig's palm
+scale and thumb segment lengths. The corrections use the current imported MakeHuman body and preserve the canonical
+SOMA data and character import rests. To regenerate the scenes from the checkout root, run:
 
 ```sh
 godot-mono --headless --xr-mode off --path game -s "$(realpath tools/animation-pipeline/native-rest/derive.gd)"

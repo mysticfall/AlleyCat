@@ -4,7 +4,7 @@ Player control and navigation resolve the reviewed set through the [Character Mo
 shipped templates default to the same [feminine source set][feminine].
 
 [catalogue]: ../../../wiki/engineering/character-movement.md#animation-catalogue
-[feminine]: ../../assets/animations/locomotion/feminine/README.md
+[feminine]: ../../assets/animations/locomotion/default_female/README.md
 
 No source/controller activation flags are needed. NPC idles are native catalogue clips (Character Movement); moving and
 stationary-turn roles come from `ReviewedRoleSampler`, not fixed prototype walk windows.

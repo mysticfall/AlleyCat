@@ -15,7 +15,7 @@ SCANNED_ROOTS = (
     ROOT / "tools",
 )
 FORBIDDEN_AUTHORED_EXPECTATIONS = (
-    "locomotion_feminine_landing_ablation_01",
+    "locomotion_default_female",
     "loc_sad_",
     "locomotion.blend",
     "locomotion_template.blend",
@@ -181,7 +181,7 @@ def test_production_authored_numeric_behaviour_oracle_is_rejected() -> None:
     """An authored source reference plus a numeric motion oracle remains prohibited."""
     source = '''
 def test_production_stride_distance():
-    blend = "game/assets/animations/locomotion/feminine/source/locomotion_feminine_landing_ablation_01.blend"
+    blend = "game/assets/animations/locomotion/default_female/source/locomotion_default_female.blend"
     expected_root_distance = 0.928596497
     assert measured_root_distance(blend) == expected_root_distance
 '''

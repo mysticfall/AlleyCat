@@ -16,19 +16,20 @@ FEMALE = APPROVED_CHARACTER_BASELINES["female"]
 FEMALE_INPUTS = {
     "canonical_source": "a6bb259d8765b2ef794b24b8bec45ebafa61567ed92cbac4696e3d4b8436bacf",
     "neutral_template": "e67259db06edcc9d08dcd8292eb43fbcd9bc9ecfd430f1e82ddaa3552f3f06a4",
-    "character_setup": "1a5e48c5cc4740715bb3e2808b66fc2fcad687f74319352819a93d9338ef3338",
+    "character_setup": "ebaeedcfe126175b5a7fb1c9736175626d6ce55bac122d2f468d4a17697598c8",
 }
+MALE_INPUTS = dict(FEMALE_INPUTS, character_setup="e88522af9544192b2272127b24db0dc9d7239ac25b87d13c6fb84405d9b5ee37")
 
 
-def test_the_female_baseline_keeps_its_approved_gate_1_digests() -> None:
-    assert set(APPROVED_CHARACTER_BASELINES) == {"female"}
-    assert FEMALE == FEMALE_INPUTS
+def test_reference_baselines_match_their_approved_gate_1_digests() -> None:
+    assert APPROVED_CHARACTER_BASELINES == {"female": FEMALE_INPUTS, "male": MALE_INPUTS}
 
 
-def test_approved_input_hashes_resolve_their_own_character() -> None:
-    character, entry = resolve_approved_character(FEMALE_INPUTS)
-    assert character == "female"
-    assert entry == FEMALE
+@pytest.mark.parametrize(("expected", "inputs"), [("female", FEMALE_INPUTS), ("male", MALE_INPUTS)])
+def test_approved_input_hashes_resolve_their_own_character(expected: str, inputs: dict[str, str]) -> None:
+    character, entry = resolve_approved_character(inputs)
+    assert character == expected
+    assert entry == inputs
 
 
 def test_an_unrecognised_setup_hash_is_refused_with_an_actionable_error() -> None:
@@ -48,17 +49,15 @@ def test_repository_fixed_inputs_do_not_admit_a_drifted_character_setup() -> Non
 
 
 def test_onboarding_a_character_adds_an_entry_without_touching_existing_ones() -> None:
-    male_setup = "a" * 64
+    third_setup = "a" * 64
     approved = {
-        "female": dict(FEMALE),
-        "male": {**{key: FEMALE[key] for key in ("canonical_source", "neutral_template")},
-                 "character_setup": male_setup},
+        **APPROVED_CHARACTER_BASELINES,
+        "third": dict(FEMALE_INPUTS, character_setup=third_setup),
     }
-    male_inputs = dict(FEMALE_INPUTS, character_setup=male_setup)
-    assert resolve_approved_character(male_inputs, approved)[0] == "male"
+    assert resolve_approved_character(dict(FEMALE_INPUTS, character_setup=third_setup), approved)[0] == "third"
+    assert resolve_approved_character(MALE_INPUTS, approved)[0] == "male"
     assert resolve_approved_character(FEMALE_INPUTS, approved)[0] == "female"
-    # The repository-approved female entry itself is untouched by the override.
-    assert APPROVED_CHARACTER_BASELINES["female"] == FEMALE
+    assert APPROVED_CHARACTER_BASELINES == {"female": FEMALE_INPUTS, "male": MALE_INPUTS}
 
 
 def test_malformed_baseline_mappings_are_refused_structurally() -> None:

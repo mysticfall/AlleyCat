@@ -48,7 +48,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             Assert.Equal("backward", nav.ReviewedRole);
             Assert.True(((SomaMotionData.ModelToWorld * submitted[0][0].Origin) - start).Dot(goal - start) > 0);
             var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-            var sampler = new ReviewedRoleSampler(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/feminine/set.json"), data);
+            var sampler = new ReviewedRoleSampler(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/set.json"), data);
             _ = sampler.SetIntent("backward", nav.ObservationTime);
             Transform3D[][] source = sampler.Targets(nav.ObservationTime, 49.0 / 30, Basis.Identity, Vector3.Zero);
             for (int i = 0; i < 4; i++)

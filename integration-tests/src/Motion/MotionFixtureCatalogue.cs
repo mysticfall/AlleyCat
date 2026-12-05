@@ -11,19 +11,19 @@ internal static class MotionFixtureCatalogue
 {
 
     /// <summary>
-    /// Creates the catalogue: the base template's locomotion default, plus the NPC role's idle default when
-    /// <paramref name="npc" /> is set (player templates declare no idle default).
+    /// Creates the catalogue: the base template's idle and locomotion defaults, with the NPC role's idle override
+    /// when <paramref name="npc" /> is set.
     /// </summary>
     public static AnimationCatalogue Create(bool npc)
     {
         AnimationCatalogue catalogue = new()
         {
             Name = "AnimationCatalogue",
-            DefaultLocomotion = "feminine",
-            DefaultIdle = npc ? "sad" : string.Empty,
+            DefaultLocomotion = "default_female",
+            DefaultIdle = npc ? "sad" : "default_female",
         };
         catalogue.AddChild(AnimationFixtureVariants.Layer("FixtureBase",
-            AnimationFixtureVariants.Add(AnimationFixtureVariants.Sad), AnimationFixtureVariants.Add(AnimationFixtureVariants.Feminine)));
+            AnimationFixtureVariants.Add(AnimationFixtureVariants.DefaultFemaleIdle), AnimationFixtureVariants.Add(AnimationFixtureVariants.Sad), AnimationFixtureVariants.Add(AnimationFixtureVariants.DefaultFemale)));
         return catalogue;
     }
 }

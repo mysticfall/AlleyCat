@@ -9,7 +9,7 @@ namespace AlleyCat.IntegrationTests.Motion;
 /// </summary>
 internal static class ReviewedPoseFixture
 {
-    private const string SourcePath = "res://assets/animations/locomotion/feminine/landing-ablation-01.json";
+    private const string SourcePath = "res://assets/animations/locomotion/default_female/landing-ablation-01.json";
 
     /// <summary>
     /// Four consecutive authored poses starting at <paramref name="sourceFrame" /> (default: the role's first frame).

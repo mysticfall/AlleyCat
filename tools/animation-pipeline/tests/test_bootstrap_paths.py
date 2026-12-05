@@ -75,7 +75,7 @@ class BootstrapPathTests(unittest.TestCase):
     def test_derives_idle_source_beside_each_variant_not_under_the_setup(self) -> None:
         self.assertEqual(
             derive_idle_source_path(IDLE_ROOT, VARIANT),
-            IDLE_ROOT / VARIANT / "source" / f"{VARIANT}.blend",
+            IDLE_ROOT / VARIANT / "source" / f"idle_{VARIANT}.blend",
         )
         self.assertNotEqual(
             derive_idle_source_path(IDLE_ROOT, "calm"),

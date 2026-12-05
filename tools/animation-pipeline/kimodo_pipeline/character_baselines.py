@@ -19,11 +19,18 @@ BASELINE_INPUT_KEYS = ("canonical_source", "neutral_template", "character_setup"
 # approval.  Any drift (most plausibly an accidental re-run of
 # extract_bootstrap.py) aborts workspace composition until the affected
 # character's baseline is re-approved as a deliberate action.
+_FIXED_INPUTS = {
+    "canonical_source": "a6bb259d8765b2ef794b24b8bec45ebafa61567ed92cbac4696e3d4b8436bacf",
+    "neutral_template": "e67259db06edcc9d08dcd8292eb43fbcd9bc9ecfd430f1e82ddaa3552f3f06a4",
+}
 APPROVED_CHARACTER_BASELINES: dict[str, dict[str, str]] = {
     "female": {
-        "canonical_source": "a6bb259d8765b2ef794b24b8bec45ebafa61567ed92cbac4696e3d4b8436bacf",
-        "neutral_template": "e67259db06edcc9d08dcd8292eb43fbcd9bc9ecfd430f1e82ddaa3552f3f06a4",
-        "character_setup": "1a5e48c5cc4740715bb3e2808b66fc2fcad687f74319352819a93d9338ef3338",
+        **_FIXED_INPUTS,
+        "character_setup": "ebaeedcfe126175b5a7fb1c9736175626d6ce55bac122d2f468d4a17697598c8",
+    },
+    "male": {
+        **_FIXED_INPUTS,
+        "character_setup": "e88522af9544192b2272127b24db0dc9d7239ac25b87d13c6fb84405d9b5ee37",
     },
 }
 

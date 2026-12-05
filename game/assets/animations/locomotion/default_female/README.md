@@ -5,7 +5,7 @@ Normal player-control and navigation source data; no activation switches are req
 `set.json` binds all eight roles to `landing-ablation-01.json`, a maintained Blender export of the complete
 1200-frame, 30 Hz `source_feminine_landing_ablation_01` action in slot `OBKimodo` on `Kimodo_Source`.
 The approved take, separate authoring workspace, descriptor, user approval and provenance are in the ignored
-`source/` directory beside this guide, with prefix `locomotion_feminine_landing_ablation_01`.
+`source/` directory beside this guide, with prefix `locomotion_default_female`.
 The `_authoring.blend` holds `normal_local_start_pose_REFERENCE_ONLY`; it is not the exported take.
 Source SHA256: `3da77b8ab373dc503b789b8377d3023ea2496eab34086ef91e400a31f68de80a`.
 

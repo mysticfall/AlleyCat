@@ -1,0 +1,245 @@
+{
+  "schema": "anim002_reviewed_descriptor_v1",
+  "source": {
+    "path": "game/assets/animations/locomotion/default_male/source/locomotion_default_male.blend",
+    "sha256": "ac8e13777376444eef8cd89d4e3d545f21efb231f31c387850c9a504939ac1e3",
+    "action": "source_default_male",
+    "slot": "OBKimodo",
+    "rig": "Kimodo_Source",
+    "frames": [
+      1,
+      2160
+    ],
+    "fps": 30
+  },
+  "variants": [
+    {
+      "id": "default_male",
+      "posture": "normal_local_reference",
+      "stages": [
+        {
+          "id": "normal",
+          "coverage": "complete",
+          "roles": [
+            {
+              "role": "forward",
+              "usable": [
+                61,
+                180
+              ],
+              "representative": [
+                61,
+                180
+              ],
+              "travel_direction": [
+                0,
+                0,
+                1
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    61,
+                    180
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "backward",
+              "usable": [
+                301,
+                420
+              ],
+              "representative": [
+                301,
+                420
+              ],
+              "travel_direction": [
+                0,
+                0,
+                -1
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    301,
+                    420
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "left_noncross",
+              "usable": [
+                541,
+                660
+              ],
+              "representative": [
+                541,
+                660
+              ],
+              "travel_direction": [
+                1,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    541,
+                    660
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "right_noncross",
+              "usable": [
+                781,
+                900
+              ],
+              "representative": [
+                781,
+                900
+              ],
+              "travel_direction": [
+                -1,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    781,
+                    900
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "left_cross",
+              "usable": [
+                1021,
+                1140
+              ],
+              "representative": [
+                1021,
+                1140
+              ],
+              "travel_direction": [
+                1,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    1021,
+                    1140
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "right_cross",
+              "usable": [
+                1261,
+                1380
+              ],
+              "representative": [
+                1261,
+                1380
+              ],
+              "travel_direction": [
+                -1,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    1261,
+                    1380
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "left_turn",
+              "usable": [
+                1691,
+                1795
+              ],
+              "representative": [
+                1691,
+                1795
+              ],
+              "travel_direction": [
+                0,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    1691,
+                    1795
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            },
+            {
+              "role": "right_turn",
+              "usable": [
+                1806,
+                1890
+              ],
+              "representative": [
+                1806,
+                1890
+              ],
+              "travel_direction": [
+                0,
+                0,
+                0
+              ],
+              "loopability": "non_cyclic",
+              "phase": {
+                "intended": {
+                  "source_middle": [
+                    1806,
+                    1890
+                  ]
+                },
+                "observed_support": "unknown",
+                "transfer_compatibility": "unverified"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

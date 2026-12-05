@@ -1,0 +1,168 @@
+{
+  "left_turn": {
+    "recoveryTrial": {
+      "schema": "stationary_turn_recovery_trial_v1",
+      "status": "EXPERIMENTAL_NOT_ADMITTED",
+      "sourceBundleSHA256": "d5b41c62ec7086c28c0bbb26c3ab4ec47e39e4669ed6ab4dbdd3b5a702ec5a8a",
+      "criterion": "Offline source choice: lowest maximum pelvis-relative foot joint origin after lowering the preceding lift and before the incoming peak; four original poses stay before the unqualified raw seam. Not contact/support; no runtime search.",
+      "measurementConvention": "canonical FK foot/toe joint origin +Y, including source root; not sole clearance/contact",
+      "primaryFootEventsRemainAuthoritative": true,
+      "events": [
+        {
+          "id": "lift_LeftFoot",
+          "kind": "primary_lift",
+          "foot": "LeftFoot",
+          "frame": 1734,
+          "phaseFrames": 43,
+          "phaseSeconds": 1.4333333333333333,
+          "sourceAngularProgressRadians": 0.4433660881753343
+        },
+        {
+          "id": "recover_after_LeftFoot",
+          "kind": "recovery",
+          "recoveringFoot": "LeftFoot",
+          "frame": 1742,
+          "phaseFrames": 51,
+          "phaseSeconds": 1.7,
+          "sourceAngularProgressRadians": 0.73799421326882
+        },
+        {
+          "id": "lift_RightFoot",
+          "kind": "primary_lift",
+          "foot": "RightFoot",
+          "frame": 1763,
+          "phaseFrames": 72,
+          "phaseSeconds": 2.4,
+          "sourceAngularProgressRadians": 1.2036513008068992
+        },
+        {
+          "id": "recover_after_RightFoot",
+          "kind": "recovery",
+          "recoveringFoot": "RightFoot",
+          "frame": 1786,
+          "phaseFrames": 95,
+          "phaseSeconds": 3.1666666666666665,
+          "sourceAngularProgressRadians": 1.4729387005920325
+        }
+      ]
+    },
+    "schemaProposal": "stationary_turn_angular_reference_v1",
+    "sourceBundleSHA256": "d5b41c62ec7086c28c0bbb26c3ab4ec47e39e4669ed6ab4dbdd3b5a702ec5a8a",
+    "first": 1691,
+    "endExclusive": 1795,
+    "periodFrames": 104,
+    "sourceFPS": 30,
+    "measuredSignedSpanRadians": 1.5345198508234432,
+    "durationSeconds": 3.466666666666667,
+    "representativeAngularRateRadiansPerSecond": 0.4426499569683009,
+    "facingConvention": "atan2(evaluated canonical Hips Basis.Z.x, Basis.Z.z); +Y up, canonical forward +Z; left positive; apply existing ModelToWorld conversion",
+    "orderedAngularProgression": "Bound full source samples[].heading_radians; unwrap in source order, including holds/reversals. No inverse yaw clock.",
+    "liftMeasurement": "canonical FK foot/toe joint origin +Y, including source root; not sole clearance/contact",
+    "primaryFootEvents": [
+      {
+        "foot": "LeftFoot",
+        "frame": 1734,
+        "phaseSeconds": 1.4333333333333333,
+        "sourceAngularProgressRadians": 0.4433660881753343,
+        "jointOriginHeightMetres": 0.08358559101237001,
+        "associatedToePeakFrame": 1736,
+        "associatedToeSourceAngularProgressRadians": 0.5236968887469557,
+        "associatedToeOriginHeightMetres": 0.020428894056797868
+      },
+      {
+        "foot": "RightFoot",
+        "frame": 1763,
+        "phaseSeconds": 2.4,
+        "sourceAngularProgressRadians": 1.2036513008068992,
+        "jointOriginHeightMetres": 0.09921803637786814,
+        "associatedToePeakFrame": 1724,
+        "associatedToeSourceAngularProgressRadians": 0.1401467729455832,
+        "associatedToeOriginHeightMetres": 0.022063623918309856
+      }
+    ],
+    "toePeaksAreAnnotationsNotAdditionalEndpointPromises": true
+  },
+  "right_turn": {
+    "recoveryTrial": {
+      "schema": "stationary_turn_recovery_trial_v1",
+      "status": "EXPERIMENTAL_NOT_ADMITTED",
+      "sourceBundleSHA256": "d5b41c62ec7086c28c0bbb26c3ab4ec47e39e4669ed6ab4dbdd3b5a702ec5a8a",
+      "criterion": "Offline source choice: lowest maximum pelvis-relative foot joint origin after lowering the preceding lift and before the incoming peak; four original poses stay before the unqualified raw seam. Not contact/support; no runtime search.",
+      "measurementConvention": "canonical FK foot/toe joint origin +Y, including source root; not sole clearance/contact",
+      "primaryFootEventsRemainAuthoritative": true,
+      "events": [
+        {
+          "id": "lift_RightFoot",
+          "kind": "primary_lift",
+          "foot": "RightFoot",
+          "frame": 1860,
+          "phaseFrames": 54,
+          "phaseSeconds": 1.8,
+          "sourceAngularProgressRadians": -0.9455014456060007
+        },
+        {
+          "id": "recover_after_RightFoot",
+          "kind": "recovery",
+          "recoveringFoot": "RightFoot",
+          "frame": 1867,
+          "phaseFrames": 61,
+          "phaseSeconds": 2.033333333333333,
+          "sourceAngularProgressRadians": -1.140994546823133
+        },
+        {
+          "id": "lift_LeftFoot",
+          "kind": "primary_lift",
+          "foot": "LeftFoot",
+          "frame": 1872,
+          "phaseFrames": 66,
+          "phaseSeconds": 2.2,
+          "sourceAngularProgressRadians": -1.2476630039443695
+        },
+        {
+          "id": "recover_after_LeftFoot",
+          "kind": "recovery",
+          "recoveringFoot": "LeftFoot",
+          "frame": 1883,
+          "phaseFrames": 77,
+          "phaseSeconds": 2.566666666666667,
+          "sourceAngularProgressRadians": -1.5088243329528122
+        }
+      ]
+    },
+    "schemaProposal": "stationary_turn_angular_reference_v1",
+    "sourceBundleSHA256": "d5b41c62ec7086c28c0bbb26c3ab4ec47e39e4669ed6ab4dbdd3b5a702ec5a8a",
+    "first": 1806,
+    "endExclusive": 1890,
+    "periodFrames": 84,
+    "sourceFPS": 30,
+    "measuredSignedSpanRadians": -1.5480480825309257,
+    "durationSeconds": 2.8,
+    "representativeAngularRateRadiansPerSecond": -0.5528743151896164,
+    "facingConvention": "atan2(evaluated canonical Hips Basis.Z.x, Basis.Z.z); +Y up, canonical forward +Z; left positive; apply existing ModelToWorld conversion",
+    "orderedAngularProgression": "Bound full source samples[].heading_radians; unwrap in source order, including holds/reversals. No inverse yaw clock.",
+    "liftMeasurement": "canonical FK foot/toe joint origin +Y, including source root; not sole clearance/contact",
+    "primaryFootEvents": [
+      {
+        "foot": "RightFoot",
+        "frame": 1860,
+        "phaseSeconds": 1.8,
+        "sourceAngularProgressRadians": -0.9455014456060007,
+        "jointOriginHeightMetres": 0.08633293289248578,
+        "associatedToePeakFrame": 1860,
+        "associatedToeSourceAngularProgressRadians": -0.9455014456060007,
+        "associatedToeOriginHeightMetres": 0.030559817106871827
+      },
+      {
+        "foot": "LeftFoot",
+        "frame": 1872,
+        "phaseSeconds": 2.2,
+        "sourceAngularProgressRadians": -1.2476630039443695,
+        "jointOriginHeightMetres": 0.09138737880841175,
+        "associatedToePeakFrame": 1873,
+        "associatedToeSourceAngularProgressRadians": -1.2687532984564136,
+        "associatedToeOriginHeightMetres": 0.032252376507694316
+      }
+    ],
+    "toePeaksAreAnnotationsNotAdditionalEndpointPromises": true
+  }
+}

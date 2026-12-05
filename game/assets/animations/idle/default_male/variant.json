@@ -1,0 +1,8 @@
+{
+  "schema": "anim003_variant_v1",
+  "category": "idle",
+  "id": "default_male",
+  "tags": ["default", "calm", "relaxed"],
+  "description": "stands calmly, breathing slowly with relaxed shoulders",
+  "clip": "assets/animations/idle/default_male/idle_default_male.tres"
+}

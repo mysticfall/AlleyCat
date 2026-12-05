@@ -10,7 +10,7 @@ Descriptor = "res://assets/animations/idle/sad/variant.json"
 
 [sub_resource type="Resource" id="Resource_feminine"]
 script = ExtResource("3_op")
-Descriptor = "res://assets/animations/locomotion/feminine/variant.json"
+Descriptor = "res://assets/animations/locomotion/default_female/variant.json"
 
 [node name="IncompatibleTemplate" type="Node3D"]
 

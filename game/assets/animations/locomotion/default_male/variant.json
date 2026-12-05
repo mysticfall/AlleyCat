@@ -1,0 +1,8 @@
+{
+  "schema": "anim003_variant_v1",
+  "category": "locomotion",
+  "id": "default_male",
+  "tags": ["relaxed", "masculine"],
+  "description": "walks with an easy, relaxed masculine gait",
+  "set": "assets/animations/locomotion/default_male/set.json"
+}

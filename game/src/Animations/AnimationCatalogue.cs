@@ -18,7 +18,7 @@ public partial class AnimationCatalogue : Node
     private LocomotionAnimationView? _locomotion;
     private IReadOnlyList<AnimationEntry> _entries = [];
 
-    /// <summary>Template default idle id. Player templates declare none.</summary>
+    /// <summary>Template default idle id.</summary>
     [Export]
     public string DefaultIdle { get; set; } = string.Empty;
 

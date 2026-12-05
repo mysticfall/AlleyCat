@@ -44,13 +44,18 @@ angle = 0.4886922
 [sub_resource type="JointLimitationCone3D" id="JointLimitationCone3D_n6ra7"]
 angle = 0.55850536
 
+[sub_resource type="Resource" id="Resource_6s10y"]
+script = ExtResource("anim003_operation")
+Descriptor = "res://assets/animations/idle/default_male/variant.json"
+metadata/_custom_type_script = "uid://drfdvx0lb0vx7"
+
 [sub_resource type="Resource" id="Resource_sad_variant"]
 script = ExtResource("anim003_operation")
 Descriptor = "res://assets/animations/idle/sad/variant.json"
 
-[sub_resource type="Resource" id="Resource_feminine_variant"]
+[sub_resource type="Resource" id="Resource_locomotion_variant"]
 script = ExtResource("anim003_operation")
-Descriptor = "res://assets/animations/locomotion/feminine/variant.json"
+Descriptor = "res://assets/animations/locomotion/default_male/variant.json"
 
 [node name="Male" unique_id=504240789 node_paths=PackedStringArray("Eyes", "LeftHand", "RightHand", "AuthoredVisualCues") groups=["Actors", "VisualSubjects"] instance=ExtResource("1_5molt")]
 MotionModel = "Male"
@@ -481,13 +486,13 @@ tree_root = ExtResource("19_4r77l")
 parameters/EyesVerticalLookSeek/seek_request = 0.5
 parameters/EyesHorizontalLookSeek/seek_request = 0.5
 
-[node name="Eyes" type="Node" parent="." index="4" unique_id=1588776453 node_paths=PackedStringArray("AnimationTree", "EyeOrigin", "LeftEye", "RightEye", "VisionCamera")]
+[node name="Eyes" type="Node" parent="." index="4" unique_id=1588776453 node_paths=PackedStringArray("AnimationTree", "EyeOrigin", "VisionCamera", "LeftEye", "RightEye")]
 script = ExtResource("11_2lsar")
 AnimationTree = NodePath("../AnimationTree")
 EyeOrigin = NodePath("../Male/GeneralSkeleton/Head/Viewpoint")
+VisionCamera = NodePath("../Male/GeneralSkeleton/Head/Viewpoint/VisionViewport/VisionCamera")
 LeftEye = NodePath("../Male/GeneralSkeleton/Head/Eyes/LeftEye")
 RightEye = NodePath("../Male/GeneralSkeleton/Head/Eyes/RightEye")
-VisionCamera = NodePath("../Male/GeneralSkeleton/Head/Viewpoint/VisionViewport/VisionCamera")
 MaxHorizontalAngleDegrees = 35.0
 MaxVerticalAngleDegrees = 25.0
 LookSmoothingTime = 0.08
@@ -547,10 +552,11 @@ metadata/_custom_type_script = "uid://4ecsil8doyft"
 
 [node name="AnimationCatalogue" type="Node" parent="."]
 script = ExtResource("anim003_catalogue")
-DefaultLocomotion = "feminine"
+DefaultIdle = "default_male"
+DefaultLocomotion = "default_male"
 metadata/_custom_type_script = "uid://cmp8jqdcl6ebv"
 
 [node name="BaseVariants" type="Node" parent="AnimationCatalogue"]
 script = ExtResource("anim003_layer")
-Operations = [SubResource("Resource_sad_variant"), SubResource("Resource_feminine_variant")]
+Operations = [SubResource("Resource_6s10y"), SubResource("Resource_sad_variant"), SubResource("Resource_locomotion_variant")]
 metadata/_custom_type_script = "uid://s36ojqhyw4vw"

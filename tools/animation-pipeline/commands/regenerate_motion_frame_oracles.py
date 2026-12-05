@@ -20,8 +20,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 DIRECTORY = ROOT / "integration-tests/fixtures/motion-frame-oracles"
 DATA = ROOT / "game/assets/animations/motionbricks"
-SOURCE = ROOT / "game/assets/animations/locomotion/feminine/landing-ablation-01.json"
-AUTHORING = ROOT / "game/assets/animations/locomotion/feminine/source"
+SOURCE = ROOT / "game/assets/animations/locomotion/default_female/landing-ablation-01.json"
+AUTHORING = ROOT / "game/assets/animations/locomotion/default_female/source"
 
 
 def write_gzip(name, payload):
@@ -33,8 +33,10 @@ def blender():
 
     bundle = json.loads(SOURCE.read_text())
     identity = bundle["descriptor"]["source"]
-    # The descriptor preserves the old authoring path as review evidence.
-    path = AUTHORING / Path(identity["path"]).name
+    # The descriptor preserves the historical authoring path as review evidence; the file now uses the
+    # catalogue naming convention, keeping only its historical suffix.
+    historical = Path(identity["path"])
+    path = AUTHORING / f"locomotion_{SOURCE.parent.name}{historical.suffix}"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == identity["sha256"]
     bpy.ops.wm.open_mainfile(filepath=str(path))
     scene = bpy.context.scene

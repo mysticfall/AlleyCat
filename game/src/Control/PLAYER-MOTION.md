@@ -1,8 +1,8 @@
 # Player Motion
 
 Normal player installation uses the shared feminine source set at
-`res://assets/animations/locomotion/feminine/set.json`. No locomotion activation flags are required.
-See [Source Data](../../assets/animations/locomotion/feminine/README.md) and
+`res://assets/animations/locomotion/default_female/set.json`. No locomotion activation flags are required.
+See [Source Data](../../assets/animations/locomotion/default_female/README.md) and
 [Shared Motion Runtime](../Motion/README.md).
 
 ## Controls and Ownership

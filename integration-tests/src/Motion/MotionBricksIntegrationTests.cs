@@ -95,7 +95,7 @@ public sealed class MotionBricksIntegrationTests
         string frames = ResolveInferenceInput("MOTIONBRICKS_FRAMES", "res://assets/animations/motionbricks/model-frames.json");
         // The four authored frames leading into the target window form a realistic realised context.
         Transform3D[][] context = ReviewedPoseFixture.Window(data, 54);
-        var source = new ReviewedMotionSource(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/feminine/landing-ablation-01.json"), data);
+        var source = new ReviewedMotionSource(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/landing-ablation-01.json"), data);
         var raw = new Transform3D[data.Names.Length * 4];
         source.CopyWindow(source.GetRole("feminine", "normal", "forward"), 58, raw);
         Transform3D[][] target = [.. Enumerable.Range(0, 4).Select(f => raw.AsSpan(f * data.Names.Length, data.Names.Length).ToArray())];
@@ -158,6 +158,89 @@ public sealed class MotionBricksIntegrationTests
         actor.RemoveChild(model);
         actor.Free();
         return model;
+    }
+
+    /// <summary>The native transfer preserves the authoring shoulder line and SOMA thumb calibration.</summary>
+    [Headless]
+    [Fact]
+    public async Task NativeRetargeting_PreservesShoulderAndThumbCalibration()
+    {
+        SomaMotionData data = Data();
+        SceneTree tree = Support.TestUtils.GetSceneTree();
+        Node3D model = MountMotionModel(false, out Skeleton3D target);
+        tree.Root.AddChild(model);
+        try
+        {
+            RetargetModifier3D modifier = target.GetParent<RetargetModifier3D>();
+            Skeleton3D source = modifier.GetParent<Skeleton3D>();
+            source.ModifierCallbackModeProcess = Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
+            Vector3[]? elevations = null;
+            Vector3[]? thumbMeasurements = null;
+            modifier.ModificationProcessed += () =>
+            {
+                Vector3 Head(string bone)
+                {
+                    return target.GetBoneGlobalPose(target.FindBone(bone)).Origin;
+                }
+
+                Vector3 Elevations(string side)
+                {
+                    Vector3 shoulder = Head(side + "Shoulder");
+                    Vector3 arm = Head(side + "UpperArm");
+                    Vector3 elbow = Head(side + "LowerArm");
+                    Vector3 wrist = Head(side + "Hand");
+                    return new Vector3((arm - shoulder).Normalized().Y, (elbow - arm).Normalized().Y,
+                        (wrist - elbow).Normalized().Y);
+                }
+
+                Vector3 Thumb(string side)
+                {
+                    Vector3 proximal = Head(side + "ThumbProximal");
+                    Vector3 distal = Head(side + "ThumbDistal");
+                    int second = Array.IndexOf(data.Names, side + "HandThumb2");
+                    int third = Array.IndexOf(data.Names, side + "HandThumb3");
+                    // Apply places the canonical root in the mounted skeleton's frame.
+                    Basis canonicalToSkeleton = source.GetBoneGlobalPose(0).Basis * data.Rest[0].Basis.Inverse();
+                    return new Vector3(
+                        Mathf.RadToDeg((proximal - Head(side + "ThumbMetacarpal")).AngleTo(canonicalToSkeleton * data.Rest[second].Origin)),
+                        Mathf.RadToDeg((distal - proximal).AngleTo(canonicalToSkeleton * data.Rest[third].Origin)),
+                        distal.DistanceTo(Head(side + "IndexIntermediate")) /
+                        Head(side + "MiddleProximal").DistanceTo(Head(side + "Hand")));
+                }
+
+                elevations = [Elevations("Left"), Elevations("Right")];
+                thumbMeasurements = [Thumb("Left"), Thumb("Right")];
+            };
+
+            new NativeSomaRig(data, target).Apply(data.Rest);
+            source.Advance(1.0 / 30);
+            for (int boundary = 0; boundary < 2 && elevations is null; boundary++)
+            {
+                await Support.TestUtils.WaitForNextFrameAsync(tree);
+            }
+
+            Assert.NotNull(elevations);
+            foreach (Vector3 sample in elevations)
+            {
+                Assert.InRange(Mathf.RadToDeg(Mathf.Asin(sample.X)), -1.4f, -0.9f);
+                Assert.InRange(Mathf.RadToDeg(Mathf.Asin(sample.Y)), -0.25f, 0.25f);
+                Assert.InRange(Mathf.RadToDeg(Mathf.Asin(sample.Z)), -0.25f, 0.25f);
+            }
+
+            Assert.NotNull(thumbMeasurements);
+            foreach (Vector3 sample in thumbMeasurements)
+            {
+                Assert.InRange(sample.X, 0, 2);
+                Assert.InRange(sample.Y, 0, 2);
+                // SOMA measures 0.59; allow different palm and digit proportions.
+                Assert.InRange(sample.Z, 0.48f, 0.70f);
+            }
+        }
+        finally
+        {
+            model.QueueFree();
+            await Support.TestUtils.WaitForPhysicsFramesAsync(tree, 2);
+        }
     }
 
     /// <summary>Changing actor yaw and world placement must rotate physical landmarks and observed root together.</summary>

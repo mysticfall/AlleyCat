@@ -670,7 +670,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
         Assert.False(playerRoot.HasNode("Locomotion"));
         AssertPlayerRuntimeBindings(playerRoot);
         var catalogue = AnimationCatalogue.RequireFor(playerRoot);
-        Assert.Equal((string.Empty, "feminine"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
+        Assert.Equal(("default_female", "default_female"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
 
         Assert.Same(poseStateMachine, GetPropertyValue(playerVRIK, nameof(PlayerVRIK.PoseStateMachine)));
         Assert.Same(poseStateMachine, GetPropertyValue(hipModifier, nameof(HipReconciliationModifier.StateMachine)));

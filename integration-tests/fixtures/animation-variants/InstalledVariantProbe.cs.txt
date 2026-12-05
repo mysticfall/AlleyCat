@@ -16,7 +16,7 @@ public partial class InstalledVariantProbe : Node
     private const string Pack = "res://content/" + PackID + "/";
     private const string ShippedBaseTemplate = "res://assets/characters/templates/reference_female/reference_female_base.tscn";
     private const string BaseSad = "res://assets/animations/idle/sad/";
-    private const string BaseGait = "res://assets/animations/locomotion/feminine/";
+    private const string BaseGait = "res://assets/animations/locomotion/default_female/";
     private const string SourceSHA256 = "dd5837bd66f83a5117ca06d3305b5789d377f447673743961f2a198f8fd023af";
 
     /// <inheritdoc />
@@ -40,16 +40,16 @@ public partial class InstalledVariantProbe : Node
             Character.Character baseActor = await InstallAsync(BaseFixture + "base_actor.tscn");
             var baseCatalogue = AnimationCatalogue.RequireFor(baseActor);
             CheckLayers(baseCatalogue, [ShippedBaseTemplate], ["BaseVariants"]);
-            CheckKeys(baseCatalogue, ["idle/sad", "locomotion/feminine"]);
-            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "sad.tres", logger);
+            CheckKeys(baseCatalogue, ["idle/sad", "locomotion/default_female"]);
+            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "idle_sad.tres", logger);
             AnimationEntry gait = CheckGait(baseCatalogue, logger);
-            Check(baseActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation").CurrentIdle?.ResourcePath == BaseSad + "sad.tres",
+            Check(baseActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation").CurrentIdle?.ResourcePath == BaseSad + "idle_sad.tres",
                 "The installed base NPC did not start in the selected native sad clip.");
 
             Character.Character derivedActor = await InstallAsync(start);
             var derived = AnimationCatalogue.RequireFor(derivedActor);
             CheckLayers(derived, [ShippedBaseTemplate, Pack + "derived_template.tscn"], ["BaseVariants", "FixtureVariants"]);
-            CheckKeys(derived, ["locomotion/feminine", "idle/quiet", "idle/sad"]);
+            CheckKeys(derived, ["locomotion/default_female", "idle/quiet", "idle/sad"]);
             CheckIdle(derivedActor, derived, "quiet", PackID, Pack + "idle/quiet/variant.json", Pack + "idle/quiet/quiet.tres", logger);
             CheckIdle(derivedActor, derived, "sad", PackID, Pack + "idle/sad/variant.json", Pack + "idle/sad/replacement.tres", logger);
             AnimationEntry inheritedGait = CheckGait(derived, logger);
@@ -60,7 +60,7 @@ public partial class InstalledVariantProbe : Node
             Check(derived.Idle.TemplateDefault == "sad" && derivedActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation")
                 .CurrentIdle?.ResourcePath == Pack + "idle/sad/replacement.tres",
                 "The replacement did not supply the inherited default's active native clip.");
-            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "sad.tres", logger);
+            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "idle_sad.tres", logger);
 
             logger.LogInformation("VARIANT_PROOF_PASS installed base and derived NPCs bind exact owner-local payloads");
             Game.Instance.RequestExit();
@@ -131,12 +131,12 @@ public partial class InstalledVariantProbe : Node
     private static AnimationEntry CheckGait(AnimationCatalogue catalogue, ILogger logger)
     {
         AnimationEntry gait = catalogue.Locomotion.Effective;
-        Check(gait is { Category: AnimationCategory.Locomotion, ID: "feminine", OwnerID: "default" }
+        Check(gait is { Category: AnimationCategory.Locomotion, ID: "default_female", OwnerID: "default" }
             && gait.DescriptorPath == BaseGait + "variant.json" && gait.ResourcePath == BaseGait + "set.json", "Wrong inherited gait.");
         var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
         ReviewedRoleSampler sampler = catalogue.Locomotion.CreateSampler(data);
         Check(sampler.RoleSourceSHA256("forward") == SourceSHA256, "The gait did not bind the unchanged reviewed source.");
-        logger.LogInformation("VARIANT_PROOF_GAIT locomotion/feminine owner={Owner} descriptor={Descriptor} set={Set} take={SHA256}",
+        logger.LogInformation("VARIANT_PROOF_GAIT locomotion/default_female owner={Owner} descriptor={Descriptor} set={Set} take={SHA256}",
             gait.OwnerID, gait.DescriptorPath, gait.ResourcePath, SourceSHA256);
         return gait;
     }

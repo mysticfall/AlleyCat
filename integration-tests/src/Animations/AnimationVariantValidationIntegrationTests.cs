@@ -136,10 +136,10 @@ public sealed class AnimationVariantValidationIntegrationTests
         Assert.True(report.IsValid, string.Join(System.Environment.NewLine, report.Errors));
         Assert.Equal(2, report.IncompatibleEntries.Count);
         Assert.Contains("idle/sad", Assert.Single(report.InvalidDefaults), StringComparison.Ordinal);
-        foreach (string template in new[] { Female, Male })
+        foreach ((string template, string locomotion) in new[] { (Female, "default_female"), (Male, "default_male") })
         {
             Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': idle/sad (owner 'default') binds", StringComparison.Ordinal));
-            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': locomotion/feminine (owner 'default') binds", StringComparison.Ordinal));
+            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': locomotion/{locomotion} (owner 'default') binds", StringComparison.Ordinal));
             Assert.DoesNotContain(report.Findings, line => line.StartsWith($"Template '{template}': idle/slump", StringComparison.Ordinal));
         }
     }

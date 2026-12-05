@@ -71,6 +71,17 @@ class ReviewedSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'identity mismatch'):
             validate_review(changed, self.review, self.descriptor_hash)
 
+    def test_either_calibrated_character_preview_is_accepted(self):
+        for rig in ('Female', 'Male'):
+            review = copy.deepcopy(self.review)
+            review['preview_rig'] = rig
+            with self.subTest(rig=rig):
+                validate_review(self.d, review, self.descriptor_hash)
+        review = copy.deepcopy(self.review)
+        review['preview_rig'] = 'Kimodo_Source'
+        with self.assertRaisesRegex(ValueError, 'preview review required'):
+            validate_review(self.d, review, self.descriptor_hash)
+
     def test_bad_format_rate_range_and_false_completeness_refused(self):
         for mutate in [lambda d: d.update(schema='unknown'), lambda d: d['source'].update(fps=24),
                        lambda d: d['variants'][0]['stages'][0]['roles'][0].update(usable=[10, 13]),

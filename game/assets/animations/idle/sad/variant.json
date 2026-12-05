@@ -4,5 +4,5 @@
   "id": "sad",
   "tags": ["sad", "slumped", "downcast"],
   "description": "stands with slumped shoulders and a lowered gaze, shifting weight listlessly",
-  "clip": "assets/animations/idle/sad/sad.tres"
+  "clip": "assets/animations/idle/sad/idle_sad.tres"
 }

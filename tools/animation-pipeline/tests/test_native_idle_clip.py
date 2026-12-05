@@ -41,11 +41,12 @@ FIXTURE_BUILDER = TOOL_ROOT / "tests" / "build_control_rig_fixture.py"
 WORK = ROOT / "game" / "temp" / "anim003-idle-clip-tests"
 FEMALE = ROOT / "game/assets/characters/reference/female"
 FEMALE_AUTHORING = ROOT / "game/assets/animations/authoring/reference/female"
+MALE_AUTHORING = ROOT / "game/assets/animations/authoring/reference/male"
 FEMALE_SCENE = "res://assets/characters/reference/female/reference_female.blend"
 MALE_SCENE = "res://assets/characters/reference/male/reference_male.blend"
 FEMALE_TEMPLATE = "res://assets/characters/templates/reference_female/reference_female_npc.tscn"
 MALE_TEMPLATE = "res://assets/characters/templates/reference_male/reference_male_npc.tscn"
-SAD_SOURCE = ROOT / "game/assets/animations/idle/sad/source/sad.blend"
+SAD_SOURCE = ROOT / "game/assets/animations/idle/sad/source/idle_sad.blend"
 SAD_ACTION = "kimodo_m0a3dyf0"
 SETUP = FEMALE_AUTHORING / "kimodo_retarget_setup.blend"
 FIXTURES = "res://tests/animation/catalogue/"
@@ -145,25 +146,32 @@ class KimodoPathTests(unittest.TestCase):
     """Real-asset Kimodo export of the migrated ``sad`` source (staged only, never published)."""
 
     def test_sad_reexports_matching_the_blender_preview_without_touching_sources(self) -> None:
-        before = {path: _sha256(path) for path in (SETUP, SAD_SOURCE)}
-        result = _export(
-            "kimodo", "--character-root", str(FEMALE_AUTHORING), "--source", str(SAD_SOURCE), "--action", SAD_ACTION,
-            "--skeleton-scene", FEMALE_SCENE, "--check-skeleton-scene", MALE_SCENE,
-            "--output", str(WORK / "kimodo" / "sad.tres"), "--temp-root", str(WORK / "kimodo"), "--stage-only",
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        summary = _marker(result.stdout, "IDLE_CLIP_JSON=")
-        self.assertFalse(summary["published"])
-        self.assertFalse((WORK / "kimodo" / "sad.tres").exists())
-        self.assertEqual(summary["frames"], 240)
-        self.assertAlmostEqual(summary["length_seconds"], 239 / 30, places=6)
-        self.assertLess(summary["preview_parity_worst_joint_m"], PREVIEW_PARITY_LIMIT_M)
-        self.assertEqual(set(summary["compatibility"].values()), {True})
-        report = json.loads((ROOT / summary["staging"] / "report.json").read_text(encoding="utf-8"))
-        self.assertEqual(report["source"]["baseline_character"], "female")
-        self.assertEqual(report["source"]["slot"], "OBKimodo")
-        self.assertEqual({path: _sha256(path) for path in before}, before)
-        self.assertFalse((ROOT / summary["staging"] / "inputs").exists())
+        for authoring, scene, other_scene in (
+            (FEMALE_AUTHORING, FEMALE_SCENE, MALE_SCENE),
+            (MALE_AUTHORING, MALE_SCENE, FEMALE_SCENE),
+        ):
+            with self.subTest(character=authoring.name):
+                staging = WORK / "kimodo" / authoring.name
+                output = staging / "sad.tres"
+                before = {path: _sha256(path) for path in (authoring / SETUP.name, SAD_SOURCE)}
+                result = _export(
+                    "kimodo", "--character-root", str(authoring), "--source", str(SAD_SOURCE), "--action", SAD_ACTION,
+                    "--skeleton-scene", scene, "--check-skeleton-scene", other_scene,
+                    "--output", str(output), "--temp-root", str(staging), "--stage-only",
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                summary = _marker(result.stdout, "IDLE_CLIP_JSON=")
+                self.assertFalse(summary["published"])
+                self.assertFalse(output.exists())
+                self.assertEqual(summary["frames"], 240)
+                self.assertAlmostEqual(summary["length_seconds"], 239 / 30, places=6)
+                self.assertLess(summary["preview_parity_worst_joint_m"], PREVIEW_PARITY_LIMIT_M)
+                self.assertEqual(set(summary["compatibility"].values()), {True})
+                report = json.loads((ROOT / summary["staging"] / "report.json").read_text(encoding="utf-8"))
+                self.assertEqual(report["source"]["baseline_character"], authoring.name)
+                self.assertEqual(report["source"]["slot"], "OBKimodo")
+                self.assertEqual({path: _sha256(path) for path in before}, before)
+                self.assertFalse((ROOT / summary["staging"] / "inputs").exists())
 
     def test_missing_action_fails_and_leaves_prior_output(self) -> None:
         output = WORK / "kimodo-missing" / "clip.tres"
@@ -267,7 +275,7 @@ Operations = [SubResource("Resource_probe")]
 
 class ValidatorCommandTests(unittest.TestCase):
     def test_valid_variants_and_templates_pass(self) -> None:
-        result = _validate("--variant=res://assets/animations/locomotion/feminine/variant.json",
+        result = _validate("--variant=res://assets/animations/locomotion/default_female/variant.json",
                            f"--template={FEMALE_TEMPLATE}", f"--template={MALE_TEMPLATE}", "--require-compatible")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(_marker(result.stdout, "ANIMATION_VARIANT_VALIDATION_JSON=")["passed"])

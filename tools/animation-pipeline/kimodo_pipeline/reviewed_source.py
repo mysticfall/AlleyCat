@@ -79,6 +79,9 @@ def validate_descriptor(d):
             ordered = sorted(r['usable'] for r in stage['roles'])
             require(all(a[1] < b[0] for a, b in zip(ordered, ordered[1:])), 'Role ranges overlap')
 
+# Target armatures of the approved character setups (`authoring/reference/<sex>/kimodo_retarget_setup.blend`).
+PREVIEW_RIGS = ('Female', 'Male')
+
 
 def validate_review(d, review, descriptor_hash):
     require(review.get('schema') == 'anim002_reviewed_approval_v1' and review.get('decision') == 'accepted'
@@ -87,8 +90,8 @@ def validate_review(d, review, descriptor_hash):
             'Human approval source/descriptor identity mismatch')
     require(review.get('accepted_ranges') == {k: r['usable'] for k, r in blocks(d)}
             and review.get('full_window') == d['source']['frames'], 'Human approval ranges/window mismatch')
-    require(review.get('preview_rig') == 'Female' and review.get('calibration_preserved') is True,
-            'Calibrated Female preview review required')
+    require(review.get('preview_rig') in PREVIEW_RIGS and review.get('calibration_preserved') is True,
+            'Calibrated Female or Male preview review required')
     evidence = review.get('evidence_sha256', {})
     require(len(evidence) >= 2 and all(Path(p).is_file() and sha(p) == h for p, h in evidence.items()),
             'Source and preview review evidence identity mismatch')

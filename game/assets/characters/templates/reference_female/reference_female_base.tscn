@@ -46,13 +46,18 @@ angle = 0.55850536
 [sub_resource type="SphereShape3D" id="SphereShape3D_osxwe"]
 radius = 0.1
 
+[sub_resource type="Resource" id="Resource_a6tfl"]
+script = ExtResource("anim003_operation")
+Descriptor = "res://assets/animations/idle/default_female/variant.json"
+metadata/_custom_type_script = "uid://drfdvx0lb0vx7"
+
 [sub_resource type="Resource" id="Resource_sad_variant"]
 script = ExtResource("anim003_operation")
 Descriptor = "res://assets/animations/idle/sad/variant.json"
 
 [sub_resource type="Resource" id="Resource_feminine_variant"]
 script = ExtResource("anim003_operation")
-Descriptor = "res://assets/animations/locomotion/feminine/variant.json"
+Descriptor = "res://assets/animations/locomotion/default_female/variant.json"
 
 [node name="Female" unique_id=1792987446 node_paths=PackedStringArray("Eyes", "LeftHand", "RightHand", "AuthoredVisualCues") groups=["Actors", "VisualSubjects"] instance=ExtResource("1_5molt")]
 MotionModel = "Female"
@@ -552,10 +557,11 @@ metadata/_custom_type_script = "uid://4ecsil8doyft"
 
 [node name="AnimationCatalogue" type="Node" parent="."]
 script = ExtResource("anim003_catalogue")
-DefaultLocomotion = "feminine"
+DefaultIdle = "default_female"
+DefaultLocomotion = "default_female"
 metadata/_custom_type_script = "uid://cmp8jqdcl6ebv"
 
 [node name="BaseVariants" type="Node" parent="AnimationCatalogue"]
 script = ExtResource("anim003_layer")
-Operations = [SubResource("Resource_sad_variant"), SubResource("Resource_feminine_variant")]
+Operations = [SubResource("Resource_a6tfl"), SubResource("Resource_sad_variant"), SubResource("Resource_feminine_variant")]
 metadata/_custom_type_script = "uid://s36ojqhyw4vw"

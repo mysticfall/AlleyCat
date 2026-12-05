@@ -16,12 +16,12 @@ changing code or opening the Godot editor. See [Character Movement][layers] for 
 ## Category-First Storage
 
 The reference base templates select [`idle/sad`](idle/sad/variant.json) and
-[`locomotion/feminine`](locomotion/feminine/variant.json), in that order. Each descriptor lives beside its payload.
+[`locomotion/default_female`](locomotion/default_female/variant.json), in that order. Each descriptor lives beside its payload.
 
-- `idle/sad/` holds the native NPC stance exported from `idle/sad/source/sad.blend`, action `kimodo_m0a3dyf0`,
+- `idle/sad/` holds the native NPC stance exported from `idle/sad/source/idle_sad.blend`, action `kimodo_m0a3dyf0`,
   using the calibrated female setup in `authoring/reference/female/`.
-- `locomotion/feminine/` keeps `set.json`, the reviewed source export `landing-ablation-01.json` and
-  `turn-angular-reference.json` together. The [gait guide](locomotion/feminine/README.md) traces the reviewed
+- `locomotion/default_female/` keeps `set.json`, the reviewed source export `landing-ablation-01.json` and
+  `turn-angular-reference.json` together. The [gait guide](locomotion/default_female/README.md) traces the reviewed
   action and protected records in the adjacent `source/`.
 - `motionbricks/` is shared runtime rig data: canonical calibration, model frame offsets and source-rest scenes.
 - `player-pose/`, `hand-pose/` and `eyes/` are built-in assets, not animation catalogue entries.
@@ -86,20 +86,20 @@ Shipped `idle/sad/variant.json`, next to the native `Animation` resource:
   "id": "sad",
   "tags": ["sad", "slumped", "downcast"],
   "description": "stands with slumped shoulders and a lowered gaze, shifting weight listlessly",
-  "clip": "assets/animations/idle/sad/sad.tres"
+  "clip": "assets/animations/idle/sad/idle_sad.tres"
 }
 ```
 
-Shipped `locomotion/feminine/variant.json`, next to the [reviewed set][reviewed-set]:
+Shipped `locomotion/default_female/variant.json`, next to the [reviewed set][reviewed-set]:
 
 ```json
 {
   "schema": "anim003_variant_v1",
   "category": "locomotion",
-  "id": "feminine",
+  "id": "default_female",
   "tags": ["relaxed", "feminine"],
   "description": "walks with an easy, relaxed feminine gait",
-  "set": "assets/animations/locomotion/feminine/set.json"
+  "set": "assets/animations/locomotion/default_female/set.json"
 }
 ```
 
@@ -184,9 +184,9 @@ DefaultIdle = "quiet"
 
 Set defaults on the catalogue node, not in `Operations`. Removing an entry does not clear the default.
 
-A default that names an unknown or incompatible entry is ignored with a log line. Base templates set the locomotion
-default; NPC role templates set the idle default; player templates declare no idle default, because catalogue idles
-never play on the player.
+A default that names an unknown or incompatible entry is ignored with a log line. Base templates set the idle and
+locomotion defaults, and NPC role templates may override the idle default. Player templates inherit the base defaults;
+the idle default has no effect there, because catalogue idles never play on the player.
 
 ## Writing Descriptions and Tags
 
@@ -212,18 +212,18 @@ There are two authoring paths, both run by the Kimodo pipeline tool. See its
 ### Kimodo Path
 
 Author the motion on the SOMA `Kimodo_Source` rig in a copy of the character's calibrated setup. The built-in
-idle source belongs at `idle/<variant>/source/<variant>.blend`, separate from the shared setup. In Blender the
+idle source belongs at `idle/<variant>/source/idle_<variant>.blend`, separate from the shared setup. In Blender the
 meshed reference rig follows `Kimodo_Source`, so the export matches the preview. From the repository root, replay
 the shipped stance into scratch and compare it with the published clip:
 
 ```sh
 python3 tools/animation-pipeline/commands/export_idle_clip.py kimodo \
   --character-root game/assets/animations/authoring/reference/female \
-  --source game/assets/animations/idle/sad/source/sad.blend \
+  --source game/assets/animations/idle/sad/source/idle_sad.blend \
   --action kimodo_m0a3dyf0 \
   --skeleton-scene res://assets/characters/reference/female/reference_female.blend \
   --check-skeleton-scene res://assets/characters/reference/male/reference_male.blend \
-  --compare res://assets/animations/idle/sad/sad.tres \
+  --compare res://assets/animations/idle/sad/idle_sad.tres \
   --temp-root game/temp/animation-guide/idle-stage \
   --output game/temp/animation-guide/sad.tres
 ```
@@ -258,8 +258,11 @@ both shipped descriptors and all shipped role templates:
 ```sh
 godot-mono --headless --xr-mode off --path game \
   --script "$PWD/tools/animation-pipeline/godot/commands/validate_animation_variants.gd" -- \
+  --variant=res://assets/animations/idle/default_female/variant.json \
+  --variant=res://assets/animations/idle/default_male/variant.json \
   --variant=res://assets/animations/idle/sad/variant.json \
-  --variant=res://assets/animations/locomotion/feminine/variant.json \
+  --variant=res://assets/animations/locomotion/default_female/variant.json \
+  --variant=res://assets/animations/locomotion/default_male/variant.json \
   --template=res://assets/characters/templates/reference_female/reference_female_npc.tscn \
   --template=res://assets/characters/templates/reference_male/reference_male_npc.tscn \
   --template=res://assets/characters/templates/reference_female/reference_female_player.tscn \

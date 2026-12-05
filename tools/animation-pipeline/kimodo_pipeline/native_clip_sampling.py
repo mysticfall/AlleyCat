@@ -38,6 +38,7 @@ from .calibrated_setup import (
     verify_setup_parity,
 )
 from .bootstrap_paths import derive_artefact_paths, repository_root
+from .idle_loop import apply_rotation_modes
 from .temp_paths import resolve_temp_root
 
 SAMPLES_SCHEMA = "anim003_native_clip_samples_v1"
@@ -93,6 +94,7 @@ def _bind(owner: bpy.types.Object, action: bpy.types.Action) -> str | None:
     data = owner.animation_data_create()
     data.action = action
     bind_action_slot(data, action)
+    apply_rotation_modes(owner, action)
     slot = getattr(data, "action_slot", None)
     return None if slot is None else str(slot.identifier)
 

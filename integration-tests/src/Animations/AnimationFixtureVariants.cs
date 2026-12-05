@@ -6,8 +6,11 @@ namespace AlleyCat.IntegrationTests.Animations;
 
 internal static class AnimationFixtureVariants
 {
+    public const string DefaultFemaleIdle = "res://assets/animations/idle/default_female/variant.json";
+    public const string DefaultMaleIdle = "res://assets/animations/idle/default_male/variant.json";
     public const string Sad = "res://assets/animations/idle/sad/variant.json";
-    public const string Feminine = "res://assets/animations/locomotion/feminine/variant.json";
+    public const string DefaultFemale = "res://assets/animations/locomotion/default_female/variant.json";
+    public const string DefaultMale = "res://assets/animations/locomotion/default_male/variant.json";
     public const string Slump = "res://tests/animation/catalogue/fixture/idle/variant.json";
 
     // The alternate selection uses identical reviewed data. Materialise its owner-adjacent files in scratch rather
@@ -54,7 +57,7 @@ internal static class AnimationFixtureVariants
         string relative = $"temp/category-first-animation-variants/test-gaits/{Guid.NewGuid():N}";
         string directory = ProjectSettings.GlobalizePath("res://" + relative);
         _ = Directory.CreateDirectory(directory);
-        string source = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/feminine");
+        string source = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female");
         foreach (string file in new[] { "set.json", "landing-ablation-01.json", "turn-angular-reference.json" })
         {
             File.Copy(Path.Combine(source, file), Path.Combine(directory, file));

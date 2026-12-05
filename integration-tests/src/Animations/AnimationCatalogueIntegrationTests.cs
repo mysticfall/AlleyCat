@@ -23,14 +23,14 @@ public sealed class AnimationCatalogueIntegrationTests
     public void BaseCatalogue_SelectsOnlyTheDeclaredVariants()
     {
         using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.Feminine);
+        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale);
         try
         {
             catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
             Assert.Collection(catalogue.Entries,
-                sad => Assert.Equal((AnimationCategory.Idle, "sad", "default", "res://assets/animations/idle/sad/sad.tres"),
+                sad => Assert.Equal((AnimationCategory.Idle, "sad", "default", "res://assets/animations/idle/sad/idle_sad.tres"),
                     (sad.Category, sad.ID, sad.OwnerID, sad.ResourcePath)),
-                gait => Assert.Equal((AnimationCategory.Locomotion, "feminine", "default", "res://assets/animations/locomotion/feminine/set.json"),
+                gait => Assert.Equal((AnimationCategory.Locomotion, "default_female", "default", "res://assets/animations/locomotion/default_female/set.json"),
                     (gait.Category, gait.ID, gait.OwnerID, gait.ResourcePath)));
             Assert.Null(catalogue.Idle.Find("slump"));
         }
@@ -46,7 +46,7 @@ public sealed class AnimationCatalogueIntegrationTests
     public void Layers_ApplyOperationsInOrderAndKeepCategoryKeysDistinct()
     {
         using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.Feminine, AnimationFixtureVariants.Slump);
+        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale, AnimationFixtureVariants.Slump);
         try
         {
             catalogue.AddChild(AnimationFixtureVariants.Layer("Derived",
@@ -55,10 +55,10 @@ public sealed class AnimationCatalogueIntegrationTests
                 AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Replace, "idle", "sad",
                     "res://tests/animation/catalogue/fixture/idle/sad_replacement.json")));
             catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
-            Assert.Equal(["locomotion/feminine", "locomotion/sad", "idle/sad"],
+            Assert.Equal(["locomotion/default_female", "locomotion/sad", "idle/sad"],
                 catalogue.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
             Assert.Equal("res://tests/animation/catalogue/fixture/idle/slump.tres", catalogue.Idle.GetClip().ResourcePath);
-            Assert.Equal("feminine", catalogue.Locomotion.Effective.ID);
+            Assert.Equal("default_female", catalogue.Locomotion.Effective.ID);
             var calibration = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
             Assert.NotSame(catalogue.Locomotion.CreateSampler(calibration), catalogue.Locomotion.CreateSampler(calibration, "sad"));
         }
@@ -85,7 +85,7 @@ public sealed class AnimationCatalogueIntegrationTests
         ];
         foreach ((AnimationVariantOperation[] operations, string expected) in cases)
         {
-            AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.Feminine);
+            AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale);
             try
             {
                 catalogue.AddChild(AnimationFixtureVariants.Layer("Derived", operations));
@@ -107,15 +107,15 @@ public sealed class AnimationCatalogueIntegrationTests
     public void Views_ResolveDefaultsInOrder()
     {
         using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.Feminine, AnimationFixtureVariants.Stroll);
+        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale, AnimationFixtureVariants.Stroll);
         catalogue.DefaultLocomotion = "stroll";
         try
         {
             catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
             LocomotionAnimationView view = catalogue.Locomotion;
             Assert.Equal("stroll", view.Effective.ID);
-            view.Preference = "feminine";
-            Assert.Equal("feminine", view.Effective.ID);
+            view.Preference = "default_female";
+            Assert.Equal("default_female", view.Effective.ID);
             view.Preference = "sprint";
             Assert.Equal("stroll", view.Effective.ID);
             Assert.Contains(rig.Logger.Messages, message => message.Contains("agent preference 'sprint'", StringComparison.Ordinal));
@@ -140,7 +140,7 @@ public sealed class AnimationCatalogueIntegrationTests
         {
             Skeleton3D skeleton = male.FindChild("GeneralSkeleton", true, false) as Skeleton3D
                 ?? throw new InvalidOperationException("Male base has no GeneralSkeleton.");
-            Animation clip = GD.Load<Animation>("res://assets/animations/idle/sad/sad.tres");
+            Animation clip = GD.Load<Animation>("res://assets/animations/idle/sad/idle_sad.tres");
             Assert.True(skeleton.FindBone("breast_l") < 0);
             Assert.Contains(Enumerable.Range(0, clip.GetTrackCount()), i => clip.TrackGetPath(i).GetSubName(0) == "breast_l");
 
@@ -200,27 +200,27 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    /// <summary>Templates declare variants and defaults: base locomotion default, NPC idle default, no player idle default.</summary>
+    /// <summary>Templates declare variants and defaults: base idle and locomotion defaults, with an NPC idle override.</summary>
     [Fact]
     [Headless]
     public void Templates_DeclareCatalogueDefaults()
     {
-        (string Scene, string Idle)[] cases =
+        (string Scene, string Idle, string Locomotion, string IdleDescriptor, string LocomotionDescriptor)[] cases =
         [
-            ("res://assets/characters/templates/reference_female/reference_female_npc.tscn", "sad"),
-            ("res://assets/characters/templates/reference_male/reference_male_npc.tscn", "sad"),
-            ("res://assets/characters/templates/reference_female/reference_female_player.tscn", "")
+            ("res://assets/characters/templates/reference_female/reference_female_npc.tscn", "sad", "default_female", AnimationFixtureVariants.DefaultFemaleIdle, AnimationFixtureVariants.DefaultFemale),
+            ("res://assets/characters/templates/reference_male/reference_male_npc.tscn", "sad", "default_male", AnimationFixtureVariants.DefaultMaleIdle, AnimationFixtureVariants.DefaultMale),
+            ("res://assets/characters/templates/reference_female/reference_female_player.tscn", "default_female", "default_female", AnimationFixtureVariants.DefaultFemaleIdle, AnimationFixtureVariants.DefaultFemale)
         ];
-        foreach ((string scene, string idle) in cases)
+        foreach ((string scene, string idle, string locomotion, string idleDescriptor, string locomotionDescriptor) in cases)
         {
             Node root = TestUtils.LoadPackedScene(scene).Instantiate();
             try
             {
                 var catalogue = AnimationCatalogue.RequireFor(root);
                 Assert.Equal(idle, catalogue.DefaultIdle);
-                Assert.Equal("feminine", catalogue.DefaultLocomotion);
+                Assert.Equal(locomotion, catalogue.DefaultLocomotion);
                 AnimationVariantLayer layer = Assert.Single(catalogue.GetChildren().OfType<AnimationVariantLayer>());
-                Assert.Equal([AnimationFixtureVariants.Sad, AnimationFixtureVariants.Feminine], layer.Operations.Select(operation => operation.Descriptor));
+                Assert.Equal([idleDescriptor, AnimationFixtureVariants.Sad, locomotionDescriptor], layer.Operations.Select(operation => operation.Descriptor));
             }
             finally
             {

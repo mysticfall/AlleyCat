@@ -221,7 +221,7 @@ public sealed class NativeIdleTransitionTests
 
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(true, false, false, true, AnimationTransitionKind.IdleToLocomotion), departure);
-        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "feminine"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
+        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default_female"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
             harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
         Assert.True(harness.Actor.GlobalPosition.DistanceTo(destination.Origin) < .35f,
             $"Arrived {harness.Actor.GlobalPosition.DistanceTo(destination.Origin):F3} m from the destination.");
@@ -239,7 +239,7 @@ public sealed class NativeIdleTransitionTests
         await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync();
         Assert.False(harness.Navigation.SetIdlePreference("missing"));
         Assert.False(harness.Navigation.SetLocomotionPreference("missing"));
-        Assert.Equal("feminine", harness.Navigation.CurrentLocomotion?.ID);
+        Assert.Equal("default_female", harness.Navigation.CurrentLocomotion?.ID);
         await harness.WarmUpAsync();
         Vector3 start = harness.Actor.GlobalPosition;
         var destination = new Transform3D(Basis.Identity, start + new Vector3(0, 0, -3f));
