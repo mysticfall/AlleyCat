@@ -98,6 +98,14 @@ AGENTS.md                         # Agent operating rules and project-specific i
 README.md                         # Repository overview and developer onboarding
 ```
 
+## Content Packs
+
+Content packs under `game/content/` are authored by users and managed outside this repository. Nothing in the
+repository may reference a specific content pack in any form: no pack IDs, paths, characters, scenes, assets, or lore
+in code, tests, fixtures, specs, documentation, scenes, resources, or import settings. Tests that need a content pack
+use repository-owned fixture packs. Generic `res://content/` handling and placeholder examples such as `my_pack` are
+fine.
+
 ## Running The Game And Verification
 
 - Run the game from the project root with `godot-mono --path game`.
