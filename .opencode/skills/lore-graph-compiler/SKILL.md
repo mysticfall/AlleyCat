@@ -153,7 +153,7 @@ requested:
 - Canonical ontology source: `<root>/ontology`.
 - Derived graph output: `<root>/compiled`.
 - Advisory suggestions: `<root>/suggestions`.
-- Normative spec: `specs/ai/004-lore-backstory/index.md`.
+- Normative spec: `wiki/specs/ai/004-lore-backstory/index.md`.
 
 ## Deterministic Sync Rules
 

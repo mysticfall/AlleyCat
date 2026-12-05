@@ -6,7 +6,7 @@ namespace AlleyCat.IntegrationTests.Testing;
 
 /// <summary>
 /// Runtime-side contract coverage proving the integration runner discovers and executes data-driven
-/// <see cref="TheoryAttribute"/> tests inside a Godot session (specs/testing/001-test-framework, TR1).
+/// <see cref="TheoryAttribute"/> tests inside a Godot session (wiki/specs/testing/001-test-framework, TR1).
 /// </summary>
 [Headless]
 public sealed class TheoryExecutionIntegrationTests

@@ -10,7 +10,7 @@ Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdo
 ## Source Of Truth
 
 - User-requested lore scope, active content id, and active lore root.
-- @specs/ai/004-lore-backstory/index.md
+- @wiki/specs/ai/004-lore-backstory/index.md
 - Canonical counterpart Markdown under the same active lore root's `wiki/` tree for every changed perspective-bound
   entry, when such a counterpart exists or is supplied by the invoker.
 - `writer-guide-lore` when `writer` drafted prose or frontmatter.

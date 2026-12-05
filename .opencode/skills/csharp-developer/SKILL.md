@@ -71,7 +71,7 @@ Label3D label = this.RequireNode<Label3D>("Label3D");
 
 ## Component and Trait Pattern
 
-For reusable gameplay behaviour, follow [CORE-003: Component/Trait System](@specs/core/003-component-system/index.md):
+For reusable gameplay behaviour, follow [CORE-003: Component/Trait System](../../../wiki/specs/core/003-component-system/index.md):
 
 - **Components** implementing reusable capability should implement `IComponent` (defined in `AlleyCat.Core`).
 - **Holders** (entities owning components) should implement `IComponentHolder` with an explicit/cached list of components,

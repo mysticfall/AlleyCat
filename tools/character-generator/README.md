@@ -1,7 +1,7 @@
 # Character Generator
 
 This tool owns MPFB/MakeHuman character generation and related import-sidecar and collider operations. Its normative
-contract is [Character Generator](../../specs/tooling/character-generator/index.md).
+contract is [Character Generator](../../wiki/specs/tooling/character-generator/index.md).
 
 ## Prerequisites
 
@@ -144,4 +144,4 @@ actual launched environment, manually installed presets, and the referenced cont
 separately from exercised tests. Neither Python test discovery nor generation diagnostics replaces RIG-002's visual
 acceptance.
 
-[forearm-spec]: ../../specs/rigging/002-forearm-twist/index.md
+[forearm-spec]: ../../wiki/specs/rigging/002-forearm-twist/index.md

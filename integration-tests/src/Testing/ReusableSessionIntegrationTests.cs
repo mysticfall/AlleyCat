@@ -7,7 +7,7 @@ namespace AlleyCat.IntegrationTests.Testing;
 
 /// <summary>
 /// Runtime-side contract coverage for the reusable integration-test session model
-/// (specs/testing/001-test-framework, Session Execution Model). Every test in this class executes
+/// (wiki/specs/testing/001-test-framework, Session Execution Model). Every test in this class executes
 /// inside the same reusable headless session process, which is precisely the arrangement under
 /// test.
 /// </summary>

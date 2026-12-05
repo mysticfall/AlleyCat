@@ -1,6 +1,6 @@
 # MPFB Forearm-Twist Source Assets
 
-These generic source assets support [RIG-002](../../../specs/rigging/002-forearm-twist/index.md). They were authored for
+These generic source assets support [RIG-002](../../../wiki/specs/rigging/002-forearm-twist/index.md). They were authored for
 Blender 5.2 and MPFB 2.0.17. The custom-rig and weights JSON schema version is `110`.
 
 The assets are generic only. Use the installed reference preset appropriate to the character being regenerated; keep

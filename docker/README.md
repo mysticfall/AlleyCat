@@ -96,4 +96,4 @@ or container recreation** after this one-time migration:
    pack-resolved language and model on every transcription request, and later pack selections require no container
    changes.
 
-See [Content Packs](../docs/content-packs.md) for how each pack declares its spoken language.
+See [Content Packs](../wiki/docs/content-packs.md) for how each pack declares its spoken language.

@@ -1,8 +1,72 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
   "agents": {
     "plan": {
-      "disabled": true
+      "mode": "primary",
+      "description": "Prepare a spec-backed plan for human approval.",
+      "system": "{file:wiki/workflow/agents/plan/agent.md}"
+    },
+    "build": {
+      "mode": "primary",
+      "description": "Deliver authorised work and own its acceptance evidence.",
+      "system": "{file:wiki/workflow/agents/build/agent.md}",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "brainstormer": {
+      "mode": "primary",
+      "description": "Explore ideas and hand an agreed brief to Plan.",
+      "system": "{file:wiki/workflow/agents/brainstormer/agent.md}",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "loremaster": {
+      "mode": "primary",
+      "description": "Manage perspective lore and delegate authorised drafting and validation.",
+      "system": "{file:wiki/workflow/agents/loremaster/agent.md}",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "workflow": {
+      "mode": "primary",
+      "description": "Maintain collaboration and review gates.",
+      "system": "{file:wiki/workflow/agents/workflow/agent.md}"
+    },
+    "writer": {
+      "mode": "subagent",
+      "description": "Write delegated specifications, lore and project guidance.",
+      "system": "{file:wiki/workflow/agents/writer/agent.md}"
+    },
+    "coder": {
+      "mode": "subagent",
+      "description": "Implement scoped game changes and verify their behaviour.",
+      "system": "{file:wiki/workflow/agents/coder/agent.md}"
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "description": "Independently verify changes and decide handoff readiness.",
+      "system": "{file:wiki/workflow/agents/reviewer/agent.md}"
+    },
+    "lore-compiler": {
+      "mode": "subagent",
+      "description": "Validate perspective lore and compile approved graph artefacts.",
+      "system": "{file:wiki/workflow/agents/lore-compiler/agent.md}"
     }
   },
   "lsp": {
@@ -31,13 +95,21 @@
         ],
         "disabled": true
       },
-      "graft": {
+      "trail": {
         "type": "local",
         "command": [
-          "graft",
+          "sh",
+          ".trail/run",
           "mcp"
         ],
         "disabled": false
+      },
+      "qmd": {
+        "type": "local",
+        "command": [
+          "qmd",
+          "mcp"
+        ]
       }
     }
   }

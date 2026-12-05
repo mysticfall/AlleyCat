@@ -14,7 +14,7 @@ pack content to conform.
 
 - `loremaster` delegation packet.
 - Approved source material supplied by `loremaster`.
-- `@specs/ai/004-lore-backstory/index.md`.
+- `@wiki/specs/ai/004-lore-backstory/index.md`.
 
 ## Invocation Requirements
 

@@ -16,10 +16,12 @@ than practical use in production projects.
 
 - [Godot Engine .NET 4.6](https://github.com/godotengine/godot)
 - [OpenCode](https://opencode.ai)
-- [Plannotator](https://plannotator.ai/) — a required OpenCode plugin providing the plan-driven workflow. The
-  `planner` agent drafts plans and tracks session TODOs through it.
 - [Godot LSP Bridge](https://github.com/MasuRii/opencode-godot-lsp) — set the `GODOT_PATH` environment variable to
   the path of your Godot executable.
+
+Follow the [project workflow](wiki/workflow/index.md): the built-in `plan` agent saves and shows the plan in
+OpenChamber for your approval. Once you explicitly authorise implementation, the built-in `build` agent tracks
+delivery in the approved plan’s `## Steps` checklist.
 
 ## 🧩 Godot Addons
 
@@ -31,7 +33,7 @@ This project uses assets from the following Godot addons:
 ## 🧩 Content Packs
 
 Optional content packs supply the start scene and declare the spoken language (English or Korean) that player
-speech recognition and NPC speech synthesis follow automatically. See [Content Packs](docs/content-packs.md) for
+speech recognition and NPC speech synthesis follow automatically. See [Content Packs](wiki/docs/content-packs.md) for
 authoring and operation, and [Docker Services](docker/README.md) for the one-time multilingual backend setup.
 
 ## 🧹 C# Linting and Formatting
@@ -51,7 +53,7 @@ Every commit then runs:
 
 ## 🧪 Integration Testing
 
-See the `godot-integration-testing` agent skill (`.opencode/skills/godot-integration-testing/SKILL.md`) for
+See the [`godot-integration-testing` agent skill](.opencode/skills/godot-integration-testing/SKILL.md) for
 integration-test quick start, filtering, diagnostics, recovery, and execution-mode requirements.
 
 ## 🎮 Game CLI Options
@@ -72,26 +74,23 @@ Custom game options are passed as user arguments after Godot's `--` separator, f
 
 Overriding models is optional, but contributors who want to optimise their token usage can run
 individual OpenCode agents on cheaper or faster models from the providers they use. Create
-`.opencode/opencode.json` and set per-agent models in `provider/model` format:
+`.opencode/opencode.json` and set per-agent models in `provider/model` format using a model available to you:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "agents": {
-    "planner": {
-      "model": "anthropic/claude-sonnet-4-5"
+    "plan": {
+      "model": "openai/gpt-6.2-astra"
     },
-    "reviewer": {
-      "model": "openai/gpt-6-astra"
-    },
-    "coder": {
-      "model": "zai-coding-plan/glm-5.3"
+    "build": {
+      "model": "openai/gpt-6.2-astra"
     }
   }
 }
 ```
 
-Use the agent names found in `.opencode/agents/`; only the agents you list are overridden.
+Use the agent names found in the [project configuration](opencode.json); only the agents you list are overridden.
 
 ---
 
@@ -99,7 +98,7 @@ Use the agent names found in `.opencode/agents/`; only the agents you list are o
 
 `tools/` is the home for manually invoked developer tools. The three tool roots are character generation, Kimodo
 animation authoring and validation, and GDScript API documentation. Each owns its commands, implementation,
-configuration where required, tests, and operational README. Start at [Developer Tool Layout](specs/tooling/index.md)
+configuration where required, tests, and operational README. Start at [Developer Tool Layout](wiki/specs/tooling/index.md)
 for authoritative ownership and tool-specific links.
 
 ## 📜 Licence

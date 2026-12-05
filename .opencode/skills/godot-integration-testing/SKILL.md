@@ -7,7 +7,7 @@ description: Use for authoring, running, triaging, or reporting Godot integratio
 
 Use this skill when you need to author, run, triage, or report `integration-tests/AlleyCat.IntegrationTests.csproj`.
 The contractual limits — sessions, wire protocol, outcome taxonomy, timeouts, CLI options, and the live-LLM gate — are
-specified in [TEST-001](../../../specs/testing/001-test-framework/index.md); this skill owns the operational workflow.
+specified in [TEST-001](../../../wiki/specs/testing/001-test-framework/index.md); this skill owns the operational workflow.
 
 ## Quick Start
 
@@ -180,7 +180,7 @@ A small set of integration tests call real LLM providers. They are opt-in: exclu
 and exact-selected run unless `--live-llm` is supplied, which keeps routine runs free of credentials, network
 access, and provider cost. This section is the operational workflow; the gate, configuration-boundary, and harness
 contracts live in
-[TEST-001's Live LLM Testing section](../../../specs/testing/001-test-framework/index.md#live-llm-testing).
+[TEST-001's Live LLM Testing section](../../../wiki/specs/testing/001-test-framework/index.md#live-llm-testing).
 
 ### Identifying Live Tests
 
@@ -294,7 +294,7 @@ dotnet run --project integration-tests/AlleyCat.IntegrationTests.csproj -- \
 - Do not load MotionBricks or any other live inference system (Supertonic, Wav2Arkit and similar) unless the behaviour
   under test needs it. Remove or disable an unneeded system in the fixture itself; the framework has no load policy
   for it. A test that needs a real shared model carries `[IsolatedProcess]`. See
-  [TEST-001's Fixture Inference Systems](../../../specs/testing/001-test-framework/index.md#fixture-inference-systems).
+  [TEST-001's Fixture Inference Systems](../../../wiki/specs/testing/001-test-framework/index.md#fixture-inference-systems).
 
 ### Timing Hygiene For Physics-Driven Waits
 
@@ -317,12 +317,12 @@ Tests within a session run serially, one at a time. The framework restores its r
 replaces tainted sessions; it does not provide OS-process or CLR isolation between tests, so tests must clean up
 their own static state, static event subscriptions, unmanaged singletons, shared-resource mutations, and background
 tasks. The complete contract is
-[TEST-001's Session Execution Model](../../../specs/testing/001-test-framework/index.md#session-execution-model).
+[TEST-001's Session Execution Model](../../../wiki/specs/testing/001-test-framework/index.md#session-execution-model).
 
 Tests marked `[IsolatedProcess]` are part of default and filtered runs. Each runs in its own freshly started session
 process, after the host shuts down every other session, and no other session runs alongside it. A full run therefore
 covers them; an exact `--test-method` selector still runs one on its own. See
-[TEST-001's Isolated Process Tests](../../../specs/testing/001-test-framework/index.md#isolated-process-tests).
+[TEST-001's Isolated Process Tests](../../../wiki/specs/testing/001-test-framework/index.md#isolated-process-tests).
 
 ## Reading Results
 
@@ -336,11 +336,11 @@ UID. Interpret terminal outcomes operationally:
 | `skipped` | Host precondition not met ([TEST-001 TR35][tr35]). | Check the reason, then rerun on a clean host. |
 | `error` | A framework, session, runtime, preflight, timeout, process, or protocol fault. | Follow the ladder below. |
 
-[tr35]: ../../../specs/testing/001-test-framework/index.md#technical-requirements
+[tr35]: ../../../wiki/specs/testing/001-test-framework/index.md#technical-requirements
 
 Framework errors include captured session stdout and stderr. A preflight failure is reported as an `error` for
 every selected test because none can start safely. The outcome contract is
-[TEST-001's Outcome Taxonomy](../../../specs/testing/001-test-framework/index.md#outcome-taxonomy).
+[TEST-001's Outcome Taxonomy](../../../wiki/specs/testing/001-test-framework/index.md#outcome-taxonomy).
 
 ## Timeouts and Triage
 

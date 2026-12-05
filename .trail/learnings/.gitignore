@@ -1,0 +1,3 @@
+# Keep the directory that selects Trail's cache layout; session notes stay local.
+*
+!.gitignore

@@ -5,12 +5,12 @@ authors. You can author clips in Blender and edit descriptors and template scene
 changing code or opening the Godot editor. See [Animation Variant Format][variant-format] and
 [Animation Clip Authoring][authoring] for the normative contracts.
 
-[variant-format]: ../../../specs/animation/003-animation-catalogue/variant-format.md
-[authoring]: ../../../specs/animation/003-animation-catalogue/authoring.md
-[layers]: ../../../specs/animation/003-animation-catalogue/index.md#character-catalogue-and-layering
-[content-packs]: ../../../docs/content-packs.md
+[variant-format]: ../../../wiki/specs/animation/003-animation-catalogue/variant-format.md
+[authoring]: ../../../wiki/specs/animation/003-animation-catalogue/authoring.md
+[layers]: ../../../wiki/specs/animation/003-animation-catalogue/index.md#character-catalogue-and-layering
+[content-packs]: ../../../wiki/docs/content-packs.md
 [female-base]: ../characters/templates/reference_female/reference_female_base.tscn
-[reviewed-set]: ../../../specs/tooling/kimodo-pipeline/locomotive-animation-set.md#source-production-contract
+[reviewed-set]: ../../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md#source-production-contract
 
 1. Publish a native idle clip or an ANIM-002 reviewed gait and write its [descriptor](#variant-descriptors).
 2. Add, remove or replace entries in your [character template](#selecting-variants-in-template-scenes).
@@ -164,7 +164,7 @@ For a shipped example of `Add`, see `BaseVariants` in the [female base scene][fe
 
 Install the pack under `game/content/<pack-id>/` with a valid start scene as described in the
 [content-pack guide][content-packs]. Put the local template beside your character scene and configure the
-character's installer to use it ([CHAR-002](../../../specs/character/002-character-root/index.md)). Publish the
+character's installer to use it ([CHAR-002](../../../wiki/specs/character/002-character-root/index.md)). Publish the
 variant and payload under the pack root, then explicitly select it in that template. Launch or validate with the
 pack active. Installing a pack does not change other characters' catalogues or select any of its files by itself.
 

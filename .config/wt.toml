@@ -1,0 +1,7 @@
+# Worktrunk runs pre-start in the new checkout. Only refresh its local indexes.
+[[pre-start]]
+trail = "sh .trail/run build"
+qmd-update = "qmd update"
+
+[[pre-start]]
+qmd-embed = "qmd embed"

@@ -1,0 +1,7 @@
+/* Distinguish the knowledge areas in the vault explorer. */
+.nav-folder-title[data-path="specs"],
+.nav-folder-title[data-path^="specs/"] { color: #4f8ef7; }
+.nav-folder-title[data-path="docs"],
+.nav-folder-title[data-path^="docs/"] { color: #e0a84f; }
+.nav-folder-title[data-path="workflow"],
+.nav-folder-title[data-path^="workflow/"] { color: #3cc48a; }

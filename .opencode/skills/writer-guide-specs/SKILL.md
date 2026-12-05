@@ -1,11 +1,11 @@
 ---
 name: writer-guide-specs
-description: Writer-only guide for specification writing under specs/.
+description: Writer-only guide for specification writing under wiki/specs/.
 ---
 
 # Specification Writing Guide
 
-Use this guide when writing, rewriting, or materially updating files under `specs/`.
+Use this guide when writing, rewriting, or materially updating files under `wiki/specs/`.
 
 ## Objective
 
@@ -19,12 +19,12 @@ Keep both layers explicit and separate.
 Specifications should supplement the code, not mirror it. Capture design purpose, intent, constraints, and context that
 are not immediately obvious from reading the implementation or interface alone.
 
-Default starting point: `@specs/template/feature-spec-template.md`.
+Default starting point: `@wiki/specs/template/feature-spec-template.md`.
 
 ## Source Of Truth
 
 - User request and intended spec scope.
-- Existing related specs reachable from `@specs/index.md`.
+- Existing related specs reachable from `@wiki/specs/index.md`.
 
 ## Required Specification Shape
 
@@ -107,7 +107,7 @@ Use either:
 - Acceptance Traceability: pass/fail.
 - Brevity Audit: pass/fail.
 - Line-Length Audit (<=120 chars): pass/fail.
-- Spec navigation remains reachable from `@specs/index.md`.
+- Spec navigation remains reachable from `@wiki/specs/index.md`.
 - Links to parent, child, and related specs remain valid.
 - New requirements do not contradict accepted source-of-truth specs.
 

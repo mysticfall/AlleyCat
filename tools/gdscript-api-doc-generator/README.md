@@ -1,7 +1,7 @@
 # GDScript API Documentation Generator
 
 This tool generates structural Markdown references for GDScript. Its normative contract is
-[GDScript API Documentation Generator](../../specs/tooling/gdscript-api-doc-generator/index.md).
+[GDScript API Documentation Generator](../../wiki/specs/tooling/gdscript-api-doc-generator/index.md).
 
 ## Commands
 
@@ -15,7 +15,7 @@ Generate a selected source root and write a file:
 
 ```sh
 tools/gdscript-api-doc-generator/commands/generate_gdscript_api_docs.sh game/scripts \
-  --output docs/gdscript-api.md
+  --output wiki/docs/gdscript-api.md
 ```
 
 Optional flags are `--include-private`, `--include-all-vars`, and `--max-summary-chars <N>`. Use `--help` to inspect

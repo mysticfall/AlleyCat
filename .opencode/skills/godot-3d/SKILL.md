@@ -123,4 +123,4 @@ raw keys and evaluated positions can differ even when coordinate frames are corr
 ## References
 
 - This project's skeleton axis mapping is encoded in `HipLimitSemanticFrame` (`game/src/IK/Pose/HipLimitFrame.cs`).
-- For IK-specific conventions, see the IK contract specs in `specs/ik/`.
+- For IK-specific conventions, see the IK contract specs in `wiki/specs/ik/`.

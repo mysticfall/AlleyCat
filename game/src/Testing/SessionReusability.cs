@@ -2,7 +2,7 @@ namespace AlleyCat.Testing;
 
 /// <summary>
 /// Pure derivation of whether an integration-test session process may execute further tests after one
-/// completed <c>run</c> command, per specs/testing/001-test-framework (Session Restart Semantics).
+/// completed <c>run</c> command, per wiki/specs/testing/001-test-framework (Session Restart Semantics).
 /// </summary>
 internal static class SessionReusability
 {

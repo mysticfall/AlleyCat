@@ -3,9 +3,9 @@
 This tool hosts the Kimodo commands, the Rigify (non-Kimodo) idle bake and the ANIM-003 variant validator.
 
 This tool owns Kimodo bootstrap, idle-source staging, and validation. Its normative contract is
-[Kimodo Motion Sources](../../specs/tooling/kimodo-pipeline/locomotive-animation-set.md).
+[Kimodo Motion Sources](../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md).
 
-MotionBricks runtime requirements are defined by the [shared animation contract](../../specs/animation/index.md).
+MotionBricks runtime requirements are defined by the [shared animation contract](../../wiki/specs/animation/index.md).
 Its minimal read-only exports are documented below; source-preservation and calibration safeguards remain in force.
 
 ## MotionBricks Exports
@@ -34,7 +34,7 @@ Moving and turn roles use the shared reviewed source set published below; NPC id
 
 ## Native Idle Clips
 
-`commands/export_idle_clip.py` produces [ANIM-003](../../specs/animation/003-animation-catalogue/authoring.md) native
+`commands/export_idle_clip.py` produces [ANIM-003](../../wiki/specs/animation/003-animation-catalogue/authoring.md) native
 idle clips: Godot `Animation` resources on the reference skeleton, with tracks bound to `%GeneralSkeleton:<bone>`. It
 writes the clip only; pack metadata is authored by hand and checked by the
 [validator](#animation-variant-validation). The author guide is
@@ -115,7 +115,7 @@ godot-mono --headless --xr-mode off --path game \
 Pass at least one repeatable `--variant=` or `--template=`. Descriptor checks do not alter template selection.
 Template checks compose the existing layers and check skeleton bindings and defaults without starting a character
 scene. Add `--content-pack=<id>` before `--` to validate optional installed content under normal
-[CORE-008 selection rules](../../docs/content-packs.md#selecting-a-pack-at-startup).
+[CORE-008 selection rules](../../wiki/docs/content-packs.md#selecting-a-pack-at-startup).
 
 Exit `0` means valid, with findings allowed unless `--require-compatible` is set. Exit `1` means invalid content,
 invalid composition or strict-mode incompatibility or invalid defaults. Exit `2` means bad usage or command
@@ -410,7 +410,7 @@ Use the tool-owned focused checks appropriate to the changed command or contract
 synthetic fixtures; production motion data are structural, provenance, and immutability inputs, not behavioural
 oracles.
 
-[spec]: ../../specs/tooling/kimodo-pipeline/locomotive-animation-set.md
+[spec]: ../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md
 [canonical-source]: ../../game/assets/animations/authoring/kimodo_source.blend
 [locomotion-template]: ../../game/assets/animations/authoring/locomotion/locomotion_template.blend
 [locomotion-source]: ../../game/assets/animations/authoring/locomotion/locomotion.blend

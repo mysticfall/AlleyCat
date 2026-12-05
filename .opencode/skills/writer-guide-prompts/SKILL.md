@@ -10,15 +10,15 @@ Use this guide when writing, rewriting, or editing authored prompt files under `
 ## Scope
 
 - These conventions apply only to authored prompt files (`game/prompts/*.md`).
-- They do not apply to `specs/`, tests, code, or other documentation.
+- They do not apply to `wiki/specs/`, tests, code, or other documentation.
 - Lore pages (`game/lore/**`, including content-pack lore roots) follow `.opencode/skills/writer-guide-lore/SKILL.md`.
 
 ## Source Of Truth
 
 - User request and intended prompt-file scope.
-- `@specs/ai/003-prompt-api/index.md` TR-12–TR-18 for the mandatory guidance topics of `game/prompts/mind.md`,
+- `@wiki/specs/ai/003-prompt-api/index.md` TR-12–TR-18 for the mandatory guidance topics of `game/prompts/mind.md`,
   including TR-18's canonical-reference and backtick presentation teaching.
-- `@specs/ai/004-lore-backstory/index.md` UR-22–UR-25 and TR-51 for the canonical ID grammar and the universal
+- `@wiki/specs/ai/004-lore-backstory/index.md` UR-22–UR-25 and TR-51 for the canonical ID grammar and the universal
   backtick rule.
 
 ## Formatting Rules
@@ -72,4 +72,4 @@ If any item is `fail` or uncertain, escalate instead of guessing.
 - A request changes `mind.md` guidance content beyond formatting without AI-003 backing.
 - A requested edit would break the backticked-prose versus bare-tool-argument distinction in `# Subject References`,
   or reintroduce authoring dot-handle or other non-canonical lore references.
-- The task targets lore pages, `specs/`, tests, or code; use the matching guide or stop.
+- The task targets lore pages, `wiki/specs/`, tests, or code; use the matching guide or stop.

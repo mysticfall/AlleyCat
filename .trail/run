@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+cache=$root/.trail/cache
+if [ -L .trail ] || [ -L "$cache" ]; then
+    echo "Trail needs a cache directory inside this checkout." >&2
+    exit 1
+fi
+mkdir -p "$cache"
+
+# Trail 0.30.5 replays agent wiring on MCP startup, including home-directory
+# hooks. Give it write access only to its index, even after a version change.
+exec bwrap --die-with-parent --unshare-net --unshare-pid --ro-bind / / --dev /dev --proc /proc \
+    --bind "$cache" "$cache" --setenv GRAFT_NO_SEED 1 --setenv DO_NOT_TRACK 1 \
+    -- trail "$@"

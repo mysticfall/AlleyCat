@@ -1,9 +1,9 @@
 # MotionBricks Verification
 
-Current authority: [NAV-001](../../../specs/nav/001-npc-navigation/index.md),
-[CTRL-001](../../../specs/ctrl/001-locomotion/index.md),
-[ANIM-002](../../../specs/animation/002-locomotive-animation-set/index.md), and
-[TEST-001](../../../specs/testing/001-test-framework/index.md).
+Current authority: [NAV-001](../../../wiki/specs/nav/001-npc-navigation/index.md),
+[CTRL-001](../../../wiki/specs/ctrl/001-locomotion/index.md),
+[ANIM-002](../../../wiki/specs/animation/002-locomotive-animation-set/index.md), and
+[TEST-001](../../../wiki/specs/testing/001-test-framework/index.md).
 Do not restore NPCIdle/NPCWalkF/PlayerTravel clip-state assumptions or endpoint quality gates.
 
 ## Focused Commands
@@ -47,7 +47,7 @@ role installers, real session scenes) install `NativeFreeMotion` for the test's 
 `MotionBricksNavigation` and `PlayerMotionBricks` entering the tree gets a native-free session factory before its
 deferred initialisation, so production wiring stays intact without a CUDA load. Narrower fixtures may set
 `SessionFactory` directly. See [`NativeFreeMotion.cs`](NativeFreeMotion.cs) and TEST-001
-[Fixture Inference Systems](../../../specs/testing/001-test-framework/index.md#fixture-inference-systems).
+[Fixture Inference Systems](../../../wiki/specs/testing/001-test-framework/index.md#fixture-inference-systems).
 
 Diagnostics are not suitability thresholds. Model contact confidence is not physical contact truth, and calibrated
 target joint landmarks are not sole-surface contacts. Keep raw evidence, interpolation identity and limitations.

@@ -10,7 +10,7 @@ scenes or resources, automated tests, repository tooling, or visual acceptance a
 
 ## Source Of Truth
 
-- Relevant spec under `specs/`, starting from `specs/index.md`.
+- Relevant spec under `wiki/specs/`, starting from `wiki/specs/index.md`.
 
 ## Validation Gate
 

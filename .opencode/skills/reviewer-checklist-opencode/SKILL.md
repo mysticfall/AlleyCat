@@ -12,7 +12,7 @@ agents, skills, commands, MCP configuration, or permission rules.
 
 - Current OpenCode V2 documentation through the `opencode` skill; native OpenChamber tool schemas for its actions.
 - `skill-creator` guidance when the change creates or updates skills.
-- Existing agent definitions under `.opencode/agents/` and existing skills under `.opencode/skills/`.
+- Existing agent definitions under `wiki/workflow/agents/` and existing skills under `.opencode/skills/`.
 
 ## Checks
 

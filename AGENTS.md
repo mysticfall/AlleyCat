@@ -6,17 +6,50 @@ characters.
 This project is developed using a spec-driven workflow. Feature and component work should be driven by the
 specifications wiki, with each spec acting as the source of truth for planning and delivery:
 
-- [Project Specifications](specs/index.md)
+- [Project Specifications](wiki/specs/index.md) — product and technical requirements.
+- [Workflow](wiki/workflow/index.md) — role prompts, approval and delivery.
+
+Open `wiki/` as the Obsidian vault. Search by domain:
+
+- **Requirements, specifications, developer docs and workflow rules:** use QMD; see
+  [Knowledge Search](#knowledge-search). Cite the matching section from the current checkout.
+- **Code (symbols, callers, implementations):** use Trail; see [Code Navigation and Worktrees](#code-navigation-and-worktrees).
+
+Don't use Trail to find requirements or QMD to find code. If the right index is unavailable or stale, fall back to
+[Project Specifications](wiki/specs/index.md) for requirements and direct file inspection for code.
+
+## Knowledge Search
+
+Always scope QMD to a collection:
+
+| Question                                | Collection(s)                 |
+|-----------------------------------------|-------------------------------|
+| Player-visible or technical requirement | `specs`                       |
+| Content packs, generated GDScript API   | `docs`                        |
+| Role duties, approval, delivery, review | `workflow` + `workflow-build` |
+
+`workflow-build` holds only the Build role prompt, which `workflow` cannot index. Search both for process questions.
+
+- Start with keywords: MCP `query` with a typed `lex` search, `collections` and `rerank: false`, or CLI
+  `qmd search "<terms>" -c <collection> -n 5` (BM25, well under a second).
+- Add a `vec` search, or use `qmd vsearch`, only when keywords miss a paraphrased concept and `qmd status` shows a
+  current vector index.
+- Never run an untyped MCP `query` or a prefix-free `qmd query`: it expands the query with a local LLM and can take
+  about 30 s on a cold start. If you must, pass `rerank: false` / `--no-rerank`.
+- Read the hit with `qmd get <path>:<line>:<count>` or `read` on the matching `wiki/` file. Map `qmd://specs/...` to
+  `wiki/specs/...`. More detail is in the [QMD skill](.opencode/skills/qmd/SKILL.md).
+
+Use [Readable Writing](.opencode/skills/readable-writing/SKILL.md) for replies, plans, instructions and reports.
 
 ## Primary-Agent Workflow
 
-The `planner`, `loremaster`, `brainstormer`, and `workflow` agents load
+The `plan`, `build`, `loremaster`, `brainstormer`, and `workflow` agents load
 [OpenChamber Workflow](.opencode/skills/openchamber-workflow/SKILL.md) for native plans, approval, plan-level progress,
 delegation, recovery, and user-approved worktree/session handoffs. Role instructions retain specialist gates.
 
 ## Specification Authoring Standard
 
-- Specifications in `specs/` are authoritative for both:
+- Specifications in `wiki/specs/` are authoritative for both:
   - **User Requirements** (player/user-visible behaviour and outcomes), and
   - **Technical Requirements** (implementation contracts needed to deliver those outcomes).
 - For new or updated feature specs, separate user and technical requirements explicitly with clear headings.
@@ -31,7 +64,7 @@ delegation, recovery, and user-approved worktree/session handoffs. Role instruct
 
 ## Bug Work
 
-For a reproducible defect, the reported user-visible symptom remains the parent acceptance outcome. The `planner`,
+For a reproducible defect, the reported user-visible symptom remains the parent acceptance outcome. The `plan`, `build`,
 `coder`, and `reviewer` instructions own role-specific reproduction, implementation, evidence, and review enforcement.
 Urgent safety or integrity containment may precede reproduction only when delaying containment would itself be unsafe;
 containment is not symptom resolution, and the parent outcome remains open.
@@ -45,8 +78,10 @@ game/
 ├── data/                         # Gameplay data and content definitions
 ├── project.godot                 # Godot project configuration
 └── AlleyCat.csproj               # Game C# project file
-specs/
-└── index.md                      # Specifications index and navigation
+wiki/                             # Obsidian vault: project knowledge
+├── specs/                        # Product and technical requirements (start at specs/index.md)
+├── docs/                         # Developer reference (content packs, generated GDScript API)
+└── workflow/                     # Agent role prompts, approval and delivery
 tests/
 ├── src/                          # C# unit tests without Godot API dependencies
 └── AlleyCat.Tests.csproj         # Unit test project file
@@ -99,50 +134,40 @@ Always use **Context7** for API documentation, code generation, setup, or config
 libraries/frameworks. For Godot API, use `/godotengine/godot-docs` as `libraryId`.
 
 `tools/` is the home for every manually invoked developer tool. Each tool owns its commands, implementation,
-configuration where required, tests, and scope-appropriate README. See [Developer Tool Layout](specs/tooling/index.md)
+configuration where required, tests, and scope-appropriate README. See [Developer Tool Layout](wiki/specs/tooling/index.md)
 for the authoritative contract and tool-specific README links.
 
 When you encounter an image that you need to analyse, use the `read` tool to load the image file. The tool returns image
 contents for direct inspection.
 
-<!-- graft:start -->
-## Graft — repo context graph
+## Code Navigation and Worktrees
 
-This repo is indexed in `graft/`: small linked markdown nodes that explain each
-system and carry exact file:line spans, kept in sync with the code through git.
+Use the Trail MCP server or the checkout launcher (`sh .trail/run`) for code.
+The launcher requires Bubblewrap and limits writes to the local graph cache. Trail matches lexically, not
+semantically, so pick the tool by what you already know:
 
-For ANY task here — understanding how something works, finding where code lives,
-or scoping a change — get context from the graph before grepping or opening
-source files. Re-ask freely (it's cheap) and reuse literal identifiers you
-already have (symbol, error string, file name) as the query. New to this repo?
-Run `graft map` first — a token-budgeted orientation (dir clusters, hubs,
-hotspots), no LLM, no key.
+| Goal                                 | MCP tool            | CLI                                        |
+|--------------------------------------|---------------------|--------------------------------------------|
+| Find a class or member by name shape | `trail_find_all`    | `grep 'class \w*Gaze\w*' --in game/src`    |
+| See a file's members and line spans  | `trail_file_api`    | `skeleton <file>`                          |
+| Who calls a uniquely named symbol    | `trail_trace_calls` | `callers <Class.Member>`                   |
+| Explore an unfamiliar concept        | `trail_find_code`   | `ask "<keywords>" --source --in game/src`  |
 
-- Run `graft ask "<your question>" --source` → ranked nodes with the relevant
-  code spans inlined (each hit's ≤8-line crux by default; `--full` for whole
-  definitions when the crux isn't enough). Match the tool to the task shape:
-  for understanding or editing, the top node IS the answer — cite its
-  `covers:` file:line spans and edit straight from `--source`. For
-  exhaustive tasks ("every occurrence / every caller of this pattern"), ranked
-  results are top-N, not complete — run `graft grep "<literal>"` instead
-  (exhaustive over indexed files, grouped by enclosing symbol), falling back
-  to raw `grep -rn` only for unindexed files.
-- `graft skeleton <file>` → every definition's signature + span, ~10× cheaper
-  than reading the file; use it to skim an API surface.
-- `graft callers <symbol>` gives precomputed, exact edges — who calls this.
-  Add `--direction out` for what it calls, or `--depth N` to walk
-  transitively for the full blast radius. For structural questions, skip
-  ranking and use this directly.
-- Or browse: `graft/INDEX.md` lists every node; follow the links.
-- Monorepos and folders of multiple repos rank fairly across sub-projects —
-  hits carry `[scope/]` labels naming which one they're from. Narrow with
-  `graft ask "<task>" --in <scope>/` once you know where you're working.
+- Prefer exact patterns over questions. `find_code`/`ask` ranks tests and helpers first; always narrow it with
+  `in: "game/src"` (or the relevant project) and confirm the definition with `file_api`. CLI commands run as
+  `sh .trail/run <command>`.
+- Patterns are JavaScript regexes: use `|` for alternation, and escape `(` or pass `fixed: true` / `--fixed`.
+  Narrow to a file or folder with `in` / `--in`; the CLI's positional argument is the repository root, not a path.
+- Caller lookup undercounts names shared by several symbols (for example `Build`). For those, and before any
+  rename, also run `find_all` for `\bName\(` (escaped parenthesis; it also catches unqualified calls inside the
+  class) and report every site.
+- Ignore the `[trail] tokens saved` banner; don't relay it to the user.
 
-If a returned span is truncated ("+N more lines"), open the file at that exact
-range before finalising. Only open source files when a node genuinely lacks a
-needed detail, and then at the exact file:line the node points to — never
-re-read whole files.
+Read the cited source when an excerpt is incomplete; inspect files directly if the index does not cover them.
 
-After big code changes, refresh the graph with `graft build` (deterministic,
-no API key, $0).
-<!-- graft:end -->
+Worktrunk's [project hooks](.config/wt.toml) refresh checkout-local indexes.
+Inspect the destination, base, pending changes and hooks before an authorised
+worktree operation. Approval to refresh an index does not authorise creating,
+moving, merging or removing a worktree. Never reset a checkout to refresh it,
+copy another checkout's index or change global hooks. If a refresh fails,
+report which index is stale and preserve the checkout.

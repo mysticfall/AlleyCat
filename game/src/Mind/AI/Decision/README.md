@@ -1,6 +1,6 @@
 # Decision Client
 
-AI-014 owns the [contract](../../../../../specs/ai/014-decision-model-api/index.md). `Game` registers the provider;
+AI-014 owns the [contract](../../../../../wiki/specs/ai/014-decision-model-api/index.md). `Game` registers the provider;
 standalone consumers can call `services.AddDecisionClient()` after registering merged `IConfiguration` and logging.
 Registration/provider construction is inert; explicit `GetClient()` validates the separate `Decision` settings.
 The provider owns its reusable HTTP transport until DI disposal. Direct `DecisionClient` consumers own their supplied

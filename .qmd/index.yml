@@ -1,0 +1,31 @@
+collections:
+  specs:
+    path: ./wiki/specs
+    pattern: "**/*.md"
+    ignore:
+      - "**/{raw,_raw,archive,archives,archived,_archive,_archives,_archived,stage,staged,staging,_stage,_staged,_staging,history,_history,historical,_historical,journal,journals,_journal,_journals,generated,_generated}/**"
+    context:
+      /: Authoritative AlleyCat user requirements, technical contracts and acceptance criteria.
+      index.md: Start here for specifications by subsystem.
+  docs:
+    path: ./wiki/docs
+    pattern: "**/*.md"
+    context:
+      /: Developer reference for AlleyCat, including content packs and the generated GDScript API.
+  workflow:
+    path: ./wiki/workflow
+    pattern: "**/*.md"
+    ignore:
+      - "**/{raw,_raw,archive,archives,archived,_archive,_archives,_archived,stage,staged,staging,_stage,_staged,_staging,history,_history,historical,_historical,journal,journals,_journal,_journals,generated,_generated}/**"
+    context:
+      /: AlleyCat agent roles, approval boundaries, handoffs and verification duties.
+  # QMD skips nested directories named "build" even with an explicit glob.
+  workflow-build:
+    path: ./wiki/workflow/agents/build
+    pattern: "agent.md"
+    context:
+      /: Build role delivery, bug acceptance and review gates.
+models:
+  embed: hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf
+  generate: hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf
+  rerank: hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf

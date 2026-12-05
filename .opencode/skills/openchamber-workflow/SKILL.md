@@ -2,19 +2,21 @@
 name: openchamber-workflow
 description: >-
   Shared native OpenChamber planning, approval, progress, delegation and recovery workflow.
-  Load for every planner, loremaster, brainstormer or workflow session, including resumed work and handoffs.
+  Load for every Plan, Build, loremaster, brainstormer or workflow session, including resumed work and handoffs.
 ---
 
 # OpenChamber Workflow
 
-Use this shared contract for the four primary agents: `planner`, `loremaster`, `brainstormer`, and `workflow`.
+Use this shared contract for the five primary agents: `plan`, `build`, `loremaster`, `brainstormer`, and `workflow`.
 Role instructions retain domain decisions and specialist gates. This skill owns coordination, not product requirements.
 Use native tool schemas available in the session; if a required tool is unavailable, report the blocker and ask the
 user how to proceed. Do not substitute another approval mechanism or invent storage paths.
 
 ## Authority and Ownership
 
-- Start requirement discovery at [Project Specifications](../../../specs/index.md).
+- Start requirement discovery at [Project Specifications](../../../wiki/specs/index.md).
+  Plan prepares and shows the plan. After explicit approval, Build owns delivery against that same plan,
+  including reviewer follow-up and the final player-visible evidence. Neither plan review nor a role switch is approval.
 - Separate exploration, plan review, implementation authorisation, and evidence-based acceptance. Sending a plan to
   improve or review is not approval. A native implementation action or an explicit user implementation instruction
   authorises the stated scope; resolve ambiguous short replies before acting.
@@ -29,7 +31,7 @@ user how to proceed. Do not substitute another approval mechanism or invent stor
 
 Use a saved plan for multipart work, three or more distinct steps, multiple subagents, or staged validation/recovery.
 Simple bounded work can proceed under an explicit user instruction without manufacturing a plan. Brainstormer does
-not create an implementation plan; hand that responsibility to planner.
+not create an implementation plan; hand that responsibility to Plan.
 
 1. Call `openchamber_knowledge` with `knowledge.list` in the intended project before adding knowledge. Reuse the
    existing plan rather than creating duplicates. Read its returned file path and current text.
@@ -51,7 +53,7 @@ requirements, decisions, acceptance and open work; use the last-read text as `ex
 
 ## Plan-Level Progress
 
-Use the approved plan's `## Steps` checklist as the sole execution progress overview for all four primary agents.
+Use the approved plan's `## Steps` checklist as the sole execution progress overview for all five primary agents.
 Do not mirror stages into native TODOs or another tracker. For bounded work without a plan, report progress in the
 session; do not manufacture a plan or TODOs just for tracking. Brainstormer may track approved exploration/handoff
 steps in an existing plan, but this does not authorise writing an implementation plan.
@@ -152,7 +154,7 @@ Record this briefly in the disposition, not a new ledger or unapproved plan amen
   Screenshot capture failure or uninspected files cannot pass; require coder inspection and independent reviewer `read`
   inspection. A primary may inspect only if review is unavailable or to resolve escalation. User contradiction reopens
   the gate and requires fresh objective evidence; static images never prove temporal correctness.
-- For `specs/` edits, require `writer-guide-specs`, distinct User Requirements and Technical Requirements, core delivery
+- For `wiki/specs/` edits, require `writer-guide-specs`, distinct User Requirements and Technical Requirements, core delivery
   contracts present or normatively linked, no mandatory contracts excluded by Out Of Scope, and acceptance of both
   layers. Missing checks require follow-up; source-of-truth conflicts require escalation.
 - Check code/spec consistency in both directions when either changes. Delegate alignment within approved scope, request
@@ -187,9 +189,9 @@ It branches from the repository's default branch by default; confirm any differe
 Use the returned directory, verify access to plan/evidence there, and retain the original canonical plan reference
 rather than inventing or silently copying one. If movement or access fails, stop and resolve it before dispatch.
 
-For brainstormer-to-planner handoff: agree the brief, propose the worktree/branch name and ask approval, move the
+For Brainstormer-to-Plan handoff: agree the brief, propose the worktree/branch name and ask approval, move the
 session when approved, then use a separately user-authorised `session.create` with `directory` set to the moved path,
-`agent: planner`, and the bounded brief as `prompt`. Approval can explicitly cover both movement and dispatch; otherwise
+`agent: plan`, and the bounded brief as `prompt`. Approval can explicitly cover both movement and dispatch; otherwise
 ask before the second action. Follow native model-selection instructions; no automatic Goal Mode. If the user declines
 isolation, honour their approved destination. If they only want a copy-ready brief, do not dispatch.
 

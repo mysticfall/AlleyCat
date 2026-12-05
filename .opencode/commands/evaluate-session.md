@@ -14,8 +14,8 @@ Optional Focus Context: $ARGUMENTS
 Review this session against:
 
 - `@AGENTS.md`
-- `@specs/index.md` and any referenced spec paths used in the session
-- `.opencode/agents/`
+- `@wiki/specs/index.md` and any referenced spec paths used in the session
+- `wiki/workflow/agents/`
 - `.opencode/skills/`
 
 Do not implement gameplay/product features during this command. Focus only on workflow quality and collaboration
@@ -27,7 +27,7 @@ reliability.
 
 Before formatting or blocker-bookkeeping critique, trace each reproducible user-reported defect through the session:
 
-1. Did the `planner` establish and carry the parent symptom contract in every delegation?
+1. Did `plan` and `build` establish and carry the parent symptom contract in every delegation?
 2. Did the `coder` establish a genuine symptom-red baseline before the fix and rerun the unchanged regression after
    meaningful changes and on the final candidate?
 3. Did the `reviewer` inspect that red-to-green chronology before blocker, implementation, and supporting evidence?
