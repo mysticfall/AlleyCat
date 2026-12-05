@@ -70,9 +70,11 @@ Typed-choice decision backend: the official `ggml-org/Kev-4B-GGUF` `Q4_K_M` buil
 in — on first start the entrypoint downloads them into the persisted `kev-decision-data` volume and verifies the
 sha256 before serving (later starts reuse the cached file).
 
-The service command pins the VRAM-bounded configuration validated by the local feasibility probe
-(`--ctx-size 8192 --parallel 1`, full GPU offload): llama-server's default context would allocate ~11.4 GiB
-VRAM on a 16 GiB card, the bounded configuration ~3.9 GiB. Do not remove these flags.
+The entrypoint (`kev-decision-server/entrypoint.sh`) pins a VRAM-bounded configuration (`--ctx-size 4096 --parallel 1 -fa on -ctk q8_0
+-ctv q8_0 -ub 128 -b 128`, full GPU offload). llama-server's default context would allocate ~11.4 GiB VRAM on a
+16 GiB card; the bounded configuration needs ~3.4 GiB, which leaves room for the Whisper and Audio2Face services on
+the same GPU. The 4096-token context covers the largest observed decision prompts (~1.1k tokens) with margin. Do
+not remove these flags.
 
 The game's `DecisionClient` cannot point at `/v1/systemone` unchanged — wiring the game to this endpoint is a
 separate change. This service currently serves the probe protocol directly:
