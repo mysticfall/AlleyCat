@@ -192,8 +192,8 @@ scenario it renders an empty wrapper. There is no dedicated section type.
 
 The section reads `dialogue.md` from the owner's perspective root directly, not through the lore service, so
 examples never appear in lore queries, the catalogue or `read_lore`. It renders the guidance file named by its
-`GuidancePath` (by default `res://prompts/dialogue.md`), a blank line, then the examples. Empty `GuidancePath` leaves
-the examples alone.
+`GuidancePath`, a blank line, then the examples. The path is empty by default and the shared prompt stack sets it to
+`res://prompts/dialogue.md` explicitly, so Godot always serialises it. Empty `GuidancePath` leaves the examples alone.
 
 Example content is template-opaque data. Its only substitution is every exact `{{ character.FullId }}`, replaced
 with the owner's canonical ID; anything else, including malformed template syntax, reaches the instructions as

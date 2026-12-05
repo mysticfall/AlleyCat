@@ -20,12 +20,13 @@ namespace AlleyCat.Mind.AI.Prompting;
 public partial class DialogueExamplesPromptSection : PromptSection
 {
     /// <summary>
-    /// Godot resource path to the static guidance file rendered before the example content, by default
-    /// <c>res://prompts/dialogue.md</c>. An empty or whitespace path disables guidance and yields the example
-    /// content alone; a non-empty path whose file cannot be read fails prompt building clearly.
+    /// Godot resource path to the static guidance file rendered before the example content, such as
+    /// <c>res://prompts/dialogue.md</c> in the shared prompt stack. Empty by default, so an authored path is always
+    /// serialised explicitly. An empty or whitespace path disables guidance and yields the example content alone; a
+    /// non-empty path whose file cannot be read fails prompt building clearly.
     /// </summary>
     [Export(PropertyHint.File, "*.md,*.txt")]
-    public string GuidancePath { get; set; } = "res://prompts/dialogue.md";
+    public string GuidancePath { get; set; } = string.Empty;
 
     /// <inheritdoc />
     public override bool IsTemplateOpaque => true;

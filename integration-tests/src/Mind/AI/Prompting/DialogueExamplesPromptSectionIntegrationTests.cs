@@ -328,7 +328,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
         {
             Name = "Dialogue Examples"
         };
-        Assert.Equal("res://prompts/dialogue.md", section.GuidancePath);
+        Assert.Equal(string.Empty, section.GuidancePath);
         string examplesOnly = ExpectedExamples(FixtureDialoguePath, "char:test");
         section.GuidancePath = " ";
         Assert.Equal(examplesOnly, await section.GetContentAsync(CreateBuildContext("test")));

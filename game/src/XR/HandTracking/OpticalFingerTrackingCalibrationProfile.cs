@@ -53,9 +53,12 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
     private const float NormalisationTolerance = 0.001f;
     private const float IdentityComponentTolerance = 0.0001f;
 
-    /// <summary>Serialised schema identifier.</summary>
+    /// <summary>
+    /// Serialised schema identifier. Empty by default, so every authored profile states its schema explicitly and
+    /// Godot never omits it as a default value when it resaves the resource; an unset profile fails validation.
+    /// </summary>
     [Export]
-    public string SchemaVersion { get; set; } = CurrentSchemaVersion;
+    public string SchemaVersion { get; set; } = string.Empty;
 
     /// <summary>Replaceable profile/content version.</summary>
     [Export]
