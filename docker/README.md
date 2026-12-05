@@ -76,8 +76,9 @@ The entrypoint (`kev-decision-server/entrypoint.sh`) pins a VRAM-bounded configu
 the same GPU. The 4096-token context covers the largest observed decision prompts (~1.1k tokens) with margin. Do
 not remove these flags.
 
-The game's `DecisionClient` cannot point at `/v1/systemone` unchanged — wiring the game to this endpoint is a
-separate change. This service currently serves the probe protocol directly:
+The game's decision client uses this service by default: with no `Decision` configuration it sends the `SystemOne`
+dialect to `http://localhost:8081/v1/systemone` (see the [decision client README](../game/src/Mind/AI/Decision/README.md)).
+To query the endpoint by hand:
 
 ```sh
 curl -X POST http://localhost:8081/v1/systemone -H 'Content-Type: application/json' \
