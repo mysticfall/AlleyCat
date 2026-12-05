@@ -155,17 +155,29 @@ internal sealed class SubjectSceneDecisions
             .RenderAsync(window, timeline, _mind.GameClock.NowSeconds)
             .GetAwaiter()
             .GetResult();
-        if (string.IsNullOrEmpty(rendered))
-        {
-            return [];
-        }
+        return string.IsNullOrEmpty(rendered) ? [] : BoundRecentEventLines(rendered, RecentEventCharacterBudget);
+    }
 
+    /// <summary>
+    /// Splits rendered recent events into lines and drops the oldest whole lines until the total fits
+    /// <paramref name="budget"/>. When the single remaining line still exceeds it, the line is cut at the last space
+    /// within the budget (or at the budget when it has none) and ends with an ellipsis.
+    /// </summary>
+    internal static List<string> BoundRecentEventLines(string rendered, int budget)
+    {
         List<string> lines = [.. rendered.Split('\n')];
         int totalCharacters = lines.Sum(static line => line.Length);
-        while (lines.Count > 1 && totalCharacters > RecentEventCharacterBudget)
+        while (lines.Count > 1 && totalCharacters > budget)
         {
             totalCharacters -= lines[0].Length;
             lines.RemoveAt(0);
+        }
+
+        string last = lines[0];
+        if (last.Length > budget)
+        {
+            int cut = last.LastIndexOf(' ', budget);
+            lines[0] = $"{last[..(cut > 0 ? cut : budget)]}…";
         }
 
         return lines;
