@@ -7,7 +7,7 @@ import bpy
 
 from ..core import categories, editing, generation, projects
 from ..core import manifest as manifest_module
-from . import preferences, runs, state, workspace
+from . import idle, preferences, runs, state, workspace
 
 
 def _owner_items(self, context):
@@ -594,6 +594,42 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
         return {"FINISHED"}
 
 
+class ANIMAUTH_OT_prepare_loop(_ProjectOperator):
+    """Make a seamless loop take from the timeline preview range (or the range) of the selected idle take"""
+
+    bl_idname = "animation_authoring.prepare_loop"
+    bl_label = "Prepare Loop"
+    bl_options = {"REGISTER", "UNDO"}
+
+    width: bpy.props.IntProperty(name="Crossfade Frames", default=30, min=3, max=240)
+    search: bpy.props.IntProperty(name="Search Frames", default=0, min=0, max=120,
+                                  description="Move the loop ends by up to this many frames to find a better seam")
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.editable(st)
+        take = state.selected_take(st, model)
+        if take is None:
+            self.report({"ERROR"}, "Select an idle loop take first")
+            return {"CANCELLED"}
+        action = workspace.take_actions().get(take.action)
+        selected = workspace.preview_range(action) if action is not None else None
+        try:
+            derived, summary = idle.prepare_loop(model, st.owner, take, selected, self.width, self.search)
+        except (idle.IdleError, ValueError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.take = derived.id
+        state.store(st, model)
+        _sync_preview(st)
+        self.report({"INFO"}, f"Loop {derived.id}: frames {summary['start']}-{summary['end']}, "
+                              f"largest step {summary['largest_step_m'] * 1000:.1f} mm")
+        return {"FINISHED"}
+
+
 CLASSES = (
     ANIMAUTH_OT_open_project,
     ANIMAUTH_OT_save_project,
@@ -616,4 +652,5 @@ CLASSES = (
     ANIMAUTH_OT_load_samples,
     ANIMAUTH_OT_preview_sample,
     ANIMAUTH_OT_pick_sample,
+    ANIMAUTH_OT_prepare_loop,
 )

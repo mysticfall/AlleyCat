@@ -111,6 +111,16 @@ the Kimodo output, logs, previews and `grid.mp4`. Loaded samples are workspace A
 are never saved. Picking one copies it into the project as a candidate take whose `generated` provenance records the
 run and sample index.
 
+### Idle Loops
+
+An idle variant has one `loop` role. Select a picked idle take, set the timeline preview range to the stretch to keep,
+and press **Prepare Loop** in the idle workflow panel. The loop crossfades the end of the range into the take's own
+continuation (the frames after the range, or before it when there are none), so the interior stays untouched and the
+seam follows motion the model actually produced. Leave 30–60 frames of take after the range when you can; a range
+without any context closes by spreading the gap over the whole loop. Preparation refuses takes with root travel, seams
+needing large per-channel corrections, or foot drift. The result is a new `derived` candidate take covering the whole
+loop with its `idle_loop` measurement, ready to approve and assign to a body.
+
 ## Commands
 
 Validate every discovered project, or one manifest:

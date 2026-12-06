@@ -233,3 +233,16 @@ def _category_panels() -> list[type]:
 
 def classes() -> list[type]:
     return [ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_runs, ANIMAUTH_PT_takes]
+
+
+def _draw_idle(layout, context, st, model, variant) -> None:
+    take = state.selected_take(st, model)
+    box = layout.box()
+    box.label(text="Loop", icon="FILE_REFRESH")
+    if take is None or take.category != "idle" or take.provenance.get("kind") == "derived":
+        box.label(text="Select a generated or imported take, then set the timeline preview range")
+        return
+    box.operator("animation_authoring.prepare_loop", text=f"Prepare Loop from {take.id}")
+
+
+register_workflow("idle", _draw_idle)
