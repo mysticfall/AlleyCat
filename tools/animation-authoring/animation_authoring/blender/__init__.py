@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import bpy
 
-from . import operators, panels, preferences, runs, state
+from . import operators, panels, posing, preferences, runs, state
 
 _registered: list[type] = []
 
 
 def register() -> None:
-    classes = [*preferences.CLASSES, *state.CLASSES, *operators.CLASSES, *panels.classes()]
+    classes = [*preferences.CLASSES, *state.CLASSES, *operators.CLASSES, *posing.CLASSES, *panels.classes()]
     for cls in classes:
         bpy.utils.register_class(cls)
         _registered.append(cls)

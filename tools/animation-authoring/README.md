@@ -137,6 +137,38 @@ the Kimodo output, logs, previews and `grid.mp4`. Loaded samples are workspace A
 are never saved. Picking one copies it into the project as a candidate take whose `generated` provenance records the
 run and sample index.
 
+### Posing With the Control Rig
+
+When the prompt alone does not produce the motion you want, pose SOMA by hand and let Kimodo generate around the pose.
+The **Pose Constraints** panel (any category) works like this:
+
+1. **Show Control Rig** generates a Rigify rig fitted to SOMA (enabling the bundled Rigify add-on when needed), or
+   reloads yours with its keys. The rig drives a workspace copy of `Kimodo_Source`, and both reference bodies follow
+   that copy over any take they were previewing, so the character shows the pose. The timeline starts at frame 0:
+   timeline frame N is frame N of the generated clip (30 fps).
+2. Pose with the usual Rigify controls (IK hands and feet with their poles, torso, hips, chest, neck, head and finger
+   masters; the arm and leg IK/FK switches appear in the rig's Rigify panel), keying them if you want several poses.
+3. Go to the clip frame and press **Add Pose at Current Frame**. It captures the evaluated SOMA pose: every joint's
+   local rotation and the Hips position, in Kimodo's axes. Adding at a frame that already has a pose replaces it.
+   Captured poses are listed with buttons to go to their frame or remove them.
+4. **Same Pose at Start and End** repeats the frame 0 pose at the clip's last frame, which suits idle loops; it needs
+   a pose at frame 0.
+5. **Generate…** includes the poses as one Kimodo `fullbody` constraint, after the recipe's own constraints, unless
+   **Use Pose Constraints** is cleared in its dialog. A pose beyond the run's last frame refuses the run with a
+   message naming the frame, rather than dropping it. The constraints go into the run's `constraints.json` and into
+   the provenance of every take picked from the run.
+
+**Hide Control Rig** writes the rig and its keys to the workspace file and removes the rig, the SOMA copy and the
+bodies' constraints from the scene; the trash button next to it discards the rig and its keys instead, so the next
+**Show Control Rig** builds a fresh rig. Captured poses stay either way, so you can generate with them while the rig is
+hidden. Everything lives in the per-machine workspace, `game/temp/animation-authoring/<owner>/pose/`:
+`control_rig.blend` (the rig and its keys) and `poses.json` (the captured poses). Saving the project never writes the
+rig, its keys or the SOMA copy, and the project's `Kimodo_Source` never carries a constraint or driver from posing.
+Calibration helpers (`_RET`, `_LOOK`) are never driven.
+
+Rigify cannot solve a perfectly straight arm, and SOMA's T-pose arms are straight, so the rig's elbows sit 2 mm
+behind SOMA's. SOMA copies the rig's rotations, so a bent arm's wrist can land a few millimetres from the IK target.
+
 ### Idle Loops
 
 An idle variant has one `loop` role. Select a picked idle take, set the timeline preview range to the stretch to keep,

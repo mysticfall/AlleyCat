@@ -12,7 +12,7 @@ import bpy
 
 from ..core import categories, editing, generation, locomotion
 from ..core import manifest as manifest_module
-from . import runs, state
+from . import control_rig, posing, runs, state
 
 TAB = "Animation"
 
@@ -249,6 +249,47 @@ class ANIMAUTH_PT_runs(_Panel):
             box.operator("animation_authoring.pick_sample", icon="CHECKMARK")
 
 
+class ANIMAUTH_PT_pose(_Panel):
+    """Posing SOMA with the control rig, and the captured full-body poses that constrain generation runs."""
+
+    bl_idname = "ANIMAUTH_PT_pose"
+    bl_label = "Pose Constraints"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    @classmethod
+    def poll(cls, context):
+        return state.is_open(context)
+
+    def draw(self, context):
+        layout = self.layout
+        shown = control_rig.is_shown()
+        row = layout.row(align=True)
+        if shown:
+            row.operator("animation_authoring.hide_control_rig", icon="HIDE_ON")
+            row.operator("animation_authoring.save_control_rig", text="", icon="FILE_TICK")
+            row.operator("animation_authoring.hide_control_rig", text="", icon="TRASH").discard = True
+            layout.label(text="Timeline frame N is clip frame N", icon="TIME")
+            layout.operator("animation_authoring.add_pose", icon="ADD")
+        else:
+            row.operator("animation_authoring.show_control_rig", icon="ARMATURE_DATA")
+        stored = posing.pose_set(context)
+        if not stored.poses:
+            layout.label(text="No poses yet: pose the rig and add one")
+        column = layout.column(align=True)
+        for pose in stored.poses:
+            row = column.row(align=True)
+            row.operator("animation_authoring.jump_to_pose", text=f"Frame {pose.frame}",
+                         icon="POSE_HLT").frame = pose.frame
+            row.operator("animation_authoring.remove_pose", text="", icon="X").frame = pose.frame
+        same = layout.operator("animation_authoring.set_same_start_end", text="Same Pose at Start and End",
+                               icon="CHECKBOX_HLT" if stored.same_start_end else "CHECKBOX_DEHLT",
+                               depress=stored.same_start_end)
+        same.use = not stored.same_start_end
+        if stored.poses:
+            layout.operator("animation_authoring.clear_poses", icon="TRASH")
+        layout.label(text="Generate uses these poses unless its dialog says otherwise")
+
+
 def _category_panels() -> list[type]:
     panels = []
     for category in categories.all_categories():
@@ -261,7 +302,8 @@ def _category_panels() -> list[type]:
 
 
 def classes() -> list[type]:
-    return [ANIMAUTH_UL_runs, ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_runs]
+    return [ANIMAUTH_UL_runs, ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_pose,
+            ANIMAUTH_PT_runs]
 
 
 def _draw_idle(layout, context, st, model, variant, take) -> None:

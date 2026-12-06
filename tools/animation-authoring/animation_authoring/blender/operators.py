@@ -6,8 +6,9 @@ from pathlib import Path
 import bpy
 
 from ..core import categories, editing, generation, projects
+from ..core import pose_constraints
 from ..core import manifest as manifest_module
-from . import gait_loop, idle, locomotion, preferences, runs, state, workspace
+from . import control_rig, gait_loop, idle, locomotion, posing, preferences, runs, state, workspace
 
 
 # Static items, because Blender reads callback-built enum items without holding a reference. Ungendered motion is
@@ -75,6 +76,13 @@ class ANIMAUTH_OT_open_project(bpy.types.Operator):
             owner = state.owner_from_key(game_root, self.owner)
             if owner.state == "incomplete":
                 raise RuntimeError(f"The project of {owner.label} is missing its .blend or its manifest")
+            current = state.get(context)
+            if control_rig.is_shown():
+                # The rig and its keys belong to the previous owner's workspace.
+                if current is not None and current.owner:
+                    control_rig.hide(game_root, current.owner)
+                else:
+                    control_rig.remove_from_session()
             scene = workspace.workspace_scene()
             workspace.activate(scene)
             if owner.state == "complete":
@@ -552,6 +560,9 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
     seed: bpy.props.IntProperty(name="Seed", default=0, min=0, description="0 picks a random seed",
                                options={"SKIP_SAVE"})
     use_constraints: bpy.props.BoolProperty(name="Use Recipe Constraints", default=True)
+    use_poses: bpy.props.BoolProperty(
+        name="Use Pose Constraints", default=True,
+        description="Constrain the run to the full-body poses captured with the control rig")
 
     def invoke(self, context, event):
         st = state.require(context)
@@ -564,6 +575,19 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
             self.duration = recipe.duration
         return context.window_manager.invoke_props_dialog(self, width=420)
 
+    def draw(self, context):
+        layout = self.layout
+        for name in ("prompt", "duration", "samples", "seed", "use_constraints"):
+            layout.prop(self, name)
+        stored = posing.pose_set(context)
+        row = layout.row()
+        row.enabled = bool(stored.poses)
+        row.prop(self, "use_poses")
+        if stored.poses:
+            frames = ", ".join(map(str, stored.frames()))
+            loop = "; the frame 0 pose also ends the clip" if stored.same_start_end else ""
+            layout.label(text=f"Poses at frames {frames}{loop}", icon="ARMATURE_DATA")
+
     def execute(self, context):
         st = state.require(context)
         variant = state.selected_variant(st)
@@ -571,9 +595,18 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
             return {"CANCELLED"}
         category = categories.require(variant.category)
         recipe = category.recipes.get(self.role)
-        constraints = None
+        recipe_constraints = pose_constraint = None
         if self.use_constraints and recipe is not None and recipe.constraints is not None:
-            constraints = recipe.constraints(self.duration)
+            recipe_constraints = recipe.constraints(self.duration)
+        if self.use_poses:
+            try:
+                stored = control_rig.editable_pose_set(preferences.game_root(context), st.owner)
+                fullbody = pose_constraints.fullbody_constraint(stored, self.duration)
+            except Exception as error:  # noqa: BLE001 - reported to the author
+                self.report({"ERROR"}, str(error))
+                return {"CANCELLED"}
+            pose_constraint = [fullbody] if fullbody is not None else None
+        constraints = pose_constraints.merge(recipe_constraints, pose_constraint)
         try:
             # The grid previews on whichever reference character the panel shows; it decides nothing about the take.
             run = generation.new_run(st.owner, category.name, self.role, st.body, self.prompt, [self.duration],

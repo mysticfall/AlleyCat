@@ -125,6 +125,16 @@ SCRIPT = textwrap.dedent('''
     row = Item([], "root")
     panels.ANIMAUTH_UL_runs.draw_item(None, bpy.context, row, st, st.runs[0], 0, None, "")
     result["run_item"] = [e["text"] for e in row._entry["children"][0]["children"]]
+
+    from animation_authoring.blender import control_rig
+    from animation_authoring.core import pose_constraints
+    stored = pose_constraints.PoseSet()
+    for frame in (20, 0):
+        stored.add(pose_constraints.Pose(frame, [[0.0, 0.0, 0.0]] * pose_constraints.JOINTS, [0.0, 1.0, 0.0]))
+    control_rig.store_pose_set(Path(game), "core", stored)
+    pose_panel = draw(panels.ANIMAUTH_PT_pose)
+    result["pose_buttons"] = [[e["operator"].split(".")[1], e["text"], e["props"]]
+                              for e in find(pose_panel, lambda e: e["operator"])]
     animation_authoring.unregister()
     print("PANELS_RESULT=" + json.dumps(result))
 ''')
@@ -175,6 +185,14 @@ class BlenderPanelTests(unittest.TestCase):
         self.assertEqual(self.result["run_buttons"], ["animation_authoring.remove_run",
                                                       "animation_authoring.clear_runs"])
         self.assertEqual(self.result["run_item"], ["loop · female", "A person stands."])
+
+    def test_pose_panel_lists_captured_poses_with_jump_and_remove(self) -> None:
+        buttons = self.result["pose_buttons"]
+        self.assertEqual(buttons[0][0], "show_control_rig")
+        self.assertEqual([b[1:] for b in buttons if b[0] in ("jump_to_pose", "remove_pose")],
+                         [["Frame 0", {"frame": 0}], ["", {"frame": 0}], ["Frame 20", {"frame": 20}],
+                          ["", {"frame": 20}]])
+        self.assertIn(["set_same_start_end", "Same Pose at Start and End", {"use": True}], buttons)
 
 
 if __name__ == "__main__":
