@@ -87,6 +87,18 @@ def remove_take(manifest: Manifest, take: Take) -> None:
                 unassign(variant, role, body)
 
 
+def assigned_take_ids(manifest: Manifest) -> set[str]:
+    """Ids of takes some variant's body map uses."""
+    return {take_id for variant in manifest.variants for entries in variant.roles.values()
+            for take_id in entries.values()}
+
+
+def clearable_takes(manifest: Manifest, category: str, include_assigned: bool = False) -> list[Take]:
+    """Takes of a category that a clear removes: by default only those no variant uses."""
+    used = set() if include_assigned else assigned_take_ids(manifest)
+    return [take for take in manifest.takes if take.category == category and take.id not in used]
+
+
 def set_range(take: Take, start: int, end: int) -> None:
     """Set a take's approved range (``start`` inclusive, ``end`` exclusive, sample indices).
 

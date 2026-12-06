@@ -118,7 +118,7 @@ class _CategoryPanel(_Panel):
             box = layout.box()
             header = box.row()
             header.label(text=role.label, icon="ACTION")
-            header.operator("animation_authoring.generate", text="", icon="PLAY").role = role.id
+            header.operator("animation_authoring.generate", text="Generate…", icon="PLAY").role = role.id
             if selected is not None and selected.category == category.name and selected.role == role.id:
                 header.operator("animation_authoring.assign_take", text=f"Use {selected.id}").role = role.id
             entries = variant.roles.get(role.id, {})
@@ -159,7 +159,9 @@ class ANIMAUTH_PT_takes(_Panel):
                 continue
             column.operator("animation_authoring.select_take", text=f"{take.role} / {take.body}: {take.id}",
                             icon=_approval_icon(take.approval), depress=st.take == take.id).take = take.id
-        layout.operator("animation_authoring.import_take", icon="IMPORT")
+        row = layout.row(align=True)
+        row.operator("animation_authoring.import_take", icon="IMPORT")
+        row.operator("animation_authoring.clear_takes", icon="TRASH")
         take = state.selected_take(st, model)
         if take is None:
             return
@@ -171,6 +173,7 @@ class ANIMAUTH_PT_takes(_Panel):
         for name in take.measurements:
             box.label(text=f"Measured: {name}", icon="DRIVER_DISTANCE")
         box.operator("animation_authoring.set_range", icon="PREVIEW_RANGE")
+        box.label(text="Status (only approved takes reach the game):")
         row = box.row(align=True)
         for approval in manifest_module.APPROVALS:
             row.operator("animation_authoring.set_approval", text=approval.capitalize(),

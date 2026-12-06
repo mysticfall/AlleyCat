@@ -251,6 +251,8 @@ class ANIMAUTH_OT_show_body(_ProjectOperator):
 
     def execute(self, context):
         state.require(context).body = self.body
+        # Switch explicitly: the property's update callback is not a reliable place to change the scene.
+        workspace.show_body(self.body)
         return {"FINISHED"}
 
 
@@ -306,10 +308,10 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
 
 
 class ANIMAUTH_OT_remove_take(_ProjectOperator):
-    """Remove the selected take and its Action"""
+    """Delete the selected take and its Action, and clear any role that uses it"""
 
     bl_idname = "animation_authoring.remove_take"
-    bl_label = "Remove Take"
+    bl_label = "Delete Take"
     bl_options = {"REGISTER", "UNDO"}
 
     def invoke(self, context, event):
@@ -325,6 +327,41 @@ class ANIMAUTH_OT_remove_take(_ProjectOperator):
         workspace.remove_action(take.id)
         state.store(st, model)
         st.take = ""
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_clear_takes(_ProjectOperator):
+    """Delete this category's takes and their Actions; by default only takes no variant uses"""
+
+    bl_idname = "animation_authoring.clear_takes"
+    bl_label = "Clear Takes"
+    bl_options = {"REGISTER", "UNDO"}
+
+    include_assigned: bpy.props.BoolProperty(
+        name="Include Assigned Takes", default=False, options={"SKIP_SAVE"},
+        description="Also delete takes a variant uses, emptying those roles")
+
+    @classmethod
+    def poll(cls, context):
+        st = state.get(context)
+        return st is not None and bool(st.owner) and state.selected_variant(st) is not None
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, title="Delete takes? Saving makes this permanent",
+                                                          confirm_text="Delete")
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.editable(st)
+        variant = state.selected_variant(st, model)
+        doomed = editing.clearable_takes(model, variant.category, self.include_assigned)
+        for take in doomed:
+            editing.remove_take(model, take)
+            workspace.remove_action(take.id)
+        if st.take in {take.id for take in doomed}:
+            st.take = ""
+        state.store(st, model)
+        self.report({"INFO"}, f"Deleted {len(doomed)} takes")
         return {"FINISHED"}
 
 
@@ -360,6 +397,14 @@ class ANIMAUTH_OT_set_approval(_ProjectOperator):
     bl_options = {"REGISTER", "UNDO"}
 
     approval: bpy.props.EnumProperty(items=[(a, a.capitalize(), "") for a in manifest_module.APPROVALS])
+
+    @classmethod
+    def description(cls, context, properties):
+        return {
+            "candidate": "Under review: kept in the project but never exported to the game",
+            "approved": "Ready for the game: needs a range and the role's measurement; only approved takes export",
+            "rejected": "Kept for reference but never exported; delete it to remove it from the project",
+        }[properties.approval]
 
     def execute(self, context):
         st = state.require(context)
@@ -578,8 +623,9 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
     bl_label = "Pick Sample"
     bl_options = {"REGISTER", "UNDO"}
 
-    body: bpy.props.EnumProperty(name="Body", items=TAKE_BODIES,
-                                 description="Body types the take serves")
+    body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES,
+                                 description="Which characters play the take: female, male, or both for an "
+                                             "ungendered motion")
     take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id",
                                       options={"SKIP_SAVE"})
 
@@ -696,6 +742,7 @@ CLASSES = (
     ANIMAUTH_OT_show_body,
     ANIMAUTH_OT_import_take,
     ANIMAUTH_OT_remove_take,
+    ANIMAUTH_OT_clear_takes,
     ANIMAUTH_OT_set_range,
     ANIMAUTH_OT_set_approval,
     ANIMAUTH_OT_assign_take,

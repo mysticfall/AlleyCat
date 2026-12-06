@@ -69,5 +69,16 @@ class EditingTests(unittest.TestCase):
         self.assertEqual(editing.bodies_for(project.take("idle_default_male")), ("male",))
 
 
+class ClearTakeTests(unittest.TestCase):
+    def test_clear_spares_assigned_takes_unless_asked(self):
+        project = manifest.from_data(fresh())
+        spare = manifest.Take(id="spare", category="idle", role="loop", body="female",
+                              provenance={"kind": "authored", "range": [0, 10]}, frames={"count": 10, "rate": 30})
+        editing.add_take(project, spare)
+        self.assertEqual([take.id for take in editing.clearable_takes(project, "idle")], ["spare"])
+        everything = editing.clearable_takes(project, "idle", include_assigned=True)
+        self.assertEqual(sorted(take.id for take in everything),
+                         sorted(take.id for take in project.takes if take.category == "idle"))
+
 if __name__ == "__main__":
     unittest.main()

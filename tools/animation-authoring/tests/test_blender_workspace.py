@@ -51,6 +51,14 @@ SCRIPT = textwrap.dedent('''
                      "constraints": sum(len(bone.constraints) for bone in rig.pose.bones)}
     result["previews"] = sorted(c.name for c in bpy.data.collections if c.get(workspace.BODY_TAG))
     result["preview_rigs"] = [workspace.preview_rig(body) is not None for body in ("female", "male")]
+    def _visible_bodies():
+        view_layer = workspace.workspace_scene().view_layers[0]
+        return sorted({obj.name.split(".")[0] for obj in workspace.workspace_scene().objects
+                       if obj.type == "MESH" and obj.visible_get(view_layer=view_layer)} & {"Female", "Male"})
+    result["body_switch"] = []
+    for body in ("male", "female"):
+        ops.show_body(body=body)
+        result["body_switch"].append(_visible_bodies())
 
     assert ops.add_variant(category="idle", variant_id="default", tags="calm relaxed",
                            description="stands calmly") == {"FINISHED"}
@@ -138,6 +146,9 @@ class BlenderWorkspaceTests(unittest.TestCase):
             raise AssertionError(f"Blender failed ({completed.returncode}):\n{completed.stdout[-4000:]}\n"
                                  f"{completed.stderr[-4000:]}")
         cls.result = json.loads(marker.split("=", 1)[1])
+
+    def test_the_body_toggle_switches_the_visible_character(self):
+        self.assertEqual(self.result["body_switch"], [["Male"], ["Female"]])
 
     def test_project_rig_is_the_bare_soma_source(self) -> None:
         rig = self.result["rig"]

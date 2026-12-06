@@ -26,7 +26,8 @@ from animation_authoring.blender import motion  # noqa: E402
 
 SOURCE_RIG = "Kimodo_Source"
 PELVIS = "pelvis"
-RESOLUTION = (640, 720)
+# The grid shows each sample as a 320x360 tile, so rendering larger only costs time.
+RESOLUTION = (320, 360)
 DISTANCE = 4.2
 HEIGHT = 0.95
 
@@ -75,6 +76,10 @@ def render(arguments: argparse.Namespace) -> None:
     for obj in scene.objects:
         if obj.type == "ARMATURE":
             obj.hide_render = True
+        # Subdivision is invisible at tile size but re-evaluated every frame; it dominated the render time.
+        for modifier in obj.modifiers:
+            if modifier.type == "SUBSURF":
+                modifier.show_render = False
 
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
     floor = bpy.context.active_object
@@ -120,7 +125,7 @@ def render(arguments: argparse.Namespace) -> None:
     scene.render.use_stamp_frame = True
     scene.render.use_stamp_note = bool(arguments.label)
     scene.render.stamp_note_text = arguments.label
-    scene.render.stamp_font_size = 22
+    scene.render.stamp_font_size = 14
 
     settings = scene.render.image_settings
     if hasattr(settings, "media_type"):

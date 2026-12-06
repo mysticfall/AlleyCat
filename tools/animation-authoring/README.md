@@ -98,10 +98,15 @@ The **Animation** tab of the 3D view sidebar has these panels:
   body, and see validation issues.
 - **Variants:** list, add, edit and remove variants.
 - **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
-  steps. The play button beside each role starts a generation run for it.
+  steps. **Generate…** beside each role opens the run dialog, where the prompt (prefilled from the role's recipe),
+  duration, sample count, seed and preview body are set. When picking a sample, **Use For** decides whether the take
+  serves female, male or both bodies; choose *Both* for ungendered motion.
 - **Generation Runs:** the owner's recent runs, their progress, cancelling, the sample grid, loading samples into the
   workspace, previewing one, and picking it as a take.
-- **Takes:** import, preview, set the approved range from the timeline preview range, approve, reject and remove.
+- **Takes:** import, preview, set the approved range from the timeline preview range, set the status, delete a take,
+  and clear the category's takes (by default only those no variant uses). *Candidate* takes are under review,
+  *approved* takes (which need a range and the role's measurement) are the only ones exported to the game, and
+  *rejected* takes stay in the project for reference until deleted.
 
 Opening a project builds the *Animation Workspace* scene. The project's `Kimodo_Source` rig lives in its own
 *Animation Project* scene; the female and male calibrated setups are linked read-only as library overrides for preview
