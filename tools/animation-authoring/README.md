@@ -80,7 +80,8 @@ The `animation_authoring/` package is a Blender extension (`blender_manifest.tom
 the repository with Blender's *Install from Disk* on a zip of that directory, or link the directory into a local
 extension repository. The extension's preferences hold per-machine settings: the game root (detected from the
 repository when left empty, or overridden with `ANIMATION_AUTHORING_GAME_ROOT`), the `kimodo_gen` executable, offline
-mode and the Kimodo model. None of these are stored in the repository.
+mode, the Kimodo model and how many preview renders run in parallel. None of these are stored in the repository.
+Generation also needs `ffmpeg` on `PATH` to tile sample grids.
 
 The **Animation** tab of the 3D view sidebar has these panels:
 
@@ -88,7 +89,9 @@ The **Animation** tab of the 3D view sidebar has these panels:
   see validation issues.
 - **Variants:** list, add, edit and remove variants.
 - **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
-  steps.
+  steps. The play button beside each role starts a generation run for it.
+- **Generation Runs:** the owner's recent runs, their progress, cancelling, the sample grid, loading samples into the
+  workspace, previewing one, and picking it as a take.
 - **Takes:** import, preview, set the approved range from the timeline preview range, approve, reject and remove.
 
 Opening a project builds the *Animation Workspace* scene. The project's `Kimodo_Source` rig lives in its own
@@ -96,6 +99,17 @@ Opening a project builds the *Animation Workspace* scene. The project's `Kimodo_
 and are never modified. Saving writes only the project scene and the take Actions, so the `.blend` carries no
 characters. A new project's rig is built from the calibrated setup's SOMA source with the calibration helpers removed.
 Takes may not animate the `_RET` or `_LOOK` helpers.
+
+### Generation Runs
+
+A run generates one role: `kimodo_gen` runs as a background subprocess (offline unless the preferences allow
+downloads) with the category's recipe prompt, duration and constraints, which the dialog lets you change. Each sample
+is rendered on the chosen calibrated body in a background Blender, and the previews are tiled into a grid (3×3 for the
+default nine samples). Everything a run produces stays in the per-machine workspace,
+`game/temp/animation-authoring/<owner>/runs/<run>/`: `run.json` (prompt, durations, seed, model, steps, constraints),
+the Kimodo output, logs, previews and `grid.mp4`. Loaded samples are workspace Actions named `sample.<run>.<NN>` that
+are never saved. Picking one copies it into the project as a candidate take whose `generated` provenance records the
+run and sample index.
 
 ## Commands
 

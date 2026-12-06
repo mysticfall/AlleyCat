@@ -42,6 +42,8 @@ class AnimationAuthoringState(bpy.types.PropertyGroup):
     take: bpy.props.StringProperty(name="Take", description="Selected take id")
     body: bpy.props.EnumProperty(name="Body", items=_body_items,
                                  update=lambda self, context: workspace.show_body(self.body))
+    run: bpy.props.StringProperty(name="Run", description="Workspace directory of the selected generation run")
+    sample: bpy.props.IntProperty(name="Sample", default=-1, description="Selected sample of the run")
 
 
 def get(context: bpy.types.Context | None = None) -> AnimationAuthoringState | None:

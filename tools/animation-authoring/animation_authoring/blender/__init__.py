@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import bpy
 
-from . import operators, panels, preferences, state
+from . import operators, panels, preferences, runs, state
 
 _registered: list[type] = []
 
@@ -17,6 +17,7 @@ def register() -> None:
 
 
 def unregister() -> None:
+    runs.cancel_all()
     state.unregister()
     while _registered:
         bpy.utils.unregister_class(_registered.pop())

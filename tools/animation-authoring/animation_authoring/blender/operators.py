@@ -5,9 +5,9 @@ from pathlib import Path
 
 import bpy
 
-from ..core import categories, editing, projects
+from ..core import categories, editing, generation, projects
 from ..core import manifest as manifest_module
-from . import preferences, state, workspace
+from . import preferences, runs, state, workspace
 
 
 def _owner_items(self, context):
@@ -412,6 +412,188 @@ class ANIMAUTH_OT_unassign_take(_ProjectOperator):
         return {"FINISHED"}
 
 
+def _body_choices(self, context):
+    return [(body, body.capitalize(), "") for body in (*manifest_module.BODIES, manifest_module.BOTH)]
+
+
+class ANIMAUTH_OT_generate(_ProjectOperator):
+    """Generate a grid of Kimodo samples for this role in the background"""
+
+    bl_idname = "animation_authoring.generate"
+    bl_label = "Generate Samples"
+    bl_options = {"REGISTER"}
+
+    role: bpy.props.StringProperty(name="Role")
+    body: bpy.props.EnumProperty(name="Preview Body", items=lambda self, context: [
+        (body, body.capitalize(), "") for body in manifest_module.BODIES])
+    prompt: bpy.props.StringProperty(name="Prompt")
+    duration: bpy.props.FloatProperty(name="Duration", default=8.0, min=0.5, max=60.0, unit="TIME_ABSOLUTE")
+    samples: bpy.props.IntProperty(name="Samples", default=generation.SAMPLES, min=1, max=16)
+    seed: bpy.props.IntProperty(name="Seed", default=0, min=0, description="0 picks a random seed")
+    use_constraints: bpy.props.BoolProperty(name="Use Recipe Constraints", default=True)
+
+    def invoke(self, context, event):
+        st = state.require(context)
+        variant = state.selected_variant(st)
+        if variant is None:
+            return {"CANCELLED"}
+        recipe = categories.require(variant.category).recipes.get(self.role)
+        if recipe is not None:
+            self.prompt = self.prompt or recipe.prompt
+            self.duration = recipe.duration
+        self.body = st.body
+        return context.window_manager.invoke_props_dialog(self, width=420)
+
+    def execute(self, context):
+        st = state.require(context)
+        variant = state.selected_variant(st)
+        if variant is None:
+            return {"CANCELLED"}
+        category = categories.require(variant.category)
+        recipe = category.recipes.get(self.role)
+        constraints = None
+        if self.use_constraints and recipe is not None and recipe.constraints is not None:
+            constraints = recipe.constraints()
+        try:
+            run = generation.new_run(st.owner, category.name, self.role, self.body, self.prompt, [self.duration],
+                                     seed=self.seed or None, samples=self.samples, constraints=constraints,
+                                     model=_model(context))
+            directory = runs.start(context, run)
+        except Exception as error:  # noqa: BLE001 - reported to the author
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.run = str(directory)
+        st.sample = -1
+        self.report({"INFO"}, f"Started run {run.id} (seed {run.seed})")
+        return {"FINISHED"}
+
+
+def _model(context) -> str:
+    prefs = preferences.get(context)
+    return prefs.model if prefs and prefs.model else generation.MODEL
+
+
+class _RunOperator(_ProjectOperator):
+    @classmethod
+    def poll(cls, context):
+        st = state.get(context)
+        return st is not None and bool(st.owner) and bool(st.run)
+
+
+class ANIMAUTH_OT_select_run(_ProjectOperator):
+    """Select a generation run of this project"""
+
+    bl_idname = "animation_authoring.select_run"
+    bl_label = "Select Run"
+    bl_options = {"REGISTER", "INTERNAL"}
+
+    run: bpy.props.StringProperty()
+
+    def execute(self, context):
+        st = state.require(context)
+        st.run = self.run
+        st.sample = -1
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_cancel_run(_RunOperator):
+    """Stop the selected run"""
+
+    bl_idname = "animation_authoring.cancel_run"
+    bl_label = "Cancel Run"
+
+    def execute(self, context):
+        runs.cancel(state.require(context).run)
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_open_grid(_RunOperator):
+    """Watch the selected run's sample grid in the system video player"""
+
+    bl_idname = "animation_authoring.open_grid"
+    bl_label = "Watch Sample Grid"
+
+    def execute(self, context):
+        grid = generation.RunLayout(Path(state.require(context).run)).grid
+        if not grid.is_file():
+            self.report({"ERROR"}, "The run has no sample grid yet")
+            return {"CANCELLED"}
+        bpy.ops.wm.path_open(filepath=str(grid))
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_load_samples(_RunOperator):
+    """Load the selected run's samples into the workspace"""
+
+    bl_idname = "animation_authoring.load_samples"
+    bl_label = "Load Samples"
+
+    def execute(self, context):
+        try:
+            loaded = runs.load_samples(state.require(context).run)
+        except Exception as error:  # noqa: BLE001
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Loaded {len(loaded)} samples")
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_preview_sample(_RunOperator):
+    """Preview a loaded sample on the workspace rigs"""
+
+    bl_idname = "animation_authoring.preview_sample"
+    bl_label = "Preview Sample"
+    bl_options = {"REGISTER", "INTERNAL"}
+
+    sample: bpy.props.IntProperty(min=0)
+
+    def execute(self, context):
+        st = state.require(context)
+        try:
+            runs.preview_sample(st.run, self.sample)
+        except Exception as error:  # noqa: BLE001
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.sample = self.sample
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_pick_sample(_RunOperator):
+    """Copy the selected sample into the project as a candidate take"""
+
+    bl_idname = "animation_authoring.pick_sample"
+    bl_label = "Pick Sample"
+    bl_options = {"REGISTER", "UNDO"}
+
+    body: bpy.props.EnumProperty(name="Body", items=_body_choices,
+                                 description="Body types the take serves")
+    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id")
+
+    def invoke(self, context, event):
+        st = state.require(context)
+        if st.sample < 0:
+            self.report({"ERROR"}, "Preview a sample first")
+            return {"CANCELLED"}
+        run = generation.load_run(Path(st.run))
+        self.body = run.body
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        st = state.require(context)
+        if st.sample < 0:
+            return {"CANCELLED"}
+        model = state.editable(st)
+        try:
+            take = runs.pick(model, st.owner, st.run, st.sample, self.body, self.take_id)
+        except Exception as error:  # noqa: BLE001
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.take = take.id
+        state.store(st, model)
+        _sync_preview(st)
+        return {"FINISHED"}
+
+
 CLASSES = (
     ANIMAUTH_OT_open_project,
     ANIMAUTH_OT_save_project,
@@ -427,4 +609,11 @@ CLASSES = (
     ANIMAUTH_OT_set_approval,
     ANIMAUTH_OT_assign_take,
     ANIMAUTH_OT_unassign_take,
+    ANIMAUTH_OT_generate,
+    ANIMAUTH_OT_select_run,
+    ANIMAUTH_OT_cancel_run,
+    ANIMAUTH_OT_open_grid,
+    ANIMAUTH_OT_load_samples,
+    ANIMAUTH_OT_preview_sample,
+    ANIMAUTH_OT_pick_sample,
 )

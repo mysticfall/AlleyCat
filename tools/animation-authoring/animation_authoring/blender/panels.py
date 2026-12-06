@@ -11,7 +11,7 @@ import bpy
 
 from ..core import categories
 from ..core import manifest as manifest_module
-from . import state
+from . import runs, state
 
 TAB = "Animation"
 
@@ -118,6 +118,7 @@ class _CategoryPanel(_Panel):
             box = layout.box()
             header = box.row()
             header.label(text=role.label, icon="ACTION")
+            header.operator("animation_authoring.generate", text="", icon="PLAY").role = role.id
             if selected is not None and selected.category == category.name and selected.role == role.id:
                 header.operator("animation_authoring.assign_take", text=f"Use {selected.id}").role = role.id
             entries = variant.roles.get(role.id, {})
@@ -177,6 +178,48 @@ class ANIMAUTH_PT_takes(_Panel):
         box.operator("animation_authoring.remove_take", icon="TRASH")
 
 
+class ANIMAUTH_PT_runs(_Panel):
+    bl_idname = "ANIMAUTH_PT_runs"
+    bl_label = "Generation Runs"
+
+    @classmethod
+    def poll(cls, context):
+        st = state.get(context)
+        return st is not None and bool(st.owner)
+
+    def draw(self, context):
+        layout = self.layout
+        st = state.get(context)
+        known = runs.runs(context, st.owner)
+        if not known:
+            layout.label(text="No runs yet: use a role's generate button")
+        column = layout.column(align=True)
+        for directory, run in known[:8]:
+            column.operator("animation_authoring.select_run", text=f"{run.role} / {run.body}: {run.id}",
+                            depress=st.run == str(directory)).run = str(directory)
+        if not st.run:
+            return
+        selected = next((run for directory, run in known if str(directory) == st.run), None)
+        if selected is None:
+            return
+        box = layout.box()
+        box.label(text=selected.prompt, icon="TEXT")
+        box.label(text=f"Seed {selected.seed}, {selected.samples} samples")
+        box.label(text=runs.status(st.run))
+        row = box.row(align=True)
+        if runs.job(st.run) is not None and not runs.job(st.run).finished:
+            row.operator("animation_authoring.cancel_run", icon="CANCEL")
+            return
+        row.operator("animation_authoring.open_grid", icon="FILE_MOVIE")
+        row.operator("animation_authoring.load_samples", icon="IMPORT")
+        grid = box.grid_flow(columns=3, even_columns=True, align=True)
+        for sample in range(selected.samples):
+            grid.operator("animation_authoring.preview_sample", text=f"{sample:02d}",
+                          depress=st.sample == sample).sample = sample
+        if st.sample >= 0:
+            box.operator("animation_authoring.pick_sample", icon="CHECKMARK")
+
+
 def _category_panels() -> list[type]:
     panels = []
     for category in categories.all_categories():
@@ -189,4 +232,4 @@ def _category_panels() -> list[type]:
 
 
 def classes() -> list[type]:
-    return [ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_takes]
+    return [ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_runs, ANIMAUTH_PT_takes]
