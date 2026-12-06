@@ -1,2 +1,0 @@
-A man walks naturally. A man walks backwards. A man sidesteps left without crossing feet. A man sidesteps right without crossing feet. A man crosses the right foot in front while stepping left. A man crosses the left foot in front while stepping right. A man takes steps to turn left in place. A man takes steps to turn right in place. A man takes steps to turn left in place. A man takes steps to turn right in place. A man takes steps to turn left in place. A man takes steps to turn right in place.
-8.0 8.0 8.0 8.0 8.0 8.0 4.0 4.0 4.0 4.0 4.0 4.0

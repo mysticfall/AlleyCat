@@ -20,8 +20,13 @@ from support import TOOL_ROOT
 REPOSITORY = TOOL_ROOT.parents[1]
 GAME = REPOSITORY / "game"
 AUTHORING = GAME / "assets" / "animations" / "authoring"
-IDLE_SOURCE = GAME / "assets" / "animations" / "idle" / "default_male" / "source" / "idle_default_male.blend"
-IDLE_ACTION = "kimodo_4k6pphw0"
+# Any take Action in the core project will do as an import source; the longest keeps the range check valid.
+CORE_PROJECT = GAME / "assets" / "animations" / "animations.blend"
+_CORE_TAKE = max(json.loads((GAME / "assets" / "animations" / "animations.json").read_text())["takes"],
+                 key=lambda take: take["frames"]["count"])
+IDLE_SOURCE = CORE_PROJECT
+IDLE_ACTION = "take." + _CORE_TAKE["id"]
+IDLE_FRAMES = _CORE_TAKE["frames"]["count"]
 BLENDER = shutil.which(os.environ.get("BLENDER", "blender"))
 
 SCRIPT = textwrap.dedent('''
@@ -150,7 +155,7 @@ class BlenderWorkspaceTests(unittest.TestCase):
         take = self.result["take"]
         self.assertEqual(take["id"], "default_loop")
         self.assertEqual(take["provenance"], "imported")
-        self.assertEqual(take["frames"], {"count": 300, "rate": 30})
+        self.assertEqual(take["frames"], {"count": IDLE_FRAMES, "rate": 30})
         self.assertEqual(self.result["range"], [10, 130])
         self.assertEqual(self.result["approval_without_measurement"], ["CANCELLED"])
         self.assertEqual(self.result["approval_after_refusal"], "candidate")

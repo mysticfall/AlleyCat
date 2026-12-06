@@ -20,7 +20,6 @@ obj/
 
 # Python
 __pycache__
-tools/animation-pipeline/.blender-python-deps/
 
 # Godot-generated solution in game project
 game/AlleyCat.sln

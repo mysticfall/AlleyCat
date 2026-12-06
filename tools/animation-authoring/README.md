@@ -12,6 +12,8 @@ format is [Animation Project Format](../../specs/tooling/animation-authoring/pro
 | `animation_authoring/core/` | UI-free core: manifest model, categories, editing, project discovery and paired saves. |
 | `animation_authoring/blender/` | Blender layer: workspace scene, operators, panels and preferences. |
 | `commands/` | Thin command-line wrappers over the core, for automation and checks. |
+| `godot/commands/` | External GDScript commands run inside the game project, such as catalogue validation. |
+| `native-rest/` | Per-body source rest derivation for the live retarget, with its frozen donor data. |
 | `tests/` | Core tests that run without Blender, and headless Blender tests (skipped without Blender). |
 
 ## Animation Projects
@@ -156,6 +158,27 @@ godot-mono --headless --xr-mode off --path game \
   --template=res://assets/characters/templates/reference_female/reference_female_npc.tscn \
   --template=res://assets/characters/templates/reference_male/reference_male_npc.tscn \
   --require-compatible
+```
+
+### Rig Data
+
+The runtime reads the canonical SOMA rig from `game/assets/animations/motionbricks/`. Both files are exported
+read-only from their sources and published atomically after validation; rerunning either command on unchanged inputs
+reproduces the committed bytes. `poses.json` comes from the calibrated female setup and records the hashes of the
+setup and the MakeHuman bone map; `model-frames.json` comes from Kimodo's SOMA77 skeleton definition:
+
+```bash
+blender --background --factory-startup --python-exit-code 1 \
+  --python tools/animation-authoring/commands/export_rig_data.py -- poses
+~/workspace/kimodo-venv/bin/python tools/animation-authoring/commands/export_rig_data.py model-frames
+```
+
+The per-body source rests (`game/assets/animations/motionbricks/source-rest/{female,male}.tscn`) used by the live
+retarget are derived from `poses.json`, the semantic map and the frozen donor bind data in `native-rest/`. The script
+calibrates the shoulder line and the thumb so both bodies match the calibrated Blender setups:
+
+```bash
+godot-mono --headless --xr-mode off --path game -s "$(realpath tools/animation-authoring/native-rest/derive.gd)"
 ```
 
 ## Tests
