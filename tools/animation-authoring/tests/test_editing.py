@@ -80,5 +80,35 @@ class ClearTakeTests(unittest.TestCase):
         self.assertEqual(sorted(take.id for take in everything),
                          sorted(take.id for take in project.takes if take.category == "idle"))
 
+class TakeIdTests(unittest.TestCase):
+    def test_default_ids_come_from_variant_role_and_body(self):
+        project = model()
+        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "both"), "waiting_loop")
+        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "male"), "waiting_loop_male")
+        taken = project.takes[0]
+        editing.rename_take(project, taken, "waiting_loop")
+        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "both"), "waiting_loop_2")
+
+    def test_rename_keeps_role_entries_and_derived_takes(self):
+        project = model()
+        source = project.take("idle_default_male")
+        derived = manifest.Take(id="loop_of_male", category="idle", role="loop", body="male",
+                                provenance={"kind": "derived", "take": "idle_default_male", "range": [0, 10],
+                                            "operation": "idle_loop"}, frames={"count": 10, "rate": 30})
+        editing.add_take(project, derived)
+        editing.rename_take(project, source, "default_loop_male")
+        self.assertEqual(project.variant("idle", "default").roles["loop"]["male"], "default_loop_male")
+        self.assertEqual(derived.provenance["take"], "default_loop_male")
+        self.assertIsNone(project.take("idle_default_male"))
+        self.assertEqual(manifest.validate(project), [])
+
+    def test_rename_refuses_bad_or_taken_ids(self):
+        project = model()
+        take = project.take("idle_default_male")
+        with self.assertRaises(ValueError):
+            editing.rename_take(project, take, "Bad Id")
+        with self.assertRaises(ValueError):
+            editing.rename_take(project, take, "idle_default_female")
+
 if __name__ == "__main__":
     unittest.main()

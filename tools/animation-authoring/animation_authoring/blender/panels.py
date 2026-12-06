@@ -185,7 +185,9 @@ class ANIMAUTH_PT_takes(_Panel):
         if take is None:
             return
         box = layout.box()
-        box.label(text=take.id, icon="ACTION")
+        row = box.row()
+        row.label(text=take.id, icon="ACTION")
+        row.operator("animation_authoring.rename_take", text="", icon="GREASEPENCIL")
         span = f"{take.range[0]}–{take.range[1]}" if take.range else "not set"
         box.label(text=f"{take.frames['count']} frames, range {span}")
         box.label(text=f"Provenance: {take.provenance.get('kind', '?')}")

@@ -290,8 +290,8 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
     role: bpy.props.StringProperty(name="Role")
     body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES, default=manifest_module.BOTH,
                                  options={"SKIP_SAVE"})
-    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to derive one",
-                                      options={"SKIP_SAVE"})
+    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to derive one from the variant, "
+                                      "role and body", options={"SKIP_SAVE"})
 
     @classmethod
     def poll(cls, context):
@@ -301,6 +301,16 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self, width=420)
 
+    def draw(self, context):
+        layout = self.layout
+        for name in ("filepath", "action", "role", "body"):
+            layout.prop(self, name)
+        st = state.require(context)
+        model = state.parsed(st)[0]
+        variant = state.selected_variant(st, model)
+        default = editing.default_take_id(model, variant.id, self.role, self.body) if variant and self.role else ""
+        layout.prop(self, "take_id", placeholder=default)
+
     def execute(self, context):
         st = state.require(context)
         model = state.editable(st)
@@ -309,7 +319,7 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
         if self.role not in category.role_ids:
             self.report({"ERROR"}, f'{category.label} has no role "{self.role}" ({", ".join(category.role_ids)})')
             return {"CANCELLED"}
-        take_id = self.take_id or editing.unique_take_id(model, f"{variant.id}_{self.role}")
+        take_id = self.take_id or editing.default_take_id(model, variant.id, self.role, self.body)
         try:
             path = Path(bpy.path.abspath(self.filepath))
             action = workspace.import_action(path, self.action, take_id, st.owner)
@@ -350,6 +360,40 @@ class ANIMAUTH_OT_remove_take(_ProjectOperator):
         state.store(st, model)
         st.take = ""
         state.sync_takes(st)
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_rename_take(_ProjectOperator):
+    """Rename the selected take; roles that use it and loops made from it follow"""
+
+    bl_idname = "animation_authoring.rename_take"
+    bl_label = "Rename Take"
+    bl_options = {"REGISTER", "UNDO"}
+
+    new_id: bpy.props.StringProperty(name="Take ID", options={"SKIP_SAVE"})
+
+    def invoke(self, context, event):
+        take = state.selected_take(state.require(context))
+        if take is None:
+            return {"CANCELLED"}
+        self.new_id = take.id
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.editable(st)
+        take = state.selected_take(st, model)
+        if take is None:
+            return {"CANCELLED"}
+        old_id = take.id
+        try:
+            editing.rename_take(model, take, self.new_id.strip())
+            workspace.rename_action(old_id, take.id)
+        except (ValueError, workspace.WorkspaceError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.take = take.id
+        state.store(st, model)
         return {"FINISHED"}
 
 
@@ -644,8 +688,14 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
     body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES, default=manifest_module.BOTH,
                                  options={"SKIP_SAVE"},
                                  description="Which characters play the take: both, or only female or male ones")
-    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id",
-                                      options={"SKIP_SAVE"})
+    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to use the id shown, derived from "
+                                      "the variant, role and body", options={"SKIP_SAVE"})
+
+    def _default_id(self, context, model) -> str:
+        st = state.require(context)
+        variant = state.selected_variant(st, model)
+        run = generation.load_run(Path(st.run))
+        return editing.default_take_id(model, variant.id if variant else run.category, run.role, self.body)
 
     def invoke(self, context, event):
         st = state.require(context)
@@ -654,13 +704,19 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
             return {"CANCELLED"}
         return context.window_manager.invoke_props_dialog(self)
 
+    def draw(self, context):
+        layout = self.layout
+        layout.prop(self, "body")
+        layout.prop(self, "take_id", placeholder=self._default_id(context, state.parsed(state.require(context))[0]))
+
     def execute(self, context):
         st = state.require(context)
         if st.sample < 0:
             return {"CANCELLED"}
         model = state.editable(st)
         try:
-            take = runs.pick(model, st.owner, st.run, st.sample, self.body, self.take_id)
+            take_id = self.take_id or self._default_id(context, model)
+            take = runs.pick(model, st.owner, st.run, st.sample, self.body, take_id)
         except Exception as error:  # noqa: BLE001
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
@@ -760,6 +816,7 @@ CLASSES = (
     ANIMAUTH_OT_import_take,
     ANIMAUTH_OT_remove_take,
     ANIMAUTH_OT_clear_takes,
+    ANIMAUTH_OT_rename_take,
     ANIMAUTH_OT_set_range,
     ANIMAUTH_OT_set_approval,
     ANIMAUTH_OT_assign_take,

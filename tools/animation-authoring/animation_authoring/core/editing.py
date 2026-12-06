@@ -12,6 +12,32 @@ from . import categories
 from .manifest import BODIES, BOTH, BODY_KEYS, ID_PATTERN, Manifest, Take, Variant
 
 
+def default_take_id(manifest: Manifest, variant_id: str, role: str, body: str) -> str:
+    """The id a new take gets from its context: ``<variant>_<role>``, plus the body for a gendered take."""
+    stem = f"{variant_id}_{role}" if body == BOTH else f"{variant_id}_{role}_{body}"
+    return unique_take_id(manifest, stem)
+
+
+def rename_take(manifest: Manifest, take: Take, new_id: str) -> None:
+    """Rename a take, keeping every body-map entry and derived take that refers to it."""
+    if not ID_PATTERN.fullmatch(new_id):
+        raise ValueError(f'"{new_id}" is not a valid take id (lowercase letters, digits and underscores)')
+    if new_id == take.id:
+        return
+    if manifest.take(new_id) is not None:
+        raise ValueError(f'A take named "{new_id}" already exists')
+    old_id = take.id
+    for variant in manifest.variants:
+        for entries in variant.roles.values():
+            for body, take_id in entries.items():
+                if take_id == old_id:
+                    entries[body] = new_id
+    for other in manifest.takes:
+        if other.provenance.get("take") == old_id:
+            other.provenance["take"] = new_id
+    take.id = new_id
+
+
 def unique_take_id(manifest: Manifest, stem: str) -> str:
     """A take id based on ``stem`` that no take uses yet, such as ``walk_forward_3``."""
     taken = {take.id for take in manifest.takes}

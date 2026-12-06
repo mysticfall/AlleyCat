@@ -74,6 +74,10 @@ SCRIPT = textwrap.dedent('''
     assert ops.play_take(take=take.id, body="male") == {"FINISHED"}
     result["list"]["after_play"] = {"index": st.take_index, "body": st.body,
                                     "action": workspace.preview_rig("male").animation_data.action.name}
+    assert ops.rename_take(new_id="renamed_loop") == {"FINISHED"}
+    result["rename"] = {"take": st.take, "actions": sorted(workspace.take_actions()),
+                        "listed": [item.name for item in st.takes]}
+    assert ops.rename_take(new_id="default_loop_male") == {"FINISHED"}
 
     scene = workspace.workspace_scene()
     scene.use_preview_range = True
@@ -155,12 +159,16 @@ class BlenderWorkspaceTests(unittest.TestCase):
                                  f"{completed.stderr[-4000:]}")
         cls.result = json.loads(marker.split("=", 1)[1])
 
+    def test_renaming_a_take_renames_its_action(self):
+        self.assertEqual(self.result["rename"], {"take": "renamed_loop", "actions": ["take.renamed_loop"],
+                                                 "listed": ["renamed_loop"]})
+
     def test_the_take_list_mirrors_the_project_and_drives_selection(self):
         listing = self.result["list"]
-        self.assertEqual(listing["names"], ["default_loop"])
+        self.assertEqual(listing["names"], ["default_loop_male"])
         self.assertEqual(listing["index_before"], -1)
-        self.assertEqual(listing["selected_by_index"], "default_loop")
-        self.assertEqual(listing["after_play"], {"index": 0, "body": "male", "action": "take.default_loop"})
+        self.assertEqual(listing["selected_by_index"], "default_loop_male")
+        self.assertEqual(listing["after_play"], {"index": 0, "body": "male", "action": "take.default_loop_male"})
 
     def test_the_body_toggle_switches_the_visible_character(self):
         self.assertEqual(self.result["body_switch"], [["Male"], ["Female"]])
@@ -179,7 +187,7 @@ class BlenderWorkspaceTests(unittest.TestCase):
 
     def test_imported_take_is_a_named_candidate(self) -> None:
         take = self.result["take"]
-        self.assertEqual(take["id"], "default_loop")
+        self.assertEqual(take["id"], "default_loop_male")
         self.assertEqual(take["provenance"], "imported")
         self.assertEqual(take["frames"], {"count": IDLE_FRAMES, "rate": 30})
         self.assertEqual(self.result["range"], [10, 130])
@@ -189,22 +197,22 @@ class BlenderWorkspaceTests(unittest.TestCase):
     def test_helper_keys_are_refused(self) -> None:
         self.assertIn("thigh_l_RET", self.result["helper_keyed"])
         self.assertEqual(self.result["helper_import"], ["CANCELLED"])
-        self.assertEqual(self.result["actions_after_helper"], ["take.default_loop"])
+        self.assertEqual(self.result["actions_after_helper"], ["take.default_loop_male"])
 
     def test_saved_blend_holds_only_the_rig_and_takes(self) -> None:
         saved = self.result["saved"]
         self.assertEqual(self.result["saved_state"], "complete")
         self.assertEqual(saved["objects"], ["Kimodo_Source"])
         self.assertEqual(len(saved["armatures"]), 1)
-        self.assertEqual(saved["actions"], ["take.default_loop"])
+        self.assertEqual(saved["actions"], ["take.default_loop_male"])
         for kind in ("meshes", "materials", "images"):
             self.assertEqual(saved[kind], [], kind)
 
     def test_reopened_project_matches_the_saved_one(self) -> None:
         reopened = self.result["reopened"]
         self.assertEqual(reopened["variants"], ["default"])
-        self.assertEqual(reopened["takes"], ["default_loop"])
-        self.assertEqual(reopened["actions"], ["take.default_loop"])
+        self.assertEqual(reopened["takes"], ["default_loop_male"])
+        self.assertEqual(reopened["actions"], ["take.default_loop_male"])
 
 
 if __name__ == "__main__":

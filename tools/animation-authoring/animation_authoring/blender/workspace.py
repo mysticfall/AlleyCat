@@ -326,6 +326,17 @@ def adopt_action(action: bpy.types.Action, take_id: str, owner_key: str) -> bpy.
     return action
 
 
+def rename_action(old_id: str, new_id: str) -> None:
+    """Rename a take's Action to follow its take; a missing Action is left for the open-time check to report."""
+    action = take_actions().get(manifest_module.action_name(old_id))
+    if action is None:
+        return
+    target = manifest_module.action_name(new_id)
+    if target in bpy.data.actions:
+        raise WorkspaceError(f'An Action named "{target}" already exists')
+    action.name = target
+
+
 def remove_action(take_id: str) -> None:
     action = take_actions().get(manifest_module.action_name(take_id))
     if action is not None:
