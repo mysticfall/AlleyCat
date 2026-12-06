@@ -3,7 +3,7 @@
 ## Overview
 
 Developer tools are the commands developers and technical artists run by hand to produce or check project content:
-generated characters, animation sources and clips, API references, documentation lint and citation checks. They
+generated characters, animation projects, API references, documentation lint and citation checks. They
 must be easy to find, safe to run against protected inputs, and honest about what their checks prove. This is an
 engineering-only area: nothing in it is player-visible, so it has no game page.
 
@@ -16,7 +16,7 @@ Each tool's usage manual is its README; this area holds the design those manuals
 | Tool                           | Role                                                                                    |
 |--------------------------------|-----------------------------------------------------------------------------------------|
 | `character-generator`          | Builds rigged MPFB/MakeHuman characters and their colliders, and keeps import sidecars.  |
-| `animation-pipeline`           | Kimodo source protection, idle clip export, reviewed locomotion ingestion and exports.  |
+| `animation-authoring`          | Animation projects, Kimodo generation, take approval and measurement, and rig data.     |
 | `gdscript-api-doc-generator`   | Writes a structural Markdown reference for GDScript sources.                            |
 | `markdown-lint`                | Checks documentation deterministically before commit.                                   |
 | `spec-citation-check`          | Rejects citations of the retired numbered specifications before commit.                 |
@@ -25,8 +25,8 @@ Each tool's usage manual is its README; this area holds the design those manuals
 
 - [Character Generator](character-generator.md): configuration, the generation pipeline, subdivision baking, the
   forearm-twist weights, the authored rest, colliders and the Godot import contract.
-- [Animation Pipeline](animation-pipeline.md): protected sources, calibrated setups, native idle clips, reviewed
-  locomotion sources, set publication and the MotionBricks exports.
+- [Animation Authoring](animation-authoring.md): projects and owners, the project format and Godot import,
+  generation runs, the idle and locomotion workflows, the control rig and the MotionBricks rig data.
 
 ### Tool Layout
 
@@ -44,8 +44,6 @@ and its environment without searching the game tree.
 - **External GDScript.** A tool's GDScript runs outside the game project with
   `godot-mono --path game --script <absolute-script-path>`, so `game` stays the `res://` root. Such scripts stay
   under the tool root and carry no `.gd.uid` sidecars.
-- **Retired names.** File, test, configuration and asset names drop the retired `anim002` token. Persisted schema,
-  property, provenance and identity strings that use it keep it, because changing them would break existing data.
 
 ### GDScript API Documentation Generator
 
@@ -101,8 +99,6 @@ list of patterns and coverage.
   README from becoming a second specification and this area from going stale with each command change.
 - **Run external GDScript against the game project.** Pointing Godot at `game` keeps `res://` paths identical to
   runtime, so tool scripts load game resources exactly as the game does, without being part of it.
-- **Keep persisted identifiers.** Renaming a retired token in stored schemas would invalidate published data and its
-  provenance hashes; renaming only physical names gains clarity without that cost.
 
 ## Constraints
 

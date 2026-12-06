@@ -96,7 +96,7 @@ SCRIPT = textwrap.dedent('''
     result["approval_after_refusal"] = state.selected_take(st).approval
     assert ops.assign_take(role="loop") == {"FINISHED"}
 
-    # An Action that keys a calibration helper is refused (TR12).
+    # An Action that keys a calibration helper is refused.
     helper = bpy.data.actions.new("helper_keys")
     carrier = bpy.data.objects.new("helper_carrier", rig.data)
     carrier.animation_data_create().action = helper

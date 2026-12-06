@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Reads the variant metadata the project import step attaches to an imported animation project (ANIM-003 variant
-/// format, validator item 2). Input is the plain object graph of the <c>animation_project</c> metadata: dictionaries
-/// keyed by field name, lists and strings. Malformed metadata is rejected with a diagnostic naming the field.
+/// Reads the variant metadata the project import step attaches to an imported animation project. Input is the plain
+/// object graph of the <c>animation_project</c> metadata: dictionaries keyed by field name, lists and strings.
+/// Malformed metadata is rejected with a diagnostic naming the field.
 /// </summary>
 public static partial class AnimationProjectMetadata
 {

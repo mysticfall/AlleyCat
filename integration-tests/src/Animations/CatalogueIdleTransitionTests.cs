@@ -8,7 +8,7 @@ using Frame = AlleyCat.IntegrationTests.Animations.IdleTransitionHarness.Frame;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 TR12–TR21 on the installed reference female NPC with real MotionBricks inference: SOMA idle presentation,
+/// Catalogue idle presentation and transitions on the installed reference female NPC with real MotionBricks inference: SOMA idle presentation,
 /// idle↔idle and idle↔locomotion bridges, interruption and locomotion variant switching.
 /// </summary>
 /// <remarks>
@@ -31,7 +31,7 @@ public sealed class CatalogueIdleTransitionTests
     private const double UnmappedSeamPositionBound = .002;
 
     /// <summary>
-    /// TR12–TR13: while an idle plays, the retargeter presents it from the hidden SOMA source skeleton every tick, the
+    /// While an idle plays, the retargeter presents it from the hidden SOMA source skeleton every tick, the
     /// source skeleton holds the catalogue take's own SOMA sample, and the AnimationTree keeps running.
     /// </summary>
     [Fact]
@@ -91,7 +91,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15–TR19: an idle change bridges from the realised pose into the new idle's start, with ease-in, ease-out, held
+    /// An idle change bridges from the realised pose into the new idle's start, with ease-in, ease-out, held
     /// actor, carried hips and continuous unmapped bones, then plays the target. One transition event is raised.
     /// </summary>
     [Fact]
@@ -125,7 +125,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20: a new idle request during a bridge restarts from the current realised pose with a velocity blend; a request
+    /// A new idle request during a bridge restarts from the current realised pose with a velocity blend; a request
     /// for the bridge's own target changes nothing; a result superseded by a newer request before it arrives is
     /// discarded. Context-age (staleness) regeneration is covered by the <c>StaleContext_*</c> tests.
     /// </summary>
@@ -184,7 +184,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15, TR21: a move request bridges from the idle into locomotion, and arrival bridges into the effective idle's
+    /// A move request bridges from the idle into locomotion, and arrival bridges into the effective idle's
     /// start, then the idle plays.
     /// </summary>
     [Fact]
@@ -216,7 +216,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15, ANIM-002 TR4: switching the locomotion variant while moving samples the new set for later windows, rejects
+    /// Switching the locomotion variant while moving samples the new set for later windows, rejects
     /// stale work, announces the switch once and completes the move. Unknown ids are refused without change.
     /// </summary>
     [Fact]
@@ -245,7 +245,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B1): from an idle, X → Y (pending) → X cancels Y. Y never installs or announces, and X stays.
+    /// From an idle, X → Y (pending) → X cancels Y. Y never installs or announces, and X stays.
     /// </summary>
     [Fact]
     public async Task Redirect_FromIdleBackToCurrentCancelsPendingTarget()
@@ -273,7 +273,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B1): during an X bridge, X → Y (pending) → X cancels Y; the X bridge plays on into X with no
+    /// During an X bridge, X → Y (pending) → X cancels Y; the X bridge plays on into X with no
     /// further event.
     /// </summary>
     [Fact]
@@ -302,7 +302,7 @@ public sealed class CatalogueIdleTransitionTests
         Assert.Equal(windows + 1, harness.Windows.Count);
     }
 
-    /// <summary>TR20 (B2): an idle bridge whose realised context aged past the limit is regenerated, never installed.</summary>
+    /// <summary>An idle bridge whose realised context aged past the limit is regenerated, never installed.</summary>
     [Fact]
     public async Task StaleContext_IdleBridgeIsRegeneratedNotInstalled()
     {
@@ -327,7 +327,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B2): a departure from an idle whose realised context aged past the limit is regenerated, never
+    /// A departure from an idle whose realised context aged past the limit is regenerated, never
     /// installed; the regenerated departure starts at its elapsed time and the move completes.
     /// </summary>
     [Fact]
@@ -355,7 +355,7 @@ public sealed class CatalogueIdleTransitionTests
     }
 
     /// <summary>
-    /// TR14, TR16: an idle target window is at least four consecutive 30 Hz SOMA frames from the idle start, unchanged
+    /// An idle target window is at least four consecutive 30 Hz SOMA frames from the idle start, unchanged
     /// apart from placement, and its first frame matches the realised reading of the idle at its start.
     /// </summary>
     [Fact]
@@ -440,7 +440,7 @@ public sealed class CatalogueIdleTransitionTests
         }
     }
 
-    // TR19: bones outside the SOMA map stay with the AnimationTree and never snap at a seam. They may follow the body
+    // Bones outside the SOMA map stay with the AnimationTree and never snap at a seam. They may follow the body
     // (forearm twists track the arms), but never step at a seam or outpace the body.
     internal static void AssertUnmappedBlend(IReadOnlyList<Frame> frames)
     {

@@ -5,7 +5,7 @@ using Godot;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// An imported animation project (ANIM-003 TR3): its variant entries, read from the metadata the import step
+/// An imported animation project: its variant entries, read from the metadata the import step
 /// attaches, and its take Animations on the project's SOMA skeleton. Projects are immutable imported resources and
 /// are loaded once per process.
 /// </summary>
@@ -100,7 +100,7 @@ public sealed class AnimationProject
     }
 
     /// <summary>
-    /// Loads a project reference after checking its owner is eligible (ANIM-003 variant format, Path Resolution).
+    /// Loads a project reference after checking its owner is eligible.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown when the reference is ineligible, missing or malformed.</exception>
     public static AnimationProject Load(string path, ContentContext active)

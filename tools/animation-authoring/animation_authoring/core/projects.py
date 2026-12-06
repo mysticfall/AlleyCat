@@ -2,7 +2,6 @@
 
 Every owner (the core game, or one content pack) has at most one animation project: an action-only ``.blend`` and its
 JSON manifest side by side. Owners are discovered from locations alone; no repository code names a specific pack.
-See `specs/tooling/animation-authoring/project-format.md`.
 """
 from __future__ import annotations
 

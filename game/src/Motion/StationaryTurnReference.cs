@@ -1,7 +1,7 @@
 namespace AlleyCat.Motion;
 
 /// <summary>
-/// A turn take's approved episode bound to its measured turn reference (ANIM-002 TR1–TR2 and the stationary-turn
+/// A turn take's approved episode bound to its measured turn reference (used by the stationary-turn
 /// angular mapping). Frames are local to the trimmed take: frame 0 is the episode start and <see cref="Period" /> its
 /// end. Joint-origin landmarks are source cues, not contact observations.
 /// </summary>

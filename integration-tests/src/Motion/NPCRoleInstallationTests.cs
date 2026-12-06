@@ -60,7 +60,7 @@ public sealed class NPCRoleInstallationTests : IDisposable
         });
 
     /// <summary>
-    /// ANIM-003 VAR-AC-002 with an injected pack context: a pack-owned derived template installed through the real
+    /// With an injected pack context: a pack-owned derived template installed through the real
     /// role installer adds a pack idle and replaces the inherited idle with the pack's entry of the same key, both
     /// bound to the pack project, while the inherited gait still binds the core project.
     /// </summary>

@@ -5,7 +5,7 @@ namespace AlleyCat.Animations;
 
 /// <summary>
 /// Per-category view over a character's catalogue. Lists only entries compatible with the character, in catalogue
-/// order, and resolves the effective entry (ANIM-003 TR9, TR10).
+/// order, and resolves the effective entry.
 /// </summary>
 public abstract class AnimationCategoryView
 {
@@ -105,7 +105,7 @@ public abstract class AnimationCategoryView
 }
 
 /// <summary>
-/// Idle view: resolves entries to their SOMA idle take for the character's body type (ANIM-003 TR9, TR12).
+/// Idle view: resolves entries to their SOMA idle take for the character's body type.
 /// </summary>
 public sealed class IdleAnimationView : AnimationCategoryView
 {
@@ -137,8 +137,8 @@ public sealed class IdleAnimationView : AnimationCategoryView
 }
 
 /// <summary>
-/// Locomotion view: resolves entries to their ANIM-002 locomotion set for the character's body type: the eight role
-/// takes and their measurement records (ANIM-003 TR9).
+/// Locomotion view: resolves entries to their locomotion set for the character's body type: the eight role
+/// takes and their measurement records.
 /// </summary>
 public sealed class LocomotionAnimationView : AnimationCategoryView
 {

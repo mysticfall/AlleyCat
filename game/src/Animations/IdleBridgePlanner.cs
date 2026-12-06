@@ -16,7 +16,7 @@ public enum BridgeSource
     Locomotion
 }
 
-/// <summary>How a bridge is played (ANIM-003 TR18–TR20).</summary>
+/// <summary>How a bridge is played.</summary>
 /// <param name="EaseIn">Apply the settle ease-in at the bridge start (bridges starting from a catalogue idle).</param>
 /// <param name="EaseOut">Apply the settle ease-out into the target idle's frame 0.</param>
 /// <param name="Stationary">Hold the actor in place and present the generated hips in full.</param>
@@ -31,7 +31,7 @@ public readonly record struct IdleBridgePlan(
 
 /// <summary>
 /// Decides how a MotionBricks bridge into or out of a catalogue idle is played. Settle easing is limited to
-/// catalogue-idle bridges (TR18); interruptions blend from the current presentation (TR20).
+/// catalogue-idle bridges; interruptions blend from the current presentation.
 /// </summary>
 public static class IdleBridgePlanner
 {

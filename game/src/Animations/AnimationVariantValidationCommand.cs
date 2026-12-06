@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AlleyCat.Animations;
 
-/// <summary>Read-only ANIM-003 project and template validation, exposed to the authoring tool's validation command.</summary>
+/// <summary>Read-only animation project and template validation, exposed to the authoring tool's validation command.</summary>
 [GlobalClass]
 public partial class AnimationVariantValidationCommand : RefCounted
 {

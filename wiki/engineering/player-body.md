@@ -50,18 +50,16 @@ Character IK is input-agnostic: the player's XR layer is one provider set among 
 Godot runs skeleton modifiers in child order, and only direct children of the skeleton run. Character IK inserts its
 own stage modifiers and repairs order idempotently on setup or retry. One pass runs, in order:
 
-1. a base-pose presenter, such as a native idle (see
-   [Character Movement](character-movement.md#idle-playback-and-transitions)), ahead of the pipeline;
-2. foot-target synchronisation, which sets both foot targets to the current animated foot poses;
-3. the begin stage: head provider evaluation, the head target pipeline and, for the player, the pose-state tick;
-4. the foot-provider stage, which resolves and applies foot targets from this tick's animated pose;
-5. hip reconciliation, when present;
-6. the authored neck, arm and hand-copy modifiers;
-7. hand-authority publication, immediately before forearm twist;
-8. forearm twist;
-9. lower-leg consumers;
-10. the end stage (player view compensation), immediately before optical finger retargeting, which runs last (see
-    [Hand Tracking](hand-tracking.md#finger-retargeting)).
+1. foot-target synchronisation, which sets both foot targets to the current animated foot poses;
+2. the begin stage: head provider evaluation, the head target pipeline and, for the player, the pose-state tick;
+3. the foot-provider stage, which resolves and applies foot targets from this tick's animated pose;
+4. hip reconciliation, when present;
+5. the authored neck, arm and hand-copy modifiers;
+6. hand-authority publication, immediately before forearm twist;
+7. forearm twist;
+8. lower-leg consumers;
+9. the end stage (player view compensation), immediately before optical finger retargeting, which runs last (see
+   [Hand Tracking](hand-tracking.md#finger-retargeting)).
 
 The skeleton's modifier callback runs in physics mode, after the animation source has applied the current tick and
 after that tick's actor movement. When a tick evaluates animation more than once, only the final evaluation resolves

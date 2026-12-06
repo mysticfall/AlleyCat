@@ -2,7 +2,7 @@ using Godot;
 
 namespace AlleyCat.Animations;
 
-/// <summary>A single explicit change to the inherited entries (ANIM-003 TR7).</summary>
+/// <summary>A single explicit change to the inherited entries.</summary>
 [GlobalClass]
 public partial class AnimationVariantOperation : Resource
 {

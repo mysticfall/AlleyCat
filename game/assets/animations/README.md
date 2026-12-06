@@ -2,15 +2,14 @@
 
 This guide is for anyone adding idle stances or gaits to AlleyCat characters, including external content-pack
 authors. Variants come from **animation projects** authored with the [Animation Authoring Tool][tool]; you select
-them in character template scenes with a text editor, without changing code or opening the Godot editor. See
-[Animation Variant Format][variant-format] and [Animation Project Format][project-format] for the normative
-contracts.
+them in character template scenes with a text editor, without changing code or opening the Godot editor. The
+[catalogue design][catalogue] and the [tool design][project-format] explain the rules behind them.
 
 [tool]: ../../../tools/animation-authoring/README.md
-[variant-format]: ../../../specs/animation/003-animation-catalogue/variant-format.md
-[project-format]: ../../../specs/tooling/animation-authoring/project-format.md
-[layers]: ../../../specs/animation/003-animation-catalogue/index.md#character-catalogue-and-layering
-[content-packs]: ../../../docs/content-packs.md
+[catalogue]: ../../../wiki/engineering/character-movement.md#animation-catalogue
+[project-format]: ../../../wiki/engineering/developer-tools/animation-authoring.md
+[layers]: ../../../wiki/engineering/character-movement.md#animation-catalogue
+[content-packs]: ../../../wiki/engineering/content-packs.md
 [female-base]: ../characters/templates/reference_female/reference_female_base.tscn
 
 1. Author and approve your variants in your owner's [animation project](#animation-projects) with the tool.
@@ -81,7 +80,7 @@ embedded `Walk Forward` animations, and `Walk Forward-loop` remains in `authorin
 [female-generator]: ../characters/reference/female/reference_female.json
 [eye-import]: ../characters/import/character_eye_animation_import.gd
 
-## Selecting Variants in Template Scenes
+## Selecting Variants In Template Scenes
 
 Put one `AnimationVariantLayer` node directly under `AnimationCatalogue` in each contributing template scene.
 Use a distinct child name; do not override an inherited layer's `Operations`. [Layers][layers] apply in template
@@ -133,7 +132,7 @@ including another pack's project, is rejected. For the shipped example, see `Bas
 Install the pack under `game/content/<pack-id>/` with a valid start scene as described in the
 [content-pack guide][content-packs]. Open the pack's project with the tool (it creates a missing one), author and
 approve your variants, and save. Put the local template beside your character scene and configure the character's
-installer to use it ([CHAR-002](../../../specs/character/002-character-root/index.md)). Then explicitly select the
+installer to use it (see [Characters](../../../wiki/engineering/characters.md)). Then explicitly select the
 variants in that template and launch or validate with the pack active.
 
 ## Template Defaults
@@ -209,4 +208,3 @@ godot-mono --headless --xr-mode off --path game \
 
 Exports carry the imported project resources. Manifests are import inputs, not runtime files, and need no export
 include filter.
-

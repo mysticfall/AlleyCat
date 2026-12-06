@@ -1,14 +1,14 @@
 # Shared Motion Runtime
 
-CTRL and NAV resolve the locomotion set of the character's body type through the [ANIM-003 catalogue][catalogue]
-from the template-selected variant of an imported [animation project][project]. The shipped templates default to the
-core project's `default` variant.
+Player and NPC locomotion resolve the locomotion set of the character's body type through the
+[animation catalogue][catalogue] from the template-selected variant of an imported [animation project][project]. The
+shipped templates default to the core project's `default` variant.
 
-[catalogue]: ../../../specs/animation/003-animation-catalogue/index.md
-[project]: ../../../specs/tooling/animation-authoring/project-format.md
+[catalogue]: ../../../wiki/engineering/character-movement.md#animation-catalogue
+[project]: ../../../wiki/engineering/developer-tools/animation-authoring.md
 
 No source/controller activation flags are needed. NPC idles are catalogue idle takes sampled onto the SOMA source
-skeleton and retargeted like locomotion (ANIM-003 TR12); moving and stationary-turn roles come from
+skeleton and retargeted like locomotion; moving and stationary-turn roles come from
 `LocomotionRoleSampler`, not fixed prototype walk windows.
 
 ## Files and Attribution
@@ -23,7 +23,7 @@ skeleton and retargeted like locomotion (ANIM-003 TR12); moving and stationary-t
 - `NativeSomaRig`: absolute canonical source writer and post-modifier target readback.
 - `RealisedPoseHistory`: four 30 Hz context samples from displayed post-modifier observations.
 - `SomaInferenceWorker`: per-consumer handle with latest-request ownership and codec state over the shared
-  `SomaNativeSession` backend (CORE-011), which the Game-owned shared model registry loads once per model key and
+  `SomaNativeSession` backend, which the Game-owned shared model registry loads once per model key and
   disposes at shutdown.
 
 Adapted MotionBricks software: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES, Apache-2.0.

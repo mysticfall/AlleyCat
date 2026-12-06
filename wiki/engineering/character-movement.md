@@ -4,9 +4,10 @@
 
 Character movement walks non-player characters along the navigation map and animates their whole body while they
 stand, walk and turn. Godot's navigation owns routes; the game turns the route into short future pose targets drawn
-from reviewed locomotion sources; and MotionBricks, an in-process motion-generation model, connects the character's
-actual displayed pose to those targets. Standing poses are native idle clips. A per-character animation catalogue
-selects which idles and gaits a character can use, and the character's mind can choose between them. The experience
+from approved locomotion takes; and MotionBricks, an in-process motion-generation model, connects the character's
+actual displayed pose to those targets. Idles are SOMA takes shown through the same live retarget. A per-character
+animation catalogue, built from animation projects, selects which idles and gaits a character can use, and the
+character's mind can choose between them. The experience
 it must deliver is on the [Character Movement game page](../game/character-movement.md).
 
 ## Design
@@ -19,14 +20,14 @@ it must deliver is on the [Character Movement game page](../game/character-movem
 | `NavigationBase`                | The capability over Godot's navigation agent: validation, routes, lifecycle.     |
 | `MotionBricksNavigation`        | The shipped backend: generated locomotion, idles, bridges and variant control.   |
 | Role selection                  | Chooses the locomotion role from remaining travel, realised motion and facing.   |
-| Reviewed locomotion set         | Eight role sources with physical metadata, sampled by a game-owned phase clock.  |
+| Locomotion set                  | Eight role takes with measurements, sampled by a game-owned phase clock.         |
 | `AnimationCatalogue`            | The character's composed idle and locomotion entries, views and defaults.       |
 | `AnimationVariantLayer`         | One template's ordered add, remove and replace operations on the catalogue.      |
 | `IAnimationVariantControl`      | Stance and gait preferences, the displayed entry and transition-started events.  |
 | Mind integration                | `change_stance`, `change_gait`, the catalogue prompt section, status and sight.  |
 | Navigation playtest             | The test scene, its destination controls and the automatic feedback recorder.    |
 
-`INavigation`, `NavigationBase`, `AnimationCatalogue`, `AnimationVariantLayer`, variant descriptors and
+`INavigation`, `NavigationBase`, `AnimationCatalogue`, `AnimationVariantLayer`, animation projects and
 `IAnimationVariantControl` are extension points or authoring surfaces. The NPC role templates install
 `MotionBricksNavigation` as the character's navigation component; it is the normal movement path, not a diagnostic
 controller beside it.
@@ -141,90 +142,85 @@ remaining arc. It does not change routing and is never needed before departure.
 
 ### Locomotion Sources
 
-A reviewed locomotion set is the source content of one gait variant.
+A locomotion set is one gait variant's eight role takes for one body type, as imported SOMA `Animation`s, each with
+its own measurement record. All eight bind from the same variant, or loading fails.
 
 - **Roles.** Eight roles: `forward`, `backward`, left and right non-crossing sidesteps, left and right crossing
   lateral travel, and left and right stationary turns. Sidesteps are repeatable positioning moves, not transitions.
   An unsupported role is declared, never relabelled.
-- **Variants and stages.** Every variant, such as walking, crawling or limping, uses one or more speed stages.
-  Each moving role declares a physical reference speed and direction over an identified representative interval,
-  distinct from phase-local velocity, so a crawl never inherits walking speed and a slow phase of a limp is not its
-  full speed.
-- **Turn metadata.** Each turn declares its measured signed angular span, bounds, duration and sign convention, and
-  each foot's lift landmarks with their phase and angular progress. Missing cues are recorded as a coverage gap,
-  never fabricated.
+- **Variants and stages.** Every variant, such as walking, crawling or limping, shares the same role structure, with
+  one speed stage. Each gait role's measured cycle gives a physical reference speed and direction, distinct from
+  phase-local velocity, so a crawl never inherits walking speed and a slow phase of a limp is not its full speed.
+- **Turn metadata.** Each turn take carries its own measured turn reference: signed angular span, bounds, duration,
+  representative rate and sign convention, and each foot's lift landmarks with their phase and angular progress.
+  Female and male takes are measured separately. Missing cues are a coverage gap, never fabricated.
 - **Dynamic windows.** Windows are four consecutive 30 Hz source frames at a future virtual phase, anywhere in a
   role's usable range, not fixed entry or exit indices.
 - **Phase lifecycle.** The game owns variant, role, source phase and target selection; generation never advances
-  them. Phase starts within an admitted range and advances at source rate with elapsed time. Declared repetition
-  cycles wrap with accumulated travel and facing; undeclared content is never wrapped silently, and its exhaustion
-  stays visible. A role, stage or variant change transfers compatible phase or initialises the new range from
-  metadata. An abandoned role stops advancing at once, and sample-ahead never commits future state.
-- **Reference posture.** Artists author each variant's roles in one continuous take, each role starting and ending in
-  that variant's reference posture. The posture is an authoring device, not a runtime idle or a barrier.
-- **Production.** Source creation is external and artist-owned. Ingestion, review and publication follow the
-  [Kimodo Source Production Contract][kimodo-production]; the
-  [Animation Pipeline README](../../tools/animation-pipeline/README.md) is the manual.
-
-[kimodo-production]: developer-tools/animation-pipeline.md#source-production
+  them. Phase starts within an approved range and advances at source rate with elapsed time. A gait role repeats
+  its approved cycle and a turn role its approved turn episode, raw and without boundary processing, accumulating
+  each cycle's travel and facing; the measurement record, not the loop mode, declares repetition. A role, stage or
+  variant change transfers compatible phase or initialises the new range from its measurements. An abandoned role
+  stops advancing at once, and sample-ahead never commits future state.
+- **Production.** Each role is its own take per body type, measured and approved in the
+  [Animation Authoring](developer-tools/animation-authoring.md#locomotion-workflow) tool. A harmful cycle boundary
+  is fixed by authoring a new take, never at import or runtime.
 
 ### Animation Catalogue
 
 Each character has one catalogue of variant animations in two categories, `idle` and `locomotion`. Built-in VRIK,
 player pose, hand and eye clips are not entries, and no runtime path special-cases an animation named `idle`.
 
-- **Descriptors.** Each selectable variant is one JSON descriptor beside its payload: a native `Animation` clip on the
-  reference skeleton for an idle, or a reviewed set, unchanged, for a gait. It declares a category, an id, tags for
-  agents and an observer-worded description. Entry identity is the (category, id) pair. The
-  [Animation Variants guide](../../game/assets/animations/README.md#variant-descriptors) holds the descriptor schema,
-  required fields, validation rules and examples; this page does not restate them.
-- **Selection.** Only explicit references in templates select descriptors, from base content or the active content
-  pack. Neither pack activation nor directory contents add entries. Payload paths resolve inside the descriptor's
-  own content root and may not escape it.
-- **Layering.** Each template in a character's chain adds its own layer of operations; a derived template never
-  overrides a parent's layer. Layers apply from base to most derived, in declared order. Add appends an absent key,
-  remove drops an inherited one, and replace removes and re-appends an inherited key in the replacing layer's order.
-  A colliding add, two operations on one key in one layer, a missing target or a mismatched replacement fails
-  construction rather than publishing a partial catalogue. The catalogue is built once before first use and stays
-  fixed for the session.
-- **Views and defaults.** Consumers use a per-category view, not raw entries: the idle view resolves native clips and
-  the locomotion view resolves reviewed sets. Each category's effective entry is the agent preference, else the
-  template default, else the first compatible entry in catalogue order. Templates set, inherit or clear defaults
-  independently of selection. An unknown or incompatible preference or default is logged and skipped.
-- **Compatibility.** An idle is compatible when every track on a bone in the shared semantic body map resolves on
-  the character's skeleton; other tracks, such as breast or twist bones, are optional no-ops. Body family is not
-  checked, so the shipped `sad` idle works on the male skeleton. A gait is compatible when its set loads and the
-  character can present it. Incompatible entries are left out of that character's views, with one log message each.
+- **Entries.** Each entry is a variant of an animation project, read from its imported resource: SOMA `Animation`s
+  with category, id, tags for agents, an observer-worded description and per-role takes attached (see
+  [Animation Authoring](developer-tools/animation-authoring.md#project-format)). Identity is (category, id); body
+  type is not part of it. The runtime never reads a project's manifest.
+- **Selection.** Only explicit template operations select entries, naming the core project or the active content
+  pack's by canonical `res://` path. Neither pack activation nor directory contents add entries. Animations resolve
+  inside the project's own content root; any other path is rejected by resolved ownership, not text prefix.
+- **Layering.** Each template in a character's chain adds its own `AnimationVariantLayer`; a derived template never
+  overrides a parent's. Layers apply from base to most derived, in declared order. *Add* names a whole project,
+  optionally filtered by category and id, and appends absent keys in project order. *Remove* drops an inherited key.
+  *Replace* drops an inherited key and appends the same key from a named project, in the replacing layer's order. A
+  colliding add, two operations on one key in one layer, a filter matching nothing, a missing target or a mismatched
+  replacement fails construction rather than publishing a partial catalogue. The catalogue is built once before
+  first use and stays fixed for the session.
+- **Body type.** A character's body type, `female` or `male`, follows its SOMA motion model, the reference rig its
+  presentation uses. An entry is compatible when every role has a usable take for that body, its own or a shared
+  `both` take, and the character has a SOMA presentation rig. Incompatible entries are left out of that character's
+  views, with one log message each.
+- **Views and defaults.** Consumers use a per-category view, not raw entries: the idle view resolves an entry's SOMA
+  idle take and the locomotion view its [locomotion set](#locomotion-sources), for the character's body type. Each
+  category's effective entry is the agent preference, else the template default, else the first compatible entry in
+  catalogue order. Templates set, inherit or clear defaults independently of selection. An unknown or incompatible
+  preference or default is logged and skipped.
 - **Validation.** Catalogue loading and the headless validator share one validation, which never writes files and
   can check a template's composed catalogue without starting a scene.
-- **Content.** Both reference base templates select `idle/sad` and `locomotion/feminine` and default to the
-  `feminine` gait (see [Current Gaps](#current-gaps)); both NPC role templates default to the `sad` idle. Native
-  idle clips are the only idle source.
+- **Content.** Both reference base templates add the core project and default to its `default` idle and gait, with
+  female and male takes for every role; role templates inherit them. Projects are the only idle and gait source.
 
-The [Animation Variants guide](../../game/assets/animations/README.md) is the authoring manual: descriptor schema
-and examples, path resolution, template selection and defaults, idle clip authoring and build export. The
-[Animation Pipeline README](../../tools/animation-pipeline/README.md#animation-variant-validation) is the manual for
-the validator command.
+The [Animation Variants guide](../../game/assets/animations/README.md) is the manual for template selection and
+defaults; the [Animation Authoring README](../../tools/animation-authoring/README.md) covers projects and validation.
 
 ### Idle Playback and Transitions
 
-Idles play natively; MotionBricks bridges every change between idles and between idle and locomotion.
+Idles play as SOMA motion; MotionBricks bridges every change between idles and between idle and locomotion.
 
-- **Native idle.** A skeleton modifier placed first on the reference skeleton is the only presented writer for the
-  bones the idle clip keys. Retargeting is inactive. The animation tree keeps running for blinking, gaze (see
-  [Attention And Gaze](attention-and-gaze.md#eyes)) and hand poses; unkeyed bones keep its output. Catalogue idles
-  never play on the player, whose idle stays with VRIK.
+- **SOMA idle.** The idle take for the character's body type is sampled onto the hidden SOMA source skeleton and
+  shown through the same [live retarget](player-movement.md#native-presentation) as locomotion, with no separate idle
+  modifier. The animation tree keeps running for blinking, gaze (see [Attention And Gaze](attention-and-gaze.md#eyes))
+  and hand poses, as during locomotion. Catalogue idles never play on the player, whose idle stays with VRIK.
 - **Transition kinds.** Idle to idle, idle to locomotion and locomotion to idle each run as a bridge from actual
   realised context. Locomotion variant switching follows the source lifecycle's variant-change rule.
-- **Idle target.** An idle's target is its start: the first four 30 Hz frames, converted from the native skeleton.
-  Converted target frames are never realised observations. Idles have no authored entry or exit points, and can be
+- **Idle target.** An idle's target is its start: its first four 30 Hz frames, already SOMA samples, so they need no
+  conversion. Target frames are never realised observations. Idles have no authored entry or exit points, and can be
   left at any frame without foot-phase matching or waiting for a loop boundary.
-- **Settle easing.** A bridge into an idle eases out over its final part, settling into the clip's first frame; a
+- **Settle easing.** A bridge into an idle eases out over its final part, settling into the idle's first frame; a
   bridge out of an idle eases in at its start. This is the only time warp on generated playback, and it covers only
   bridges into and out of catalogue idles.
-- **Bridge body.** The bridge carries the source hips, including lateral sway. Bones outside the semantic body map are
-  blended from realised to target values, never snapped. The seam into the clip stays continuous within a tunable
-  tolerance.
+- **Bridge body.** The bridge carries the source hips, including lateral sway. Bones outside the SOMA map, such as
+  breasts and forearm twists, stay with the animation tree throughout, so they never snap at a seam. The seam into
+  the idle stays continuous within a tunable tolerance.
 - **Interruption.** A new request during a bridge abandons the old target, but the current bridge keeps playing
   until its replacement is ready, so the pose never freezes. The replacement starts at the time already elapsed since
   its context, with a short velocity blend from the presented pose; a blend still running continues inside the new
@@ -244,7 +240,7 @@ Idles play natively; MotionBricks bridges every change between idles and between
   generated bridge into idle.
 - **Motion unavailable.** If setup or inference fails, or a request exceeds its time budget, the cause is logged and
   kept. Active and later requests fail with `MotionUnavailable`, and the character holds its last safe pose, or keeps
-  playing the native idle that owns its body. No fallback animation is attempted.
+  playing the catalogue idle that owns its body. No fallback animation is attempted.
 - **Model lifetime.** The model is a shared backend under
   [Shared Model Services](runtime-foundations/shared-model-services.md). Each NPC's worker is a per-consumer handle
   that owns its request ownership and latest-wins supersession; submission, cancellation and result consumption stay
@@ -293,9 +289,11 @@ its memory, reports loss, and its failure never fails navigation. The
   backend (see [Current Gaps](#current-gaps)).
 - **`IAnimationVariantControl`.** Idle and locomotion preferences returning acceptance, the current idle, current
   gait and displayed category, and the transition-started event. Provided by the character's navigation backend.
-- **Catalogue views.** Compatible entries in order, lookup by id, the effective entry, and clip or set resolution.
-  The player's locomotion consumes the same locomotion view.
-- **Descriptors and template layers.** The authoring surface for selectable variants and their defaults.
+- **Catalogue views.** Compatible entries in order, lookup by id, the effective entry, and idle take or locomotion
+  set resolution for the character's body type. The player's locomotion consumes the same locomotion view.
+- **Animation projects and template layers.** The authoring surface for selectable variants and their defaults;
+  the project's imported resource is the only runtime input (see
+  [Animation Authoring](developer-tools/animation-authoring.md#godot-import)).
 
 ### Current Gaps
 
@@ -305,8 +303,8 @@ its memory, reports loss, and its failure never fails navigation. The
   reason; the shipped backend never commits `Blocked`.
 - **Distances overwritten.** `MotionBricksNavigation` sets the destination and path distances in code when it starts,
   replacing the scene's values.
-- **Masculine gait.** Only the `feminine` set exists; both reference characters use it, so the male reference has no
-  masculine default yet.
+- **Actual-rig evidence.** Captures of each transition kind and of the shipped `default` idle and gait on both
+  reference characters, in Godot native playback, are not yet recorded.
 
 ## Key Decisions
 
@@ -324,8 +322,9 @@ its memory, reports loss, and its failure never fails navigation. The
   follows the mapped plan, not generated bones.
 - **Scale angles, not time.** Mapping a wider turn onto the same source cycle keeps its pacing and both foot cues;
   time-warping or chaining small turns reads as shuffling.
-- **Native idles, generated bridges.** Authored clips give stable, cheap standing poses; bridges from realised context
-  make every change continuous without authored entry or exit points.
+- **SOMA idles, generated bridges.** Playing idles through the same retarget as locomotion lets one take serve every
+  character of a body type and makes idle targets native SOMA samples; bridges from realised context make every
+  change continuous without authored entry or exit points.
 - **Explicit selection.** Variants reach a character only through template operations, so installing content never
   changes a character by accident, and layering lets packs add or replace one variant at a time.
 
@@ -358,7 +357,7 @@ its memory, reports loss, and its failure never fails navigation. The
   [Player Movement](player-movement.md#shared-motion-runtime).
 - **Character templates**: the template chain and installer that place catalogue layers (see
   [Composition](characters.md#composition)).
-- **Content packs**: which pack's descriptors are eligible (see [Content Packs](content-packs.md#interfaces)).
+- **Content packs**: which pack's animation project is eligible (see [Content Packs](content-packs.md#interfaces)).
 - **Agent session and perception**: tool composition, prompt sections, status projectors, focus and observation
   delivery (see [Character Minds](character-minds/index.md) and [Attention And Gaze](attention-and-gaze.md)).
 
@@ -379,16 +378,18 @@ Tests must prove the rules in Design hold, especially these, which are easy to b
 - **Turns.** 120 plus 60 allocation; the same mapping component as the player; landmark placement against measured
   source yaw with unchanged timing; actor yaw from the plan, unaffected by varied hip yaw and applied once; every
   landmark played before handoff; a finite finish into idle.
-- **Sources.** Role coverage and physical metadata against actual sources; windows at several phases and across
-  wraps; accumulated travel without origin resets; truthful exhaustion; phase transfer on switches; abandoned phase
-  frozen.
-- **Catalogue.** Explicit selection and owner-bound payloads; add, remove and replace across layers, order and every
-  invalid operation; preference, default and fallback precedence; skeleton compatibility, including `sad` on the male
-  skeleton; every validator rejection with a diagnostic; an installed fixture pack adding and replacing variants.
-- **Idles and bridges.** Native idle ownership against a conflicting animation tree pose, with unkeyed bones kept;
-  retargeting inactive; four-frame start targets; any-frame exit; easing only on catalogue-idle bridges; hips carry
-  and unmapped-bone blending; seam continuity; interruption without freezing, elapsed-time starts, velocity blending,
-  stale regeneration; transition events with the right kind.
+- **Sources.** All eight role takes and measurements bound from one variant and body, or a clear failure; physical
+  metadata against the actual takes; windows at several phases and across wraps; accumulated travel without origin
+  resets; phase transfer on switches; abandoned phase frozen.
+- **Catalogue.** Explicit project references and owner-bound Animations; whole-project and filtered add, remove and
+  replace across layers, order, the same id in both categories and every invalid operation; preference, default and
+  fallback precedence, including a default whose entry was removed; body-type take selection, shared `both` takes
+  and exclusion of an entry lacking the character's body; every validator rejection with a diagnostic; an installed
+  fixture pack adding and replacing variants.
+- **Idles and bridges.** Idles presented through the source skeleton and retarget, never on the player, with blink
+  and gaze kept; four-frame start targets; any-frame exit; easing only on catalogue-idle bridges; hips carry with
+  unmapped bones left to the animation tree; seam continuity; interruption without freezing, elapsed-time starts,
+  velocity blending, stale regeneration; transition events with the right kind.
 - **Failure.** An obstruction ending as `Blocked`; ordinary failure followed by one idle bridge; unavailable motion
   keeping its cause and the last safe pose; stale results rejected; scene exit not blocking on native work.
 - **Mind.** Tool acceptance, refusal and no parking; prompt listing of compatible entries only; the status line; the

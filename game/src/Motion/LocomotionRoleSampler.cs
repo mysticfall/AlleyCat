@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Motion;
 
 /// <summary>
-/// Role and elapsed-phase sampling over one ANIM-002 locomotion set: a variant's eight role takes for one body type,
+/// Role and elapsed-phase sampling over one locomotion set: a variant's eight role takes for one body type,
 /// each repeated over its approved cycle or turn episode. Controllers retain intent, route and worker ownership.
 /// </summary>
 public sealed class LocomotionRoleSampler
@@ -49,7 +49,7 @@ public sealed class LocomotionRoleSampler
 
     /// <summary>Binds all eight roles of one variant and body type, with their measurement records.</summary>
     /// <param name="identity">Variant and body identity, used in clock keys and diagnostics.</param>
-    /// <param name="takes">The take of every ANIM-002 role.</param>
+    /// <param name="takes">The take of every locomotion role.</param>
     /// <param name="calibration">The SOMA joint layout.</param>
     /// <exception cref="InvalidDataException">Thrown when a role is missing or its measurements disagree with its take.</exception>
     public LocomotionRoleSampler(string identity, IReadOnlyDictionary<string, SomaTake> takes, SomaMotionData calibration)
@@ -62,7 +62,7 @@ public sealed class LocomotionRoleSampler
         string[] required = ["forward", "backward", "left_noncross", "right_noncross", "left_cross", "right_cross", "left_turn", "right_turn"];
         if (takes.Count != required.Length || required.Any(role => !takes.ContainsKey(role)))
         {
-            throw new InvalidDataException($"Locomotion set {identity} must bind exactly the eight ANIM-002 roles.");
+            throw new InvalidDataException($"Locomotion set {identity} must bind exactly the eight locomotion roles.");
         }
 
         foreach ((string role, SomaTake take) in takes)

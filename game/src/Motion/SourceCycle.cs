@@ -2,7 +2,7 @@ using Godot;
 
 namespace AlleyCat.Motion;
 
-/// <summary>Raw repetition of an approved source cycle (ANIM-002 TR4): sample identity and SE2 accumulation.</summary>
+/// <summary>Raw repetition of an approved source cycle: sample identity and SE2 accumulation.</summary>
 public static class SourceCycle
 {
     /// <summary>Original sample identity and accumulated repetition count; no inferred displayed foot state.</summary>

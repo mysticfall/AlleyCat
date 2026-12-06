@@ -40,13 +40,13 @@ rest of the project. The [Game](../game/index.md) section says what to build and
 - [Testing](testing/index.md): unit and integration test layers, persistent Godot sessions and their protocol, outcomes,
   baseline restoration, isolated process tests, the live LLM gate and experiment harness, and visual verification.
 - [Developer Tools](developer-tools/index.md): the tool layout contract, the character generator, the animation
-  pipeline, the GDScript API documentation generator, the documentation lint and the spec citation check.
+  authoring tool, the GDScript API documentation generator, the documentation lint and the spec citation check.
 
 ## Tool Manuals
 
 Usage manuals stay with each tool; the design is in [Developer Tools](developer-tools/index.md).
 
-- [Animation Pipeline README](../../tools/animation-pipeline/README.md)
+- [Animation Authoring README](../../tools/animation-authoring/README.md)
 - [Character Generator README](../../tools/character-generator/README.md)
 - [GDScript API Documentation Generator README](../../tools/gdscript-api-doc-generator/README.md)
 - [Markdown Lint README](../../tools/markdown-lint/README.md)

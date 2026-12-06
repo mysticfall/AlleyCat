@@ -5,7 +5,7 @@ using Xunit;
 
 namespace AlleyCat.IntegrationTests.Motion;
 
-/// <summary>ANIM-002 TR4: raw repetition preserves take poses across the cycle boundary; no native or visual acceptance.</summary>
+/// <summary>Raw repetition preserves take poses across the cycle boundary; no native or visual acceptance.</summary>
 [Headless]
 public sealed class ProjectCycleBoundaryTests
 {

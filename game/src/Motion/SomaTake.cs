@@ -48,7 +48,7 @@ public sealed class SomaProjectSkeleton
 }
 
 /// <summary>
-/// One imported project take sampled onto canonical SOMA poses at its source rate (ANIM-002 TR1, ANIM-003 TR12).
+/// One imported project take sampled onto canonical SOMA poses at its source rate.
 /// Each frame holds the 77 canonical, identity-rest, parent-local transforms in <see cref="SomaMotionData" /> joint
 /// order; the root is the Hips in the project's Y-up, forward +Z frame. Frames are the approved range only: looping
 /// takes end one frame before their excluded end, turn episodes include their end pose.

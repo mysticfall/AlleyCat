@@ -3,7 +3,7 @@
 ## Overview
 
 Player movement turns the two controller sticks into generated whole-body motion for the player's avatar. Current
-stick intent selects a locomotion role and builds short future pose targets from the same reviewed sources the
+stick intent selects a locomotion role and builds short future pose targets from the same locomotion takes the
 non-player characters use; MotionBricks, an in-process motion-generation model, connects the avatar's actual
 displayed pose to those targets. When the sticks are released, the body settles into the player's own tracked
 posture and hands back to tracking. This page also holds the shared motion runtime both player and non-player
@@ -21,13 +21,13 @@ deliver is on the [Player Movement game page](../game/player-movement.md).
 | Motion driver           | Roles, targets, submission, playback, root motion, facing, settling and idle entry.    |
 | Steering prediction     | Places walking targets on a curved trajectory from measured and requested velocity.   |
 | Stationary-turn plan    | Allocates angular cycles and submits one request per foot-lift cue.                    |
-| Reviewed role sampler   | Shared with NPCs: role sources, the game-owned phase clock and window placement.       |
+| Role sampler            | Shared with NPCs: role takes, the game-owned phase clock and window placement.         |
 | Shared motion runtime   | SOMA conversion, the inference worker, the native rig and realised-pose history.       |
 
 The player template installs the motion owner under the character and binds it to player control; normal startup
 needs no activation flag. Its locomotion set comes from the character's
-[catalogue locomotion view](character-movement.md#animation-catalogue), by default the `feminine` gait. There is no
-fallback movement catalogue.
+[catalogue locomotion view](character-movement.md#animation-catalogue), by default the `default` gait with the
+takes for the player's body type. There is no fallback movement catalogue.
 
 ### Input and Roles
 
@@ -43,11 +43,9 @@ fallback movement catalogue.
 - **Speed.** Requested velocity is the processed stick scaled by the active role's physical reference speed, from
   [Character Movement](character-movement.md#locomotion-sources) metadata, not by the velocity of any one source
   window; backward walking uses the forward role's reference. Stick magnitude scales speed and target translation
-  within the set's one stage. The backward component alone is multiplied by the backward speed ratio, after
+  within the set. The backward component alone is multiplied by the backward speed ratio, after
   normalisation and before any steering rotation, without renormalising. This one adjusted velocity feeds every
   prediction, target and compatibility check.
-- **Speed stages.** Intended rule: for a set with several speed stages, the original stick magnitude, before the
-  backward ratio, selects the stage. Today a set has exactly one stage (see [Current Gaps](#current-gaps)).
 - **Pose permission.** The intended rule belongs to Player Body's
   [pose states](player-body.md#movement-permissions): walking only when standing nearly upright, crawling only on
   all fours, and rotation only in every other pose. Player movement does not read that permission source or its crawl
@@ -214,7 +212,8 @@ the reference Female and Male, not arbitrary rigs.
 - **Fingers.** The player's profile leaves out every finger bone, so the wrist follows generated motion while
   authored hand poses ([Hand Poses](touch-and-grabbing/grab-lifecycle.md#hand-pose-layer)) or
   [optical tracking](hand-tracking.md#finger-retargeting) keep the fingers. NPCs map their digits.
-- **Order.** The retargeter is inactive in the player's tracked idle and during an NPC's native idle. Existing IK,
+- **Order.** The retargeter is inactive only in the player's tracked idle; NPC catalogue idles play through it like
+  locomotion. Existing IK,
   hand-tracking and optical-last modifier order is kept (see [Player Body](player-body.md#modifier-pipeline)).
 - **Visual authority.** Godot native playback is the reference. A Blender preview counts only where shown to match
   native playback on skinned landmarks.
@@ -228,19 +227,18 @@ the reference Female and Male, not arbitrary rigs.
   observe keep canonical SOMA local rest and inherit observed parent motion: a declared policy, because no exact
   inverse exists.
 - **History.** Timestamped observations form a history from which four 30 Hz context frames are sampled. Targets,
-  predictions, source-skeleton samples and pre-modifier poses never enter it. The same conversion turns an idle
-  clip's start frames into targets, which likewise never enter history.
+  predictions, source-skeleton samples and pre-modifier poses never enter it. The conversion exists only to feed
+  MotionBricks; catalogue idle targets are SOMA samples already and never enter history.
 
 #### Content and Licensing
 
 - **Runtime data.** `game/assets/animations/motionbricks/` holds the canonical skeleton poses and provenance, the
-  model frames and the per-rig source rests. Calibration and reviewed sets carry no idle samples. Catalogue
-  payloads follow the [Animation Variants guide](../../game/assets/animations/README.md); the built-in player-pose,
-  hand-pose and eye payloads are not catalogue entries, and
-  [Characters](characters.md#composition) owns their bindings.
-- **Authoring inputs.** Dedicated inputs and review records stay in ignored `source/` children; shared rigs and
-  calibration setups in ignored `authoring/`. Runtime never loads them or anything under `game/temp`, and
-  `.gdignore` never hides a playable payload.
+  model frames and the per-rig source rests, with no animation samples. Catalogue content is the imported
+  [animation projects](developer-tools/animation-authoring.md#projects-and-owners): the core project under
+  `game/assets/animations/` and each pack's under its `animations/` directory. The built-in player-pose, hand-pose
+  and eye payloads are not catalogue entries, and [Characters](characters.md#composition) owns their bindings.
+- **Authoring inputs.** The calibrated reference setups stay in Godot-ignored `authoring/`, and generation
+  workspaces under `game/temp`. Runtime never loads either, and `.gdignore` never hides an animation project.
 - **Model.** Weights are provisioned separately, git-ignored and licensed under the NVIDIA Open Model Agreement,
   apart from the adapted Apache-2.0 runtime, whose licence is retained. No evaluation-only upstream motion samples
   ship. The [model setup](../../game/models/motionbricks/README.md) is the manual.
@@ -274,8 +272,6 @@ the reference Female and Male, not arbitrary rigs.
   last generated pose, or the body stays in tracked idle if none was shown; stick input submits nothing.
 - **Controller loss.** A physical controller dropping out is not a release, so a held stick may keep the player
   moving. Not verified in the headset.
-- **Single-stage sets only.** Only single-stage sets load; a set mixing variants or stages is refused. There is no
-  magnitude-driven stage selection: magnitude only scales speed within the one stage.
 - **Settling snap.** The body can still snap as walking settles into tracked idle (see
   [Player Body](player-body.md#current-gaps)).
 
@@ -324,9 +320,9 @@ the reference Female and Male, not arbitrary rigs.
 - **Shared model services**: one native session per model, shared by all consumers (see
   [Shared Model Services](runtime-foundations/shared-model-services.md)).
 - **Godot**: `RetargetModifier3D`, skeleton update notifications and `MoveAndCollide`.
-- **Character Movement**: reviewed role sources, the phase lifecycle, the catalogue and the angular mapping.
-- **Kimodo and the animation pipeline**: SOMA skeleton definitions and source production (see
-  [Animation Pipeline](developer-tools/animation-pipeline.md)).
+- **Character Movement**: role takes, the phase lifecycle, the catalogue and the angular mapping.
+- **Kimodo and the animation authoring tool**: SOMA skeleton definitions, take production and rig data (see
+  [Animation Authoring](developer-tools/animation-authoring.md)).
 - **Player Body and Hand Tracking**: VR IK, the pose tree, the XR runtime and finger ownership.
 
 ## Verification

@@ -2,7 +2,7 @@
 class_name AnimationProjectPostImportPlugin
 extends EditorScenePostImportPlugin
 
-## Runs [AnimationProjectImport] on every animation project `.blend` Godot imports (TOOL-ANIM TR38).
+## Runs [AnimationProjectImport] on every animation project `.blend` Godot imports.
 ##
 ## Projects are recognised by location and their sibling manifest, so content packs need no per-file import settings.
 ## Scene post-import plugins receive no source path, but Godot asks each plugin for its import options right before

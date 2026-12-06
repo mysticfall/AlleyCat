@@ -87,8 +87,8 @@ consumers read the cached context. Loading and entering the start scene belongs 
   consumer applies its own rule to it; these are all of them today:
   - **Lore**, including dialogue examples, reads only from folders under the selected content's root, so a pack
     does not inherit built-in lore (see [Stories And Lore](stories-and-lore.md#content-layout)).
-  - **Animation variants** accept descriptors owned by the built-in content or by the selected pack, and reject any
-    other pack's (see [Character Movement](character-movement.md#animation-catalogue)).
+  - **Animation variants** accept animation projects owned by the built-in content or by the selected pack, and
+    reject any other pack's (see [Character Movement](character-movement.md#animation-catalogue)).
   - **Speech** reads the language for transcription and synthesis (see [Speech](speech.md#constraints)).
   - **The scene context** exposes the context for convenience, which is how lore and decision prompts reach it (see
     [Scene Context](characters.md#scene-context)).

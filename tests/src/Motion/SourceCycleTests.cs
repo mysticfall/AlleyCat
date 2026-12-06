@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Motion;
 
-/// <summary>ANIM-002 TR4 raw repetition: per-sample wrap identity, SE2 accumulation and elapsed phase.</summary>
+/// <summary>Raw repetition: per-sample wrap identity, SE2 accumulation and elapsed phase.</summary>
 public sealed class SourceCycleTests
 {
     /// <summary>Each sample of a window crossing the cycle end maps to its original frame and cycle count.</summary>

@@ -10,7 +10,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Non-visual integration coverage for IK-004 marker-driven pose-state-machine verification.
+/// Non-visual integration coverage for marker-driven pose-state-machine verification.
 /// </summary>
 public sealed class PoseStateMachineIntegrationTests
 {
@@ -55,7 +55,7 @@ public sealed class PoseStateMachineIntegrationTests
     private const string SkeletonPath = "Subject/Female/Female/SOMA/Native/GeneralSkeleton";
     private const string AnimationTreePath = "Subject/Female/AnimationTree";
     private const string SubjectRootPath = "Subject/Female";
-    // The authored navigation node was renamed when MotionBricksNavigation became the NPC binding (NAV-001 TR5).
+    // The authored navigation node was renamed when MotionBricksNavigation became the NPC binding.
     private const string NavigationPath = "MotionBricksNavigation";
     private const string LeftFootTargetPath = "Subject/Female/IKTargets/LeftFoot";
     private const string RightFootTargetPath = "Subject/Female/IKTargets/RightFoot";
@@ -1158,7 +1158,7 @@ public sealed class PoseStateMachineIntegrationTests
 
         Node navigation = Assert.IsType<Node>(characterRoot.GetNodeOrNull(NavigationPath), exactMatch: false);
         navigation.ProcessMode = Node.ProcessModeEnum.Disabled;
-        // The NPC's catalogue idle (ANIM-003 TR13) is part of the navigation animation authority this fixture removes:
+        // The NPC's catalogue idle is part of the navigation animation authority this fixture removes:
         // the retargeter would otherwise keep presenting the last idle sample over the pose driver's output.
         if (navigation is MotionBricksNavigation && characterRoot is AlleyCat.Character.Character { MotionModel.Length: > 0 } character
             && character.RequireMotionTarget().GetParent() is RetargetModifier3D retarget)

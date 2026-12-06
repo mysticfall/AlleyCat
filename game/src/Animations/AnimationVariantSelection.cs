@@ -56,7 +56,7 @@ internal static class AnimationVariantSelection
     }
 
     /// <summary>
-    /// Applies the layers from base to most derived (ANIM-003 TR7–TR8). Any conflict fails the whole composition;
+    /// Applies the layers from base to most derived. Any conflict fails the whole composition;
     /// no partial result is returned.
     /// </summary>
     public static IReadOnlyList<AnimationEntry> Compose(

@@ -1052,7 +1052,7 @@ public partial class CharacterIK : Node3D
         BeforeProviderTargetProcessing();
         // The canonical source-sampling epoch: simulation-driven providers advance exactly once per
         // authoritative physics-actuation tick, after the XR origin reset and before the pipelines sample
-        // source intent (IK-005 TR19-TR20). Consumers read the captured epoch snapshot instead of
+        // source intent. Consumers read the captured epoch snapshot instead of
         // phase-dependent global transforms.
         AdvanceSimulationDrivenProviders(delta);
         BeforeHandTargetActuators();

@@ -1,4 +1,4 @@
-"""Export the canonical SOMA rig data the runtime reads (TOOL-ANIM TR14).
+"""Export the canonical SOMA rig data the runtime reads.
 
 Poses, from the calibrated female setup's ``Kimodo_Source`` rig, run in Blender from the repository root:
 

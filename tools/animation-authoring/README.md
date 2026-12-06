@@ -1,8 +1,9 @@
 # Animation Authoring Tool
 
 Authors every animation in AlleyCat: generating Kimodo takes, picking and approving them, and organising them into
-animation projects. The contract is [TOOL-ANIM](../../specs/tooling/animation-authoring/index.md); the project file
-format is [Animation Project Format](../../specs/tooling/animation-authoring/project-format.md).
+animation projects. Its design, including the animation
+project format, is on the [Animation Authoring](../../wiki/engineering/developer-tools/animation-authoring.md)
+engineering page; this README is the manual.
 
 ## Layout
 
@@ -174,12 +175,12 @@ behind SOMA's. SOMA copies the rig's rotations, so a bent arm's wrist can land a
 ### Idle Loops
 
 An idle variant has one `loop` role. Select a picked idle take, set the timeline preview range to the stretch to keep,
-and press **Prepare Loop** in the take's details in the role box. The loop crossfades the end of the range into the take's own
-continuation (the frames after the range, or before it when there are none), so the interior stays untouched and the
-seam follows motion the model actually produced. Leave 30–60 frames of take after the range when you can; a range
-without any context closes by spreading the gap over the whole loop. Preparation refuses takes with root travel, seams
-needing large per-channel corrections, or foot drift. The result is a new `derived` candidate take covering the whole
-loop with its `idle_loop` measurement, ready to approve and assign to a body.
+and press **Prepare Loop** in the take's details in the role box. The loop crossfades the end of the range into the
+take's own continuation (the frames after the range, or before it when there are none), so the interior stays untouched
+and the seam follows motion the model actually produced. Leave 30–60 frames of take after the range when you can; a
+range without any context closes by spreading the gap over the whole loop. Preparation refuses takes with root travel,
+seams needing large per-channel corrections, or foot drift. The result is a new `derived` candidate take covering the
+whole loop with its `idle_loop` measurement, ready to approve and assign to a body.
 
 ### Locomotion
 
@@ -221,7 +222,7 @@ python3 tools/animation-authoring/commands/validate_project.py --game-root game
 python3 tools/animation-authoring/commands/validate_project.py --manifest path/to/animations.json
 ```
 
-Validate imported projects and composed character templates with the game's catalogue validation (ANIM-003),
+Validate imported projects and composed character templates with the game's catalogue validation,
 the same checks catalogue loading applies. Build the game (`dotnet build AlleyCat.sln`) and import the projects
 (`godot-mono --headless --path game --xr-mode off --import`) first. Invalid defaults and body-type
 incompatibility fail the command only with `--require-compatible`:

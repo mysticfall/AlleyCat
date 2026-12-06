@@ -1,14 +1,14 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Variant animation categories covered by the ANIM-003 animation catalogue.
+/// Variant animation categories covered by the animation catalogue.
 /// </summary>
 public enum AnimationCategory
 {
     /// <summary>An idle loop played through the SOMA presentation rig.</summary>
     Idle,
 
-    /// <summary>A locomotion variant whose eight role takes form an ANIM-002 locomotion set.</summary>
+    /// <summary>A locomotion variant whose eight role takes form a locomotion set.</summary>
     Locomotion
 }
 
@@ -26,7 +26,7 @@ public static class AnimationCategoryNames
     /// <summary>The single role of an idle variant: its loop.</summary>
     public const string IdleLoop = "loop";
 
-    /// <summary>The ANIM-002 locomotion roles, in authoring order.</summary>
+    /// <summary>The locomotion roles, in authoring order.</summary>
     public static IReadOnlyList<string> LocomotionRoles
     {
         get;

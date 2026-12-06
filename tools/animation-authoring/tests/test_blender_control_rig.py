@@ -1,4 +1,4 @@
-"""Headless Blender check of posing SOMA with the control rig and generating from the captured pose (TR35-36).
+"""Headless Blender check of posing SOMA with the control rig and generating from the captured pose.
 
 The pose is set through the Rigify controls (an IK hand target, the torso and the head), keyed and captured with the
 Add Pose operator. The capture is checked against the evaluated SOMA copy with the conversion proven against Kimodo's

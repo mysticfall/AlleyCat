@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Motion;
 
-/// <summary>ANIM-002 TR1–TR2: measurement records attached to project takes parse exactly, and malformed records fail.</summary>
+/// <summary>Measurement records attached to project takes parse exactly, and malformed records fail.</summary>
 public sealed class LocomotionMeasurementsTests
 {
     /// <summary>A gait cycle record yields its period, start-frame travel, facing and physical speed.</summary>

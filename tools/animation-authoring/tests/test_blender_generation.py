@@ -1,7 +1,7 @@
 """Headless Blender check of picking a generation sample: load a run's BVH samples, pick one as a take, save.
 
 Skipped when Blender is not installed. The run is written directly, with two tiny BVH samples standing in for
-Kimodo's output (TR34), so the test needs neither Kimodo nor a GPU.
+Kimodo's output, so the test needs neither Kimodo nor a GPU.
 """
 from __future__ import annotations
 

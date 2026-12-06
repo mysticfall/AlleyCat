@@ -1,6 +1,6 @@
 """Animation project manifest: parsing, validation and canonical serialisation.
 
-The manifest is the text half of an animation project (see `specs/tooling/animation-authoring/project-format.md`).
+The manifest is the text half of an animation project.
 This module never imports Blender. Validation collects every problem it finds and raises one `ManifestError`
 listing them, each naming the offending field by its path, for example `takes[2].range`.
 """

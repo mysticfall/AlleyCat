@@ -52,15 +52,18 @@ without code ([A Platform For Authors](vision.md#a-platform-for-authors)).
 
 ### For Authors
 
-- An author adds a stance or gait as a short JSON description beside its animation, authored in Blender, with
-  tags and a visible account of the motion, and checks it with a validator. No code or Godot editor work is needed.
-  The [Animation Variants guide](../../game/assets/animations/README.md) explains the format with examples.
+- An author creates stances and gaits in the animation authoring tool in Blender: generating motion from a
+  prompt, previewing it on both reference bodies, approving it, and giving it tags and a visible account of the
+  motion. A content pack keeps its own. A validator checks them. No code or Godot editor work is needed. The
+  [Animation Variants guide](../../game/assets/animations/README.md) explains how to select them.
+- One stance or gait can carry separate motion for female and male bodies, or one motion for both; each character
+  uses the motion for their own body.
 - A character template chooses its stances and gaits explicitly, adding to, removing or replacing what it inherits,
   and sets its default stance and gait. Installing a content pack does not by itself give its stances or gaits to
   any character.
-- A stance a character's body cannot play is left out for that character.
-- Both shipped reference characters have the `sad` stance and the `feminine` gait (see
-  [Current Gaps](#current-gaps)).
+- A stance or gait without motion for a character's body is left out for that character.
+- Both shipped reference characters stand and walk in the `default` stance and gait, each with motion for their own
+  body.
 
 ## Limits
 
@@ -76,7 +79,6 @@ without code ([A Platform For Authors](vision.md#a-platform-for-authors)).
 ### Current Gaps
 
 - A character stopped by an obstacle is told that the walk failed, not that the way was blocked.
-- No masculine gait exists yet; the male reference character walks with the `feminine` gait.
 
 ## Design
 

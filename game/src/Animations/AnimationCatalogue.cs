@@ -58,7 +58,7 @@ public partial class AnimationCatalogue : Node
 
     /// <summary>
     /// Builds the catalogue for its character: the body type follows the character's SOMA motion model, and SOMA
-    /// presentation requires the native skeleton under a retarget modifier (ANIM TR4). Later calls are no-ops.
+    /// presentation requires the native skeleton under a retarget modifier. Later calls are no-ops.
     /// </summary>
     public void Build(Skeleton3D skeleton)
     {
@@ -88,7 +88,7 @@ public partial class AnimationCatalogue : Node
     }
 
     /// <summary>
-    /// Composes the layers and filters entries for a body type (ANIM-003 TR6–TR11). Throws without publishing a
+    /// Composes the layers and filters entries for a body type. Throws without publishing a
     /// partial catalogue when composition fails.
     /// </summary>
     /// <param name="body">The character's body type, or <see langword="null" /> when it cannot present SOMA motion.</param>

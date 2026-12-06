@@ -6,7 +6,7 @@ using Godot;
 namespace AlleyCat.IntegrationTests.Motion;
 
 /// <summary>
-/// The core animation project's <c>locomotion/default</c> set (ANIM-003 TR24), resolved exactly as a character's
+/// The core animation project's <c>locomotion/default</c> set, resolved exactly as a character's
 /// locomotion view resolves it, for motion fixtures that need real authored SOMA poses and measurements.
 /// </summary>
 internal static class ProjectLocomotionFixture

@@ -9,7 +9,7 @@ using static AlleyCat.IntegrationTests.Animations.AnimationFixtureVariants;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 VAR-AC-001: the shared validator accepts shipped and fixture projects and composed templates, and each
+/// The shared validator accepts shipped and fixture projects and composed templates, and each
 /// rejection class fails with a diagnostic naming the project or template.
 /// </summary>
 public sealed class AnimationVariantValidationIntegrationTests

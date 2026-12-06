@@ -4,9 +4,8 @@ using Godot;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Path resolution and ownership of animation projects and template declarations (ANIM-003 variant format, Path
-/// Resolution). An owner has at most one project at a fixed location; ownership is resolved from the physical path,
-/// not only its text prefix.
+/// Path resolution and ownership of animation projects and template declarations. An owner has at most one project
+/// at a fixed location; ownership is resolved from the physical path, not only its text prefix.
 /// </summary>
 internal static class AnimationProjectPaths
 {

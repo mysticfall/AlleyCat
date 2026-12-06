@@ -61,7 +61,7 @@ public sealed class NativeSomaRig
     public void Apply(ReadOnlySpan<Transform3D> local) => Apply(local, Vector3.Zero);
 
     /// <summary>
-    /// ANIM-003 TR19 hips carry: presents the hips displaced from the pinned position by a planar offset in canonical
+    /// Hips carry: presents the hips displaced from the pinned position by a planar offset in canonical
     /// model coordinates, instead of pinning them above the actor.
     /// </summary>
     public void ApplyWithHipsOffset(ReadOnlySpan<Transform3D> local, Vector3 modelOffset)

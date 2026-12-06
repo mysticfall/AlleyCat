@@ -2,7 +2,7 @@
 class_name AnimationProjectImport
 extends RefCounted
 
-## Turns an imported animation project `.blend` into its runtime form (TOOL-ANIM TR38).
+## Turns an imported animation project `.blend` into its runtime form.
 ##
 ## Godot imports each `take.<id>` Action of the project rig as an Animation named `take_<id>`. This step reads the
 ## project's sibling `animations.json`, keeps the usable takes of every variant for the bodies it supports, trims them

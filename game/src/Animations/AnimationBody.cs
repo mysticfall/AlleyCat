@@ -1,7 +1,7 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// A character's body type for variant take selection (ANIM-003 TR11): the reference rig its SOMA presentation uses.
+/// A character's body type for variant take selection: the reference rig its SOMA presentation uses.
 /// </summary>
 public enum AnimationBody
 {

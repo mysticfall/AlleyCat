@@ -2,13 +2,13 @@ namespace AlleyCat.Animations;
 
 /// <summary>
 /// One catalogue entry: a variant of an animation project, with its take Animation per role for each body type it
-/// supports (ANIM-003 TR3, TR5).
+/// supports.
 /// </summary>
 /// <param name="ID">Lowercase entry identifier, unique per category in a catalogue.</param>
 /// <param name="Category">The entry category; identity is the pair (<see cref="Category" />, <see cref="ID" />).</param>
 /// <param name="Tags">Non-empty lowercase tags for agents; never shown to observers.</param>
 /// <param name="Description">External, visible account of the motion shown to observers.</param>
-/// <param name="OwnerID">Identifier of the owning CORE-008 content.</param>
+/// <param name="OwnerID">Identifier of the owning content.</param>
 /// <param name="ProjectPath">Canonical <c>res://</c> path of the owning animation project's <c>.blend</c>.</param>
 /// <param name="Takes">For each supported body type, the imported take Animation name of every role.</param>
 public sealed record AnimationEntry(

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// Process-level ANIM-003 VAR-AC-002 proof run outside the normal integration host's CORE-008 bypass. Before the run,
+/// Process-level proof of pack-owned catalogue entries, run outside the normal integration host's content-resolver bypass. Before the run,
 /// copy <c>base/</c> to <c>res://assets/testing/animation_variants/</c> (with this file as <c>InstalledVariantProbe.cs</c>),
 /// <c>pack/</c> to <c>res://content/animation_variant_probe/</c>, and the repository fixture pack project
 /// <c>game/tests/animation/catalogue/fixture_pack/animations/</c> to <c>res://content/animation_variant_probe/animations/</c>,
@@ -39,7 +39,7 @@ public partial class InstalledVariantProbe : Node
             ContentContext active = resolver.GetCurrentContentContext();
             string start = resolver.ResolveStartScenePath("res://not_the_active_pack.tscn");
             Check(active.ContentID == PackID && active.RootPath == Pack && start == Pack + "start.tscn",
-                $"CORE-008 did not select the real fixture pack: {active}, start='{start}'.");
+                $"The content resolver did not select the real fixture pack: {active}, start='{start}'.");
             logger.LogInformation("VARIANT_PROOF_ACTIVE {ContentID} {Root} {Start}", active.ContentID, active.RootPath, start);
 
             Character.Character baseActor = await InstallAsync(BaseFixture + "base_actor.tscn");

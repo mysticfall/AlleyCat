@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Animations;
 
 /// <summary>
-/// ANIM-003 variant format validator item 2: entries come from the imported project's attached metadata, keyed by
+/// Entries come from the imported project's attached metadata, keyed by
 /// (category, id), with a take per role for each supported body; malformed metadata is rejected with a diagnostic.
 /// </summary>
 public sealed class AnimationProjectMetadataTests

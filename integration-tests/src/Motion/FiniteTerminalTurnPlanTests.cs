@@ -112,7 +112,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         // The unchanged left take has two authored primary landmarks, repeated for the second allocation.
         int[] authoredCues = [reference.Feet[0].Frame, reference.Feet[1].Frame, reference.Feet[0].Frame, reference.Feet[1].Frame];
         double sourceSpan = reference.SignedSpan;
-        const double fullCycle = 2 * Math.PI / 3; // ANIM-002: 120° maximum per cycle.
+        const double fullCycle = 2 * Math.PI / 3; // 120° maximum per cycle.
         double requestedArc = Math.IEEERemainder(requestedYaw - initialHeading, Math.Tau);
         Assert.True(requestedArc is > fullCycle and < Math.PI);
         for (int cue = 0; cue < authoredCues.Length; cue++)

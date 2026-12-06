@@ -11,7 +11,7 @@ using static AlleyCat.IntegrationTests.Animations.AnimationFixtureVariants;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 TR3–TR11 and TR24 (TAC-001) against the imported core project and the repository-owned fixture pack
+/// Catalogue composition, views and defaults against the imported core project and the repository-owned fixture pack
 /// project: explicit project selection and ownership, layering, defaults, body-type compatibility and view resolution.
 /// </summary>
 public sealed class AnimationCatalogueIntegrationTests
@@ -155,7 +155,7 @@ public sealed class AnimationCatalogueIntegrationTests
     }
 
     /// <summary>
-    /// TR11: takes follow the body type. Per-body entries resolve each body's own take, shared takes serve both, and
+    /// Takes follow the body type. Per-body entries resolve each body's own take, shared takes serve both, and
     /// an entry lacking a take for the character's body is excluded with one log message.
     /// </summary>
     [Fact]
@@ -220,7 +220,7 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    /// <summary>The locomotion view yields a complete ANIM-002 set for each body: eight role takes and both turn references.</summary>
+    /// <summary>The locomotion view yields a complete locomotion set for each body: eight role takes and both turn references.</summary>
     [Fact]
     [Headless]
     public void LocomotionView_YieldsCompleteSetsForBothBodies()

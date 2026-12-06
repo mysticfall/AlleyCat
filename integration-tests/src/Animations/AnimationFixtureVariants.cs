@@ -8,7 +8,7 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// Repository-owned animation fixtures (ANIM-003 variant format, Installed Fixture): the core project and a fixture
+/// Repository-owned animation fixtures: the core project and a fixture
 /// content pack whose project provides <c>idle/slump</c>, a replacement <c>idle/default</c>, the male-only
 /// <c>idle/brood</c> and <c>locomotion/stroll</c>.
 /// </summary>
