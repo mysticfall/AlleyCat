@@ -26,7 +26,7 @@
       "description": "walks at an easy pace",
       "roles": {
         "forward": {
-          "female": "default_female_forward",
+          "female": "default_forward_female",
           "male": "default_male_forward"
         },
         "backward": {
@@ -62,27 +62,6 @@
   ],
   "takes": [
     {
-      "id": "default_female_raw",
-      "category": "idle",
-      "role": "loop",
-      "body": "female",
-      "provenance": {
-        "kind": "imported",
-        "file": "assets/animations/idle/default_female/source/idle_default_female.blend",
-        "action": "kimodo_4k6pphw0"
-      },
-      "frames": {
-        "count": 151,
-        "rate": 30
-      },
-      "range": [
-        0,
-        150
-      ],
-      "approval": "candidate",
-      "measurements": {}
-    },
-    {
       "id": "default_female",
       "category": "idle",
       "role": "loop",
@@ -90,54 +69,6 @@
       "provenance": {
         "kind": "derived",
         "take": "default_female_raw",
-        "range": [
-          20,
-          130
-        ],
-        "operation": "idle_loop"
-      },
-      "frames": {
-        "count": 111,
-        "rate": 30
-      },
-      "range": [
-        0,
-        110
-      ],
-      "approval": "approved",
-      "measurements": {
-        "idle_loop": {}
-      }
-    },
-    {
-      "id": "default_male_raw",
-      "category": "idle",
-      "role": "loop",
-      "body": "male",
-      "provenance": {
-        "kind": "imported",
-        "file": "assets/animations/idle/default_male/source/idle_default_male.blend",
-        "action": "kimodo_4k6pphw0"
-      },
-      "frames": {
-        "count": 151,
-        "rate": 30
-      },
-      "range": [
-        0,
-        150
-      ],
-      "approval": "candidate",
-      "measurements": {}
-    },
-    {
-      "id": "default_male",
-      "category": "idle",
-      "role": "loop",
-      "body": "male",
-      "provenance": {
-        "kind": "derived",
-        "take": "default_male_raw",
         "range": [
           20,
           130
@@ -878,6 +809,240 @@
             "sign": "Angular progress is the unwrapped facing change from the range start; positive turns left, negative turns right.",
             "lift_measurement": "Foot and toe height is the canonical joint origin +Y, including the source root; it is not sole clearance or contact."
           }
+        }
+      }
+    },
+    {
+      "id": "default_male",
+      "category": "idle",
+      "role": "loop",
+      "body": "male",
+      "provenance": {
+        "kind": "derived",
+        "take": "default_male",
+        "range": [
+          0,
+          299
+        ],
+        "operation": "idle_loop"
+      },
+      "frames": {
+        "count": 300,
+        "rate": 30
+      },
+      "range": [
+        0,
+        299
+      ],
+      "approval": "approved",
+      "measurements": {
+        "idle_loop": {}
+      }
+    },
+    {
+      "id": "default_forward_female",
+      "category": "locomotion",
+      "role": "forward",
+      "body": "female",
+      "provenance": {
+        "kind": "generated",
+        "prompt": "A girl walks forward.",
+        "seed": 1498988276,
+        "durations": [
+          8.0
+        ],
+        "constraints": [
+          {
+            "type": "root2d",
+            "frame_indices": [
+              0,
+              15,
+              30,
+              45,
+              60,
+              75,
+              90,
+              105,
+              120,
+              135,
+              150,
+              165,
+              180,
+              195,
+              210,
+              225,
+              239
+            ],
+            "smooth_root_2d": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.298
+              ],
+              [
+                0.0,
+                0.596
+              ],
+              [
+                0.0,
+                0.894
+              ],
+              [
+                0.0,
+                1.192
+              ],
+              [
+                0.0,
+                1.49
+              ],
+              [
+                0.0,
+                1.788
+              ],
+              [
+                0.0,
+                2.086
+              ],
+              [
+                0.0,
+                2.384
+              ],
+              [
+                0.0,
+                2.682
+              ],
+              [
+                0.0,
+                2.98
+              ],
+              [
+                0.0,
+                3.278
+              ],
+              [
+                0.0,
+                3.576
+              ],
+              [
+                0.0,
+                3.874
+              ],
+              [
+                0.0,
+                4.172
+              ],
+              [
+                0.0,
+                4.47
+              ],
+              [
+                0.0,
+                4.748133
+              ]
+            ],
+            "global_root_heading": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0
+              ]
+            ]
+          }
+        ],
+        "model": "Kimodo-SOMA-RP-v1",
+        "diffusion_steps": 100,
+        "sample": 3
+      },
+      "frames": {
+        "count": 240,
+        "rate": 30
+      },
+      "range": [
+        69,
+        117
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 48,
+          "travel": [
+            0.017041,
+            -0.003665,
+            0.927652
+          ],
+          "facing_radians": 0.034467,
+          "speed": 0.579881,
+          "direction": [
+            0.018367,
+            0.0,
+            0.999831
+          ]
         }
       }
     }
