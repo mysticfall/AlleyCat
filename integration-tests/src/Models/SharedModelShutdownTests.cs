@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Models;
 
 /// <summary>
-/// Runtime evidence for CORE-011-UAC-004 and TAC-008: leaving the scene, or quitting through the menu exit or a
+/// Runtime evidence for shared-model shutdown: leaving the scene, or quitting through the menu exit or a
 /// root-window close, while real MotionBricks generation and Supertonic synthesis are in flight keeps the scene thread
 /// responsive, disposes the shared backends before quitting, and ends the process cleanly.
 /// </summary>

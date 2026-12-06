@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One authored sweep query shape (INTR-005 TR13, TR18e): pure query geometry — a shape resource with its
+/// One authored sweep query shape: pure query geometry — a shape resource with its
 /// local transform — that a <see cref="ContactSource" /> sweeps through the physics space without
 /// registering any collider on the tracked body. Profile-backed NPC hand sweepers carry the hand bone's
 /// authored collider shapes this way, so sensing a hand never changes what the hand physically collides
@@ -17,7 +17,7 @@ namespace AlleyCat.Contact;
 /// </para>
 /// <para>
 /// Multiple query shapes of one sweeper against one receiver coalesce into a single contact whose breadth
-/// aggregates the contributing shapes (INTR-005 TR18b).
+/// aggregates the contributing shapes.
 /// </para>
 /// </remarks>
 [GlobalClass]

@@ -6,9 +6,9 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-4/TA-6/TA-7 runtime coverage: byte-identical determinism, paint ordering independent of group
-/// iteration order, exact output dimensions, the editor-driver composition equivalence, and every TR-16 error and
-/// edge contract — including scope-relative diagnostic paths and the TR-7 editor-tool identity notice exercised
+/// Runtime coverage: byte-identical determinism, paint ordering independent of group
+/// iteration order, exact output dimensions, the editor-driver composition equivalence, and every error and
+/// edge contract — including scope-relative diagnostic paths and the editor-tool identity notice exercised
 /// through the renderer's editor-context seam.
 /// </summary>
 public sealed class MiniMapDeterminismAndEdgeIntegrationTests
@@ -32,7 +32,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// Repeated requests over a stable scene produce byte-identical SVG, including after the markers are removed and
-    /// re-added in reverse order, so composition never depends on scene-group iteration order (TR-12/TR-13).
+    /// re-added in reverse order, so composition never depends on scene-group iteration order.
     /// </summary>
     [Fact]
     public async Task IdenticalRequests_ProduceByteIdenticalSvgRegardlessOfGroupIterationOrder()
@@ -98,7 +98,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     }
 
     /// <summary>
-    /// Markers paint in ascending authored draw-order ordinal, tie-broken by scene node path (TR-12).
+    /// Markers paint in ascending authored draw-order ordinal, tie-broken by scene node path.
     /// </summary>
     [Fact]
     public async Task PaintOrder_FollowsDrawOrderOrdinalThenNodePath()
@@ -151,7 +151,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// The rasterised image is exactly the requested dimensions for a non-default request, and capture off the Godot
-    /// main thread fails loudly instead of racing scene state (TR-11/TR-13).
+    /// main thread fails loudly instead of racing scene state.
     /// </summary>
     [Fact]
     public async Task OutputDimensions_MatchRequestExactlyAndCaptureIsMainThreadOnly()
@@ -193,7 +193,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     /// <summary>
     /// The editor preview's composition path — a renderer scoped exactly like <c>MiniMapPreviewDriver</c> with
     /// coverage and explicit-viewport driver inputs — renders fragments identical to an unscoped runtime renderer
-    /// over the same scene state (TR-17, amended TA-7: equality holds whenever the same ancestry instantiates, which
+    /// over the same scene state (equality holds whenever the same ancestry instantiates, which
     /// is always true inside one runtime process).
     /// </summary>
     [Fact]
@@ -242,7 +242,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     }
 
     /// <summary>
-    /// Zero markers in range is a documented success over the default extent, not a failure (TR-16).
+    /// Zero markers in range is a documented success over the default extent, not a failure.
     /// </summary>
     [Fact]
     public void ZeroMarkersInRange_SucceedsWithBackgroundGridAndDiagnostic()
@@ -263,14 +263,14 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
         Assert.True(vertical > 0 && horizontal > 0, "The grid must still draw with zero markers.");
         Assert.True(result.Viewport.HasPoint(new Vector2(3, 4)));
         // The default extent around the requested centre is the centre point grown by the documented default
-        // margin (2 m per side = 4 m); the 2 m guard floors it only from below (TR-9/TR-10, TR-16).
+        // margin (2 m per side = 4 m); the 2 m guard floors it only from below.
         Assert.Equal(4f, result.Viewport.Size.X, 1);
         Assert.Contains("ZeroMarkers", Assert.Single(result.Diagnostics).Code, StringComparison.Ordinal);
     }
 
     /// <summary>
     /// Empty or whitespace-only configured label text renders no glyphs and is legal: no placeholder is invented and
-    /// no diagnostic is raised (TR-16).
+    /// no diagnostic is raised.
     /// </summary>
     [Fact]
     public async Task EmptyConfiguredLabelText_RendersNoGlyphsLegally()
@@ -308,7 +308,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// An identity label with no instantiated identifiable ancestor is omitted for that render with a diagnostic
-    /// naming the marker, and the render continues (TR-7/TR-16).
+    /// naming the marker, and the render continues.
     /// </summary>
     [Fact]
     public async Task IdentityLabelWithoutIdentifiableAncestor_IsOmittedWithDiagnosticNamingMarker()
@@ -332,7 +332,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
             Assert.Equal(MiniMapRenderStatus.Ready, result.Status);
             Assert.Contains("#287fa0", MiniMapTestHarness.Svg(result), StringComparison.Ordinal);
             MiniMapDiagnostic diagnostic = Assert.Single(result.Diagnostics);
-            // Runtime semantics are unchanged (TR-16): the MissingIdentity error names the marker by scope-relative
+            // Runtime semantics are unchanged: the MissingIdentity error names the marker by scope-relative
             // node path, never by an absolute tree path.
             Assert.Equal("MissingIdentity", diagnostic.Code);
             Assert.Equal("Anonymous", diagnostic.Reference, StringComparer.Ordinal);
@@ -347,7 +347,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// In an editor-tool context — exercised through the renderer's editor-context seam because the harness cannot
-    /// launch the Godot editor (TR-7/TA-6) — an unresolved identity label reports the informational
+    /// launch the Godot editor — an unresolved identity label reports the informational
     /// <c>IdentityResolvesAtRuntime</c> notice naming the label, its marker and the nearest scripted ancestor by
     /// scope-relative node path; the label stays omitted, no <c>MissingIdentity</c> is reported, and the render
     /// continues Ready.
@@ -414,7 +414,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     /// <summary>
     /// The editor-context notice degrades gracefully when no ancestor node carries a script: the ancestor clause is
     /// omitted — no ancestor is invented — while the label is still omitted, no <c>MissingIdentity</c> is reported,
-    /// and the render continues Ready (TR-7/TA-6).
+    /// and the render continues Ready.
     /// </summary>
     [Fact]
     public async Task EditorToolContextWithoutScriptedAncestor_NoticeOmitsTheAncestorClause()
@@ -457,7 +457,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     /// <summary>
     /// Every diagnostic kind names markers and primitives by node path relative to the renderer's scope root — a
     /// nested marker's authored failure carries the multi-segment relative form, never an absolute tree path that
-    /// traverses host UI hierarchies (TR-16/TA-6).
+    /// traverses host UI hierarchies.
     /// </summary>
     [Fact]
     public async Task AuthoredFailureOnNestedMarker_NamesScopeRelativePathsOnly()
@@ -500,7 +500,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// Authored degenerate or non-finite primitive sizes fail the whole render loudly, naming the marker node path
-    /// and the offending primitive (TR-16).
+    /// and the offending primitive.
     /// </summary>
     [Fact]
     public async Task AuthoredDegenerateSizes_FailLoudlyNamingMarkerAndPrimitive()
@@ -542,8 +542,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     }
 
     /// <summary>
-    /// Non-finite marker transforms are the only rejected transform class and fail loudly naming the marker
-    /// (TR-8/TR-16).
+    /// Non-finite marker transforms are the only rejected transform class and fail loudly naming the marker.
     /// </summary>
     [Fact]
     public async Task NonFiniteTransform_FailsLoudly()
@@ -580,8 +579,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     }
 
     /// <summary>
-    /// Duplicate primitive references and empty primitive slots are authoring errors and fail the render loudly
-    /// (TR-2/TR-16).
+    /// Duplicate primitive references and empty primitive slots are authoring errors and fail the render loudly.
     /// </summary>
     [Fact]
     public async Task DuplicateAndEmptyPrimitiveSlots_FailLoudly()
@@ -648,7 +646,7 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
 
     /// <summary>
     /// A transiently degenerate projection — a footprint collapsed to zero area by a live pose — skips that
-    /// primitive with a diagnostic while the render continues (TR-16).
+    /// primitive with a diagnostic while the render continues.
     /// </summary>
     [Fact]
     public async Task TransientDegenerateProjection_SkipsPrimitiveAndContinues()
@@ -700,9 +698,8 @@ public sealed class MiniMapDeterminismAndEdgeIntegrationTests
     }
 
     /// <summary>
-    /// Text no font in the bundled fallback chain covers — an emoji label, since TR-15 now renders Hangul
-    /// natively — produces an unsupported-glyph diagnostic and omits the whole label without failing the render
-    /// (TR-15/TR-16).
+    /// Text no font in the bundled fallback chain covers — an emoji label, since the fallback chain now renders Hangul
+    /// natively — produces an unsupported-glyph diagnostic and omits the whole label without failing the render.
     /// </summary>
     [Fact]
     public async Task UnsupportedGlyph_DiagnosesWithoutFailingTheRender()

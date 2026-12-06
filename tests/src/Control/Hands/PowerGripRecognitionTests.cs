@@ -7,8 +7,8 @@ using Xunit;
 namespace AlleyCat.Tests.Control.Hands;
 
 /// <summary>
-/// Unit coverage of the animation-derived power-grip derivation and recognition aggregate (XR-002 TR48;
-/// CTRL-002 TR12-TR13): synthetic reference poses and projected live poses verify progress semantics, the
+/// Unit coverage of the animation-derived power-grip derivation and recognition aggregate: synthetic reference poses
+/// and projected live poses verify progress semantics, the
 /// weighted aggregate's tolerance and monotonicity, invalid-destination exclusion with fail-closed
 /// insufficiency, and quaternion hemisphere sign-invariance.
 /// </summary>
@@ -197,7 +197,7 @@ public sealed class PowerGripRecognitionTests
 
     /// <summary>
     /// A single extended finger does not drop the weighted aggregate below the release threshold with the
-    /// default equal chain weights (XR-002 TR48; CTRL-002 UR4).
+    /// default equal chain weights.
     /// </summary>
     [Fact]
     public void Evaluate_SingleExtendedFinger_StaysAboveTheReleaseThreshold()
@@ -234,7 +234,7 @@ public sealed class PowerGripRecognitionTests
 
     /// <summary>
     /// Invalid destinations are excluded with renormalised weights: per-chain invalid joints leave the chain
-    /// progress — and therefore the aggregate — unchanged (XR-002 TR48).
+    /// progress — and therefore the aggregate — unchanged.
     /// </summary>
     [Fact]
     public void Evaluate_ExcludesInvalidDestinationsWithRenormalisedWeights()
@@ -259,7 +259,7 @@ public sealed class PowerGripRecognitionTests
 
     /// <summary>
     /// When too few chains remain valid the evaluation reports insufficient validity — fail closed, no partial
-    /// guess (XR-002 TR48).
+    /// guess.
     /// </summary>
     [Fact]
     public void Evaluate_TooFewValidChains_ReportsInsufficientValidity()

@@ -10,7 +10,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 TR3–TR11 and TR24 against real resources, the ANIM-002 set loader and the reference skeletons.
+/// Against real resources, the set loader and the reference skeletons.
 /// </summary>
 public sealed class AnimationCatalogueIntegrationTests
 {
@@ -236,7 +236,7 @@ public sealed class AnimationCatalogueIntegrationTests
         return catalogue;
     }
 
-    /// <summary>A female native skeleton mounted under a retarget modifier, as ANIM TR4 presentation requires.</summary>
+    /// <summary>A female native skeleton mounted under a retarget modifier, as native presentation requires.</summary>
     private sealed class FemaleRig : IDisposable
     {
         private readonly Skeleton3D _source = new();

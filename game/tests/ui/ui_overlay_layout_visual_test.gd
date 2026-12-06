@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ui/ui_overlay_layout_visual_test.tscn"
-const OUTPUT_ROOT := "UI-003/ui_overlay_layout"
+const OUTPUT_ROOT := "ui/ui_overlay_layout"
 
 
 func _init() -> void:
@@ -11,7 +11,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("UI-003 visual runner: failed to load scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Visual runner: failed to load scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -21,11 +21,11 @@ func _run() -> void:
 
 	var overlay: Node = SceneUtils.require_node(photobooth, ^"UIOverlay")
 	if overlay == null:
-		SceneUtils.fatal_error_and_quit("UI-003 visual runner: UIOverlay node is missing")
+		SceneUtils.fatal_error_and_quit("Visual runner: UIOverlay node is missing")
 		return
 
 	if _has_user_arg("--validate-only"):
-		print("UI-003 visual runner: validate-only mode completed")
+		print("Visual runner: validate-only mode completed")
 		quit(0)
 		return
 
@@ -50,7 +50,7 @@ func _capture_camera_marker_framing(photobooth: Photobooth) -> void:
 	var marker: DebugMarker = SceneUtils.require_node(photobooth, ^"Markers/OriginMarker") as DebugMarker
 	var camera_rig: CameraRig = photobooth.get_camera_rig("OverlayCamera")
 	if marker == null or camera_rig == null:
-		SceneUtils.fatal_error_and_quit("UI-003 visual runner: required framing nodes are missing")
+		SceneUtils.fatal_error_and_quit("Visual runner: required framing nodes are missing")
 		return
 
 	marker.visible = true

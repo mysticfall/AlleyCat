@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the classification policy contract (INTR-005 TR17): every threshold and window is finite
+/// Unit coverage of the classification policy contract: every threshold and window is finite
 /// and validated before use; the tunables author on the hosting monitor's exported classification properties,
 /// which default to the shipped code defaults. Values are non-normative.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class ContactClassificationPolicyTests
         Assert.True(policy.RestSettledSpeedThreshold < policy.CaressSlipSpeedThreshold);
     }
 
-    /// <summary>Non-positive confirmation windows are malformed and rejected (TR17, AC-TR11).</summary>
+    /// <summary>Non-positive confirmation windows are malformed and rejected.</summary>
     [Theory]
     [InlineData(0f)]
     [InlineData(-0.25f)]

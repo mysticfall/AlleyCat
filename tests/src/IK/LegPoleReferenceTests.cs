@@ -9,7 +9,8 @@ namespace AlleyCat.Tests.IK;
 /// <summary>Checks the unlimited reference independently of the temporal limiter and final target placement.</summary>
 public sealed class LegPoleReferenceTests(ITestOutputHelper output)
 {
-    /// <summary>TR10 uses foot yaw in ordinary reach and selects the declared fallback when it cannot.</summary>
+    /// <summary>The pole reference uses foot yaw in ordinary reach and selects the declared fallback when it
+    /// cannot.</summary>
     [Fact]
     public void WeakCueFollowsUsableFootAndRespectsOrientationExceptions()
     {

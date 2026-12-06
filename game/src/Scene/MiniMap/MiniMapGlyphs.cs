@@ -6,7 +6,7 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// Converts text to self-contained SVG glyph outline paths through the bundled fallback chain (SCN-002 TR-15):
+/// Converts text to self-contained SVG glyph outline paths through the bundled fallback chain:
 /// Inter first — so Latin metrics are unchanged — then the bundled OFL-licensed Hangul-capable fallback. Each
 /// rune resolves through the first chain font that supports it, so mixed-script labels render natively; a rune
 /// no chain font covers throws, which callers turn into the whole-label <c>UnsupportedGlyph</c> omission.
@@ -158,7 +158,7 @@ public sealed class MiniMapGlyphs
     }
 
     /// <summary>
-    /// Resolves one rune through the fixed bundled fallback chain (TR-15): the first chain font that supports the
+    /// Resolves one rune through the fixed bundled fallback chain: the first chain font that supports the
     /// rune supplies its glyph, so Latin keeps Inter metrics and Hangul renders from the bundled fallback.
     /// </summary>
     /// <param name="server">Active text server.</param>

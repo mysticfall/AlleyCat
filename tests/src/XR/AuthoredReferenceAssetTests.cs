@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Textual contract tests of the two real authored reference assets (XR-002 TR25, A12): the immutable
+/// Textual contract tests of the two real authored reference assets: the immutable
 /// single-frame Reset and Grab-pipe-10 resources are parsed directly from their serialised text — no Godot
 /// runtime — to pin the static-pose layout (resource identity, length, single key per track at t=0, exact
 /// thumb track paths, the co-resident ThumbProximal scale track, and the pinned key values), and the parsed
@@ -32,7 +32,7 @@ public sealed class AuthoredReferenceAssetTests
 
     /// <summary>
     /// Both references are the pinned 57-track static single-key poses of length 0.041666668 s with every
-    /// enabled track holding exactly one key at t=0 (XR-002 TR25).
+    /// enabled track holding exactly one key at t=0.
     /// </summary>
     [Fact]
     public void BothReferences_AreStaticSingleKeyPoses()
@@ -60,8 +60,7 @@ public sealed class AuthoredReferenceAssetTests
 
     /// <summary>
     /// Each of the six thumb bones resolves exactly one enabled Rotation3D track at the exact canonical path in
-    /// both references, and the co-resident ThumbProximal scale tracks are excluded by that rule (XR-002
-    /// TR25.3, A12).
+    /// both references, and the co-resident ThumbProximal scale tracks are excluded by that rule.
     /// </summary>
     [Fact]
     public void ThumbRotationTracks_ResolveExactlyOncePerBone()
@@ -78,7 +77,7 @@ public sealed class AuthoredReferenceAssetTests
                 flexion.RotationTracks(bone).Count() == 1,
                 $"{FlexionPath}:{bone} must resolve exactly one enabled Rotation3D track.");
 
-            // The path is the exact canonical form with no fuzzy matching (XR-002 TR25.3).
+            // The path is the exact canonical form with no fuzzy matching.
             Assert.Equal(
                 AuthoredThumbReferenceSampler.TrackPathPrefix + bone,
                 neutral.RotationTracks(bone).Single().Path);
@@ -88,7 +87,7 @@ public sealed class AuthoredReferenceAssetTests
         }
 
         // The co-resident ThumbProximal scale track — one per side — is excluded by the
-        // exactly-one-enabled-Rotation3D rule (XR-002 TR25.3).
+        // exactly-one-enabled-Rotation3D rule.
         Assert.Equal(2, neutral.Tracks.Count(track =>
             track.Type == "scale_3d" && track.Path.EndsWith("ThumbProximal", StringComparison.Ordinal)));
         Assert.Equal(2, flexion.Tracks.Count(track =>
@@ -97,7 +96,7 @@ public sealed class AuthoredReferenceAssetTests
 
     /// <summary>
     /// The thumb key values match the pinned asset facts: the ≈95.26-degree metacarpal Reset keys, the
-    /// identity proximal/distal Reset keys, and the soft-fist flexion keys (XR-002 TR25).
+    /// identity proximal/distal Reset keys, and the soft-fist flexion keys.
     /// </summary>
     [Fact]
     public void ThumbKeyValues_MatchThePinnedAssetFacts()
@@ -121,7 +120,7 @@ public sealed class AuthoredReferenceAssetTests
             new Quaternion(0.23050137f, 0.14565916f, 0.12815726f, 0.9535346f),
             flexion.ThumbKey("LeftThumbDistal"));
 
-        // The proximal/distal Reset keys are identity within float storage noise (XR-002 TR25).
+        // The proximal/distal Reset keys are identity within float storage noise.
         AssertQuaternionApproximately(
             Quaternion.Identity,
             neutral.ThumbKey("LeftThumbProximal"));
@@ -138,7 +137,7 @@ public sealed class AuthoredReferenceAssetTests
 
     /// <summary>
     /// Every right thumb key mirrors its left counterpart as (x, -y, -z, w) modulo the quaternion double-cover
-    /// storage sign on the metacarpal (XR-002 TR25).
+    /// storage sign on the metacarpal.
     /// </summary>
     [Fact]
     public void RightKeys_MirrorLeftValues()
@@ -161,7 +160,7 @@ public sealed class AuthoredReferenceAssetTests
                 Quaternion right = resource.Resource.ThumbKey("Right" + suffix);
 
                 // The right stored value is (x, -y, -z, w) of the left, modulo the double-cover storage sign
-                // on the thumb metacarpal (XR-002 TR25).
+                // on the thumb metacarpal.
                 Quaternion mirrored = new(left.X, -left.Y, -left.Z, left.W);
                 float dot = (mirrored.X * right.X) + (mirrored.Y * right.Y) + (mirrored.Z * right.Z)
                     + (mirrored.W * right.W);
@@ -175,7 +174,7 @@ public sealed class AuthoredReferenceAssetTests
 
     /// <summary>
     /// Feeding the textually parsed real keys through the pure authored-axis maths reproduces the pinned
-    /// six-axis oracle within 0.1 degrees on both sides (XR-002 TR26, A10).
+    /// six-axis oracle within 0.1 degrees on both sides.
     /// </summary>
     [Fact]
     public void ParsedKeys_ThroughThePureMaths_ReproduceThePinnedOracle()

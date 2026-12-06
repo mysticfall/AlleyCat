@@ -3,7 +3,7 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One authored sub-part contact region (INTR-005 TR16): a named, tagged annotation volume anchored to a bone
+/// One authored sub-part contact region: a named, tagged annotation volume anchored to a bone
 /// and expressed entirely in that bone's local space — centre, orientation, and half extents of an oriented
 /// box. Definitions are annotation data only: a region carries no physics body, collision shape, or collision
 /// layer/mask presence, and <see cref="ContactRegionResolver" /> resolves them against the bone-local contact
@@ -12,7 +12,7 @@ namespace AlleyCat.Contact;
 /// <remarks>
 /// <para>
 /// <strong>Volume.</strong> Containment is boundary-inclusive, and the box volume feeds the smallest-volume
-/// tie-break (INTR-005 TR18d).
+/// tie-break.
 /// </para>
 /// <para>
 /// <strong>Purity.</strong> This type is pure C# over <see cref="System.Numerics" /> so the resolution
@@ -34,8 +34,8 @@ public sealed record ContactRegionDefinition
     /// positive and finite.</param>
     /// <param name="orientation">Region box orientation in the anchor bone's local space; normalised on
     /// construction. A default (all-zero) quaternion means no rotation.</param>
-    /// <param name="priority">Authored priority — the highest-priority matching region is the primary
-    /// (INTR-005 TR18d); defaults to zero.</param>
+    /// <param name="priority">Authored priority — the highest-priority matching region is the primary;
+    /// defaults to zero.</param>
     /// <param name="tags">Authored tags carried verbatim on matches; each non-blank. Defaults to none.
     /// Defensively copied.</param>
     public ContactRegionDefinition(
@@ -117,7 +117,7 @@ public sealed record ContactRegionDefinition
 
     /// <summary>
     /// Authored priority: the highest-priority matching region is the primary, ties break to the smallest
-    /// volume (INTR-005 TR18d).
+    /// volume.
     /// </summary>
     public int Priority
     {
@@ -127,7 +127,7 @@ public sealed record ContactRegionDefinition
     /// <summary>Authored tags carried verbatim on region matches; empty when none were authored.</summary>
     public IReadOnlyList<string> Tags => _tags;
 
-    /// <summary>The oriented box's volume in cubic metres — the TR18d smallest-volume tie-break measure.</summary>
+    /// <summary>The oriented box's volume in cubic metres — the smallest-volume tie-break measure.</summary>
     public float Volume => 8f * HalfExtents.X * HalfExtents.Y * HalfExtents.Z;
 
     /// <summary>

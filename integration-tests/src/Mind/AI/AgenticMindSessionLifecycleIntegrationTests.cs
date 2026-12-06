@@ -39,7 +39,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 {
     /// <summary>
     /// Missing session configuration is contained: the failure is logged once, the session never issues a
-    /// request, and it stays ended for the node's remaining lifetime (AI-002 TR-1).
+    /// request, and it stays ended for the node's remaining lifetime.
     /// </summary>
     [Fact]
     public async Task SessionFailure_WithMissingConfiguration_IsContainedLoggedOnceAndStaysEnded()
@@ -89,8 +89,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// An ordinary notable signal during held generation never cancels the request. The next natural request
-    /// delivers it through a runtime-authored scene-update exchange, with no scheduling payload (AI-002
-    /// TR-7–10, TR-18).
+    /// delivers it through a runtime-authored scene-update exchange, with no scheduling payload.
     /// </summary>
     [Fact]
     public async Task NotableSignal_DuringGeneration_CompletesGenerationAndRendersAtNextContextBoundary()
@@ -131,8 +130,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             IReadOnlyList<ChatMessage> nextRequest = clientProvider.Requests[1];
             // The naturally-next request replays the retained capture exchange between the bootstrap input and
             // one runtime-authored scene-update exchange that delivers the mid-generation event, with the fresh
-            // current-scene status rendered last. Scheduling contributed no observation payload
-            // (AI-002 TR-2/7–10, TR-17/18).
+            // current-scene status rendered last. Scheduling contributed no observation payload.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 nextRequest.Select(message => message.Role));
@@ -160,8 +158,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Non-self observed speech during held generation requires a fresh turn immediately. Its replacement request
-    /// delivers the speech only through the runtime-authored scene-update exchange (AI-002 UR-5, TR-2/7–10,
-    /// TR-18).
+    /// delivers the speech only through the runtime-authored scene-update exchange.
     /// </summary>
     [Fact]
     public async Task ExternalSpeech_DuringGeneration_InvalidatesStaleGenerationImmediately()
@@ -194,7 +191,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             IReadOnlyList<ChatMessage> freshRequest = clientProvider.Requests[1];
             // The fresh replacement request replays the bootstrap, delivers the speech through one
             // runtime-authored scene-update exchange, and renders the fresh current-scene status last. It contains
-            // no scheduling payload (AI-002 TR-2/7–10, TR-18).
+            // no scheduling payload.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 freshRequest.Select(message => message.Role));
@@ -218,7 +215,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// A textless continued-segment resume crosses the real Voice-to-Mind subscription boundary, cancels the
     /// stale request, and holds the replacement until its own grouped completion has been perceived. Unrelated
-    /// group/index settlements and published settlement never release the lease (AI-002 TR-4/5, TR-11).
+    /// group/index settlements and published settlement never release the lease.
     /// </summary>
     [Fact]
     public async Task GroupedContinuation_ResumeCancelsAndHoldsUntilMatchingJoinedCompletion()
@@ -297,7 +294,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// A textless onset cue crosses the real Voice-to-Mind subscription boundary, cancels the stale request, and
     /// holds the replacement until its own grouped completion has been perceived. Unrelated group settlements and
-    /// the published settlement never release the lease (AI-002 TR-4/5, TR-11).
+    /// the published settlement never release the lease.
     /// </summary>
     [Fact]
     public async Task StartedContinuation_OnsetCancelsAndHoldsUntilMatchingJoinedCompletion()
@@ -409,7 +406,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 [ChatRole.User, ChatRole.User],
                 clientProvider.Requests[1].Select(message => message.Role));
             Assert.Equal(AgenticMind.SessionBootstrapInput, clientProvider.Requests[1][0].Text);
-            // No speech committed, so no synthetic scene-update exchange exists (AI-002 TR-18).
+            // No speech committed, so no synthetic scene-update exchange exists.
             Assert.Equal(0, GetSceneUpdateExchangeCount(clientProvider.Requests[1]));
             Assert.Empty(mind.GetTimelineForTest());
         }
@@ -487,7 +484,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// A start cue that arrives after its group's completed speech already committed and its delivery was consumed
     /// cannot settle through delivery: the settled-hold watchdog releases the lease textlessly on the cue's own
     /// sweep, so the runner issues its next model request with no further settlement cue and without duplicating
-    /// the already-delivered speech (AI-002 TR-11 liveness).
+    /// the already-delivered speech (liveness).
     /// </summary>
     [Fact]
     public async Task StartedContinuation_CueAfterSpeechAlreadyDelivered_WatchdogReleasesHoldTextlessly()
@@ -564,7 +561,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// A cue from a speaker the Mind does not attend registers nothing and cancels nothing: generation and the
     /// tool batch continue through the cue, no hold appears, and the speaker's completed
-    /// speech still arrives later as an ordinary all-hearer fresh turn (SPCH-005 TR-37, AI-002 UR-5).
+    /// speech still arrives later as an ordinary all-hearer fresh turn.
     /// </summary>
     [Fact]
     public async Task StartedContinuation_FromUnattendedSpeaker_RegistersNothingAndCancelsNothing()
@@ -594,7 +591,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             new FunctionCallContent("after-call", "speak", new Dictionary<string, object?> { ["speech"] = "After" }));
         clientProvider.EnqueueHoldForever();
         // No attention reinforcement: the speaker stays outside this Mind's attention snapshot, so its cues are
-        // never forwarded (SPCH-005 TR-37).
+        // never forwarded.
         TestAgenticMind mind = new(owner)
         {
             SystemInstruction = new PromptStack { Sections = [new TextPromptSection { Text = "static", Name = "Static" }] },
@@ -605,7 +602,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
         // independent of a developer machine's `AI:VisualContextMode` override.
         mind.SetVisualContextModeLoaderForTesting(() => VisualContextMode.Tools);
 
-        // The session's automatic post-speech park (§12) resolves immediately through the scripted always-act
+        // The session's automatic post-speech park resolves immediately through the scripted always-act
         // wait client, so this fact's consecutive-turn flow stays as fast as before parking existed.
         mind.SetSceneDecisionClientForTesting(new ScriptedWaitDecisionClient(WaitVerdict.ActNow));
         mind.WaitEvaluationIntervalSeconds = 0.05f;
@@ -654,7 +651,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// voice, only the two attending the speaker cancel their in-flight request and hold their replacement
     /// behind their own cue lease — each independently, on its own session — while the unattended Mind's
     /// generation and tool batch continue through the cue, and the speaker's later completed speech still
-    /// reaches all three Minds as ordinary fresh observations (SPCH-005 TR-37, AI-002 UR-5/TR-11).
+    /// reaches all three Minds as ordinary fresh observations.
     /// </summary>
     [Fact]
     public async Task SharedSpeakerOnset_SuppressesAttendedMindsIndependentlyWhileUnattendedMindContinues()
@@ -716,7 +713,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
         TestAgenticMind attendedMindA = CreateVoiceRoutedMind(ownerA, speaker, player, clientProviderA);
         TestAgenticMind attendedMindB = CreateVoiceRoutedMind(ownerB, speaker, player, clientProviderB);
         // No attention reinforcement for the third Mind: the speaker stays outside its attention snapshot, so
-        // the shared cue is never forwarded to it (SPCH-005 TR-37).
+        // the shared cue is never forwarded to it.
         TestAgenticMind unattendedMindC = CreateVoiceRoutedMind(
             ownerC,
             speaker,
@@ -819,8 +816,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// An attended onset that wins before speak admission refuses it with zero side effects: no TTS request, no
     /// queue item, no hearing event, and no self-observation exist, and the refused batch — whose assistant call
     /// received the non-throwing not-delivered result before settlement — stays retained, while the replacement
-    /// request waits behind the cue's hold until the player's completed speech settles it (AI-002 TR-17;
-    /// SPCH-005 TR-37).
+    /// request waits behind the cue's hold until the player's completed speech settles it.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_CueFirst_RefusesAdmissionWithZeroSideEffects()
@@ -892,8 +888,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             Assert.Equal(0, speechGenerator.GenerateCallCount);
             Assert.Equal(0, ownerAiVoice.HandOffCount);
             // The refused speak batch stays retained — its assistant call and not-delivered result replay in the
-            // replacement — while the refused speech left no timeline entry and never arrives as a scene update
-            // (AI-002 TR-17/21).
+            // replacement — while the refused speech left no timeline entry and never arrives as a scene update.
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[1];
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
@@ -927,9 +922,8 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// A submission admitted before the attended onset is protected for its whole pipeline life: the cue's hold
     /// never cancels the in-flight TTS, playback hand-off commits exactly one self-observation, and the next model
-    /// request stays blocked until the player's completed speech settles the hold (SPCH-005 TR-25/37). The
-    /// settled speak exchange stays retained, and the committed self-speech never arrives as a scene update
-    /// (AI-002 TR-17/21).
+    /// request stays blocked until the player's completed speech settles the hold. The
+    /// settled speak exchange stays retained, and the committed self-speech never arrives as a scene update.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_AdmissionFirst_ProtectedSpeakSettlesNaturallyAndHoldsNextRequest()
@@ -1003,7 +997,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count == 2);
 
             // The settled speak exchange stays retained — the committed speech reaches the model through its own
-            // speak call rather than a scene update (AI-002 TR-17/21) — alongside the synthetic exchange for the
+            // speak call rather than a scene update — alongside the synthetic exchange for the
             // player's words.
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[1];
             Assert.Equal(
@@ -1111,7 +1105,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count == 2);
 
             // The withdrawn speak batch settled with its not-delivered result and stays retained, while the
-            // synthetic exchange delivers both completed speeches (AI-002 TR-17/18).
+            // synthetic exchange delivers both completed speeches.
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[1];
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
@@ -1137,11 +1131,10 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// A voice without the admission capability is never refused at a cue and is not arbitration-protected
-    /// (SPCH-005 TR-38): the ordinary cancellable submission starts even though an attended onset cue is pending,
+    /// A voice without the admission capability is never refused at a cue and is not arbitration-protected:
+    /// the ordinary cancellable submission starts even though an attended onset cue is pending,
     /// the cue's invalidation then withdraws the pre-hand-off submission silently — no hearing event, no
-    /// self-observation — and the withdrawn speak batch stays retained once the cueing speech settles (AI-002
-    /// TR-17).
+    /// self-observation — and the withdrawn speak batch stays retained once the cueing speech settles.
     /// </summary>
     [Fact]
     public async Task OrdinaryVoiceFallback_CueAfterSubmission_StartsAnywayThenWithdrawsPreHandOffSilently()
@@ -1177,14 +1170,14 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await ownerVoice.SubmissionStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             // The submission was never refused: an ordinary voice's speech starts through the ordinary path
-            // regardless of pending arbitration state (SPCH-005 TR-38).
+            // regardless of pending arbitration state.
             Assert.Equal(["Greetings"], ownerVoice.Submissions);
 
             source.EmitSpeechStarted(new SpeechSegmentMetadata("onset-group", 0));
             await WaitUntilAsync(sceneTree, () => ownerVoice.CancellationObserved);
 
             // Not arbitration-protected: the cue's invalidation cancels the pre-hand-off submission with the
-            // ordinary silent-cancellation semantics (SPCH-005 TR-25/38) — no self-observation exists.
+            // ordinary silent-cancellation semantics — no self-observation exists.
             Assert.True(ownerVoice.CancellationObserved, "The cue must withdraw the unhand-offed ordinary submission.");
             Assert.DoesNotContain(
                 mind.GetTimelineForTest(),
@@ -1196,7 +1189,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count == 2);
 
             // The withdrawn speak batch settled with its not-delivered result and stays retained, while the
-            // synthetic exchange delivers the cueing player's completion (AI-002 TR-17/18).
+            // synthetic exchange delivers the cueing player's completion.
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[1];
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
@@ -1223,10 +1216,10 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// A voice without the admission capability keeps its post-hand-off speech committed (SPCH-005 TR-38): a cue
+    /// A voice without the admission capability keeps its post-hand-off speech committed: a cue
     /// arriving after playback hand-off neither cuts the audible speech nor retracts its exactly-once
     /// self-observation, the settled speak exchange stays retained, and the committed self-speech never
-    /// arrives as a scene update (AI-002 TR-17/21).
+    /// arrives as a scene update.
     /// </summary>
     [Fact]
     public async Task OrdinaryVoiceFallback_CueAfterHandOff_KeepsCommittedSpeechAndSelfObservation()
@@ -1261,7 +1254,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await ownerVoice.SubmissionStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             // Playback hand-off commits the ordinary submission irreversibly: the speaking window stays open and
-            // exactly one self-observation commits (AI-002 TR-14, SPCH-005 UR-14).
+            // exactly one self-observation commits.
             ownerVoice.CompleteHandOff();
             await WaitUntilAsync(sceneTree, () => mind.GetTimelineForTest().Any(
                 observation => observation is ObservedSpeech speech && speech.ActorId == owner.FullId));
@@ -1282,7 +1275,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[^1];
             // The settled speak exchange stays retained, and the committed self-speech never arrives as a scene
-            // update — it reaches the model through its own retained speak call (AI-002 TR-17/21).
+            // update — it reaches the model through its own retained speak call.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 replacement.Select(static message => message.Role));
@@ -1317,7 +1310,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// After the NPC's committed first speech on an empty prior timeline, the self-speech never arrives as a
     /// scene update: the next request retains the settled speak exchange, delivers only the fresh ordinary
     /// observation through one runtime-authored scene-update exchange, and renders no model-facing
-    /// <c>I said:</c> line (AI-002 TR-17/18/21). Verifies the deterministic request shape only, not model
+    /// <c>I said:</c> line. Verifies the deterministic request shape only, not model
     /// behaviour.
     /// </summary>
     [Fact]
@@ -1366,7 +1359,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             IReadOnlyList<ChatMessage> replacement = clientProvider.Requests[^1];
             // The settled speak exchange stays retained, the self-speech never arrives as a scene update, and the
             // fresh ordinary observation is delivered by exactly one runtime-authored exchange before the
-            // current-scene suffix (AI-002 TR-17/18/21).
+            // current-scene suffix.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 replacement.Select(static message => message.Role));
@@ -1395,7 +1388,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Node exit remains terminal while several cue holds coexist: the session ends quietly with no replacement
-    /// request, no fabricated replay, and no lifecycle work after teardown (AI-002 TR-14).
+    /// request, no fabricated replay, and no lifecycle work after teardown.
     /// </summary>
     [Fact]
     public async Task NodeExit_WithCoexistingContinuationHolds_EndsSessionQuietlyWithoutReplay()
@@ -1464,7 +1457,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Same-group continuation leases retain their segment identity through AgenticMind: completing either segment
-    /// cannot start the replacement request while the other is still unresolved (AI-002 TR-11).
+    /// cannot start the replacement request while the other is still unresolved.
     /// </summary>
     [Fact]
     public async Task GroupedContinuation_TwoOutstandingSegmentsRequireBothMatchingCompletions()
@@ -1523,8 +1516,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Once a prefix has been delivered by a retained synthetic exchange, a later continuation appears through a
-    /// new runtime-authored scene-update exchange. The accepted exchanges stay retained unchanged (AI-002 TR-5,
-    /// TR-11, TR-17–19).
+    /// new runtime-authored scene-update exchange. The accepted exchanges stay retained unchanged.
     /// </summary>
     [Fact]
     public async Task GroupedContinuation_AfterAcceptedPrefix_RendersWithoutRewritingAcceptedExchange()
@@ -1566,7 +1558,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await fourthRequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.Equal(2, tool.CapturedContexts.Count);
             // The accepted third response confirmed the delivered watermark: the held request replays the earlier
-            // synthetic exchange without redelivering its observations (AI-002 TR-19).
+            // synthetic exchange without redelivering its observations.
             IReadOnlyList<ChatMessage> heldRequest = clientProvider.Requests[3];
             Assert.Equal(1, GetSceneUpdateExchangeCount(heldRequest));
             Assert.Contains(
@@ -1592,7 +1584,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 ],
                 continuedRequest.Select(message => message.Role));
             // Retained real and synthetic exchanges stay interleaved in chronological order: each capture
-            // exchange precedes the synthetic delivery materialised after it (AI-002 TR-17/18).
+            // exchange precedes the synthetic delivery materialised after it.
             Assert.Equal(
                 ["capture_context", SyntheticSceneUpdateExchange.DeliveryToolName, "capture_context", SyntheticSceneUpdateExchange.DeliveryToolName],
                 continuedRequest
@@ -1600,7 +1592,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                     .SelectMany(static message => message.Contents.OfType<FunctionCallContent>())
                     .Select(static call => call.Name));
             // The joined utterance is delivered by the second synthetic exchange without rewriting the retained
-            // exchanges or redelivering the accepted prefix on its own (AI-002 TR-19).
+            // exchanges or redelivering the accepted prefix on its own.
             string delivered = GetDeliveredSceneUpdates(continuedRequest);
             Assert.Contains("accepted prefix … later continuation", delivered, StringComparison.Ordinal);
             Assert.Equal(1, CountOccurrences(delivered, "accepted prefix … later continuation"));
@@ -1619,8 +1611,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// Consecutively completed speak batches accumulate as retained exchanges: every settled speak call and
     /// result replays in the later request in chronological order, committed self-speech never arrives as a
-    /// scene update, and the fresh external speech is delivered by one runtime-authored exchange (AI-002
-    /// TR-17/18/21).
+    /// scene update, and the fresh external speech is delivered by one runtime-authored exchange.
     /// </summary>
     [Fact]
     public async Task CompletedSpeakBatches_AccumulateAsRetainedExchangesInLaterRequests()
@@ -1667,9 +1658,9 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
             IReadOnlyList<ChatMessage> latest = clientProvider.Requests[4];
             // All three settled speak exchanges stay retained in chronological order between the bootstrap input
-            // and the fresh current-scene suffix, each followed by its automatic park's fabricated wait exchange
-            // (§12), and the fresh external speech is delivered by exactly one runtime-authored scene-update
-            // exchange (AI-002 TR-17/18).
+            // and the fresh current-scene suffix, each followed by its automatic park's fabricated wait exchange,
+            // and the fresh external speech is delivered by exactly one runtime-authored scene-update
+            // exchange.
             Assert.Equal(
                 [
                     ChatRole.User,
@@ -1691,8 +1682,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                     .SelectMany(static message => message.Contents.OfType<FunctionCallContent>())
                     .Where(static call => call.Name == "speak")
                     .Select(static call => call.Arguments!["speech"]?.ToString()));
-            // Committed self-speech never arrives as a scene update; only the external speech is delivered
-            // (AI-002 TR-21).
+            // Committed self-speech never arrives as a scene update; only the external speech is delivered.
             string delivered = GetDeliveredSceneUpdates(latest);
             Assert.DoesNotContain("I said:", delivered, StringComparison.Ordinal);
             Assert.Equal(1, CountOccurrences(delivered, "Heard `char:speaker` say to me: outer words"));
@@ -1708,7 +1698,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// <summary>
     /// An ordinary visual description at its provisional importance during held generation is delivered without
     /// cancellation and rendered through its type-owned safe fallback in accumulation order at the next natural
-    /// boundary (AI-002 UR-5).
+    /// boundary.
     /// </summary>
     [Fact]
     public async Task NotableVisualDescription_DuringGeneration_UsesTypeOwnedFallbackChronologically()
@@ -1765,7 +1755,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             player.Free();
         }
     }
-    /// <summary>Ungrouped external speech retains ordinary fresh invalidation and delivery behaviour (AI-002 TR-4/5).</summary>
+    /// <summary>Ungrouped external speech retains ordinary fresh invalidation and delivery behaviour.</summary>
     [Fact]
     public async Task UngroupedExternalSpeech_StillInvalidatesAndDeliversWithoutContinuationHold()
     {
@@ -2181,7 +2171,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// Default session parking (§12): a settled <c>speak</c> batch parks the session unconditionally through the
+    /// Default session parking: a settled <c>speak</c> batch parks the session unconditionally through the
     /// decision-wait gate — the next provider request issues only after the gate's act verdict — and the park
     /// appears in the model's own history as a fabricated <c>wait</c> exchange in exactly the wire shape of a
     /// real wait: an argument-less assistant call and its payload-free result.
@@ -2256,7 +2246,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// Production speech boundary (TQ-B3): a <c>speak</c> call the real speech tool rejects in validation returns
+    /// Production speech boundary: a <c>speak</c> call the real speech tool rejects in validation returns
     /// normally but never reaches playback hand-off, so it committed no action — the batch never parks: the wait
     /// gate is never entered and the next ordinary request carries no fabricated park exchange.
     /// </summary>
@@ -2319,7 +2309,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// Production wait boundary (TQ-B3): a trailing explicit <c>wait</c> the real wait tool rejects before entering
+    /// Production wait boundary: a trailing explicit <c>wait</c> the real wait tool rejects before entering
     /// the gate (an invalid duration) never paused the session, so it cannot suppress the park the handed-off
     /// <c>speak</c> committed — the session parks through the gate and the next ordinary request carries the
     /// fabricated park exchange after the batch.
@@ -2404,7 +2394,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// The batching contract (§12): a response carrying two <c>speak</c> invocations performs both together
+    /// The batching contract: a response carrying two <c>speak</c> invocations performs both together
     /// without interruption — both results settle in one exchange — and exactly one automatic pause follows the
     /// last of them, represented by a single fabricated <c>wait</c> exchange after the batch.
     /// </summary>
@@ -2586,7 +2576,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// A fresh speech event invalidates stale generation and the replacement request materialises canonical timeline
-    /// context without an out-of-band payload (AI-001 TR-7, AI-002 UR-5/TR-4/5).
+    /// context without an out-of-band payload.
     /// </summary>
     [Fact]
     public async Task FreshSpeech_SupersedesGenerationThroughCanonicalContext()
@@ -2620,8 +2610,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
             await TestUtils.WaitForFramesAsync(sceneTree, 6);
 
             // The stale generation was invalidated and replaced, and the replacement delivers the speech through
-            // one runtime-authored scene-update exchange materialised at the replacement boundary (AI-002
-            // TR-18).
+            // one runtime-authored scene-update exchange materialised at the replacement boundary.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 clientProvider.Requests[1].Select(message => message.Role));
@@ -2643,7 +2632,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// An ordinary pending window followed by a fresh observation coalesces in FIFO order into exactly one
-    /// event-timeline message on the single fresh replacement request (AI-002 TR-7–10, TR-4/5).
+    /// event-timeline message on the single fresh replacement request.
     /// </summary>
     [Fact]
     public async Task OrdinaryAndFreshObservations_CoalesceFIFOIntoOneFreshReplacementRequest()
@@ -2679,7 +2668,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 freshRequest.Select(message => message.Role));
             // Both windows coalesce into exactly one runtime-authored scene-update exchange in FIFO order: the
-            // ordinary event's rendered record precedes the fresh event's record (AI-002 TR-18).
+            // ordinary event's rendered record precedes the fresh event's record.
             Assert.Equal(1, GetSceneUpdateExchangeCount(freshRequest));
             string delivered = GetDeliveredSceneUpdates(freshRequest);
             int ordinary = delivered.IndexOf("- ordinary-event", StringComparison.Ordinal);
@@ -2702,7 +2691,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Node exit cancels an in-flight generation request: the session ends quietly without retry and without
-    /// backend-failure diagnostics, while the Mind timeline persists (AI-002 TR-14, AI-001 TR-11).
+    /// backend-failure diagnostics, while the Mind timeline persists.
     /// </summary>
     [Fact]
     public async Task NodeExit_DuringGeneration_EndsSessionQuietlyWithoutRetryOrBackendFailure()
@@ -2751,7 +2740,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
     /// <summary>
     /// Node exit while a tool is in flight settles the tool work without successful observation, and the session
-    /// ends quietly without backend-failure diagnostics (AI-002 UR-5, TR-14).
+    /// ends quietly without backend-failure diagnostics.
     /// </summary>
     [Fact]
     public async Task NodeExit_DuringToolPhase_SettlesToolWorkWithoutObservation()
@@ -2861,7 +2850,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     /// The pending-window delivery is one runtime-authored scene-update exchange per request: an empty pending
     /// window creates no exchange, and pending observations consolidate into a single exchange whose tool result
     /// renders every entry in timeline order on lines joined by exactly one newline, with no model-facing
-    /// newly-presented marking and no event-history section (AI-002 TR-18/19; AI-003 TR-8/TR-10).
+    /// newly-presented marking and no event-history section.
     /// </summary>
     [Fact]
     public async Task Session_SceneUpdateDelivery_ConsolidatesPendingObservationsIntoOneSyntheticExchange()
@@ -2891,7 +2880,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
         {
             await firstRequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             // The held first request has an empty pending window: no synthetic exchange exists, and the request
-            // is the bootstrap input followed by the fresh current-scene status (AI-002 TR-18).
+            // is the bootstrap input followed by the fresh current-scene status.
             Assert.Equal(0, GetSceneUpdateExchangeCount(clientProvider.Requests[0]));
             Assert.Equal(
                 [ChatRole.User, ChatRole.User],
@@ -2904,7 +2893,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
 
             IReadOnlyList<ChatMessage> nextRequest = clientProvider.Requests[1];
             // Exactly one runtime-authored exchange consolidates both pending observations after the retained
-            // capture exchange and before the fresh current-scene suffix (AI-002 TR-17/18).
+            // capture exchange and before the fresh current-scene suffix.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 nextRequest.Select(message => message.Role));
@@ -2918,7 +2907,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 firstEvent >= 0 && secondEvent > firstEvent,
                 $"Both events must render in timeline order: '{delivered}'");
             Assert.Equal(1, CountOccurrences(delivered[firstEvent..secondEvent], "\n"));
-            // No model-facing newly-presented marking or event-history section exists (AI-003 TR-10).
+            // No model-facing newly-presented marking or event-history section exists.
             Assert.DoesNotContain("[new]", delivered, StringComparison.Ordinal);
             Assert.DoesNotContain("<Event History>", delivered, StringComparison.Ordinal);
 
@@ -2970,7 +2959,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
         mind.SetSceneContextLoaderForTesting(
             () => new SceneContext(extraSceneMember is null ? [owner, speaker, player] : [owner, speaker, player, extraSceneMember]));
         mind.SetVisualContextModeLoaderForTesting(() => VisualContextMode.Tools);
-        // The session's automatic post-behaviour park (§12) resolves immediately for every voice-routed mind:
+        // The session's automatic post-behaviour park resolves immediately for every voice-routed mind:
         // an always-act wait client on a fast cadence keeps consecutive-turn fixtures as fast as before parking
         // existed, while facts that configure their own wait clients or cadences override these afterwards.
         mind.SetSceneDecisionClientForTesting(new ScriptedWaitDecisionClient(WaitVerdict.ActNow));
@@ -3074,7 +3063,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 [ChatRole.User, ChatRole.User],
                 clientProvider.Requests[1].Select(message => message.Role));
             Assert.Equal(AgenticMind.SessionBootstrapInput, clientProvider.Requests[1][0].Text);
-            // No speech committed, so no synthetic scene-update exchange exists (AI-002 TR-18).
+            // No speech committed, so no synthetic scene-update exchange exists.
             Assert.Equal(0, GetSceneUpdateExchangeCount(clientProvider.Requests[1]));
             Assert.Empty(mind.GetTimelineForTest());
         }
@@ -3101,8 +3090,8 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// Gets the model-visible scene-update text delivered by the request's runtime-authored synthetic exchanges
-    /// (AI-002 TR-18): the concatenated tool-result text of every <c>scene_update</c> call the request replays.
+    /// Gets the model-visible scene-update text delivered by the request's runtime-authored synthetic exchanges:
+    /// the concatenated tool-result text of every <c>scene_update</c> call the request replays.
     /// </summary>
     private static string GetDeliveredSceneUpdates(IReadOnlyList<ChatMessage> request)
     {
@@ -3121,7 +3110,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
                 .Select(static result => result.Result?.ToString() ?? string.Empty));
     }
 
-    /// <summary>Counts the request's runtime-authored synthetic scene-update exchanges (AI-002 TR-18).</summary>
+    /// <summary>Counts the request's runtime-authored synthetic scene-update exchanges.</summary>
     private static int GetSceneUpdateExchangeCount(IReadOnlyList<ChatMessage> request)
         => request
             .SelectMany(static message => message.Contents.OfType<FunctionCallContent>())
@@ -3258,10 +3247,10 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// Plain <see cref="TestVoice" /> double without the admission capability (SPCH-005 TR-38) whose ordinary
+    /// Plain <see cref="TestVoice" /> double without the admission capability whose ordinary
     /// cancellable submission the test controls: the submission is recorded, completes only at the demanded
     /// playback hand-off, and observes caller cancellation — the non-capable owner voice for the ordinary-voice
-    /// fallback coverage (SPCH-005 TR-38/AC-27).
+    /// fallback coverage.
     /// </summary>
     private sealed partial class ControllableFallbackVoice : TestVoice
     {

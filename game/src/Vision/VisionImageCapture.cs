@@ -4,7 +4,7 @@ namespace AlleyCat.Vision;
 
 /// <summary>
 /// Serialised one-shot viewport image capture for a character's vision camera. Enforces the
-/// VISION-001 capture lifecycle: per-capture camera re-sync, the prototype-validated one-shot
+/// Capture lifecycle: per-capture camera re-sync, the prototype-validated one-shot
 /// sequence for non-continuous viewports, frame-awaiting readback for continuous viewports,
 /// overlap serialisation, and teardown invalidation without hangs or late writes.
 /// </summary>

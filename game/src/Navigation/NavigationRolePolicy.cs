@@ -1,6 +1,7 @@
 namespace AlleyCat.Navigation;
 
-/// <summary>NAV semantic policy, independent of mesh subdivision, source phase and CTRL stick classification.</summary>
+/// <summary>Navigation semantic role policy, independent of mesh subdivision, source phase and player stick
+/// classification.</summary>
 internal static class NavigationRolePolicy
 {
     internal sealed record Settings(double NearEnter = 1.5, double NearExit = 1.75,
@@ -22,7 +23,7 @@ internal static class NavigationRolePolicy
             settings.FacingDegrees < 0 || settings.LateralBandDegrees is < 0 or >= 45 || settings.HysteresisDegrees is < 0 or >= 20 ||
             settings.CrossingDistance < 0 || settings.CrossingDistance > settings.NearEnter || settings.ShortMoveDistance < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(input), "Invalid NAV role policy input or settings.");
+            throw new ArgumentOutOfRangeException(nameof(input), "Invalid navigation role policy input or settings.");
         }
 
         bool continuous = previous?.Inputs.Generation == input.Generation && previous.Inputs.RouteRevision == input.RouteRevision;

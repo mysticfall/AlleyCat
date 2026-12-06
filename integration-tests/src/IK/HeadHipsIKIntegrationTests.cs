@@ -6,7 +6,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Non-visual integration coverage for IK-001 neck-spine CCDIK behaviour, sampled through a deterministic
+/// Non-visual integration coverage for neck-spine CCDIK behaviour, sampled through a deterministic
 /// synthetic solver-time budget so results do not depend on host frame pacing.
 /// </summary>
 public sealed class HeadHipsIKIntegrationTests
@@ -65,7 +65,7 @@ public sealed class HeadHipsIKIntegrationTests
     ];
 
     /// <summary>
-    /// Loads the IK-001 verification scene and validates required marker, CCDIK binding, and deterministic neck motion.
+    /// Loads the verification scene and validates required marker, CCDIK binding, and deterministic neck motion.
     /// </summary>
     [Fact]
     public async Task NeckSpineCcdik_VerificationScene_BindsTargetAndTracksRequiredPoses()
@@ -149,8 +149,8 @@ public sealed class HeadHipsIKIntegrationTests
     {
         string[] jointNames = ["Spine", "Chest", "UpperChest", "Neck"];
         float[] halfCapsDegrees = [8f, 8f, 14f, 16f];
-        // Native limits constrain deviation from the frozen incoming pose, not authored rest
-        // (IK-001 TR 6). This is a cap-contact prerequisite, not rest-relative safety acceptance.
+        // Native limits constrain deviation from the frozen incoming pose, not authored rest.
+        // This is a cap-contact prerequisite, not rest-relative safety acceptance.
         Basis[] incomingBases = [.. jointNames.Select(name =>
         {
             int bone = skeleton.FindBone(name);

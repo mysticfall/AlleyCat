@@ -162,8 +162,7 @@ public sealed class EssentialLoreIntegrationTests
 
     /// <summary>
     /// Read-time triage keeps authoring-time pages out of runtime queries while title-bearing id-less pages load
-    /// with path-derived authoring identities, and nested subdirectory pages join the collection at any depth
-    /// (AI-004 requirements 36 and 43).
+    /// with path-derived authoring identities, and nested subdirectory pages join the collection at any depth.
     /// </summary>
     [Fact]
     public async Task QueryAsync_SkipsAuthoringTimePagesAndLoadsTitleBearingNestedAndFallbackPages()
@@ -185,7 +184,7 @@ public sealed class EssentialLoreIntegrationTests
         Assert.All(entries, entry => Assert.NotNull(entry.ID));
         Assert.All(entries, entry => Assert.Equal(LoreSubjectKind.World, entry.Kind));
         Assert.Contains("Kept prose from a nested subdirectory page.", entries[1].Body, StringComparison.Ordinal);
-        // Title-bearing id-less pages load with their path-derived authoring identity (AI-004 requirement 36).
+        // Title-bearing id-less pages load with their path-derived authoring identity.
         Assert.Contains("First source-path fallback entry.", entries[3].Body, StringComparison.Ordinal);
         Assert.Contains("Second source-path fallback entry.", entries[4].Body, StringComparison.Ordinal);
         Assert.DoesNotContain(
@@ -201,7 +200,7 @@ public sealed class EssentialLoreIntegrationTests
 
     /// <summary>
     /// Parse-time body cleaning removes authoring-time material from entry bodies while fenced code blocks pass
-    /// through verbatim (AI-004 requirements 37 to 40).
+    /// through verbatim.
     /// </summary>
     [Fact]
     public async Task QueryAsync_CleansAuthoringTimeMaterialFromEntryBodies()
@@ -256,7 +255,7 @@ public sealed class EssentialLoreIntegrationTests
 
     /// <summary>
     /// Co-located authoring files never break runtime queries: warned skips surface through the service logger
-    /// while silent triage stays silent (AI-004 requirements 36 and 41).
+    /// while silent triage stays silent.
     /// </summary>
     [Fact]
     public async Task QueryAsync_WarnsOnlyForUnterminatedFrontmatterAndEmptyCleanedBodies()

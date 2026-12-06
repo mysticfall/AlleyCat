@@ -16,8 +16,8 @@ public sealed class PreIKRuntimeCompositionOracleIntegrationTests
             [PreIKContinuityDimension.NormalisedPhase] = "the evaluated AnimationTree exposes no authoritative normalised-phase channel",
             [PreIKContinuityDimension.SeamHandoff] = "the evaluated AnimationTree exposes no seam/handoff identity channel",
             [PreIKContinuityDimension.RetimingPlaybackRate] = "the evaluated AnimationTree exposes no retiming/playback-rate identity channel",
-            [PreIKContinuityDimension.LeftContactTransition] = "no admitted ANIM contact-transition evidence is bound to the evaluated graph",
-            [PreIKContinuityDimension.RightContactTransition] = "no admitted ANIM contact-transition evidence is bound to the evaluated graph",
+            [PreIKContinuityDimension.LeftContactTransition] = "no admitted animation contact-transition evidence is bound to the evaluated graph",
+            [PreIKContinuityDimension.RightContactTransition] = "no admitted animation contact-transition evidence is bound to the evaluated graph",
         },
         "the evaluated graph exposes no admitted continuity-delta evidence");
 
@@ -159,7 +159,7 @@ public sealed class PreIKRuntimeCompositionOracleIntegrationTests
                     PreIKAnimationSemanticRole.SideStep,
                     "synthetic runtime graph selected SideStep")
             }),
-            "observed runtime composition role 'SideStep' does not match admitted ANIM evidence role 'ForwardWalk'");
+            "observed runtime composition role 'SideStep' does not match admitted animation evidence role 'ForwardWalk'");
 
         AssertFails(
             Mutate(admitted, 1, sample => sample with

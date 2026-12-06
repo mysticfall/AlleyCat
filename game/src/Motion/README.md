@@ -1,12 +1,12 @@
 # Shared Motion Runtime
 
-CTRL and NAV resolve the reviewed set through the [ANIM-003 catalogue][catalogue]. The shipped templates default
-to the same [feminine source set][feminine].
+Player control and navigation resolve the reviewed set through the [Character Movement catalogue][catalogue]. The
+shipped templates default to the same [feminine source set][feminine].
 
-[catalogue]: ../../../wiki/specs/animation/003-animation-catalogue/index.md
+[catalogue]: ../../../wiki/engineering/character-movement.md#animation-catalogue
 [feminine]: ../../assets/animations/locomotion/feminine/README.md
 
-No source/controller activation flags are needed. NPC idles are native catalogue clips (ANIM-003); moving and
+No source/controller activation flags are needed. NPC idles are native catalogue clips (Character Movement); moving and
 stationary-turn roles come from `ReviewedRoleSampler`, not fixed prototype walk windows.
 
 ## Files and Attribution
@@ -20,7 +20,9 @@ stationary-turn roles come from `ReviewedRoleSampler`, not fixed prototype walk 
 - `NativeSomaRig`: absolute canonical source writer and post-modifier target readback.
 - `RealisedPoseHistory`: four 30 Hz context samples from displayed post-modifier observations.
 - `SomaInferenceWorker`: per-consumer handle with latest-request ownership and codec state over the shared
-  `SomaNativeSession` backend (CORE-011), which the Game-owned shared model registry loads once per model key and
+  `SomaNativeSession` backend (see
+  [Shared Model Services](../../../wiki/engineering/runtime-foundations/shared-model-services.md)), which the
+  Game-owned shared model registry loads once per model key and
   disposes at shutdown.
 
 Adapted MotionBricks software: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES, Apache-2.0.
@@ -45,7 +47,7 @@ is a licence to regenerate source motion. `MOTIONBRICKS_MODEL` optionally overri
 ## Controller Boundaries
 
 [Player Motion](../Control/PLAYER-MOTION.md) owns current stick intent, source-guided travel and source-landmark
-stationary turns. NAV samples the Godot NavigationAgent3D route with measured source rates and native-only
+stationary turns. Navigation samples the Godot NavigationAgent3D route with measured source rates and native-only
 handoff, including request-local overrun handling. Finite terminal turns service both ordered primary cues
 per allocation, with source-derived angular mapping, before arrival. There is no procedural actor yaw repair,
 custom routing, predicted-physics admission or output foot correction.

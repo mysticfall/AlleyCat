@@ -3,10 +3,10 @@ using System.Globalization;
 namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
-/// The one shared own-position formatter of the coordinate navigation tools (AI-015 TR-15): every navigation
+/// The one shared own-position formatter of the coordinate navigation tools: every navigation
 /// outcome ends with "You are at (x, z), facing N°." — world metres rounded to 0.1 m and a whole-degree bearing
 /// from <see cref="CompassBearing" />, in invariant culture. Own position appears only in outcome texts, never in
-/// the minimap result (AI-015 TR-16).
+/// the minimap result.
 /// </summary>
 internal static class SelfPositionText
 {

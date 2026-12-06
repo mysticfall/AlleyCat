@@ -6,8 +6,8 @@ namespace AlleyCat.Mind.AI.Decision;
 
 internal static class DecisionWire
 {
-    // Single symmetric allowance for every supplied distribution sum and the weighted-score consistency check
-    // (AI-014 TR-6): the value may deviate in either direction by this amount per supplied option/level.
+    // Single symmetric allowance for every supplied distribution sum and the weighted-score consistency check:
+    // the value may deviate in either direction by this amount per supplied option/level.
     private const double SumAllowancePerOption = 0.005;
     // Float epsilon added to the allowance so exact-boundary sums survive accumulation error.
     private const double SumAllowanceEpsilon = 1e-9;
@@ -138,7 +138,7 @@ internal static class DecisionWire
                 writer.WriteString("type", TypeName(question, kind));
                 // Boolean pole guidance rides the dialect's documented criteria shape where one exists — the
                 // noul criteria map — and appends to the instructions as plain text otherwise, so no guidance is
-                // ever silently discarded (AI-014 no-silent-loss).
+                // ever silently discarded.
                 if (question is BooleanQuestion { CriteriaTrue: { } criteriaTrue, CriteriaFalse: { } criteriaFalse })
                 {
                     if (MapsByName(kind))

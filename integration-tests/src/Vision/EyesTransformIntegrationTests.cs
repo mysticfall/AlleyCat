@@ -10,7 +10,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Integration coverage for the VISION-001 transform-driven eye-gaze backend: backend inference from
+/// Integration coverage for the transform-driven eye-gaze backend: backend inference from
 /// paired eye-node authoring, coordinated clamped rotation in each eye's parent frame, neutral-transform
 /// preservation, blink parity, and exclusive gaze-output ownership.
 /// </summary>
@@ -21,7 +21,7 @@ public sealed class EyesTransformIntegrationTests
     private const float VerticalLimitRadians = 0.4363323f;
     private const float AngleToleranceRadians = 0.001f;
 
-    // TR50: observe the real CallDeferred queue through three idle boundaries with automatic
+    // Observe the real CallDeferred queue through three idle boundaries with automatic
     // processing disabled. Reflection seeds and observes private clocks; it never invokes
     // the deferred callback or replaces production scheduling.
     /// <summary>Pending gaze must not write or age after its behaviour leaves the tree.</summary>
@@ -702,7 +702,7 @@ public sealed class EyesTransformIntegrationTests
     }
 
     /// <summary>
-    /// VISION-001 TR3/4/51/52: the same assigned node moves slowly between presentations. This complete
+    /// The same assigned node moves slowly between presentations. This complete
     /// fixed window isolates live target refresh from random offsets without bypassing the gaze pipeline.
     /// </summary>
     [Fact]

@@ -159,8 +159,7 @@ public partial class PlayerRigInstaller : CharacterIKSubsystemInstaller
         ValidateFingerBoneTopology(skeleton);
         ValidateOpticalFingerCalibration(fingerModifier);
 
-        // Optical finger retargeting runs last so no later whole-body modifier can overwrite the tracked fingers
-        // (XR-002 TR15).
+        // Optical finger retargeting runs last so no later whole-body modifier can overwrite the tracked fingers.
         int desiredIndex = skeleton.GetChildCount() - 1;
         if (fingerModifier.GetIndex() != desiredIndex)
         {

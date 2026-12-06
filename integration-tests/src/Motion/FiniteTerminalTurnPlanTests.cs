@@ -114,7 +114,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         double sourceStart = rows[945].GetProperty("heading_radians").GetDouble(); // Source frame 946.
         double sourceEnd = rows[1005].GetProperty("heading_radians").GetDouble(); // Exclusive boundary frame 1006.
         double sourceSpan = Math.IEEERemainder(sourceEnd - sourceStart, Math.Tau);
-        const double fullCycle = 2 * Math.PI / 3; // ANIM-002: 120° maximum per cycle.
+        const double fullCycle = 2 * Math.PI / 3; // 120° maximum per cycle.
         double requestedArc = Math.IEEERemainder(requestedYaw - initialHeading, Math.Tau);
         Assert.True(requestedArc is > fullCycle and < Math.PI);
         for (int cue = 0; cue < authoredCues.Length; cue++)

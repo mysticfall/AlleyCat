@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.IntegrationTests.Support;
 
 /// <summary>
-/// Godot-free <see cref="INavigation" /> double whose request and outcome state is NAV-001's production
+/// Godot-free <see cref="INavigation" /> double whose request and outcome state is production
 /// <see cref="NavigationRequestLifecycle" /> store: every destination is accepted (replacing any active request), nothing
 /// moves, and the fixture decides when the active request completes. Terminal evidence reports
 /// <see cref="RealisedTransform" />, or the submitted destination when none is set.

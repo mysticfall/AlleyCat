@@ -7,11 +7,11 @@ namespace AlleyCat.XR.HandTracking;
 /// Pure constrained anatomical maths for optical finger retargeting: delivered source-frame constants,
 /// signed hinge-angle extraction, roll-free proximal direction transfer, per-hand semantic frame derivation with
 /// fail-closed consensus gates, the authored-animation Stage 1 thumb mapping model, and transactional bilateral
-/// binding (XR-002 TR17-TR29, TR43).
+/// binding.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Source frame (XR-002 TR17).</strong> The delivered hand-joint convention is evaluated in the neutral
+/// <strong>Source frame.</strong> The delivered hand-joint convention is evaluated in the neutral
 /// child frame produced by <c>Delta = S0⁻¹ × S</c>: longitudinal <c>l_s = +Y</c> (towards the fingertip), palmward
 /// <c>b_s = +Z</c>, and flexion hinge <c>h_s = +X</c> with physical flexion a positive twist about it, satisfying
 /// <c>h_s × l_s = b_s</c>. This is the delivered WiVRn/Godot convention, rather than the raw-OpenXR
@@ -19,43 +19,43 @@ namespace AlleyCat.XR.HandTracking;
 /// introduced.
 /// </para>
 /// <para>
-/// <strong>Destination frame (XR-002 TR18-TR19).</strong> One shared right-handed frame <c>(L, B, H)</c> per hand is
+/// <strong>Destination frame.</strong> One shared right-handed frame <c>(L, B, H)</c> per hand is
 /// derived at binding time from global rest geometry plus the accepted chain-neutral swings. Positive rotation about
 /// <c>H</c> moves <c>L</c> palmward towards <c>B</c>, mirroring the source convention so positive hinge flexion
 /// transfers with a consistent sign on both hands.
 /// </para>
 /// <para>
-/// <strong>Thumb model (XR-002 TR24-TR29, Stage 1, authored-animation).</strong> The thumb source frame is the same
-/// delivered convention (TR24): local +Y towards the tip, local +X the flexion hinge with physical flexion a
-/// positive twist, no side-specific inversion. Thumb mapping is the authored-animation reference model (TR25-TR29):
+/// <strong>Thumb model (Stage 1, authored-animation).</strong> The thumb source frame is the same
+/// delivered convention: local +Y towards the tip, local +X the flexion hinge with physical flexion a
+/// positive twist, no side-specific inversion. Thumb mapping is the authored-animation reference model:
 /// binding samples two immutable Blender-authored single-frame pose animations directly as resources — a
 /// neutral Reset reference and a soft-fist flexion reference — and derives six independent authored destination
-/// axes <c>a_j</c> (TR26), a deterministic Reset palm plane, and a roll-free metacarpal bend/splay frame
-/// <c>(l, b, h)</c> in the Reset metacarpal right-local factor (TR28) through
+/// axes <c>a_j</c>, a deterministic Reset palm plane, and a roll-free metacarpal bend/splay frame
+/// <c>(l, b, h)</c> in the Reset metacarpal right-local factor through
 /// <see cref="AuthoredThumbAxisMath" />. At runtime the metacarpal receives the anchored hand-frame
-/// correspondence transfer (TR28.7): <c>d_w = S_meta × (+Y)</c> from the live wrist→metacarpal relation,
+/// correspondence transfer: <c>d_w = S_meta × (+Y)</c> from the live wrist→metacarpal relation,
 /// <c>d_h = C_side × d_w</c> through the measured side-dependent pairing of the source wrist axes with the
 /// binding palm plane, <c>d_0 = Q0 × (N_meta⁻¹ × d_h)</c> anchored by the pinned per-side neutral anchor, and
 /// <c>D_meta = N_meta × rotation(axis(R), k_eff · angle(R))</c> with <c>R = shortest_arc(l, d_0)</c> and the
 /// profile-scoped directional envelope — discarding longitudinal roll and the metacarpal's axial opposition roll — and
 /// the proximal and distal each receive their own signed hinge flexion
-/// <c>D_j = N_j × rotation(a_j, theta_j)</c> about their independent authored axes (TR27-TR28.7). The authored
+/// <c>D_j = N_j × rotation(a_j, theta_j)</c> about their independent authored axes. The authored
 /// axes and child directions define the model; canonical-local, custom rest-geometry, segment-centre, and
 /// curvature frames are not part of it. The thumb neutrals are the
-/// sampled Reset keys — the authored definition of the desired visual thumb neutral — never the TR43
-/// chain-neutral swings and never the imported rest locals (XR-002 TR29); on the reference female the Reset
+/// sampled Reset keys — the authored definition of the desired visual thumb neutral — never the computed
+/// chain-neutral swings and never the imported rest locals; on the reference female the Reset
 /// thumb keys are numerically equal to the imported local rest rotations, so the contract-source change has no
 /// behavioural delta there. The imported thumb rest rotations remain finite binding-qualification inputs
 /// only, and thumb rest bases tolerate
 /// non-uniform import scale: every consumed thumb rest rotation comes from
 /// <see cref="ThumbRestBasisMath" />'s polar-decomposition extraction with its documented scale-ratio tolerance
-/// and positive-determinant guard, while shear beyond tolerance or reflection still fails closed (TR25). Stage 1
+/// and positive-determinant guard, while shear beyond tolerance or reflection still fails closed. Stage 1
 /// deliberately discards the metacarpal's axial opposition roll; the full <c>N × Delta</c> transfer is not part
 /// of the production mapping.
 /// </para>
 /// <para>
 /// All frame and binding derivation is fail-closed: there is deliberately no arbitrary-basis, world-axis,
-/// previous-frame, animation-derived, or synthetic-tip fallback (XR-002 TR19, TR25). Every helper is value-only
+/// previous-frame, animation-derived, or synthetic-tip fallback. Every helper is value-only
 /// maths with no Godot node dependency so it stays unit-testable, and no method allocates in the steady-state hot
 /// path.
 /// </para>
@@ -66,7 +66,7 @@ public static class FingerAnatomicalMath
     private const int MiddleChain = 1;
     private const int LittleChain = 3;
 
-    // Per-side thumb calibration-record offsets in canonical destination order (XR-002 TR12, TR44).
+    // Per-side thumb calibration-record offsets in canonical destination order.
     private const int ThumbMetacarpalRecord = 0;
     private const int ThumbProximalRecord = 1;
     private const int ThumbDistalRecord = 2;
@@ -78,33 +78,32 @@ public static class FingerAnatomicalMath
     private const float DegenerateTwistEpsilon = 1e-5f;
     private const float CurvatureSignEpsilon = 1e-6f;
 
-    /// <summary>Required projected root span divided by the mean proximal segment length (XR-002 TR19).</summary>
+    /// <summary>Required projected root span divided by the mean proximal segment length.</summary>
     public const float MinimumSpanRatio = 0.5f;
 
-    /// <summary>Required minimum contributing natural bend in degrees (XR-002 TR19).</summary>
+    /// <summary>Required minimum contributing natural bend in degrees.</summary>
     public const float MinimumNaturalBendDegrees = 2.0f;
 
-    /// <summary>Required equal-weight curvature resultant concentration (XR-002 TR19).</summary>
+    /// <summary>Required equal-weight curvature resultant concentration.</summary>
     public const float MinimumConcentration = 0.8f;
 
-    /// <summary>Maximum angle between any curvature direction and the resultant, in degrees (XR-002 TR19).</summary>
+    /// <summary>Maximum angle between any curvature direction and the resultant, in degrees.</summary>
     public const float MaximumCurvatureDisagreementDegrees = 35.0f;
 
     /// <summary>
-    /// Non-thumb source longitudinal direction <c>l_s = +Y</c> (towards the fingertip) (XR-002 TR17).
+    /// Non-thumb source longitudinal direction <c>l_s = +Y</c> (towards the fingertip).
     /// </summary>
     /// <remarks>This fixed delivered convention is distinct from raw OpenXR joint-frame assumptions.</remarks>
     public static readonly Vector3 SourceLongitudinal = Vector3.Up;
 
     /// <summary>
-    /// Non-thumb source palmward direction <c>b_s = +Z</c> (XR-002 TR17).
+    /// Non-thumb source palmward direction <c>b_s = +Z</c>.
     /// </summary>
     /// <remarks>This fixed delivered convention is distinct from raw OpenXR joint-frame assumptions.</remarks>
     public static readonly Vector3 SourcePalmward = Vector3.Back;
 
     /// <summary>
-    /// Non-thumb source flexion hinge <c>h_s = +X</c>, with physical flexion a positive twist about it
-    /// (XR-002 TR17).
+    /// Non-thumb source flexion hinge <c>h_s = +X</c>, with physical flexion a positive twist about it.
     /// </summary>
     /// <remarks>
     /// The WiVRn/Godot delivery layer presents joint frames whose algebra differs from the raw-OpenXR
@@ -114,7 +113,7 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Extracts the signed hinge flexion angle from a hemisphere-stabilised unit delta about the shared source
-    /// hinge <c>h_s</c> (XR-002 TR21).
+    /// hinge <c>h_s</c>.
     /// </summary>
     /// <remarks>
     /// For unit <c>Delta = (v, w)</c>: <c>p = dot(v, h_s)</c>, <c>m = sqrt(w² + p²)</c>, and
@@ -147,7 +146,7 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Transfers the tracked longitudinal direction into the destination proximal's desired-local frame as one
-    /// roll-free directional swing (XR-002 TR22).
+    /// roll-free directional swing.
     /// </summary>
     /// <remarks>
     /// With <c>d_s = Delta × l_s</c> — which discards source roll about the tracked longitudinal direction — and
@@ -185,7 +184,7 @@ public static class FingerAnatomicalMath
     }
 
     /// <summary>
-    /// Deterministic shortest-arc rotation between two directions (XR-002 TR22). Parallel directions produce the
+    /// Deterministic shortest-arc rotation between two directions. Parallel directions produce the
     /// identity; antiparallel or degenerate directions fail rather than inventing an axis.
     /// </summary>
     public static bool TryShortestArc(Vector3 from, Vector3 to, out Quaternion rotation)
@@ -220,7 +219,7 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Maps an intermediate or distal destination from its neutral delta: signed hinge flexion about the shared
-    /// per-hand hinge expressed in the bone's own desired-local frame (XR-002 TR21).
+    /// per-hand hinge expressed in the bone's own desired-local frame.
     /// </summary>
     public static bool TryMapHingeDestination(
         Quaternion delta,
@@ -240,7 +239,7 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Maps a proximal destination from its neutral delta: one roll-free directional swing applied after the
-    /// rest-derived effective neutral (XR-002 TR22).
+    /// rest-derived effective neutral.
     /// </summary>
     public static bool TryMapProximalDestination(
         Quaternion delta,
@@ -260,7 +259,7 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Maps the thumb metacarpal from the live wrist→metacarpal source relation through the anchored
-    /// hand-frame correspondence with the calibrated metacarpal swing gain (XR-002 TR28.7):
+    /// hand-frame correspondence with the calibrated metacarpal swing gain:
     /// <c>d_w = S_meta × (+Y)</c>, <c>d_h = C_side × d_w</c>, <c>d_0 = Q0 × (N_meta⁻¹ × d_h)</c>,
     /// <c>R = shortest_arc(l, d_0)</c>, <c>R' = rotation(axis(R), k_eff · angle(R))</c>, and
     /// <c>D_meta = N_meta × R'</c>.
@@ -268,14 +267,14 @@ public static class FingerAnatomicalMath
     /// <remarks>
     /// <para>
     /// The source swing direction reads the live relation directly — <c>d_w = S_meta × (+Y)</c> with
-    /// <c>S_meta = inverse(Q_wrist) × Q_metacarpal</c> (XR-002 TR20) — so the mapping is S0-drift-invariant
+    /// <c>S_meta = inverse(Q_wrist) × Q_metacarpal</c> — so the mapping is S0-drift-invariant
     /// by construction: the source neutral never enters, and any constant neutral offset is absorbed by the
     /// pinned anchor <c>Q0</c>. <c>C_side</c> pairs the source wrist axes with the destination binding hand
-    /// frame <c>(u_d, t_d, n_d)</c> of Requirement 28.3 through the measured side-dependent signs — source
+    /// frame <c>(u_d, t_d, n_d)</c> through the measured side-dependent signs — source
     /// <c>+Y</c> ↔ <c>u</c>, source <c>+Z</c> ↔ <c>n_palm,H</c>, source <c>+X</c> ↔ <c>sigma_t · t</c> with
     /// Left <c>(t: −1, n: +1)</c>, Right <c>(t: +1, n: +1)</c>, <c>det = +1</c> on both sides — supplied as
     /// <paramref name="correspondenceFrame" /> by the binding's validated palm plane.
-    /// <c>Q0</c>, <c>K_meta</c>, and the response thresholds are pinned profile records (XR-002 TR45).
+    /// <c>Q0</c>, <c>K_meta</c>, and the response thresholds are pinned profile records.
     /// </para>
     /// <para>
     /// The swing axis <c>l × d_0</c> is perpendicular to both vectors, so the aim's component along
@@ -284,8 +283,8 @@ public static class FingerAnatomicalMath
     /// offline replay computes it. The <c>N × R'</c> composition order is normative; <c>R' × N</c>,
     /// <c>N_meta × Delta</c>, and conjugation through <c>N_meta</c> are incorrect and must not appear. The
     /// deterministic parallel branch (the anchored aim lying on <c>l</c> — the calibrated neutral) returns
-    /// the cached <c>N_meta</c> verbatim, preserving the Requirement 29 identity contract; an antiparallel
-    /// aim fails that destination only and freezes per the Requirement 29 ladder; and a right-composed
+    /// the cached <c>N_meta</c> verbatim, preserving the parallel-branch identity contract; an antiparallel
+    /// aim fails that destination only and freezes per the parallel-branch failure ladder; and a right-composed
     /// source <c>+Y</c> roll leaves <c>d_w</c> and the output unchanged because
     /// <c>rotation(+Y, phi) × (+Y) = (+Y)</c>.
     /// </para>
@@ -306,9 +305,9 @@ public static class FingerAnatomicalMath
             return false;
         }
 
-        // C_side pairing (XR-002 TR28.7): the measured side-dependent signs pair the source wrist axes
-        // (+X/+Y/+Z) with the destination binding hand frame. The palm normal already carries sigma_side
-        // (TR28.3), so its pairing sign is +1 on both sides.
+        // C_side pairing: the measured side-dependent signs pair the source wrist axes
+        // (+X/+Y/+Z) with the destination binding hand frame. The palm normal already carries sigma_side,
+        // so its pairing sign is +1 on both sides.
         float spanSign = side == LimbSide.Left ? -1.0f : 1.0f;
         Vector3 correspondence = (correspondenceFrame.SpanAxis * (spanSign * sourceSwing.X))
             + (correspondenceFrame.Longitudinal * sourceSwing.Y)
@@ -335,14 +334,14 @@ public static class FingerAnatomicalMath
         if (dot >= 1.0f - ParallelDotTolerance)
         {
             // Deterministic parallel branch: the anchored aim lies on l — the calibrated neutral — so the
-            // swing is the identity and D_meta = N_meta verbatim (XR-002 TR28.7, Requirement 29).
+            // swing is the identity and D_meta = N_meta verbatim.
             rotation = neutral;
             return true;
         }
 
         if (dot <= -1.0f + ParallelDotTolerance)
         {
-            // Antiparallel: fail this destination only — no roll axis is invented (XR-002 TR28.7).
+            // Antiparallel: fail this destination only — no roll axis is invented.
             rotation = Quaternion.Identity;
             return false;
         }
@@ -418,15 +417,14 @@ public static class FingerAnatomicalMath
 
     /// <summary>
     /// Expresses a global-frame direction in a desired global bone orientation's local frame:
-    /// <c>inverse(Q') × direction</c>. Used for the local proximal frame and the per-bone local hinge axes
-    /// (XR-002 TR18, TR21-TR22).
+    /// <c>inverse(Q') × direction</c>. Used for the local proximal frame and the per-bone local hinge axes.
     /// </summary>
     public static Vector3 ExpressInLocalFrame(Quaternion desiredGlobalRotation, Vector3 globalDirection)
         => new Basis(desiredGlobalRotation.Inverse()) * globalDirection;
 
     /// <summary>
     /// Derives one shared per-hand anatomical frame from the four chains' global rest geometry and their desired
-    /// (swung) global orientations, applying every fail-closed consensus gate (XR-002 TR18-TR19).
+    /// (swung) global orientations, applying every fail-closed consensus gate.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -485,7 +483,7 @@ public static class FingerAnatomicalMath
 
             proximalSegments[chainIndex] = proximalSegment;
 
-            // The swing is recovered from the desired and rest proximal global orientations (XR-002 TR37 step 3).
+            // The swing is recovered from the desired and rest proximal global orientations.
             Quaternion restProximal = chain.ProximalGlobalRest.Basis.Orthonormalized().GetRotationQuaternion();
             Quaternion swing = CanonicalNormalise(desiredProximal.Normalized() * restProximal.Inverse());
             Vector3 swungProximal = new Basis(swing) * proximalSegment;
@@ -500,7 +498,7 @@ public static class FingerAnatomicalMath
             swungIntermediateSegments[chainIndex] = swungIntermediate;
         }
 
-        // The middle chain receives the identity swing (XR-002 TR43), so its rest proximal segment is the desired
+        // The middle chain receives the identity swing, so its rest proximal segment is the desired
         // middle proximal direction L.
         Vector3 longitudinal = proximalSegments[MiddleChain].Normalized();
         if (!IsFinite(longitudinal))
@@ -601,7 +599,7 @@ public static class FingerAnatomicalMath
             }
         }
 
-        // H sign choice: H = ±H0 so (H × L)·B_curv > 0, then B = H × L (XR-002 TR18).
+        // H sign choice: H = ±H0 so (H × L)·B_curv > 0, then B = H × L.
         Vector3 palmwardReference = rootAxis.Cross(longitudinal);
         float curvatureAlignment = palmwardReference.Dot(resultant);
         if (Mathf.Abs(curvatureAlignment) <= CurvatureSignEpsilon)
@@ -626,7 +624,7 @@ public static class FingerAnatomicalMath
     }
 
     /// <summary>
-    /// Transactional bilateral binding (XR-002 TR18, TR25-TR26, TR28): derives and publishes the effective
+    /// Transactional bilateral binding: derives and publishes the effective
     /// neutrals, desired global orientations, per-hand frames, local proximal frames, local hinge axes, the
     /// six authored thumb axes, both metacarpal frames, and both metacarpal correspondence frames — 30
     /// records per skeleton, thumb records first per side — only after BOTH hands pass every neutral,
@@ -702,7 +700,7 @@ public static class FingerAnatomicalMath
                 out error);
             if (success)
             {
-                // Bilateral mirror contract (XR-002 TR28.6): measured after hemisphere alignment, with no per-side
+                // Bilateral mirror contract: measured after hemisphere alignment, with no per-side
                 // sign rescue.
                 success = AuthoredThumbAxisMath.TryValidateBilateralMirror(
                     leftReferences.ResetGeometry,
@@ -724,7 +722,7 @@ public static class FingerAnatomicalMath
 
         if (!success)
         {
-            // Transactional: no partially valid hand may leak usable values to callers (XR-002 TR18, TR25-TR26).
+            // Transactional: no partially valid hand may leak usable values to callers.
             ClearBilateralOutputs(destinationNeutrals, desiredGlobalRotations, localHingeAxes, localProximalFrames,
                 handFrames, correspondenceFrames);
             return false;
@@ -796,11 +794,11 @@ public static class FingerAnatomicalMath
             return false;
         }
 
-        // Publish the non-thumb records at sideOffset + ThumbRecordCount in chain-major order (XR-002 TR43-TR44).
+        // Publish the non-thumb records at sideOffset + ThumbRecordCount in chain-major order.
         for (int index = 0; index < FingerRestNeutralMath.NeutralCount; index++)
         {
             // Every non-thumb bone flexes about the same global H expressed in its own desired local frame; the
-            // tipless distal inherits the same H and no synthetic tip direction exists (XR-002 TR21, A6).
+            // tipless distal inherits the same H and no synthetic tip direction exists.
             int recordIndex = sideOffset + ThumbRecordCount + index;
             destinationNeutrals[recordIndex] = sideNeutrals[index];
             desiredGlobalRotations[recordIndex] = sideDesiredGlobals[index];
@@ -845,14 +843,14 @@ public static class FingerAnatomicalMath
     }
 
     /// <summary>
-    /// Derives and publishes one hand's thumb records (XR-002 TR25-TR29): topology and finite-rest-rotation
-    /// validation, the sampled immutable Reset local keys as the thumb neutrals (XR-002 TR29 — never the
+    /// Derives and publishes one hand's thumb records: topology and finite-rest-rotation
+    /// validation, the sampled immutable Reset local keys as the thumb neutrals (never the
     /// imported rest locals, which remain finite binding-qualification inputs and import-forensic evidence)
     /// and the authored imported global rests as import-forensic desired globals, the six authored axes from
     /// the sampled reference keys, the Reset palm plane, and the deterministic metacarpal frame with every
     /// gate — publishing the authored proximal/distal axes as the thumb local hinge caches, the metacarpal
     /// <c>(l, b, h)</c> frame as the thumb metacarpal's local swing frame, and the validated palm plane's
-    /// <c>(u, t, n_palm,H)</c> axes as the runtime metacarpal correspondence frame (XR-002 TR28.7). The
+    /// <c>(u, t, n_palm,H)</c> axes as the runtime metacarpal correspondence frame. The
     /// runtime mapping expresses every output about these authored axes; no segment-centre derivation,
     /// shared geometry hinge, or synthetic tip exists.
     /// </summary>
@@ -898,9 +896,9 @@ public static class FingerAnatomicalMath
         }
 
         // Thumb rest bases tolerate non-uniform import scale within the documented polar-decomposition bounds,
-        // unlike the strict uniform-scale non-thumb validation (XR-002 TR25). These six extractions are the
-        // thumb finite-rest-rotation gates. The three rest-local values are binding-qualification inputs only
-        // (XR-002 TR25, TR29): N is the sampled Reset key, so the extracted rest locals are deliberately
+        // unlike the strict uniform-scale non-thumb validation. These six extractions are the
+        // thumb finite-rest-rotation gates. The three rest-local values are binding-qualification inputs only:
+        // N is the sampled Reset key, so the extracted rest locals are deliberately
         // discarded after binding qualification.
         if (!ThumbRestBasisMath.TryExtractRotation(
                 thumb.MetacarpalGlobalRest.Basis,
@@ -937,7 +935,7 @@ public static class FingerAnatomicalMath
             return false;
         }
 
-        // Authored axes from the sampled immutable reference keys (XR-002 TR26): three independent per-joint
+        // Authored axes from the sampled immutable reference keys: three independent per-joint
         // derivations with the reference-angle gate, never gain.
         if (!AuthoredThumbAxisMath.TryDeriveAuthoredAxis(
                 references.Metacarpal.Reset,
@@ -974,13 +972,13 @@ public static class FingerAnatomicalMath
             return false;
         }
 
-        // Publish the thumb records (XR-002 TR26-TR28.7, TR29): the normalised sampled Reset local keys as N —
-        // never the imported rest locals and never TR43 chain-neutral swings, so identity Delta lands on the
+        // Publish the thumb records: the normalised sampled Reset local keys as N —
+        // never the imported rest locals and never computed chain-neutral swings, so identity Delta lands on the
         // authored Reset neutral by contract rather than incidentally — the authored imported global rests as
         // import-forensic desired globals, the independent authored proximal/distal axes as the local hinge
         // caches, and the metacarpal (l, b, h) frame as the metacarpal's local swing frame. The validated
         // palm plane's (u, t, n_palm,H) axes publish as the metacarpal correspondence frame for the runtime
-        // anchored hand-frame transfer (XR-002 TR28.7).
+        // anchored hand-frame transfer.
         int metacarpalRecord = sideOffset + ThumbMetacarpalRecord;
         destinationNeutrals[metacarpalRecord] = references.Metacarpal.Reset.Normalized();
         desiredGlobalRotations[metacarpalRecord] = CanonicalNormalise(metacarpalGlobal);
@@ -1053,13 +1051,13 @@ public static class FingerAnatomicalMath
 
 /// <summary>
 /// A right-handed anatomical frame <c>(L, B, H)</c>: longitudinal, palmward, and flexion-hinge axes satisfying
-/// <c>L × B = H</c>, <c>B × H = L</c>, <c>H × L = B</c> (XR-002 TR18). Used both for the per-hand global frame,
+/// <c>L × B = H</c>, <c>B × H = L</c>, <c>H × L = B</c>. Used both for the per-hand global frame,
 /// for the same frame expressed in a proximal bone's desired-local orientation, and for the authored thumb
-/// metacarpal's Reset-local bend/splay frame <c>(l, b, h)</c> (XR-002 TR28.4, TR28.7).
+/// metacarpal's Reset-local bend/splay frame <c>(l, b, h)</c>.
 /// </summary>
 public readonly record struct FingerAnatomicalFrame(Vector3 Longitudinal, Vector3 Palmward, Vector3 Hinge);
 
-/// <summary>Value-only binding inputs for one hand's non-thumb chains (XR-002 TR18, TR43).</summary>
+/// <summary>Value-only binding inputs for one hand's non-thumb chains.</summary>
 public readonly record struct FingerHandRestGeometry(
     int HandBoneIndex,
     Transform3D HandGlobalRest,
@@ -1069,15 +1067,15 @@ public readonly record struct FingerHandRestGeometry(
 /// Value-only binding inputs for one hand's thumb chain: skeleton-local global-rest geometry of the three thumb
 /// bones, the thumb bones' parent topology, and the authored imported rest local bases that qualify the
 /// binding — finite, scale-tolerantly extracted — without supplying the thumb neutrals, which are the sampled
-/// Reset keys (XR-002 TR25-TR27, TR29).
+/// Reset keys.
 /// </summary>
 /// <remarks>
 /// Thumb rest bases may carry non-uniform import scale; every consumed rotation — the three global rests and
 /// the three authored local rests — is extracted by <see cref="ThumbRestBasisMath" />'s tolerant polar
-/// decomposition, so all six derive from the same extraction (XR-002 TR25-TR27). The neutral itself comes from
-/// the sampled Reset key (XR-002 TR29), so <c>Delta = identity</c> reproduces the Reset key exactly
+/// decomposition, so all six derive from the same extraction. The neutral itself comes from
+/// the sampled Reset key, so <c>Delta = identity</c> reproduces the Reset key exactly
 /// independent of what the imported rest contains. Rest origins are carried only as import-forensic evidence
-/// during binding qualification; the authored-animation thumb mapping (XR-002 TR26-TR28.7) never consumes
+/// during binding qualification; the authored-animation thumb mapping never consumes
 /// segment-centre geometry, so no index-proximal opposition reference exists.
 /// </remarks>
 public readonly record struct ThumbRestGeometry(

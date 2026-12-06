@@ -8,7 +8,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// End-to-end coverage of authored sub-part contact regions (INTR-005 plan step 4, TR16, TR18c, TR18d): a
+/// End-to-end coverage of authored sub-part contact regions: a
 /// "Right Cheek" annotation authored in the collider source scene resolves through the
 /// <see cref="DynamicPhysicalRig" /> bone workflow onto the NPC head, and a player-hand contact landing inside
 /// it is refined beyond body-part granularity — while a contact on the unannotated chest stays at body-part
@@ -46,8 +46,7 @@ public sealed class ContactRegionIntegrationTests
 
     /// <summary>
     /// Verifies a slow touch on the head's right side is refined to the authored "Right Cheek" region — name,
-    /// tags, and primary mark carried on the event — while the body-part identity stays on the receiver
-    /// (INTR-005 UR2, TR8, TR16).
+    /// tags, and primary mark carried on the event — while the body-part identity stays on the receiver.
     /// </summary>
     [Headless]
     [Fact]
@@ -95,7 +94,7 @@ public sealed class ContactRegionIntegrationTests
     /// <summary>
     /// Verifies a touch on the crown of the head is refined to the authored "Crown" region — closing the
     /// cheek-versus-crown discrimination in both directions: the sole match proves the higher-priority
-    /// face-anchored cheek region does not claim a crown contact (INTR-005 UR2, TR16, TR18d).
+    /// face-anchored cheek region does not claim a crown contact.
     /// </summary>
     [Headless]
     [Fact]
@@ -143,8 +142,7 @@ public sealed class ContactRegionIntegrationTests
     }
 
     /// <summary>
-    /// Verifies a touch on the unannotated chest resolves no regions and stays at body-part granularity
-    /// (INTR-005 UR2, TR16).
+    /// Verifies a touch on the unannotated chest resolves no regions and stays at body-part granularity.
     /// </summary>
     [Headless]
     [Fact]
@@ -173,7 +171,7 @@ public sealed class ContactRegionIntegrationTests
     }
 
     /// <summary>
-    /// Verifies authored regions add no physics presence (INTR-005 TR16, acceptance criterion: generated-node
+    /// Verifies authored regions add no physics presence (acceptance criterion: generated-node
     /// counts unchanged): building the NPC from the same source scene with and without region markers yields
     /// identical node, physics-body, and collision-shape counts under the receiver host, and no
     /// <see cref="ContactRegion" /> node exists in the live tree — the markers live only in the source scene.
@@ -454,7 +452,7 @@ public sealed class ContactRegionIntegrationTests
 
         /// <summary>
         /// Transforms a world point into the head bone's local frame using the skeleton's live global pose —
-        /// the frame TR5/TR16 define — independently of the monitor's internals; used as the test's oracle.
+        /// the bone-local region frame — independently of the monitor's internals; used as the test's oracle.
         /// </summary>
         public Vector3 WorldToHeadBoneLocal(Vector3 worldPoint)
         {

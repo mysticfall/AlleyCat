@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the raw contact lifecycle stream (INTR-005 TR3, TR4, TR18a, TR18b): stable contact ids,
+/// Unit coverage of the raw contact lifecycle stream: stable contact ids,
 /// Begin/Update/End ordering, every carried measurement, duration accumulation, frame validation, and the
 /// validation-instrumentation snapshots.
 /// </summary>
@@ -43,7 +43,7 @@ public sealed class RawContactStreamTests
         Assert.Equal(events[1].Sample, events[2].Sample);
     }
 
-    /// <summary>A pair observed again after its End is a new contact with a new id (identity stability per TR3).</summary>
+    /// <summary>A pair observed again after its End is a new contact with a new id (identity stability).</summary>
     [Fact]
     public void Recontact_AfterEndBeginsANewLifecycleWithANewId()
     {
@@ -66,7 +66,7 @@ public sealed class RawContactStreamTests
         Assert.NotEqual(events[0].Contact, events[2].Contact);
     }
 
-    /// <summary>Every TR3 measurement derives from the observed frame: point, unit normal, relative velocity,
+    /// <summary>Every raw measurement derives from the observed frame: point, unit normal, relative velocity,
     /// depth, press rate, slip speed, duration, and breadth.</summary>
     [Fact]
     public void ObservePair_DerivesEveryCarriedMeasurement()
@@ -95,7 +95,7 @@ public sealed class RawContactStreamTests
         Assert.Equal(0.03f, sample.ContactBreadth, 5);
     }
 
-    /// <summary>Receiver-side motion cancels out of the relative velocity the measurements derive from (TR18f).</summary>
+    /// <summary>Receiver-side motion cancels out of the relative velocity the measurements derive from.</summary>
     [Fact]
     public void ObservePair_SubtractsReceiverVelocityFromTheCounterpartVelocity()
     {
@@ -154,7 +154,7 @@ public sealed class RawContactStreamTests
         Assert.Equal(TimeSpan.FromSeconds(2d), events[2].Sample.Duration);
     }
 
-    /// <summary>Observing one pair twice in a tick fails fast: sweeper-side coalescing must merge shapes (TR18b).</summary>
+    /// <summary>Observing one pair twice in a tick fails fast: sweeper-side coalescing must merge shapes.</summary>
     [Fact]
     public void ObservePair_RejectsADuplicateObservationWithinOneTick()
     {
@@ -169,7 +169,8 @@ public sealed class RawContactStreamTests
             ContactScenarioScript.Frame(), 0.01d, events));
     }
 
-    /// <summary>Frames carrying non-finite values or a zero normal are rejected before use (TR3 frame validation).</summary>
+    /// <summary>Frames carrying non-finite values or a zero normal are rejected before use (frame
+    /// validation).</summary>
     [Fact]
     public void ObservePair_RejectsMalformedFrames()
     {
@@ -199,7 +200,7 @@ public sealed class RawContactStreamTests
         _ = Assert.Throws<ArgumentException>(() => stream.ObservePair(source, receiver, in nonFiniteDepth, 0d, events));
     }
 
-    /// <summary>Active contact snapshots expose the raw stream state for validation instrumentation (TR4).</summary>
+    /// <summary>Active contact snapshots expose the raw stream state for validation instrumentation.</summary>
     [Fact]
     public void ActiveContacts_ExposeSnapshotsAndClearOnEnd()
     {

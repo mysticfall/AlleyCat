@@ -10,10 +10,10 @@ namespace AlleyCat.Mind.AI.Provider;
 /// <summary>
 /// AI-owned response normaliser for the OpenAI Responses path: surfaces reasoning text the provider
 /// returned directly in reasoning content parts of type <c>reasoning_text</c>, which the installed
-/// Microsoft.Extensions.AI OpenAI adapter drops because it maps summary text only (AI-002 TR-32–TR-33).
+/// Microsoft.Extensions.AI OpenAI adapter drops because it maps summary text only.
 /// </summary>
 /// <remarks>
-/// Normalisation runs at the provider boundary — before runner handling, AI diagnostics, or AI-011
+/// Normalisation runs at the provider boundary — before runner handling, AI diagnostics, or transcript
 /// recording — and only fills the parsed <see cref="TextReasoningContent.Text" /> of the response the
 /// client already produced. Protected data, item identity, raw representations, content order, and
 /// continuation semantics are preserved in place, and the recorder keeps its parsed-only boundary.
@@ -77,7 +77,7 @@ internal sealed class ResponsesReasoningTextNormalisingChatClient(IChatClient in
         if (contentText.Length == 0)
         {
             // No recognised content text: the parsed response stays exactly as the adapter produced it,
-            // and reasoning text is never fabricated from token counts or metadata (AI-002 TR-31).
+            // and reasoning text is never fabricated from token counts or metadata.
             return;
         }
 
@@ -85,7 +85,7 @@ internal sealed class ResponsesReasoningTextNormalisingChatClient(IChatClient in
         if (string.Equals(summaryText, contentText, StringComparison.Ordinal))
         {
             // Whole-text identity: the surfaced summary already carries exactly this content text, so no
-            // second copy is added (AI-002 TR-33).
+            // second copy is added.
             return;
         }
 

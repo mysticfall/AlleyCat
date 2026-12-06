@@ -13,7 +13,7 @@ namespace AlleyCat.IntegrationTests.Motion;
 [Headless]
 public sealed class ReviewedRawCycleTests
 {
-    /// <summary>TR4: preserve original frame identities and articulation while composing nonzero-yaw raw travel.</summary>
+    /// <summary>Preserve original frame identities and articulation while composing nonzero-yaw raw travel.</summary>
     [Fact]
     public void ExplicitCycle_WrapsEachSampleAndAccumulatesSE2WithoutAdmittingFiniteRole()
     {

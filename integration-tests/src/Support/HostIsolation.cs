@@ -4,7 +4,7 @@ using AlleyCat.Testing;
 namespace AlleyCat.IntegrationTests.Support;
 
 /// <summary>
-/// Start-of-test guard for isolated tests that observe process activity across the whole host (TEST-001 TR-35).
+/// Start-of-test guard for isolated tests that observe process activity across the whole host.
 /// </summary>
 internal static class HostIsolation
 {

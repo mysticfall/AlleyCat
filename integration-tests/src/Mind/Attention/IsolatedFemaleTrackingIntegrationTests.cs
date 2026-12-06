@@ -22,7 +22,7 @@ namespace AlleyCat.IntegrationTests.Mind.Attention;
 public sealed partial class IsolatedFemaleTrackingIntegrationTests
 {
     /// <summary>
-    /// AI-009's fixed partial-influence matrix: the real NPC release ramp reaches the authored
+    /// Fixed partial-influence matrix: the real NPC release ramp reaches the authored
     /// modifier group without being rounded to full/zero, while native upstream remains independent.
     /// No midpoint face angle is prescribed: three serial modifiers do not form one linear blend.
     /// </summary>
@@ -57,7 +57,7 @@ public sealed partial class IsolatedFemaleTrackingIntegrationTests
         rig.Finish();
     }
 
-    /// <summary>AI-009 UR3/TR7/AC3: interrupt actual command easing, not a settled Hold.</summary>
+    /// <summary>Interrupt actual command easing, not a settled Hold.</summary>
     [Fact]
     public async Task Hold_InConeInterruptsEasing_RetainsCommandWithoutChasingPreviousTarget()
     {
@@ -432,7 +432,7 @@ public sealed partial class IsolatedFemaleTrackingIntegrationTests
         rig.Check(longest <= 0.15, $"opposed gaze-error duration {longest * 1000:F3}ms <=150ms");
         rig.Check(centred is not null && centred.Time - assigned <= 0.8,
             $"head centres in {(centred is null ? double.PositiveInfinity : centred.Time - assigned):F4}s <=0.8s");
-        // Direct-fixation oracle (VISION-001 TR51/52): both eyes against independently derived
+        // Direct-fixation oracle: both eyes against independently derived
         // constrained directions from immutable authored optical references, over the complete window
         // from the controlled assignment through the 1.5 s settled hold. Frozen bounds: onset ≤2
         // eligible presented frames, acquisition completion ≤0.4 s from actual assignment, then
@@ -488,7 +488,7 @@ public sealed partial class IsolatedFemaleTrackingIntegrationTests
         return [.. rig.Samples];
     }
 
-    /// <summary>AI-009 TR14–15: the actual Begin owns exactly one evaluation before CCDIK/copy/twist/final.</summary>
+    /// <summary>The actual Begin owns exactly one evaluation before CCDIK/copy/twist/final.</summary>
     [Headless]
     [Fact]
     public async Task BeginStage_AdvancesControllerOnceBeforeRealHeadModifiersAndFinalPose()

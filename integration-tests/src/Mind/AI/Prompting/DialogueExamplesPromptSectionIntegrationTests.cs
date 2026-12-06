@@ -16,13 +16,13 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI.Prompting;
 
 /// <summary>
-/// Godot-runtime coverage for AI-012 character dialogue examples: verbatim file passthrough per character and
+/// Godot-runtime coverage for character dialogue examples: verbatim file passthrough per character and
 /// content root, empty content with unchanged wrapper emission when no examples are authored, a clear failure
 /// for an existing-but-unreadable file, the section's wiring between Characters and Lore Catalogue in the
 /// shared NPC stack with movable authored order, the shared guidance's mandatory concepts, the isolation
-/// contract keeping example content out of every lore surface (AI-012 TR-1–TR-9), and template opacity at the
+/// contract keeping example content out of every lore surface, and template opacity at the
 /// rendered-instruction level — only the sanctioned owner token resolves in examples, while existing template
-/// sections keep substituting (AI-012 UR-2, TR-3).
+/// sections keep substituting.
 /// </summary>
 [Headless]
 public sealed partial class DialogueExamplesPromptSectionIntegrationTests
@@ -37,7 +37,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     private static readonly ContentContext _fixture = new("lore-query-fixture", "res://tests/lore-query-fixture");
 
     /// <summary>
-    /// With guidance disabled, examples preserve all text except the sanctioned owner token (AI-012 TR-3, UR-2).
+    /// With guidance disabled, examples preserve all text except the sanctioned owner token.
     /// </summary>
     [Fact]
     public async Task GetContent_ReturnsExamplesWithOnlyOwnerTokenSubstituted()
@@ -54,7 +54,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
 
     /// <summary>
     /// A character without examples starts normally: a missing dialogue file yields empty section content and no
-    /// error, both for an observer with a perspective folder and one without (AI-012 TR-5, UR-4).
+    /// error, both for an observer with a perspective folder and one without.
     /// </summary>
     [Theory]
     [InlineData("other")]
@@ -69,7 +69,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
 
     /// <summary>
     /// The shared writer still emits the section wrapper for the empty content of a missing file, unchanged from
-    /// its behaviour for every other section (AI-012 TR-5).
+    /// its behaviour for every other section.
     /// </summary>
     [Fact]
     public async Task MissingDialogueFile_KeepsUnchangedWrapperEmission()
@@ -90,7 +90,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
 
     /// <summary>
     /// A dialogue file that exists but cannot be opened fails clearly with the resolved path, exactly like the
-    /// file prompt section's read failure (AI-012 TR-3 boundary; brief's unreadable-path contract).
+    /// file prompt section's read failure (boundary; brief's unreadable-path contract).
     /// </summary>
     [Fact]
     public async Task GetContent_WhenFileExistsButCannotBeOpened_FailsClearly()
@@ -175,7 +175,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     /// <summary>
     /// The shared NPC stack compiles the section between Characters and Lore Catalogue and carries the fixture
     /// text verbatim inside the rendered Dialogue Examples block; moving the authored section order moves the
-    /// rendered block with it (AI-012 TR-7).
+    /// rendered block with it.
     /// </summary>
     [Fact]
     public async Task SharedStack_RendersDialogueExamplesBetweenCharactersAndLoreCatalogue()
@@ -213,8 +213,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     /// Dialogue examples are data, not templates: a file containing Fluid output tokens renders its text
     /// literally except for the sanctioned <c>{{ character.FullId }}</c> substitution through
     /// the real session-start compile, while the shared instruction's own <c>mind.md</c> variables keep
-    /// substituting in the same rendered instruction, so opacity is scoped to the dialogue section (AI-012
-    /// UR-2, TR-3).
+    /// substituting in the same rendered instruction, so opacity is scoped to the dialogue section.
     /// </summary>
     [Fact]
     public async Task RenderedInstruction_KeepsDialogueTemplateTokensLiteralWhileMindVariablesSubstitute()
@@ -243,7 +242,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     /// <summary>
     /// Malformed Fluid tokens in a dialogue file — unclosed tags, dangling output openers, a stray
     /// <c>{% endraw %}</c> — neither crash the single session-start compile nor change the rendered text: the
-    /// file's content appears unchanged in the final system instruction (AI-012 UR-2, TR-3; AI-003 TR-1).
+    /// file's content appears unchanged in the final system instruction.
     /// </summary>
     [Fact]
     public async Task RenderedInstruction_CompilesMalformedDialogueTokensAndRendersThemLiterally()
@@ -268,7 +267,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
 
     /// <summary>
     /// A character without dialogue examples still gets the unconditional empty wrapper in the final rendered
-    /// system instruction — opacity changes nothing about the writer's empty-block contract (AI-012 TR-5).
+    /// system instruction — opacity changes nothing about the writer's empty-block contract.
     /// </summary>
     [Fact]
     public async Task RenderedInstruction_WithoutDialogueFile_EmitsUnconditionalEmptyWrapper()
@@ -293,7 +292,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     /// The section's dedicated guidance file, rather than the shared instruction, carries
     /// every mandatory concept — imitating vocabulary, rhythm, and mannerisms; the exchanges never happened; not
     /// lore, knowledge, or memory; never recited nor treated as fact — as character-neutral guidance without
-    /// pinning exact prose (AI-012 TR-8, UR-3).
+    /// pinning exact prose.
     /// </summary>
     [Fact]
     public void SectionGuidance_CarriesEveryMandatoryDialogueExamplesConcept()
@@ -388,7 +387,7 @@ public sealed partial class DialogueExamplesPromptSectionIntegrationTests
     /// <summary>
     /// Authored dialogue examples never surface through lore: no essential or scene-character query result, no
     /// catalogue row, and no read_lore entry contains the examples' content, and the file registers as no lore
-    /// entry at all (AI-012 TR-4, UR-5).
+    /// entry at all.
     /// </summary>
     [Fact]
     public async Task DialogueExamples_NeverSurfaceThroughLoreQueriesCatalogueOrReadLore()

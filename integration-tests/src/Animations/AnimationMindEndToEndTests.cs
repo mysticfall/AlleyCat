@@ -26,14 +26,14 @@ using MindBase = AlleyCat.Mind.Mind;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 Mind Integration end to end on the representative transition fixture: the installed reference female NPC
+/// Animation mind integration end to end on the representative transition fixture: the installed reference female NPC
 /// with real MotionBricks navigation and the alternate <c>slump</c> and <c>stroll</c> variants.
 /// <list type="bullet">
-/// <item>MIND-AC-001: the composed tools bind the NPC's own variant control, set preferences without awaiting a
+/// <item>The composed tools bind the NPC's own variant control, set preferences without awaiting a
 /// transition, refuse unknown or incompatible ids in character, and carry no parking policy.</item>
-/// <item>MIND-AC-003 (slice): a second, focused observer receives the description through the real transition-started
+/// <item>A second, focused observer receives the description through the real transition-started
 /// event.</item>
-/// <item>MIND-AC-002: the static fragment and the own stance-and-gait status line render from the NPC's catalogue.</item>
+/// <item>The static fragment and the own stance-and-gait status line render from the NPC's catalogue.</item>
 /// </list>
 /// </summary>
 public sealed class AnimationMindEndToEndTests : IDisposable
@@ -196,7 +196,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
             var tools = composed.OfType<AIFunction>().ToDictionary(static function => function.Name);
 
             Assert.Equal(
-                // AI-002 TR-13: the catalogue tools plus, for this navigation-capable NPC, the AI-015 navigation tools.
+                // The catalogue tools plus, for this navigation-capable NPC, the navigation tools.
                 ["change_gait", "change_stance", "read_lore", "speak", "stop", "turn_to", "wait", "walk_to"],
                 [.. tools.Keys.OrderBy(static name => name, StringComparer.Ordinal)]);
             Assert.Equal(new ChangeStanceTool().ToolDescription, tools["change_stance"].Description);

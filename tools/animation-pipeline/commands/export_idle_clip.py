@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export an ANIM-003 native idle clip; see the tool README for the Kimodo and control-rig paths."""
+"""Export a native idle clip; see the tool README for the Kimodo and control-rig paths."""
 from __future__ import annotations
 
 from pathlib import Path

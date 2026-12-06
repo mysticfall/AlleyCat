@@ -5,7 +5,7 @@ namespace AlleyCat.Tests.Contact;
 
 /// <summary>
 /// Builds internally consistent scripted contact measurements for the deterministic raw stream and
-/// classification scenarios (INTR-005 TR19): the receiver surface faces +Z (outward normal
+/// classification scenarios: the receiver surface faces +Z (outward normal
 /// <see cref="OutwardNormal" />), the counterpart approaches along −Z and slides along +X, so a sample's press
 /// rate equals its scripted normal closing speed and its slip speed equals its scripted tangential speed.
 /// Timelines use 0.0625 s steps, which are binary-exact in single precision, so window comparisons stay

@@ -4,7 +4,7 @@ using Godot;
 
 namespace AlleyCat.XR.HandTracking;
 
-/// <summary>One hand's optical-grab presentation state (XR-002 TR30-TR31; INTR-003 TR19).</summary>
+/// <summary>One hand's optical-grab presentation state.</summary>
 public enum OpticalGrabPresentationState : byte
 {
     /// <summary>Live optical tracking owns this hand's presentation.</summary>
@@ -30,7 +30,7 @@ public readonly record struct OpticalGrabPresentationOwner(
     long Generation);
 
 /// <summary>
-/// One hand's optical-grab presentation arbitration state (XR-002 TR30-TR32; INTR-003 TR19).
+/// One hand's optical-grab presentation arbitration state.
 /// </summary>
 /// <param name="State">The current per-hand presentation owner.</param>
 /// <param name="GrabReference">
@@ -52,7 +52,7 @@ public sealed record OpticalGrabHandPresentation(
 }
 
 /// <summary>
-/// Per-hand finger-pose arbitration seam (XR-002 TR30-TR31; INTR-003 TR19): the single authoritative answer to
+/// Per-hand finger-pose arbitration seam: the single authoritative answer to
 /// whether each hand's finger presentation must defer to a committed optical grab, and which authored reference
 /// animation owns that hand while held. <c>HandPoseBehaviour</c> is the
 /// single authoritative writer — it owns the exact commit, release, and abandonment transitions — while the

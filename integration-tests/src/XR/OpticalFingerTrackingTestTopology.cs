@@ -14,7 +14,7 @@ internal static class OpticalFingerTrackingTestTopology
     private const int ExpectedSourceNeutralCount = 30;
     private const float QuaternionNormalisationTolerance = 0.001f;
 
-    /// <summary>Default authored reference resource paths (XR-002 TR25).</summary>
+    /// <summary>Default authored reference resource paths.</summary>
     public const string DefaultNeutralReferencePath = "res://assets/animations/hand-pose/Reset.tres";
 
     public const string DefaultFlexionReferencePath = "res://assets/animations/hand-pose/Grab-pipe-10.tres";
@@ -68,7 +68,7 @@ internal static class OpticalFingerTrackingTestTopology
     public static readonly Quaternion ExpectedBasisCorrespondence = Quaternion.Identity;
 
     /// <summary>
-    /// Test-owned per-side metacarpal correspondence records (XR-002 TR45, TR28.7), duplicating the committed
+    /// Test-owned per-side metacarpal correspondence records, duplicating the committed
     /// production profile so the thumb output oracle never obtains expected values
     /// through production profile or resource APIs.
     /// </summary>
@@ -78,7 +78,7 @@ internal static class OpticalFingerTrackingTestTopology
         new Quaternion(-0.10855846107006073f, 0.020310375839471817f, -0.15915964543819427f, 0.9810559153556824f),
     ];
 
-    /// <summary>The pinned per-side metacarpal swing gains K_meta: Left 2.00, Right 2.25 (XR-002 TR45).</summary>
+    /// <summary>The pinned per-side metacarpal swing gains K_meta: Left 2.00, Right 2.25.</summary>
     public static readonly float[] ExpectedMetacarpalSwingGains = [2.0f, 2.25f];
 
     public const float ExpectedMetacarpalHingeGateStart = 0.400f;
@@ -87,7 +87,7 @@ internal static class OpticalFingerTrackingTestTopology
     public const float ExpectedMetacarpalBendGateEnd = 0.150f;
 
     /// <summary>
-    /// Test-owned delivered non-thumb source frame axes (XR-002 TR17):
+    /// Test-owned delivered non-thumb source frame axes:
     /// longitudinal <c>l_s = +Y</c> (towards the fingertip), palmward <c>b_s = +Z</c>, and flexion hinge
     /// <c>h_s = +X</c> with physical flexion a positive twist about it, applying unchanged to both hands.
     /// </summary>
@@ -295,7 +295,7 @@ internal static class OpticalFingerTrackingTestTopology
         };
 
     /// <summary>
-    /// Test-owned independent implementation of the per-hand anatomical frame derivation (XR-002 TR18),
+    /// Test-owned independent implementation of the per-hand anatomical frame derivation,
     /// written directly from the specification and never delegating to production mapping helpers.
     /// </summary>
     public static TestHandFrame DeriveHandFrame(Skeleton3D skeleton, LimbSide side)
@@ -323,7 +323,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Test-owned independent chain-neutral swing: the shortest arc rotating one chain's proximal segment
-    /// direction onto the same-hand middle proximal direction (XR-002 TR37).
+    /// direction onto the same-hand middle proximal direction.
     /// </summary>
     public static Quaternion DeriveChainSwing(Skeleton3D skeleton, LimbSide side, XRHandJoint proximal)
         => IndependentShortestArc(
@@ -332,7 +332,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Test-owned expected desired neutral global orientation <c>Q'_j</c> — the chain-neutral swing applied to
-    /// the bone's global rest rotation (XR-002 TR18, TR37).
+    /// the bone's global rest rotation.
     /// </summary>
     public static Quaternion ExpectedDesiredGlobal(Skeleton3D skeleton, LimbSide side, XRHandJoint joint)
         => DeriveChainSwing(skeleton, side, GetNonThumbChain(joint)[0])
@@ -340,7 +340,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Test-owned expected effective neutral <c>N_j</c>: the swung desired globals recursively converted to
-    /// parent-local pose rotations (XR-002 TR37).
+    /// parent-local pose rotations.
     /// </summary>
     public static Quaternion ExpectedDestinationNeutral(Skeleton3D skeleton, LimbSide side, XRHandJoint joint)
     {
@@ -353,14 +353,14 @@ internal static class OpticalFingerTrackingTestTopology
     }
 
     /// <summary>
-    /// Test-owned sampled Reset local rotation — the thumb neutral source (XR-002 TR29), read directly from the
+    /// Test-owned sampled Reset local rotation — the thumb neutral source, read directly from the
     /// immutable authored reference, never from a live pose or the production profile.
     /// </summary>
     public static Quaternion ExpectedThumbRestLocal(Skeleton3D skeleton, LimbSide side, XRHandJoint joint)
         => GetAuthoredThumbModel(skeleton).ResetLocal(side, joint);
 
     /// <summary>
-    /// Test-owned independent oracle for the authored-animation Stage 1 thumb mapping (XR-002 TR24-TR29): the
+    /// Test-owned independent oracle for the authored-animation Stage 1 thumb mapping: the
     /// live parent-relative source relation transported through the anchored hand-frame correspondence —
     /// <c>d_w = S × (+Y)</c>, the measured side-dependent pairing of the source wrist axes with the Reset palm
     /// plane, the pinned per-side <c>Q0</c> anchor, and the pinned per-side <c>K_meta</c> swing gain — with
@@ -380,7 +380,7 @@ internal static class OpticalFingerTrackingTestTopology
 
         if (joint == XRHandJoint.ThumbMetacarpal)
         {
-            // Anchored hand-frame correspondence (XR-002 TR28.7): d_w = S × (+Y); the side-dependent pairing
+            // Anchored hand-frame correspondence: d_w = S × (+Y); the side-dependent pairing
             // of the source wrist axes with the Reset palm plane (u, t, n_palm,H); d = Q0 × (N⁻¹ × d_h); and
             // the shortest-arc swing from l with its angle scaled by the pinned K_meta gain.
             (Vector3 u, Vector3 t, Vector3 palmNormal) = ExpectedThumbCorrespondenceFrame(skeleton, side);
@@ -430,7 +430,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// The test-owned Reset palm-plane correspondence frame <c>(u, t, n_palm,H)</c> of one side in hand-local
-    /// space (XR-002 TR28.3): derived from the hand bone's imported rest segment relative to its nearest
+    /// space: derived from the hand bone's imported rest segment relative to its nearest
     /// canonical wrist ancestor (the wrist anchor is that segment's rest origin mapped through its rest
     /// basis, negated) and the four non-thumb proximal roots' imported hand-local rest origins — direct
     /// children of the hand bone on this rig, so their rest origins are already hand-local — with the
@@ -475,7 +475,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// The test-owned authored metacarpal frame <c>(l, b, h)</c> of one side, derived independently from the
-    /// immutable authored references and the bound skeleton's Reset forward kinematics (XR-002 TR28).
+    /// immutable authored references and the bound skeleton's Reset forward kinematics.
     /// </summary>
     public static (Vector3 Longitudinal, Vector3 Bend, Vector3 Splay) ExpectedThumbMetacarpalFrame(
         Skeleton3D skeleton,
@@ -487,8 +487,8 @@ internal static class OpticalFingerTrackingTestTopology
     }
 
     /// <summary>
-    /// The test-owned authored axes of one side, derived independently from the immutable authored references
-    /// (XR-002 TR26): metacarpal, proximal, and distal in destination bone-local space.
+    /// The test-owned authored axes of one side, derived independently from the immutable authored references:
+    /// metacarpal, proximal, and distal in destination bone-local space.
     /// </summary>
     public static (Vector3 Metacarpal, Vector3 Proximal, Vector3 Distal) ExpectedThumbAuthoredAxes(
         Skeleton3D skeleton,
@@ -505,7 +505,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Derives the authored thumb model with test-owned equations from the two immutable reference resources
-    /// loaded directly — no AnimationPlayer, library registration, playback, or live-pose reads (XR-002 TR25-TR28).
+    /// loaded directly — no AnimationPlayer, library registration, playback, or live-pose reads.
     /// </summary>
     private static AuthoredThumbModel DeriveAuthoredThumbModel(Skeleton3D skeleton)
     {
@@ -535,7 +535,7 @@ internal static class OpticalFingerTrackingTestTopology
             proximalAxes[(int)side] = AuthoredAxis(neutralAnimation, flexionAnimation, prefix + "ThumbProximal");
             distalAxes[(int)side] = AuthoredAxis(neutralAnimation, flexionAnimation, prefix + "ThumbDistal");
 
-            // Metacarpal frame (XR-002 TR28.4): l from the thumb-proximal rest origin, h from the authored
+            // Metacarpal frame: l from the thumb-proximal rest origin, h from the authored
             // axis projected perpendicular to l, b = h × l with no per-side flip. The Reset forward
             // kinematics and its gate margins are production binding gates, not mapping inputs; the palm
             // plane the correspondence consumes is derived separately (see
@@ -558,7 +558,7 @@ internal static class OpticalFingerTrackingTestTopology
     }
 
     /// <summary>
-    /// The test-owned authored-axis derivation (XR-002 TR26):
+    /// The test-owned authored-axis derivation:
     /// <c>A = normalise(inverse(R) × hemisphere_align(F, R))</c>, <c>a = normalise(A.xyz)</c>.
     /// </summary>
     private static Vector3 AuthoredAxis(Animation neutral, Animation flexion, string boneName)
@@ -576,7 +576,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Reads a bone's single t=0 Rotation3D key at the exact canonical path, or null when the bone carries no
-    /// such track (XR-002 TR25.3-25.4).
+    /// such track.
     /// </summary>
     private static Quaternion? TryReadKey(Animation animation, string boneName)
     {
@@ -622,11 +622,11 @@ internal static class OpticalFingerTrackingTestTopology
     private readonly record struct TestThumbFrame(Vector3 Longitudinal, Vector3 Bend, Vector3 Splay);
 
     /// <summary>
-    /// Test-owned independent oracle for the constrained anatomical non-thumb mapping (XR-002 TR20-TR22):
+    /// Test-owned independent oracle for the constrained anatomical non-thumb mapping:
     /// derives the identity-hemisphere-aligned delta from the source relation and profile S0, then maps a
     /// proximal through the roll-free directional swing and an intermediate/distal through the signed hinge
     /// flexion, all from independently derived frame and rest data. Thumb destinations route through the
-    /// authored-animation Stage 1 thumb oracle (XR-002 TR24-TR29).
+    /// authored-animation Stage 1 thumb oracle.
     /// </summary>
     public static Quaternion ExpectedAnatomicalRotation(
         Skeleton3D skeleton,
@@ -757,7 +757,7 @@ internal static class OpticalFingerTrackingTestTopology
 
     /// <summary>
     /// Resolves the hand's nearest canonical wrist ancestor for the palm-plane anchor, mirroring the
-    /// production authored-FK wrist resolution: the RIG-002 deform-only forearm-twist helper between
+    /// production authored-FK wrist resolution: the deform-only forearm-twist helper between
     /// the lower arm and the hand is skipped, so the authored
     /// <c>LowerArm → ForearmTwist → Hand</c> chain resolves to the same canonical wrist frame.
     /// </summary>
@@ -775,7 +775,7 @@ internal static class OpticalFingerTrackingTestTopology
                 $"Expected {prefix}Hand to have a canonical wrist ancestor for the palm-plane anchor.");
     }
 
-    /// <summary>Whether a bone name belongs to the RIG-002 deform-only forearm helper set (TR2 exclusions).</summary>
+    /// <summary>Whether a bone name belongs to the deform-only forearm helper set (excluded from tracking).</summary>
     private static bool IsForearmHelperBoneName(StringName boneName)
         => boneName.ToString().EndsWith("ForearmTwist", StringComparison.Ordinal);
 
@@ -858,7 +858,6 @@ internal readonly record struct ExpectedSourceNeutral(
     Quaternion SourceNeutral);
 
 /// <summary>
-/// Test-owned per-hand anatomical frame <c>(L, B, H)</c> derived independently from the specification
-/// (XR-002 TR18).
+/// Test-owned per-hand anatomical frame <c>(L, B, H)</c> derived independently from the specification.
 /// </summary>
 internal readonly record struct TestHandFrame(Vector3 Longitudinal, Vector3 Palmward, Vector3 Hinge);

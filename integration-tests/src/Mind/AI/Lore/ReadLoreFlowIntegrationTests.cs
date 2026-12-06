@@ -24,8 +24,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI.Lore;
 /// Deterministic provider-flow coverage for read-only lore retrieval: a scripted provider request asks
 /// <c>read_lore</c> for exact entry IDs, the next provider request replays the retained exchange with the real
 /// retrieved bodies, and the model's subsequent action consumes that context — with the session-start catalogue in
-/// the static instruction, retained exchanges end-to-end, whole mixed-batch retention, and no lore observations
-/// (AI-002 UR-11, TR-23/24; AI-003 UR-9, TR-17/18; AI-004 acceptance 34).
+/// the static instruction, retained exchanges end-to-end, whole mixed-batch retention, and no lore observations.
 /// </summary>
 [Headless]
 public sealed class ReadLoreFlowIntegrationTests
@@ -78,11 +77,11 @@ public sealed class ReadLoreFlowIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         mind.SetSceneContextLoaderForTesting(() => new SceneContext([owner, ally, vadim, player], content));
-        // The speak batch's automatic park (§12) resolves immediately through the scripted always-act wait
+        // The speak batch's automatic park resolves immediately through the scripted always-act wait
         // client, keeping this fact's consecutive-turn flow as fast as before parking existed.
         mind.SetSceneDecisionClientForTesting(new ScriptedActWaitDecisionClient());
         mind.WaitEvaluationIntervalSeconds = 0.05f;
@@ -96,7 +95,7 @@ public sealed class ReadLoreFlowIntegrationTests
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count >= 1);
 
             // The session-start system instruction carries the shared guidance, the unchanged automatic bodies, and
-            // the grouped catalogue of remaining entries (AI-003 TR-17/18).
+            // the grouped catalogue of remaining entries.
             CapturedFlowRequest opening = clientProvider.Requests[0];
             Assert.Contains("# Stable Entry", opening.Instructions, StringComparison.Ordinal);
             Assert.Contains("# char:ally", opening.Instructions, StringComparison.Ordinal);
@@ -113,8 +112,7 @@ public sealed class ReadLoreFlowIntegrationTests
             Assert.Contains("never required before every action", opening.Instructions, StringComparison.Ordinal);
             Assert.Contains("Lore Catalogue", opening.Tools["read_lore"], StringComparison.Ordinal);
 
-            // The next provider request includes the real retrieved content before any subsequent action decision
-            // (AI-002 TR-24).
+            // The next provider request includes the real retrieved content before any subsequent action decision.
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count >= 2);
             CapturedFlowRequest afterRetrieval = clientProvider.Requests[1];
             Assert.Equal(
@@ -133,7 +131,7 @@ public sealed class ReadLoreFlowIntegrationTests
             Assert.Contains("Entry `world:missing`: unavailable.", loreText, StringComparison.Ordinal);
 
             // The static instruction — including the catalogue — is compiled once and never rebuilt by the fresh
-            // per-request scene status or the retrieval (AI-003 TR-17; AI-004 requirement 46).
+            // per-request scene status or the retrieval.
             Assert.Equal(opening.Instructions, afterRetrieval.Instructions);
             Assert.Contains("Current game time", afterRetrieval.Messages[^1].Text, StringComparison.Ordinal);
             Assert.DoesNotContain("Lore Catalogue", afterRetrieval.Messages[^1].Text, StringComparison.Ordinal);
@@ -146,7 +144,7 @@ public sealed class ReadLoreFlowIntegrationTests
 
             // Both settled exchanges stay retained: the lore result and the spoken result replay in chronological
             // order between the bootstrap input and the fresh scene-status suffix, with the speak batch's
-            // automatic park recorded as its fabricated wait exchange (AI-002 TR-17/20; §12).
+            // automatic park recorded as its fabricated wait exchange.
             await WaitUntilAsync(sceneTree, () => clientProvider.Requests.Count >= 3);
             await TestUtils.WaitForFramesAsync(sceneTree, 4);
             CapturedFlowRequest afterAction = clientProvider.Requests[^1];
@@ -172,7 +170,7 @@ public sealed class ReadLoreFlowIntegrationTests
 
     /// <summary>
     /// A batch mixing wait with read_lore is retained whole: both assistant calls and both tool
-    /// results replay in the next request (AI-002 TR-17/20).
+    /// results replay in the next request.
     /// </summary>
     [Fact]
     public async Task MixedBatch_WithWaitAndReadLore_IsRetainedWhole()
@@ -207,12 +205,12 @@ public sealed class ReadLoreFlowIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         mind.SetSceneContextLoaderForTesting(() => new SceneContext([owner, player], content));
         // The wait completes through the decision poll's act verdict: a deterministic scripted client keeps the
-        // batch-retention claim independent of decision timing (wait experiment §1).
+        // batch-retention claim independent of decision timing.
         mind.SetSceneDecisionClientForTesting(new ScriptedActWaitDecisionClient());
         mind.WaitEvaluationIntervalSeconds = 0.05f;
         // Exact request-shape expectations pin the default `tools` visual-context mode, keeping this suite

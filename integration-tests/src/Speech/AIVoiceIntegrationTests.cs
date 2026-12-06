@@ -538,7 +538,7 @@ public sealed partial class AIVoiceIntegrationTests : IDisposable
     /// <summary>
     /// Rapid multiline submissions keep strict FIFO request, generation, hand-off, and playback order through one
     /// serial pipeline, with successor preparation overlapping active playback and no lip-sync cancellation from
-    /// ordinary queue progression (SPCH-005 TR-13, TR-30, TR-31).
+    /// ordinary queue progression.
     /// </summary>
     [Fact]
     [Headless]
@@ -722,7 +722,7 @@ public sealed partial class AIVoiceIntegrationTests : IDisposable
 
     /// <summary>
     /// A refused playback hand-off must still emit the lip-sync preparation entry with the last-known mapped mesh
-    /// count rather than zero, because the mapping from the previous utterance persists (SPCH-005 TR-29).
+    /// count rather than zero, because the mapping from the previous utterance persists.
     /// </summary>
     [Fact]
     public async Task SpeakCancellableAsync_WhenHandOffRefused_LipSyncEntryReportsLastKnownMeshCount()
@@ -810,7 +810,7 @@ public sealed partial class AIVoiceIntegrationTests : IDisposable
     /// window — after the commit is accepted but before the pipeline settles — must never cancel the committed
     /// item's pipeline source: the committed streaming session finishes its download naturally, playback
     /// completes with no starvation episode, the flushed siblings settle silently, and a fresh submission still
-    /// works afterwards (SPCH-005 TR-32, TR-39).
+    /// works afterwards.
     /// </summary>
     [Fact]
     [Headless]
@@ -1131,7 +1131,7 @@ public sealed partial class AIVoiceIntegrationTests : IDisposable
         try
         {
             // One submission is cancelled mid-generation, before playback hand-off: it commits nothing and reports
-            // the non-throwing cut-short result (AI-002 TR-22).
+            // the non-throwing cut-short result.
             using CancellationTokenSource cancelledSubmission = new();
             Task<object?> cancelled = activeFunction.InvokeAsync(
                 new AIFunctionArguments { ["speech"] = "Cancelled request" },
@@ -1701,8 +1701,7 @@ public sealed partial class AIVoiceIntegrationTests : IDisposable
     /// <summary>
     /// Test voice that cancels an armed queued sibling's caller token synchronously inside the predecessor's
     /// playback hand-off window — after the commit is accepted but before the pipeline settles — the exact
-    /// window where a queued sibling's cancellation must never reach the committed item's pipeline source
-    /// (SPCH-005 TR-32, TR-39).
+    /// window where a queued sibling's cancellation must never reach the committed item's pipeline source.
     /// </summary>
     private sealed partial class HandOffCancellationHookAIVoice : AIVoice
     {

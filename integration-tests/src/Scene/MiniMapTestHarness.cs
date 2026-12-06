@@ -14,8 +14,9 @@ public static partial class MiniMapTestHarness
 {
     /// <summary>
     /// Creates a plain <see cref="AlleyCat.Character.Character" /> node hosting one marker, so the marker's identity
-    /// labels and TR-19 overrides resolve to <c>char:&lt;id&gt;</c> through ordinary ancestry — no character-side
-    /// changes (UR-2/TR-7).
+    /// labels and marker style overrides resolve to <c>char:&lt;id&gt;</c> through ordinary ancestry — no
+    /// character-side
+    /// changes.
     /// </summary>
     /// <param name="id">Character local id; the hosted marker's resolved <c>FullId</c> becomes <c>char:id</c>.</param>
     /// <param name="name">Character node name; deliberately independent of <paramref name="id" /> so shared-FullId
@@ -102,7 +103,7 @@ public static partial class MiniMapTestHarness
     public static MiniMapRenderer CreateScopedRenderer(Node root) => new(root, root);
 
     /// <summary>
-    /// Creates a scoped renderer with the editor-tool-context seam forced on (TR-7/TA-6): diagnostics behave exactly as
+    /// Creates a scoped renderer with the editor-tool-context seam forced on: diagnostics behave exactly as
     /// inside the Godot editor without launching it, because the harness cannot.
     /// </summary>
     /// <param name="root">Fixture root acting as the edited scene root.</param>

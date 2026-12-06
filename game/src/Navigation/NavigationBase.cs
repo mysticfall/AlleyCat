@@ -157,7 +157,7 @@ public abstract partial class NavigationBase : NavigationAgent3D, INavigation
     protected bool IsNavigationMapReady => NavigationServer3D.MapGetIterationId(GetNavigationMap()) != 0;
 
     /// <summary>
-    /// The via-point pass radius (NAV-001 TR18, a tuning value): a via counts as passed when the actor comes
+    /// The via-point pass radius (a tuning value): a via counts as passed when the actor comes
     /// within this planar radius of it. Default 0.5 m — roughly 3.3× the worst realised corner-tracking error
     /// measured on the authored navigation scene (0.152 m at the second cylinder corner,
     /// game/temp/nav001-corner-composed-containment/run-01/candidate/corner/), comfortably above straight-leg
@@ -179,7 +179,7 @@ public abstract partial class NavigationBase : NavigationAgent3D, INavigation
     public IReadOnlyList<bool> ViaPointsPassed => _viaPointsPassed;
 
     /// <summary>
-    /// Diagnostics (TR17-style, report-only): which vias were passed by without coming within the pass radius
+    /// Diagnostics (report-only): which vias were passed by without coming within the pass radius
     /// — a missed via is never backtracked or stopped for, only recorded.
     /// </summary>
     public IReadOnlyList<bool> ViaPointsMissed => _viaPointsMissed;
@@ -259,7 +259,7 @@ public abstract partial class NavigationBase : NavigationAgent3D, INavigation
         float[] viaRouteDistances;
         if (viaPoints is { Count: > 0 } points)
         {
-            // TR18: the route is the ordered chain start → via 1 → … → via N → destination, each segment
+            // The route is the ordered chain start → via 1 → … → via N → destination, each segment
             // validated exactly like a plain destination's path. Any unreachable segment refuses the whole
             // request and leaves existing state unchanged.
             var segments = new Vector3[points.Count + 1];

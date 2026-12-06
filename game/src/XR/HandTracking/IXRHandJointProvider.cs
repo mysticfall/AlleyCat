@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Optical hand-joint provider consumed by the finger retargeting modifier (XR-002 TR12, TR28).
+/// Optical hand-joint provider consumed by the finger retargeting modifier.
 /// </summary>
 public interface IXRHandJointProvider
 {
@@ -13,7 +13,7 @@ public interface IXRHandJointProvider
     /// </summary>
     /// <remarks>
     /// A joint is accepted only when its transform is finite and orientation-usable (orientation-tracked or
-    /// orientation-valid) and its required source parent is accepted the same way (XR-002 TR20, TR22); inferred
+    /// orientation-valid) and its required source parent is accepted the same way; inferred
     /// positions are never consumed because finger retargeting is rotation-only. Joint transforms are world-space
     /// with the XR origin transform and world scale applied exactly once; wrist-frame calibration anchors do not
     /// apply to finger joints because the source-relative rotations derived from them are frame-invariant.

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.XR.OpenXR;
 
 /// <summary>
-/// Hand-tracking surface owned by the OpenXR runtime node (XR-002 TR26, TR27).
+/// Hand-tracking surface owned by the OpenXR runtime node.
 /// </summary>
 internal interface IOpenXRHandTracking
 {
@@ -46,8 +46,7 @@ internal interface IOpenXRHandTracking
 }
 
 /// <summary>
-/// Controller-only hand-tracking surface for OpenXR runtimes without articulated hand-tracking support
-/// (XR-002 TR26).
+/// Controller-only hand-tracking surface for OpenXR runtimes without articulated hand-tracking support.
 /// </summary>
 internal sealed class OpenXRControllerHandTracking(XRControllerHandTracking controllerTracking) : IOpenXRHandTracking
 {
@@ -78,8 +77,7 @@ internal sealed class OpenXRControllerHandTracking(XRControllerHandTracking cont
 }
 
 /// <summary>
-/// Optical hand-tracking adapter ingesting the standard OpenXR hand trackers through <see cref="XRServer" />
-/// (XR-002 TR6).
+/// Optical hand-tracking adapter ingesting the standard OpenXR hand trackers through <see cref="XRServer" />.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -88,13 +86,13 @@ internal sealed class OpenXRControllerHandTracking(XRControllerHandTracking cont
 /// providers from physics processing, and the runtime node lives under the autoloaded XRManager so its physics
 /// callback runs before player IK nodes later in the scene tree. OpenXR poses refresh once per rendered frame, so
 /// each tick reads the latest consistent bilateral sample. Mode is never committed from individual tracker
-/// lifecycle callbacks (XR-002 TR3).
+/// lifecycle callbacks.
 /// </para>
 /// <para>
 /// The calibrated wrist is composed from the palm-following <see cref="XRNode3D" /> scene node (whose transform
 /// the engine adjusts for reference frame, recentering, and world scale exactly once), the live palm-to-wrist
 /// relative transform from the same tracker with its translation world-scale-corrected exactly once, and the
-/// authored per-side optical calibration anchor (XR-002 TR9, TR10). Optical joints are exposed as world-space
+/// authored per-side optical calibration anchor. Optical joints are exposed as world-space
 /// transforms composed from the raw origin-space joint transforms with the origin transform and world scale
 /// applied exactly once, sharing <see cref="XRHandPoseComposition" /> with the mock runtime so both runtimes
 /// produce identical frames; Phase 4 consumes source-relative joint rotations, which are invariant to this outer
@@ -219,7 +217,7 @@ internal sealed class OpenXROpticalHandTracking : IOpenXRHandTracking, IXRHandJo
     /// Tracker lifecycle callbacks only refresh the resolved tracker cache and log availability; they never commit
     /// the hand-pose mode. Finger joint transforms are accepted for rotation-only retargeting when the joint and its
     /// required source parent are finite and orientation-usable — <see cref="XRHandTracker.HandJointFlags.OrientationTracked" />
-    /// or <see cref="XRHandTracker.HandJointFlags.OrientationValid" /> (XR-002 TR20).
+    /// or <see cref="XRHandTracker.HandJointFlags.OrientationValid" />.
     /// </remarks>
     public bool TryGetJoint(LimbSide side, XRHandJoint joint, out XRHandJointSourceSample sample)
     {
@@ -338,8 +336,7 @@ internal sealed class OpenXROpticalHandTracking : IOpenXRHandTracking, IXRHandJo
     /// Captures the calibrated world-space wrist from the palm-following node and the live palm-to-wrist relative
     /// transform. The wrist path keeps the strict actively-tracked tier — wrist and palm must both report
     /// <see cref="XRHandTracker.HandJointFlags.PositionTracked" /> and
-    /// <see cref="XRHandTracker.HandJointFlags.OrientationTracked" /> — because wrist capture consumes positions
-    /// (XR-002 TR20).
+    /// <see cref="XRHandTracker.HandJointFlags.OrientationTracked" /> — because wrist capture consumes positions.
     /// </summary>
     private void CaptureWrist(OpenXRHandSide side)
     {
@@ -485,7 +482,7 @@ internal sealed class OpenXROpticalHandTracking : IOpenXRHandTracking, IXRHandJo
 
     /// <summary>
     /// Rotation-only validity tier: a joint orientation is usable when the tracker reports it as tracked, or as valid
-    /// but inferred (XR-002 TR20).
+    /// but inferred.
     /// </summary>
     private static bool IsJointOrientationUsable(XRHandTracker.HandJointFlags flags)
         => (flags & XRHandTracker.HandJointFlags.OrientationTracked) != 0
@@ -659,9 +656,8 @@ internal sealed class OpenXROpticalHandTracking : IOpenXRHandTracking, IXRHandJo
 
         /// <inheritdoc />
         /// <remarks>
-        /// In optical mode the frozen world-space wrist is served with freeze-on-loss semantics (XR-002 TR5, TR25);
-        /// in controller mode the live calibrated controller hand-position anchor is returned unchanged
-        /// (XR-002 TR8).
+        /// In optical mode the frozen world-space wrist is served with freeze-on-loss semantics;
+        /// in controller mode the live calibrated controller hand-position anchor is returned unchanged.
         /// </remarks>
         public bool TryGetCalibratedWristTransform(out Transform3D transform)
         {

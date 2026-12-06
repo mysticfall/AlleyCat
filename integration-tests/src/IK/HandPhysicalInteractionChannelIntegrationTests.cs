@@ -378,7 +378,7 @@ public sealed class HandPhysicalInteractionChannelIntegrationTests
             }
 
             // The dynamic body deliberately sits on a collision layer with no hand-interaction meaning:
-            // eligibility for the channel is the generic contact-receiver group (INTR-005 TR15), not any
+            // eligibility for the channel is the generic contact-receiver group, not any
             // dedicated collision-layer arrangement.
             RigidBody3D dynamicBody = new()
             {

@@ -9,10 +9,10 @@ namespace AlleyCat.Mind.AI.Prompting;
 /// <c>lore/perspectives/&lt;type&gt;/&lt;id&gt;/dialogue.md</c> under the active content root, preceded by the
 /// section's own static guidance. The dialogue file is read directly as opaque text — it is not lore access and
 /// never routes through the lore query abstraction — so its content stays invisible to lore queries, the
-/// session-start catalogue, and <c>read_lore</c> (AI-012 TR-4). A missing file is a normal authoring state and
+/// session-start catalogue, and <c>read_lore</c>. A missing file is a normal authoring state and
 /// yields empty content; an existing but unreadable dialogue or guidance file fails clearly, and an invalid
-/// owner identity fails prompt building only when this section is used (AI-012 TR-6). The section's content is
-/// template-opaque (AI-012 TR-3): apart from the sanctioned <c>{{ character.FullId }}</c> label token, which is
+/// owner identity fails prompt building only when this section is used. The section's content is
+/// template-opaque: apart from the sanctioned <c>{{ character.FullId }}</c> label token, which is
 /// substituted with the resolved owner full ID, the authored text reaches the rendered instruction verbatim and
 /// can never break session-start compilation.
 /// </summary>
@@ -51,7 +51,7 @@ public partial class DialogueExamplesPromptSection : PromptSection
 
         string exampleContent = ReadText(path, "dialogue examples file");
 
-        // Exactly one substitution is sanctioned (AI-012 TR-3): the authored label token becomes the resolved
+        // Exactly one substitution is sanctioned: the authored label token becomes the resolved
         // full ID, which identity validation guarantees carries no template syntax. Everything else is data.
         exampleContent = DialogueExamplesContent.SubstituteCharacterToken(exampleContent, observerFullId);
 
@@ -79,8 +79,8 @@ public partial class DialogueExamplesPromptSection : PromptSection
 /// <summary>
 /// Pure path-resolution and identity logic behind <see cref="DialogueExamplesPromptSection" />: maps an observer
 /// <c>FullId</c> plus the active content root to the per-character dialogue examples file, using the same
-/// perspective-root mapping as the lore backend (AI-004 TR-4) with no colon in the path (AI-012 TR-1). Identity is
-/// validated only when the section is used, wrapping identity failures in a section-naming error (AI-012 TR-6).
+/// perspective-root mapping as the lore backend with no colon in the path. Identity is
+/// validated only when the section is used, wrapping identity failures in a section-naming error.
 /// </summary>
 internal static class DialogueExamplesPaths
 {
@@ -125,7 +125,7 @@ internal static class DialogueExamplesPaths
 
 /// <summary>
 /// Pure content logic behind <see cref="DialogueExamplesPromptSection" />: the single sanctioned character-label
-/// substitution and the guidance-plus-examples assembly (AI-012 TR-2, TR-3).
+/// substitution and the guidance-plus-examples assembly.
 /// </summary>
 internal static class DialogueExamplesContent
 {

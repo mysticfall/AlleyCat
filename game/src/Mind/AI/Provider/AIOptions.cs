@@ -74,8 +74,8 @@ public sealed class AIOptions
     /// </summary>
     /// <remarks>
     /// Parsed case-insensitively after trimming; a nonblank value overrides the provider resource property, while
-    /// unset or blank falls back to it (AI-002 TR-35–TR-36). The resolved kind stays fixed for the constructed
-    /// client's lifetime and also selects the AI-013 visual-context transport path (AI-013 TR-10).
+    /// unset or blank falls back to it. The resolved kind stays fixed for the constructed
+    /// client's lifetime and also selects the visual-context transport path.
     /// </remarks>
     public string? ChatClientKind
     {
@@ -84,11 +84,11 @@ public sealed class AIOptions
     }
 
     /// <summary>
-    /// Optional AI-013 visual-context delivery mode: <c>tools</c>, <c>auto</c>, or <c>off</c>.
+    /// Optional visual-context delivery mode: <c>tools</c>, <c>auto</c>, or <c>off</c>.
     /// </summary>
     /// <remarks>
     /// Parsed case-insensitively after trimming; unset or blank applies the default <c>tools</c> mode, and an
-    /// unrecognised nonblank value is rejected locally before any provider request (AI-013 TR-1). Unlike the
+    /// unrecognised nonblank value is rejected locally before any provider request. Unlike the
     /// reasoning settings, the mode is read once at AgenticMind session start and stays fixed for that session; it
     /// is never forwarded to the provider transport.
     /// </remarks>

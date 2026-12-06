@@ -3,7 +3,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Navigation;
 
-/// <summary>Approved NAV semantic choices, independent of guide generation and source-window output.</summary>
+/// <summary>Approved navigation semantic choices, independent of guide generation and source-window output.</summary>
 public sealed class NavigationRolePolicyTests
 {
     private static NavigationRolePolicy.Input Input(double forward, double left, double? remaining = null, double facing = 0,

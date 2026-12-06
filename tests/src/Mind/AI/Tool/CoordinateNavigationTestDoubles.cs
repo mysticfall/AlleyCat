@@ -7,7 +7,7 @@ namespace AlleyCat.Tests.Mind.AI.Tool;
 /// <summary>
 /// Godot-free <see cref="INavigation" /> double whose request and outcome state is the production
 /// <see cref="NavigationRequestLifecycle" /> store, so acceptance, replacement, cancellation, terminal records and
-/// acknowledgement follow NAV-001's real lifecycle semantics. Refusal results are scripted per call and, as the
+/// acknowledgement follow real lifecycle semantics. Refusal results are scripted per call and, as the
 /// <see cref="INavigation" /> refusal contract requires, leave every state unchanged.
 /// </summary>
 internal sealed class LifecycleNavigation(int terminalCapacity = 32) : INavigation

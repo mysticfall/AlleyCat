@@ -3,7 +3,7 @@ using Xunit;
 namespace AlleyCat.Tests.Interaction;
 
 /// <summary>
-/// Static coverage for the editor-only INTR-001 grab-point authoring gizmos.
+/// Static coverage for the editor-only grab-point authoring gizmos.
 /// </summary>
 public sealed class CylindricalGrabPointEditorGizmoTests
 {

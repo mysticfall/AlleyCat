@@ -45,7 +45,7 @@ public sealed partial class ScenarioIntegrationTests
             Scenario first = (await manager.GetCurrentScenario(coreContext))!;
             Scenario second = (await manager.GetCurrentScenario(coreContext))!;
 
-            Assert.Equal("File-backed fixed scenario description for AI-008.\n", first.Description);
+            Assert.Equal("File-backed fixed scenario description.\n", first.Description);
             Assert.Equal(first.Description, second.Description);
             Assert.NotSame(first, second);
         }
@@ -74,7 +74,7 @@ public sealed partial class ScenarioIntegrationTests
             Scenario first = (await manager.GetCurrentScenario(coreContext))!;
             Scenario second = (await manager.GetCurrentScenario(coreContext))!;
 
-            Assert.Equal("File-backed fixed scenario body after front matter for AI-008.\n", first.Description);
+            Assert.Equal("File-backed fixed scenario body after front matter.\n", first.Description);
             Assert.Equal(first.Description, second.Description);
             Assert.DoesNotContain("---", first.Description, StringComparison.Ordinal);
             Assert.DoesNotContain("title:", first.Description, StringComparison.Ordinal);
@@ -539,7 +539,7 @@ public sealed partial class ScenarioIntegrationTests
         {
             string instructions = (await mind.RunSessionStartForTestAsync()).Instructions;
             Assert.Contains("<Scenario>", instructions, StringComparison.Ordinal);
-            Assert.Contains("File-backed fixed scenario description for AI-008.", instructions, StringComparison.Ordinal);
+            Assert.Contains("File-backed fixed scenario description.", instructions, StringComparison.Ordinal);
             Assert.Contains("</Scenario>", instructions, StringComparison.Ordinal);
         }
         finally
@@ -634,8 +634,8 @@ public sealed partial class ScenarioIntegrationTests
         Assert.NotNull(stack);
 
         // The shared generic NPC prompt stack carries exactly the mind.md file section, essential lore, character
-        // lore, the dialogue examples section (AI-012 TR-7), the grouped catalogue of remaining lore, the static
-        // stances-and-gaits catalogue (ANIM-003 Mind Integration), and the scenario section.
+        // lore, the dialogue examples section, the grouped catalogue of remaining lore, the static
+        // stances-and-gaits catalogue, and the scenario section.
         Assert.Equal(
             ["Instructions", "Lore", "Characters", "Dialogue Examples", "Lore Catalogue", "Stances And Gaits", "Scenario"],
             stack.Sections.Select(section => section.Name));

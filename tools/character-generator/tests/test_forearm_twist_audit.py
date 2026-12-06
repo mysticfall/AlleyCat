@@ -863,7 +863,7 @@ class EligibilityAndThresholdTests(unittest.TestCase):
                 self.assertTrue(str(gate["rationale"]).strip())
 
     def test_bend_radial_and_area_gates_do_not_carry_over_the_neutral_rest_hinge_value(self) -> None:
-        # TR9: the neutral-rest 0.90 hinge-radius retention must not be silently reused as a
+        # The neutral-rest 0.90 hinge-radius retention must not be silently reused as a
         # bend-pose gate. Every declared radial/area retention gate has to differ from that
         # value, so an accidental carry-over fails here instead of quietly tightening bend
         # measurement to a rest-pose contract. The exact gate values are provisional starting
@@ -881,7 +881,7 @@ class EligibilityAndThresholdTests(unittest.TestCase):
                 self.assertNotEqual(
                     neutral_rest_hinge_retention,
                     float(gates[name]["value"]),
-                    "The neutral-rest 0.90 hinge gate was carried over into a bend gate (TR9 forbids this).",
+                    "The neutral-rest 0.90 hinge gate was carried over into a bend gate; bend poses must use their own gates.",
                 )
 
     def test_candidate_passing_axial_but_failing_bend_is_not_eligible(self) -> None:

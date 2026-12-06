@@ -410,7 +410,7 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
             await WaitForPhysicsFramesAsync(sceneTree, 2);
 
             // The fallback providers resolve the per-side hand-pose source through XR services automatically; in the
-            // default controller mode the live controller hand-position anchors author the wrist intent (XR-002 TR8).
+            // default controller mode the live controller hand-position anchors author the wrist intent.
             XRHandPoseTargetProvider rightFallbackProvider
                 = Assert.IsAssignableFrom<XRHandPoseTargetProvider>(rightFallback);
             XRHandPoseTargetProvider leftFallbackProvider
@@ -604,8 +604,8 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
             Assert.Equal(LimbSide.Right, fixture.RightHandFallbackIntentProvider.Side);
             Assert.Equal(LimbSide.Left, fixture.LeftHandFallbackIntentProvider.Side);
 
-            // Controller mode keeps resolving the live controller hand-position anchors as the wrist intent
-            // (XR-002 TR8), replacing the old controller-node source seam with the mode-selected hand-pose source.
+            // Controller mode keeps resolving the live controller hand-position anchors as the wrist intent,
+            // replacing the old controller-node source seam with the mode-selected hand-pose source.
             IKTargetIntent rightFallbackIntent = fixture.RightHandFallbackIntentProvider.GetTargetIntent();
             IKTargetIntent leftFallbackIntent = fixture.LeftHandFallbackIntentProvider.GetTargetIntent();
 
@@ -985,7 +985,7 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
     }
 
     /// <summary>
-    /// Verifies the BODY-005 right-hand target pipeline preserves provider intent through the actual CharacterIK
+    /// Verifies the right-hand target pipeline preserves provider intent through the actual CharacterIK
     /// physics actuator path when no constraining contributors are configured.
     /// </summary>
     [Headless]
@@ -1031,7 +1031,7 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
     }
 
     /// <summary>
-    /// Verifies the BODY-005 left-hand target pipeline preserves provider intent through the actual CharacterIK
+    /// Verifies the left-hand target pipeline preserves provider intent through the actual CharacterIK
     /// physics actuator path when no constraining contributors are configured.
     /// </summary>
     [Headless]
@@ -1523,7 +1523,7 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
     }
 
     /// <summary>
-    /// Verifies the IK-004 limited head target returned by the pose-state tick is applied to the downstream solve target.
+    /// Verifies the limited head target returned by the pose-state tick is applied to the downstream solve target.
     /// </summary>
     [Headless]
     [Fact]
@@ -1579,7 +1579,7 @@ public sealed partial class PlayerVRIKBridgeIntegrationTests
     }
 
     /// <summary>
-    /// Verifies lateral headset movement contributes to the IK-004 hip reconciliation target.
+    /// Verifies lateral headset movement contributes to the hip reconciliation target.
     /// </summary>
     [Headless]
     [Fact]

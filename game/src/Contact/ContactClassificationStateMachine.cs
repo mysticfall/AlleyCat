@@ -1,8 +1,8 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One contact's classification state machine, hosted by the classification engine per active contact
-/// (INTR-005 TR5, TR6). The entry classification happens at contact Begin from approach kinematics —
+/// One contact's classification state machine, hosted by the classification engine per active contact.
+/// The entry classification happens at contact Begin from approach kinematics —
 /// Impact/Hit at or above the policy's approach threshold, otherwise the Touch gentle-begin default. Later
 /// transitions confirm Press after a press window, revise Touch to Caress/Stroke after a tangential-motion
 /// window — emitted as one revision transition — and settle any class into Rest/Lean after a settled window.
@@ -11,7 +11,7 @@ namespace AlleyCat.Contact;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Intensity.</strong> The carried intensity is class-appropriate (INTR-005 TR8): Impact/Hit and Touch
+/// <strong>Intensity.</strong> The carried intensity is class-appropriate: Impact/Hit and Touch
 /// report the approach normal speed at Begin in m/s; Press and Rest/Lean report the penetration depth at
 /// confirmation in m; Caress/Stroke reports the tangential slip speed at confirmation in m/s.
 /// </para>
@@ -83,7 +83,7 @@ public sealed class ContactClassificationStateMachine
 
     /// <summary>
     /// Classifies the contact's entry from approach kinematics and returns the entry transition: Impact/Hit
-    /// when the approach normal speed reaches the policy's impact threshold, otherwise Touch (INTR-005 TR6).
+    /// when the approach normal speed reaches the policy's impact threshold, otherwise Touch.
     /// </summary>
     /// <param name="sample">The contact's Begin measurement set.</param>
     /// <returns>The entry transition, whose previous class is <see langword="null" />.</returns>
@@ -155,7 +155,7 @@ public sealed class ContactClassificationStateMachine
 
     /// <summary>
     /// Ends the contact. The classification emits nothing on End — classified events mark classification
-    /// transitions only, and lifecycle observability belongs to the raw layer (INTR-005 TR6).
+    /// transitions only, and lifecycle observability belongs to the raw layer.
     /// </summary>
     public void End()
     {

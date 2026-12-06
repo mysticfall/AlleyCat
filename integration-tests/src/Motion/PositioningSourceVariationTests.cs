@@ -9,7 +9,7 @@ namespace AlleyCat.IntegrationTests.Motion;
 
 public sealed partial class PlayerMotionBricksIntegrationTests
 {
-    /// <summary>NAV-R01: four source roots retain ordered local trajectory under one common positioning transform.</summary>
+    /// <summary>Four source roots retain ordered local trajectory under one common positioning transform.</summary>
     [Headless]
     [Fact]
     public async Task PositioningPreservesRawRootTrajectoryAndSingleIntentScale()

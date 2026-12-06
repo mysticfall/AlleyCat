@@ -7,7 +7,8 @@ using Frame = AlleyCat.IntegrationTests.Animations.NativeIdleTransitionHarness.F
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 TR13–TR21 on the installed reference female NPC with real MotionBricks inference: native idle ownership,
+/// Native idle transitions on the installed reference female NPC with real MotionBricks inference: native idle
+/// ownership,
 /// idle↔idle and idle↔locomotion bridges, interruption and locomotion variant switching.
 /// </summary>
 /// <remarks>
@@ -39,7 +40,7 @@ public sealed class NativeIdleTransitionTests
     private const double LegFollowBound = .5;
 
     /// <summary>
-    /// TR13: while a native idle plays, the retargeter never writes, and neither AnimationTree output nor the SOMA source
+    /// While a native idle plays, the retargeter never writes, and neither AnimationTree output nor the SOMA source
     /// skeleton reaches the presented body; the clip sets the torso exactly, and the legs follow it through foot IK.
     /// </summary>
     [Fact]
@@ -104,7 +105,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15–TR19: an idle change bridges from the realised pose into the new idle's start, with ease-in, ease-out, held
+    /// An idle change bridges from the realised pose into the new idle's start, with ease-in, ease-out, held
     /// actor, carried hips and blended unmapped bones, then plays the target natively. One transition event is raised.
     /// </summary>
     [Fact]
@@ -138,7 +139,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20: a new idle request during a bridge restarts from the current realised pose with a velocity blend; a request
+    /// A new idle request during a bridge restarts from the current realised pose with a velocity blend; a request
     /// for the bridge's own target changes nothing; a result superseded by a newer request before it arrives is
     /// discarded. Context-age (staleness) regeneration is covered by the <c>StaleContext_*</c> tests.
     /// </summary>
@@ -197,7 +198,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15, TR21: a move request bridges from the native idle into locomotion, and arrival bridges into the effective
+    /// A move request bridges from the native idle into locomotion, and arrival bridges into the effective
     /// idle's start, then the idle plays natively.
     /// </summary>
     [Fact]
@@ -229,7 +230,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR15, ANIM-002 TR4: switching the locomotion variant while moving samples the new set for later windows, rejects
+    /// Switching the locomotion variant while moving samples the new set for later windows, rejects
     /// stale work, announces the switch once and completes the move. Unknown ids are refused without change.
     /// </summary>
     [Fact]
@@ -258,7 +259,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B1): from a native idle, X → Y (pending) → X cancels Y. Y never installs or announces, and X stays.
+    /// From a native idle, X → Y (pending) → X cancels Y. Y never installs or announces, and X stays.
     /// </summary>
     [Fact]
     public async Task Redirect_FromNativeIdleBackToCurrentCancelsPendingTarget()
@@ -286,7 +287,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B1): during an X bridge, X → Y (pending) → X cancels Y; the X bridge plays on into native X with no
+    /// During an X bridge, X → Y (pending) → X cancels Y; the X bridge plays on into native X with no
     /// further event.
     /// </summary>
     [Fact]
@@ -315,7 +316,7 @@ public sealed class NativeIdleTransitionTests
         Assert.Equal(windows + 1, harness.Windows.Count);
     }
 
-    /// <summary>TR20 (B2): an idle bridge whose realised context aged past the limit is regenerated, never installed.</summary>
+    /// <summary>An idle bridge whose realised context aged past the limit is regenerated, never installed.</summary>
     [Fact]
     public async Task StaleContext_IdleBridgeIsRegeneratedNotInstalled()
     {
@@ -340,7 +341,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR20 (B2): a departure from a native idle whose realised context aged past the limit is regenerated, never
+    /// A departure from a native idle whose realised context aged past the limit is regenerated, never
     /// installed; the regenerated departure starts at its elapsed time and the move completes.
     /// </summary>
     [Fact]
@@ -368,7 +369,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR13 (B3): the idle writer is the first skeleton modifier once navigation and CharacterIK are both bound, in
+    /// The idle writer is the first skeleton modifier once navigation and CharacterIK are both bound, in
     /// either initialisation order; the IK stage pipeline keeps its order after it.
     /// </summary>
     [Fact]
@@ -392,7 +393,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR13, TAC-002 (B3): a bone the idle clip does not key keeps the AnimationTree's conflicting pose in presentation,
+    /// A bone the idle clip does not key keeps the AnimationTree's conflicting pose in presentation,
     /// while keyed bones keep the clip.
     /// </summary>
     [Fact]
@@ -460,7 +461,7 @@ public sealed class NativeIdleTransitionTests
     }
 
     /// <summary>
-    /// TR14, TR16: an idle target window is at least four consecutive 30 Hz frames from the clip start, and its first
+    /// An idle target window is at least four consecutive 30 Hz frames from the clip start, and its first
     /// frame matches the realised reading of the native clip at its start.
     /// </summary>
     [Fact]
@@ -578,7 +579,7 @@ public sealed class NativeIdleTransitionTests
         }
     }
 
-    // TR19: bones outside the SOMA map blend through the bridge instead of holding and then snapping at a seam. They may
+    // Bones outside the SOMA map blend through the bridge instead of holding and then snapping at a seam. They may
     // follow the body (forearm twists track the arms), but never step at a writer seam or outpace the body.
     internal static void AssertUnmappedBlend(IReadOnlyList<Frame> frames)
     {

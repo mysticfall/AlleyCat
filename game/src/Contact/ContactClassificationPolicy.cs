@@ -1,7 +1,7 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Tunable classification thresholds and windows (INTR-005 TR6 indicative semantics, TR17). Every value is
+/// Tunable classification thresholds and windows (indicative semantics). Every value is
 /// finite and validated before use; the values themselves are not normative. The tunables author on the
 /// hosting <see cref="ContactMonitor" />'s exported classification properties, whose defaults are the shipped
 /// code defaults below.
@@ -170,6 +170,6 @@ public sealed class ContactClassificationPolicy
         get;
     }
 
-    /// <summary>The shipped default policy; every value is non-normative (INTR-005 TR17).</summary>
+    /// <summary>The shipped default policy; every value is non-normative.</summary>
     public static ContactClassificationPolicy Default { get; } = new();
 }

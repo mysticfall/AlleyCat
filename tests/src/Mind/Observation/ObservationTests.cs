@@ -66,8 +66,7 @@ public sealed class ObservationTests
     }
 
     /// <summary>
-    /// Commit identity compares components ordinally and order-sensitively, so only the same tuple matches
-    /// (AI-001 TR-9).
+    /// Commit identity compares components ordinally and order-sensitively, so only the same tuple matches.
     /// </summary>
     [Fact]
     public void ObservationCommitIdentity_ComparesOrdinalOrderedComponents()

@@ -3,8 +3,7 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Resolves a category's effective entry: agent preference, then template default, then the catalogue fallback
-/// (ANIM-003 TR10).
+/// Resolves a category's effective entry: agent preference, then template default, then the catalogue fallback.
 /// </summary>
 public static class AnimationDefaultResolver
 {

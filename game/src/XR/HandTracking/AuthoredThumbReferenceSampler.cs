@@ -4,14 +4,14 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Binding-time sampler for the immutable Blender-authored single-frame thumb reference animations
-/// (XR-002 TR25): loads both configured <see cref="Animation" /> resources directly through
+/// Binding-time sampler for the immutable Blender-authored single-frame thumb reference animations:
+/// loads both configured <see cref="Animation" /> resources directly through
 /// <see cref="ResourceLoader" />, resolves and reads the required single-key <c>Rotation3D</c> tracks exactly,
 /// and runs the Reset forward kinematics that feeds the authored thumb maths.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Direct immutable resource contract (XR-002 TR25.1-25.2).</strong> Resources are loaded directly by
+/// <strong>Direct immutable resource contract.</strong> Resources are loaded directly by
 /// path and never registered on a live animation node: there is no <c>AnimationPlayer</c> resolution, no
 /// <c>AnimationLibrary</c> registration, and no playback dependency. Sampling never calls <c>Play</c>,
 /// <c>Seek</c>, or <c>Advance</c>; never mutates tracks, keys, an <see cref="Animation" />,
@@ -19,7 +19,7 @@ namespace AlleyCat.XR.HandTracking;
 /// never reads live pose state.
 /// </para>
 /// <para>
-/// <strong>Track contract (XR-002 TR25.3-25.6).</strong> Exactly one enabled <c>Rotation3D</c> track must
+/// <strong>Track contract.</strong> Exactly one enabled <c>Rotation3D</c> track must
 /// resolve for each required canonical bone path <c>%GeneralSkeleton:&lt;CanonicalBoneName&gt;</c>, matched
 /// exactly with no fuzzy, suffix, basename, or case-insensitive matching. Every required track must hold
 /// exactly one key — key 0 at <c>t=0</c> — read directly through the resource track API with no
@@ -30,7 +30,7 @@ namespace AlleyCat.XR.HandTracking;
 /// length semantics for hypothetical multi-key clips.
 /// </para>
 /// <para>
-/// <strong>Reset forward kinematics (XR-002 TR28.2).</strong> Reset keys are complete absolute parent-local
+/// <strong>Reset forward kinematics.</strong> Reset keys are complete absolute parent-local
 /// pose rotations and are never multiplied by imported rest rotations:
 /// <c>Q_b^R = Q_parent(b)^R × q_b^R</c> and <c>p_b^R = p_parent(b)^R + Q_parent(b)^R × o_b</c> with
 /// <c>o_b = GetBoneRest(b).origin</c>. An animated root-to-hand ancestor contributes its Reset key; a
@@ -49,7 +49,7 @@ namespace AlleyCat.XR.HandTracking;
 /// </remarks>
 public static class AuthoredThumbReferenceSampler
 {
-    /// <summary>Exact track-path prefix of the authored reference animations (XR-002 TR25.3).</summary>
+    /// <summary>Exact track-path prefix of the authored reference animations.</summary>
     public const string TrackPathPrefix = "%GeneralSkeleton:";
 
     private const double KeyTimeEpsilon = 1e-6;
@@ -64,7 +64,7 @@ public static class AuthoredThumbReferenceSampler
 
     /// <summary>
     /// Loads both reference resources directly and samples every required key plus the Reset forward
-    /// kinematics for both sides, producing the pure-maths inputs (XR-002 TR25, TR28.2).
+    /// kinematics for both sides, producing the pure-maths inputs.
     /// </summary>
     public static bool TrySample(
         string neutralPath,
@@ -96,7 +96,7 @@ public static class AuthoredThumbReferenceSampler
 
     /// <summary>
     /// Loads one reference resource directly from a non-empty project-relative path, failing closed on an
-    /// empty path, an unresolvable resource, or a non-<see cref="Animation" /> resource (XR-002 TR25.1).
+    /// empty path, an unresolvable resource, or a non-<see cref="Animation" /> resource.
     /// </summary>
     public static bool TryLoad(
         string path,
@@ -145,10 +145,10 @@ public static class AuthoredThumbReferenceSampler
         string prefix = side == LimbSide.Left ? "Left" : "Right";
 
         int handBoneIndex = skeleton.FindBone(prefix + "Hand");
-        // The authored Reset FK's wrist is the hand's nearest CANONICAL ancestor: the RIG-002
+        // The authored Reset FK's wrist is the hand's nearest CANONICAL ancestor: the
         // deform-only forearm-twist helper sits between the lower arm and the hand on the
-        // authored chain, carries no authored tracks, and is excluded from this contract
-        // (RIG-002 TR2), so it is skipped when resolving the wrist.
+        // authored chain, carries no authored tracks, and is excluded from this contract,
+        // so it is skipped when resolving the wrist.
         int wristBoneIndex = handBoneIndex >= 0 ? skeleton.GetBoneParent(handBoneIndex) : -1;
         while (wristBoneIndex >= 0 && IsForearmHelperBoneName(skeleton.GetBoneName(wristBoneIndex)))
         {
@@ -178,8 +178,8 @@ public static class AuthoredThumbReferenceSampler
             prefix + "LittleProximal",
         ];
 
-        // Required Reset rotation tracks: wrist, hand, the four proximal roots, and the three thumb bones
-        // (XR-002 TR25.3, TR28.2). The flexion reference requires the six thumb bones only.
+        // Required Reset rotation tracks: wrist, hand, the four proximal roots, and the three thumb bones.
+        // The flexion reference requires the six thumb bones only.
         if (!TryReadRequiredKey(neutral, wristBoneName, out _, out error)
             || !TryReadRequiredKey(neutral, handBoneName, out Quaternion handKey, out error))
         {
@@ -227,7 +227,7 @@ public static class AuthoredThumbReferenceSampler
         }
 
         // Ancestor Reset rotations from the skeleton root down to the wrist: an animated ancestor contributes
-        // its key; a non-animated ancestor contributes its imported rest-local polar rotation (XR-002 TR28.2).
+        // its key; a non-animated ancestor contributes its imported rest-local polar rotation.
         List<(Quaternion LocalRotation, Vector3 RestOrigin)> chain = [];
         for (int boneIndex = wristBoneIndex; boneIndex >= 0; boneIndex = skeleton.GetBoneParent(boneIndex))
         {
@@ -269,14 +269,14 @@ public static class AuthoredThumbReferenceSampler
             }
         }
 
-        // Position/scale structural qualification (XR-002 TR28.2): the current references qualify because the
+        // Position/scale structural qualification: the current references qualify because the
         // queried origins are not position-animated and no scale channel reaches the FK path.
         if (!ValidateNeutralTransformTracks(neutral, skeleton, wristBoneIndex, handBoneIndex, proximalRootBones, prefix, out error))
         {
             return false;
         }
 
-        // Reset forward kinematics (XR-002 TR28.2): absolute rotations compose parent-left, positions
+        // Reset forward kinematics: absolute rotations compose parent-left, positions
         // accumulate through the parent's absolute Reset rotation times the imported rest origin. The chain
         // is wrist-first, so the walk starts at the root (last entry) and descends to the wrist.
         Quaternion wristGlobal = Quaternion.Identity;
@@ -392,8 +392,8 @@ public static class AuthoredThumbReferenceSampler
     }
 
     /// <summary>
-    /// Whether a bone name belongs to the RIG-002 deform-only forearm helper set, which the authored
-    /// reference forward kinematics skips when resolving the canonical wrist (RIG-002 TR2 exclusions).
+    /// Whether a bone name belongs to the deform-only forearm helper set, which the authored
+    /// reference forward kinematics skips when resolving the canonical wrist (exclusions).
     /// </summary>
     private static bool IsForearmHelperBoneName(StringName boneName)
         => boneName.ToString().EndsWith("ForearmTwist", StringComparison.Ordinal);
@@ -512,12 +512,12 @@ public static class AuthoredThumbReferenceSampler
     }
 }
 
-/// <summary>One thumb joint's sampled absolute parent-local key pair (XR-002 TR26).</summary>
+/// <summary>One thumb joint's sampled absolute parent-local key pair.</summary>
 public readonly record struct AuthoredThumbJointKeys(Quaternion Reset, Quaternion Flexion);
 
 /// <summary>
 /// One side's sampled authored-reference inputs for the pure thumb maths: the three thumb joint key pairs
-/// and the Reset forward-kinematics geometry (XR-002 TR25-TR26, TR28.2).
+/// and the Reset forward-kinematics geometry.
 /// </summary>
 public readonly record struct AuthoredThumbSideReferences(
     AuthoredThumbJointKeys Metacarpal,

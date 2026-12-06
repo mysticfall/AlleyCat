@@ -10,20 +10,20 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Rigging;
 
 /// <summary>
-/// Runtime evidence for the anatomical wrist bend (RIG-002 TR8/TR10) on the REAL imported reference templates,
+/// Runtime evidence for the anatomical wrist bend on the REAL imported reference templates,
 /// female and male, both sides, at runtime twist weights 0 and 0.50, through the REAL
 /// <see cref="ForearmTwistModifier" /> and the runtime CharacterIK hand-authority adapter. The fixture is
 /// manifest-independent: it runs on the checked-in templates and weights, and every expectation is derived
 /// independently from rest geometry — the production twist maths is never used to build an expectation.
 /// Under bend the helper stays axial-only (or rests when the commanded pronation is zero) and the hand bends
 /// through its authoritative chain with its achieved global pose preserved; wrist-bend cosmetics are
-/// explicitly outside this contract (RIG-002 User Requirement 4).
+/// explicitly outside this contract.
 /// </summary>
 public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
 {
     private const string FemaleTemplatePath = "res://assets/characters/templates/reference_female/reference_female_base.tscn";
     private const string MaleTemplatePath = "res://assets/characters/templates/reference_male/reference_male_base.tscn";
-    private const string EvidenceResPath = "res://temp/RIG-002/runtime/twist_only/anatomical_bend_runtime_evidence.json";
+    private const string EvidenceResPath = "res://temp/forearm_twist/runtime/twist_only/anatomical_bend_runtime_evidence.json";
     private const float PositionToleranceMetres = 2.0e-5f;
     private const float TwistToleranceRadians = 0.002f;
     private const float CanonicalInputToleranceRadians = 0.002f;
@@ -33,10 +33,10 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
     private const float FingerChainRotationToleranceRadians = 0.002f;
     private const float RestToleranceRadians = 0.001f;
     private const float PalmForwardMinimumDot = 0.999f;
-    // Hand-rest +Z must agree with rest finger geometry. Measured thumb alignment spans 0.4516 (Ayana) to
-    // 0.7467 (reference male; reference female 0.5399), symmetric across sides, so the thumb bound only fails
-    // closed on wrong-axis or wrong-sign derivations (near zero or negative); the little finger carries the
-    // strict bound.
+    // Hand-rest +Z must agree with rest finger geometry. Measured thumb alignment spans 0.4516 to 0.7467 across
+    // measured characters (reference female 0.5399, reference male 0.7467), symmetric across sides, so the thumb
+    // bound only fails closed on wrong-axis or wrong-sign derivations (near zero or negative); the little finger
+    // carries the strict bound.
     private const float PalmGeometryMinimumAlignment = 0.35f;
     private const float LittleGeometryMinimumAlignment = 0.8f;
     private const float SubjectForwardMaximumUpTilt = 0.15f;
@@ -168,7 +168,7 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
                         }
 
                         // Same-pass token control: an adapter sample from a previous same-frame adapter execution
-                        // is stale and must rest the helper (RIG-002 TR7 fail-closed contract).
+                        // is stale and must rest the helper (fail-closed contract).
                         object staleControl = RunStaleTokenControl(rig, limbSide, frame);
                         weightEvidence.Add(weight.ToString("0.000"), new
                         {
@@ -342,13 +342,13 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
         Quaternion handBefore = skeleton.GetBoneGlobalPose(side.Hand).Basis.GetRotationQuaternion();
 
         // Production ordering: the adapter samples the just-posed canonical hand with a fresh same-pass token,
-        // then the twist writer consumes it immediately (adapter-before-twist, RIG-002 TR7).
+        // then the twist writer consumes it immediately (adapter-before-twist).
         rig.Adapter._ProcessModificationWithDelta(0.0d);
         rig.Modifier._ProcessModificationWithDelta(0.0d);
 
         // Canonical lower-arm and hand inputs are unchanged by the writer pass. This includes the writer's
         // hand global-pose re-assertion: the helper write perturbs the hand through the re-parented chain and
-        // the same pass restores the upstream-authored pose (RIG-002 TR6).
+        // the same pass restores the upstream-authored pose.
         Assert.InRange(
             lowerBefore.AngleTo(skeleton.GetBoneGlobalPose(side.Lower).Basis.GetRotationQuaternion()),
             0.0f,
@@ -358,7 +358,7 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
             0.0f,
             CanonicalInputToleranceRadians);
 
-        // The RIG-002 TR1 authored chain is present on the imported reference templates: the hand is the
+        // The authored chain is present on the imported reference templates: the hand is the
         // twist helper's direct child, and the twist helper's only child is the hand (no second helper).
         Assert.Equal(side.Helper, skeleton.GetBoneParent(side.Hand));
         Assert.Equal(
@@ -409,7 +409,7 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
 
         // Finger hierarchy propagation: descendants of the posed hand follow its rigid delta rather than
         // staying at rest, which catches rest-finger bugs in any Godot-side pose helper. The bent fingertip
-        // direction is thereby checked independently of the commanded transform (RIG-002 TR13).
+        // direction is thereby checked independently of the commanded transform.
         Transform3D handRigidDelta = skeleton.GetBoneGlobalPose(side.Hand)
             * skeleton.GetBoneGlobalRest(side.Hand).AffineInverse();
         foreach (string digit in new[] { "Thumb", "Index", "Middle", "Ring", "Little" })
@@ -697,7 +697,7 @@ public sealed class ForearmTwistAnatomicalBendRuntimeIntegrationTests
 
     private readonly record struct RigSide(LimbSide Side, int Lower, int Hand, int Helper);
 
-    /// <summary>The anatomical wrist-bend frame derived from imported rest geometry (RIG-002 TR8).</summary>
+    /// <summary>The anatomical wrist-bend frame derived from imported rest geometry.</summary>
     private sealed class AnatomicalWristFrame(
         Vector3 longitudinal,
         Vector3 palmTarget,

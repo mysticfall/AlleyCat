@@ -50,7 +50,7 @@ public partial class MotionBricksNavigation
         }
         if (_reviewed is null)
         {
-            throw new InvalidOperationException("Native handoff probe requires reviewed NAV roles.");
+            throw new InvalidOperationException("Native handoff probe requires reviewed navigation roles.");
         }
 
         ObservationTime += delta;
@@ -144,7 +144,7 @@ public partial class MotionBricksNavigation
             }
             else if (ReplacesMovingPresentation(packet) && ObservationTime - packet.ContextAt > MaxBridgeContextAge)
             {
-                // ANIM-003 TR20: the body kept moving during a slow (cold) generation. Regenerate this bridge (idle
+                // The body kept moving during a slow (cold) generation. Regenerate this bridge (idle
                 // target or departure) from fresh realised context instead of starting from a stale pose.
                 _pending = false;
                 _nativePending = null;
@@ -164,8 +164,7 @@ public partial class MotionBricksNavigation
             {
                 Transform3D[][] incoming = result.Poses!;
                 // A bridge replacing a native idle or still-moving bridge playback starts at the time already elapsed
-                // since its realised context, as overlap packets do, so the velocity blend never runs backwards
-                // (ANIM-003 TR20).
+                // since its realised context, as overlap packets do, so the velocity blend never runs backwards.
                 double age = packet.Overlap || ReplacesMovingPresentation(packet) ? ObservationTime - packet.ContextAt : 0;
                 double remaining = _segment is null ? 0 : ((_segment.Length - 1) / 30.0) - _phaseTime;
                 var next = new Transform3D[_pose.Length];
@@ -242,7 +241,7 @@ public partial class MotionBricksNavigation
             BlendFromOutgoing(delta);
             if (_finiteTurn is not null && _activeNativeTicket == _finiteTicket)
             {
-                // NAV plan headings use atan2(forward.X,forward.Z); Godot actor yaw faces -Z at zero.
+                // Navigation plan headings use atan2(forward.X,forward.Z); Godot actor yaw faces -Z at zero.
                 double heading = _finitePlayback.AtFrame(_phaseTime * 30, _segment.Length - 1);
                 _actor!.GlobalBasis = new Basis(Vector3.Up, (float)(heading - Math.PI));
             }

@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.Control;
 
 /// <summary>
-/// Mode-aware optical grab input coordinator (CTRL-002; XR-002 TR46-TR54; INTR-002 R59).
+/// Mode-aware optical grab input coordinator.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,7 +22,7 @@ namespace AlleyCat.Control;
 /// grab with optical provenance through <see cref="IHandGrabLifecycle.BeginGrab" />, a stable aggregate
 /// opening cancels a pending grab through <see cref="IHandGrabLifecycle.CancelPendingGrab" /> or releases a
 /// held object through <see cref="IHand.Release()" />. It implements no grab mechanics and monitors no IK
-/// settling (CTRL-002 TR19).
+/// settling.
 /// </para>
 /// <para>
 /// <strong>Frame-ordering contract.</strong> The coordinator runs in <see cref="Node._PhysicsProcess" />:
@@ -42,18 +42,18 @@ namespace AlleyCat.Control;
 /// </para>
 /// <para>
 /// <strong>Lifecycle policies.</strong> Invalid or insufficient articulation pauses recognition with no
-/// synthetic edge: a pending grab is cancelled on loss while a held grab is preserved (INTR-002 R59). The
+/// synthetic edge: a pending grab is cancelled on loss while a held grab is preserved. The
 /// same policy applies while recognition dependencies — the hands holder, the XR runtime, or the finger
 /// modifier — cannot resolve: optical-originated pending grabs cancel so <see cref="HandPoseBehaviour._Process" />
 /// can never commit one without a functioning loss detector, held grabs are preserved, stale measurements
 /// and stability are invalidated, and recovery requires a fresh stability interval. Explicit committed mode
 /// transitions — the <see cref="XRManager.HandTrackingModeChanged" /> signal, not ambiguous tracking loss —
 /// cancel pending and release held grabs whose provenance is the now-inactive source, reset per-side
-/// latches, and never transfer ownership (CTRL-002 TR6, TR8); the authoritative runtime mode is re-checked
+/// latches, and never transfer ownership; the authoritative runtime mode is re-checked
 /// each physics tick so a transition that arrived during a dependency outage is still retired on recovery.
 /// Game-menu pause suppresses all optical edges — physics processing halts while the tree is paused — and
 /// the pause notification resets edge accumulation so no burst fires on unpause while held state is
-/// preserved (CTRL-002 TR18).
+/// preserved.
 /// </para>
 /// <para>
 /// All dependency resolution is late-bound and fail-safe: hands through <see cref="IHasHands" /> with deferred
@@ -151,7 +151,7 @@ public partial class HandGrabInputCoordinator : Node
     {
         if (!TryResolvePipeline(out CoordinatorPipeline pipeline))
         {
-            // Recognition cannot run, but lifecycle safety still must (CTRL-002 TR15; XR-002 TR51): an optical
+            // Recognition cannot run, but lifecycle safety still must: an optical
             // pending grab must not survive — and later commit — without a functioning recognition/loss
             // detector, while a held grab is preserved with no synthetic release.
             ProcessDependencyLoss();
@@ -159,7 +159,7 @@ public partial class HandGrabInputCoordinator : Node
         }
 
         // Reconcile against the authoritative committed mode before the mode gate: a transition the signal
-        // path could not fully process while dependencies were unresolved is retired here (CTRL-002 TR8).
+        // path could not fully process while dependencies were unresolved is retired here.
         ReconcileCommittedMode(pipeline.Runtime.HandTrackingMode);
 
         if (pipeline.Runtime.HandTrackingMode != XRHandTrackingMode.Optical)
@@ -183,7 +183,7 @@ public partial class HandGrabInputCoordinator : Node
             return;
         }
 
-        // Pause suppression (CTRL-002 TR18): physics processing halts while the tree is paused, so no edges
+        // Pause suppression: physics processing halts while the tree is paused, so no edges
         // are processed; clearing the edge accumulation here guarantees no burst fires on unpause while held
         // state — the grabbed latch — is preserved.
         foreach (OpticalSideState state in _sideStates)
@@ -199,8 +199,7 @@ public partial class HandGrabInputCoordinator : Node
         if (!pipeline.Hands.TryGetHand(side, out IHand? hand)
             || hand is not IHandGrabLifecycle lifecycle)
         {
-            // No hand component for this side, or it lacks the lifecycle seam: the input is ignored (CTRL-002
-            // TR20) — never an error.
+            // No hand component for this side, or it lacks the lifecycle seam: the input is ignored — never an error.
             return;
         }
 
@@ -209,7 +208,7 @@ public partial class HandGrabInputCoordinator : Node
 
         // External abandonment observation: when the authoritative lifecycle ended a grab the recognition
         // machine still holds, surface a bounded non-convergence or persistently-moving-candidate
-        // abandonment through the neutral trace while the attempt identity is still live (IK-005 TR22).
+        // abandonment through the neutral trace while the attempt identity is still live.
         // Other externally driven endings keep their existing silent latch reconciliation.
         if (lifecycleBefore == HandGrabLifecycleState.None
             && state.Machine.IsGrabRecognised
@@ -246,8 +245,8 @@ public partial class HandGrabInputCoordinator : Node
         object? candidateIdentity;
         if (grabIntentActive)
         {
-            // Pending and held recognition keep the active grab's candidate as their fixed reference
-            // (INTR-002 R59-60); the live candidate observation is not consulted.
+            // Pending and held recognition keep the active grab's candidate as their fixed reference;
+            // the live candidate observation is not consulted.
             reference = lifecycle.ActiveGrabReference;
             strategyName = lifecycle.ActiveGrabRecognitionStrategyName;
             candidateIdentity = reference;
@@ -265,7 +264,7 @@ public partial class HandGrabInputCoordinator : Node
         else
         {
             // Candidate-aware recognition: with no eligible candidate there is no recognition regardless of
-            // hand closure (CTRL-002 TR10; XR-002 TR47).
+            // hand closure.
             state.Machine.Reset(isGrabRecognised: false);
             state.LastMeasurement = OpticalGripMeasurement.NoCandidate(lifecycle.GrabLifecycle);
             return;
@@ -277,7 +276,7 @@ public partial class HandGrabInputCoordinator : Node
                 out IGripRecognitionStrategy? strategy)
             || profile is null)
         {
-            // Fail closed: an underivable profile disables recognition for this tick (CTRL-002 TR12).
+            // Fail closed: an underivable profile disables recognition for this tick.
             state.Machine.Reset(grabIntentActive);
             state.LastMeasurement = OpticalGripMeasurement.ProfileUnavailable(lifecycle.GrabLifecycle, reference?.Animation);
             return;
@@ -485,7 +484,7 @@ public partial class HandGrabInputCoordinator : Node
 
     /// <summary>
     /// Recognition pauses per side with no synthetic edge: a pending grab is cancelled on loss while a held
-    /// grab is preserved (INTR-002 R59; CTRL-002 TR15). A recovered stable open must hold its full stability
+    /// grab is preserved. A recovered stable open must hold its full stability
     /// interval because the accumulation resets here.
     /// </summary>
     private void HandleInvalidArticulation(
@@ -518,7 +517,7 @@ public partial class HandGrabInputCoordinator : Node
 
     /// <summary>
     /// Lifecycle safety and measurement invalidation while recognition dependencies — the hands holder, the XR
-    /// runtime, or the finger modifier — cannot resolve (CTRL-002 TR15; XR-002 TR51; INTR-002 R59). An
+    /// runtime, or the finger modifier — cannot resolve. An
     /// optical-originated pending grab is cancelled before <see cref="HandPoseBehaviour._Process" /> can commit
     /// it with no functioning recognition or loss detector; a held grab is preserved with no synthetic
     /// release. Stale measurements, scores, and pending edges are invalidated and recognition accumulation is
@@ -691,8 +690,8 @@ public partial class HandGrabInputCoordinator : Node
 
     /// <summary>
     /// Retires grabs originated by the previously committed source on an explicit committed mode transition:
-    /// pending grabs cancel, held grabs release, per-side latches reset, and ownership never transfers
-    /// (CTRL-002 TR6, TR8). Called from the XR-001 mode-change signal and re-checked against the
+    /// pending grabs cancel, held grabs release, per-side latches reset, and ownership never transfers.
+    /// Called from the mode-change signal and re-checked against the
     /// authoritative runtime mode each physics tick, so a transition that arrived while dependencies were
     /// unresolved is still retired once the pipeline returns.
     /// </summary>
@@ -701,7 +700,7 @@ public partial class HandGrabInputCoordinator : Node
         XRHandTrackingMode previousMode = _lastObservedMode;
         if (previousMode == authoritativeMode)
         {
-            // Ambiguous tracking loss is not a mode transition (XR-002 TR5).
+            // Ambiguous tracking loss is not a mode transition.
             return;
         }
 
@@ -1070,7 +1069,7 @@ public enum OpticalGrabEvaluationReason
 
     /// <summary>
     /// The hand abandoned its pending grab because the commanded approach could not converge within its bounded
-    /// interval — an unreachable or collision-limited destination (IK-005 TR22).
+    /// interval — an unreachable or collision-limited destination.
     /// </summary>
     PendingAbandonedNonConvergence = 14,
 
@@ -1130,7 +1129,7 @@ public readonly record struct OpticalGripMeasurement(
 
     /// <summary>
     /// Builds the fail-closed measurement while recognition dependencies cannot resolve, replacing any stale
-    /// score, validity, or pending edge from before the loss (CTRL-002 TR15; XR-002 TR51).
+    /// score, validity, or pending edge from before the loss.
     /// </summary>
     public static OpticalGripMeasurement DependenciesUnavailable(HandGrabLifecycleState lifecycle)
         => new(lifecycle, null, null, false, 0.0f, GripEdge.None, GripEdge.None, false,

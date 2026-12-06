@@ -13,7 +13,7 @@ namespace AlleyCat.Mind.AI.Tool;
 /// <param name="Mind">Mind boundary owning the session's timeline, waits, and attended-speaker cues.</param>
 /// <param name="Clock">Game clock backing every time-sensitive tool result, or null when unavailable.</param>
 /// <remarks>
-/// The common session exposes no feature services (AI-002 TR-13): speech-admission arbitration binds typed to
+/// The common session exposes no feature services: speech-admission arbitration binds typed to
 /// its concrete tool at the AgenticMind composition boundary, never through this shared binding.
 /// </remarks>
 internal sealed record AgentToolSession(
@@ -41,7 +41,7 @@ public abstract partial class AgentTool : Resource
     public string ToolDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether invoking this tool commits an in-game world action (§11): a settled session turn whose executed
+    /// Whether invoking this tool commits an in-game world action: a settled session turn whose executed
     /// batch contains such an invocation without <c>chain: true</c> parks the session through the decision-wait
     /// gate before the next ordinary turn. Speech commits through the voice admission path; informational tools
     /// and the wait tool — which parks by its own invocation — stay false. Authored on the tool and bound to the
@@ -196,7 +196,7 @@ public abstract partial class AgentTool : Resource
 
             mind.IngestToolObservations(result.Observations);
             // An image-carrying result travels in the delivery envelope so the runner can present it within the
-            // tool exchange (AI-013 TR-5/TR-10); a text-only result keeps its plain message value.
+            // tool exchange; a text-only result keeps its plain message value.
             return result.Image is { } image ? new VisualContextDelivery(result.Message, image) : result.Message;
         }
     }

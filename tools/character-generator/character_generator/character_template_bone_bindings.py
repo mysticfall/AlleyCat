@@ -2,7 +2,7 @@
 """Bone-binding integrity helpers for regenerated character templates.
 
 Regenerating a reference character re-exports its skeleton with deform-only helper
-bones (for example the RIG-002 forearm-twist helpers), which shifts the bone order.
+bones (for example the forearm-twist helpers), which shifts the bone order.
 Godot re-saves IK modifier bone references by name, so the ``<prefix>_bone_name`` /
 ``<prefix>_bone`` property pairs serialised in a saved template act as the
 authoritative bone-name-to-index mapping for the skeleton that scene targets.

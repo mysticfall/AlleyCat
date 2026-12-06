@@ -6,14 +6,14 @@ namespace AlleyCat.Tests.XR;
 /// <summary>
 /// Unit coverage for the tracked joint topology that drives parent-relative finger retargeting: the
 /// anatomical parent chains, the source-only metacarpal policy, and the 20/15 tracked-versus-destination
-/// joint split (XR-002 TR12, TR14).
+/// joint split.
 /// </summary>
 public sealed class XRHandJointsTests
 {
     /// <summary>
     /// Every non-wrist joint derives relative to its actual anatomical parent: metacarpals parent to the
     /// wrist, non-thumb proximals to their finger's metacarpal, and intermediate/distal joints to the
-    /// preceding joint (XR-002 TR14).
+    /// preceding joint.
     /// </summary>
     [Fact]
     public void GetRequiredSourceParent_FollowsAnatomicalChains()
@@ -36,8 +36,7 @@ public sealed class XRHandJointsTests
 
     /// <summary>
     /// The tracked set covers the wrist, the thumb chain, and each non-thumb finger's metacarpal plus
-    /// three-phalanx chain — 20 joints, anatomically ordered so every joint's parent appears earlier
-    /// (XR-002 TR14).
+    /// three-phalanx chain — 20 joints, anatomically ordered so every joint's parent appears earlier.
     /// </summary>
     [Fact]
     public void TrackedJoints_CoverTwentyAnatomicallyOrderedJoints()
@@ -58,7 +57,7 @@ public sealed class XRHandJointsTests
     /// <summary>
     /// The destination set is exactly the 15 finger joints that own canonical bones: the thumb chain plus
     /// each non-thumb proximal/intermediate/distal chain. The wrist and the source-only non-thumb
-    /// metacarpals are never destination joints (XR-002 TR12, TR14).
+    /// metacarpals are never destination joints.
     /// </summary>
     [Fact]
     public void DestinationJoints_AreExactlyTheFifteenFingerJoints()

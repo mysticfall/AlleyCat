@@ -41,7 +41,7 @@ public sealed class AgentToolResult
     }
 
     /// <summary>
-    /// Optional generated image carried by this result (AI-013 TR-5): presented as image content within the tool
+    /// Optional generated image carried by this result: presented as image content within the tool
     /// exchange for its ephemeral lifetime. The textual <see cref="Message" /> channel is unchanged and remains
     /// available alongside it.
     /// </summary>

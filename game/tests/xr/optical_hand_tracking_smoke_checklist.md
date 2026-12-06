@@ -1,6 +1,6 @@
 # Optical Hand Tracking Hardware Smoke Checklist
 
-Manual verification checklist for XR-002 optical hand tracking on Meta Quest 3 with WiVRn v26.6.2. Work through each
+Manual verification checklist for optical hand tracking on Meta Quest 3 with WiVRn v26.6.2. Work through each
 section in order and tick the checkboxes. For failures or unexpected behaviour, collect the items in
 [What To Collect When Reporting](#what-to-collect-when-reporting).
 
@@ -52,8 +52,8 @@ Check these while both hands are optically tracked:
 
 Verify these while both hands are optically tracked, using a grabbable test ball (and a cylindrical stick where
 noted). The grab lifecycle contract is in
-[INTR-002: Hand Grab Execution](../../../wiki/specs/interaction/002-hand-grab-execution/index.md); the input contract is
-in [CTRL-002: Hand Grab Input](../../../wiki/specs/ctrl/002-hand-grab-input/index.md).
+[Touch And Grabbing: Grab Lifecycle](../../../wiki/engineering/touch-and-grabbing/grab-lifecycle.md); the input
+contract is in [Touch And Grabbing: Grab Input](../../../wiki/engineering/touch-and-grabbing/grab-input.md).
 
 - [ ] **Grab by closing the hand:** move an open hand near the ball and close it around the ball; the approach
       starts, the item stays still until the hand settles, then the grab commits and the ball follows the hand.
@@ -83,10 +83,11 @@ in [CTRL-002: Hand Grab Input](../../../wiki/specs/ctrl/002-hand-grab-input/inde
 ## Thumb Behaviour (Stage 1)
 
 The shipped authored-reference contract is `reference-female-quest3-wivrn-authored-thumb-axes-v1`. Automated fixture
-and replay coverage (XR-002 H8) verifies that opposition maps palmward and returns the calibrated neutral. It does
+and replay coverage verifies that opposition maps palmward and returns the calibrated neutral. It does
 not establish live mesh clearance or visual acceptance.
 
-- [ ] Treat an open thumb web/V in a fist as the accepted Stage 1 limitation (XR-002 H10), not a defect requiring
+- [ ] Treat an open thumb web/V in a fist as the accepted Stage 1 limitation (see
+      [Hand Tracking](../../../wiki/game/hand-tracking.md#limits)), not a defect requiring
       corrective work.
 - [ ] Non-thumb behaviour is unchanged from the previous validation — re-check one fist/open cycle and one
       deliberate spread per hand.
@@ -113,7 +114,7 @@ tolerances:
       runtime that reports gesture data sources. Note any case where a switch that should happen never does.
 
 Findings that violate the calibration or behaviour contract in
-[XR-002: Optical Hand Tracking](../../../wiki/specs/xr/002-optical-hand-tracking/index.md) are defects, not
+[Hand Tracking](../../../wiki/engineering/hand-tracking.md) are defects, not
 observations — notably wrist calibration drift, double-applied world scaling, unexpected committed-mode changes
 (for example the mode flipping during transient occlusion), or finger retargeting writing to non-finger bones.
 Report these through [What To Collect When Reporting](#what-to-collect-when-reporting).

@@ -6,7 +6,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// AC78 visual-evidence producer: captures rendered NPC vision images from the real reference
+/// Visual-evidence producer: captures rendered NPC vision images from the real reference
 /// female NPC template rig with the documented defaults — a facing person at conversational
 /// distance, neutral and turned-head cases — and saves them under <c>temp/vision-capture/</c> for
 /// inspection. Mechanism assertions guard the artefacts; the natural-glance framing judgement is
@@ -29,7 +29,7 @@ public sealed class NPCVisionCaptureVisualIntegrationTests
     private const ulong SettleBudgetMilliseconds = 10_000;
 
     /// <summary>
-    /// Produces the AC78 capture set: neutral glance plus ±30° turned-head captures of a facing
+    /// Produces the capture set: neutral glance plus ±30° turned-head captures of a facing
     /// person at ~2.4 m. Every scenario yields a distinct, correctly sized, non-empty image from
     /// the production capture path.
     /// </summary>

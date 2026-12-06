@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// The native-body writer for catalogue idles (ANIM-003 TR13, TR19). It is the first modifier of the native reference
+/// The native-body writer for catalogue idles. It is the first modifier of the native reference
 /// skeleton, so it runs after every animation mixer and before installed IK, which keep their order after it.
 /// <list type="bullet">
 /// <item><see cref="NativeIdleMode.Idle" />: writes every keyed bone from the idle clip, replacing whatever a mixer

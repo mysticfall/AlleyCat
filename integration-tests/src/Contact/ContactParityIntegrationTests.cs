@@ -8,7 +8,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Player/NPC receiver parity (INTR-005 plan step 6, UR1, TR12, TR19, AC-U1, AC-T7): one parameterised
+/// Player/NPC receiver parity: one parameterised
 /// fixture builds a receiver character rig for either role, and the same scripted counterpart scenario —
 /// an external hand contact and a self-contact — runs identically against both roles through that single
 /// parameterised script, asserting equivalent classified events: the same classes and transitions, the same
@@ -40,8 +40,7 @@ public sealed class ContactParityIntegrationTests
     /// <summary>
     /// Verifies the external-contact scenario against both roles through the shared script: the same counterpart hand
     /// approach produces equivalent classified events — class, body part, direction, intensity band,
-    /// duration — on the player-role and NPC-role receivers, with each role's owner attribution correct
-    /// (INTR-005 UR1, TR12, TR19).
+    /// duration — on the player-role and NPC-role receivers, with each role's owner attribution correct.
     /// </summary>
     [Headless]
     [Fact]
@@ -86,7 +85,7 @@ public sealed class ContactParityIntegrationTests
     /// <summary>
     /// Verifies the self-contact scenario against both roles through the shared script: each receiver's own hand sweeper
     /// approaching its own chest produces equivalent self-attributed classified events on the player-role
-    /// and NPC-role rigs (INTR-005 UR6, TR12, TR19).
+    /// and NPC-role rigs.
     /// </summary>
     [Headless]
     [Fact]
@@ -381,7 +380,7 @@ public sealed class ContactParityIntegrationTests
                 });
 
                 // The receiver's own hand sweeper: same owner as the receiver, excluded from its own hand
-                // and lower-arm proxies (the RIG-001 hand-target exception topology).
+                // and lower-arm proxies (the hand-target exception topology).
                 AnimatableBody3D ownHand = CreateHandBody($"{role}ReceiverOwnHand");
                 root.AddChild(ownHand);
                 ownHand.GlobalPosition = origin + _ownHandRestLocal;

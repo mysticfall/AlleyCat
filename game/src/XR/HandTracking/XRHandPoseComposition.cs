@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Shared composition math for calibrated world-space hand poses (XR-002 TR10, TR20).
+/// Shared composition math for calibrated world-space hand poses.
 /// </summary>
 /// <remarks>
 /// All helpers are pure transform math shared by the OpenXR runtime adapter and the mock runtime so both compose
@@ -13,7 +13,7 @@ public static class XRHandPoseComposition
 {
     /// <summary>
     /// Composes an origin-space transform into world space with the XR origin transform and non-unit world scale
-    /// applied exactly once (XR-002 TR10).
+    /// applied exactly once.
     /// </summary>
     /// <param name="originGlobalTransform">World transform of the XR origin node.</param>
     /// <param name="worldScale">XR world scale.</param>
@@ -36,8 +36,7 @@ public static class XRHandPoseComposition
 
     /// <summary>
     /// Composes the calibrated world-space optical wrist from the palm-based XR node transform, the live
-    /// palm-to-wrist relative transform, world scale, and the authored per-side calibration anchor
-    /// (XR-002 TR9, TR10).
+    /// palm-to-wrist relative transform, world scale, and the authored per-side calibration anchor.
     /// </summary>
     /// <remarks>
     /// <para>

@@ -92,7 +92,7 @@ public sealed partial class MindSchedulingIntegrationTests
 
     /// <summary>
     /// Accepted-log history, active retained evidence, and persistent event history have independent memberships;
-    /// supersession and expiry only change retained evidence (AI-001).
+    /// supersession and expiry only change retained evidence.
     /// </summary>
     [Fact]
     public void ObservationLog_RetainsIndependentPersistentEventsAcrossSupersessionAndExpiry()

@@ -12,8 +12,8 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Speech;
 
 /// <summary>
-/// Runtime coverage for the content-pack spoken-language wiring into prepared STT request settings (SPCH-003
-/// TR-29): settings are prepared on the Godot thread with the resolved pack language overriding the configured
+/// Runtime coverage for the content-pack spoken-language wiring into prepared STT request settings: settings are
+/// prepared on the Godot thread with the resolved pack language overriding the configured
 /// <c>STT</c> language, and the shipped model stays multilingual.
 /// </summary>
 public sealed partial class SttContentLanguageIntegrationTests
@@ -136,7 +136,7 @@ public sealed partial class SttContentLanguageIntegrationTests
 
     /// <summary>
     /// The shipped default configuration must prepare English request settings through the merged configuration
-    /// path, exercising the default lifecycle seam (SPCH-003 TR-29).
+    /// path, exercising the default lifecycle seam.
     /// </summary>
     [Fact]
     [Headless]

@@ -10,8 +10,8 @@ namespace AlleyCat.Mind.AI.Lore;
 /// <summary>
 /// Read-only Markdown-backed access to content-scoped lore with path-authoritative identity: each runtime
 /// entry's kind, canonical subject binding, and canonical full ID derive from its collection directory and path
-/// segments (AI-004 requirements 6 and 43), and the service reads both bases — the canonical wiki without an
-/// observer and observer-scoped perspectives (AI-004 requirement 52). LLM-facing composition always supplies the
+/// segments, and the service reads both bases — the canonical wiki without an
+/// observer and observer-scoped perspectives. LLM-facing composition always supplies the
 /// active observer, so it only ever resolves against that observer's perspective.
 /// </summary>
 /// <param name="logger">
@@ -37,8 +37,8 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
         : message => logger.LogWarning("Lore: {Warning}", message);
 
     /// <summary>
-    /// The base canonical-ID queries resolve against when their query defers base selection (AI-004 requirement
-    /// 52). Defaults to the canonical wiki because no-observer canonical reads are the first-class service
+    /// The base canonical-ID queries resolve against when their query defers base selection. Defaults to the canonical
+    /// wiki because no-observer canonical reads are the first-class service
     /// capability; LLM-facing composition always selects the observer's perspective explicitly.
     /// </summary>
     public LoreBase ConfiguredBase
@@ -50,7 +50,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     /// <summary>
     /// Test instrumentation observing every Markdown file read at the moment the file opens successfully and
     /// before its text is read. Production leaves it unset; deterministic cancellation tests use it to trigger
-    /// cancellation during a specific read (AI-004 requirement 49).
+    /// cancellation during a specific read.
     /// </summary>
     internal Action<string>? FileReadObserver
     {
@@ -68,7 +68,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
         cancellationToken.ThrowIfCancellationRequested();
 
         // Contextual selection is an LLM-facing prompt concern: it always reads the observer's perspective and
-        // never substitutes canonical wiki content (AI-004 requirements 25 to 27 and 52).
+        // never substitutes canonical wiki content.
         string perspectiveRoot = GetPerspectiveRoot(content, query.ObserverID);
         Dictionary<LoreSubjectKind, IReadOnlyList<LoreMarkdownDocument>> documentsByKind = [];
         List<LoreEntry> entries = [];
@@ -98,8 +98,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
             }
         }
 
-        // Cancellation observed during the reads must cancel the whole query before it completes successfully
-        // (AI-004 requirement 49).
+        // Cancellation observed during the reads must cancel the whole query before it completes successfully.
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult<IReadOnlyList<LoreEntry>>(entries);
     }
@@ -121,7 +120,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
             cancellationToken,
             _warn);
         // Cancellation observed during the reads must cancel the whole query before it completes successfully,
-        // including through result construction (AI-004 requirement 49).
+        // including through result construction.
         cancellationToken.ThrowIfCancellationRequested();
         ValidateScopedAuthoringIdentityUniqueness(documentsByKind);
 
@@ -166,12 +165,12 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
             cancellationToken,
             _warn);
         // Cancellation observed during the reads must cancel the whole query before it completes successfully,
-        // including through result construction (AI-004 requirement 49).
+        // including through result construction.
         cancellationToken.ThrowIfCancellationRequested();
         ValidateScopedAuthoringIdentityUniqueness(documentsByKind);
 
-        // Authored dot-handle ids index the in-scope entries for the unavailable-result hint (AI-004 requirement
-        // 48); they never take part in canonical resolution themselves.
+        // Authored dot-handle ids index the in-scope entries for the unavailable-result hint; they never take part in
+        // canonical resolution themselves.
         Dictionary<string, LoreMarkdownDocument> documentsByAuthoringID = new(StringComparer.Ordinal);
         foreach (LoreSubjectKind kind in _scopeKindOrder)
         {
@@ -204,7 +203,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
 
     /// <summary>
     /// Resolves one requested canonical ID against the read scope through the type→directory map and segment
-    /// path with hyphen/underscore equivalence (AI-004 requirements 43 and 47). Unsupported types such as
+    /// path with hyphen/underscore equivalence. Unsupported types such as
     /// <c>scenario:</c>, authoring dot handles, and malformed strings resolve to <c>null</c> — unavailable, never
     /// an error. One canonical ID maps to at most one file per base by construction (per-directory collision
     /// validation), so the first equivalent document is the only one.
@@ -241,7 +240,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     /// <summary>
     /// Gets the lore base root for one base: the canonical wiki — which the three runtime collections read
     /// directly, leaving the authoring-only <c>scenarios/</c> collection unread so <c>scenario:</c> IDs stay
-    /// unavailable everywhere — or one observer's perspective root (AI-004 requirements 4 and 52).
+    /// unavailable everywhere — or one observer's perspective root.
     /// </summary>
     private static string GetBaseRoot(ContentContext content, LoreBase loreBase, string? observerID)
         => loreBase == LoreBase.Wiki
@@ -266,7 +265,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
             cancellationToken.ThrowIfCancellationRequested();
             documentsByKind.Add(kind, ReadCollection(baseRoot, kind, loreBase, cancellationToken, warn));
             // A cancellation landing inside a collection's final read must not let the scope read complete
-            // successfully (AI-004 requirement 49).
+            // successfully.
             cancellationToken.ThrowIfCancellationRequested();
         }
 
@@ -274,7 +273,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     }
 
     /// <summary>
-    /// Enforces AI-004 requirement 43: authoring identities — authored dot-handle ids and their path-derived
+    /// Enforces unique authoring identities: authoring identities — authored dot-handle ids and their path-derived
     /// fallbacks — must be unique across all runtime-eligible world, character, and location entries within one
     /// lore-base scope, including nested pages. The thrown diagnostics name the conflicting source paths for
     /// internal triage only; model-facing failures must not surface them. Reuse across observers or content
@@ -316,7 +315,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
             cancellationToken.ThrowIfCancellationRequested();
             LoreMarkdownDocument? document = ReadDocument(path, kind, relativeStem, loreBase, warn);
             // Cancellation can land inside the read itself — including the collection's final read, whose
-            // cancellation would otherwise never be observed before completion (AI-004 requirement 49).
+            // cancellation would otherwise never be observed before completion.
             cancellationToken.ThrowIfCancellationRequested();
             if (document is not null)
             {
@@ -329,7 +328,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     }
 
     /// <summary>
-    /// Enforces AI-004 requirement 43: two runtime-eligible files in one directory whose stems collide under the
+    /// Enforces unique canonical IDs: two runtime-eligible files in one directory whose stems collide under the
     /// hyphen/underscore equivalence fail load validation, so one canonical ID maps to at most one file per base
     /// and canonical lookups stay unambiguous by construction. Authoring-only files never take part because they
     /// are not addressable.
@@ -376,7 +375,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
 
     /// <summary>
     /// Orders documents by priority, then authoring identity — the authored dot-handle <c>id</c> or its
-    /// path-derived fallback — then title, then source path using ordinal comparisons (AI-004 requirement 14).
+    /// path-derived fallback — then title, then source path using ordinal comparisons.
     /// Directly constructed documents without a canonical ID sort their null fallback first defensively.
     /// </summary>
     internal static int CompareDocuments(LoreMarkdownDocument left, LoreMarkdownDocument right)
@@ -410,7 +409,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     /// <summary>
     /// Enumerates every Markdown file under one collection directory at any depth, yielding the file's resource
     /// path plus its collection-relative stem — the wiki-relative path without extension whose segments form the
-    /// canonical ID (AI-004 requirement 43).
+    /// canonical ID.
     /// </summary>
     private static IEnumerable<(string Path, string RelativeStem)> EnumerateMarkdownFiles(string directoryPath)
     {
@@ -472,7 +471,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     }
 
     /// <summary>
-    /// Parses a Markdown lore page with path-authoritative identity (AI-004 requirements 6, 9, and 36 to 41):
+    /// Parses a Markdown lore page with path-authoritative identity:
     /// the entry's kind, canonical subject binding, and canonical full ID derive from
     /// <paramref name="kind" /> and <paramref name="relativeStem" />, never from frontmatter. Read-time triage
     /// applies to both bases: a page runs when its frontmatter carries an <c>id</c> or a <c>title</c> — a
@@ -484,7 +483,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     /// the collection directory fails load validation, and wiki pages carrying an <c>id</c> additionally require
     /// a load-bearing <c>type</c> and a bare <c>id</c> that matches the page's path under hyphen/underscore
     /// equivalence. The optional <c>description</c> is a single-line frontmatter value where absent or blank
-    /// means no description (AI-004 requirement 42).
+    /// means no description.
     /// </summary>
     internal static LoreMarkdownDocument? ParseDocument(
         string markdown,
@@ -514,7 +513,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
         Dictionary<string, string> frontmatter = ParseFrontmatter(normalised[4..end]);
         if (frontmatter.ContainsKey("subject_id"))
         {
-            // Identity is path-authoritative (AI-004 requirement 9): no frontmatter field restates the path's
+            // Identity is path-authoritative: no frontmatter field restates the path's
             // identity decisions, so the legacy field is a load-validation failure on both bases.
             throw new InvalidOperationException(
                 $"Lore page '{sourcePath}' carries a 'subject_id' frontmatter field. Entry identity is " +
@@ -536,8 +535,8 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
         string? type = GetOptionalField(frontmatter, "type");
         if (loreBase == LoreBase.Wiki && id is not null)
         {
-            // Wiki pages restate their path identity with a bare 'id' plus load-bearing 'type' (AI-004
-            // requirement 9), both validated against the page's actual position.
+            // Wiki pages restate their path identity with a bare 'id' plus load-bearing 'type', both validated against
+            // the page's actual position.
             type ??= GetRequiredField(frontmatter, "type", sourcePath);
             ValidateTypeMatchesDirectory(type, kind, sourcePath);
             ValidateWikiIDMatchesPath(id, relativeStem, sourcePath);
@@ -570,7 +569,7 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
 
     /// <summary>
     /// Validates an optional frontmatter <c>type</c> against the collection directory the page actually sits in:
-    /// a mismatch fails load validation because the path owns the kind decision (AI-004 requirements 9 and 36).
+    /// a mismatch fails load validation because the path owns the kind decision.
     /// </summary>
     private static void ValidateTypeMatchesDirectory(string type, LoreSubjectKind kind, string sourcePath)
     {
@@ -584,8 +583,8 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     }
 
     /// <summary>
-    /// Validates a wiki page's bare <c>id</c> against its path segments, hyphen/underscore-equivalent
-    /// (AI-004 requirement 9): composed full IDs are rejected because frontmatter values stay bare.
+    /// Validates a wiki page's bare <c>id</c> against its path segments, hyphen/underscore-equivalent:
+    /// composed full IDs are rejected because frontmatter values stay bare.
     /// </summary>
     private static void ValidateWikiIDMatchesPath(string id, string relativeStem, string sourcePath)
     {
@@ -663,8 +662,8 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
 
     /// <summary>
     /// Cleans a lore body at parse time before any entry is constructed: omission fences, bare HTML comments,
-    /// and link syntax are removed outside fenced code blocks, which pass through verbatim (AI-004 requirements
-    /// 37 to 40). Comment stripping runs before link reduction so comment remnants are never mistaken for
+    /// and link syntax are removed outside fenced code blocks, which pass through verbatim.
+    /// Comment stripping runs before link reduction so comment remnants are never mistaken for
     /// autolinks. Returns the trimmed cleaned body, which may be empty.
     /// </summary>
     private static string CleanBody(string body, string sourcePath, Action<string>? warn)
@@ -1103,9 +1102,9 @@ public sealed class MarkdownLoreQueryService(ILogger<MarkdownLoreQueryService>? 
     /// One parsed runtime-eligible lore page. <see cref="CanonicalID" /> is the path-derived canonical full ID
     /// and the only identity that reaches <see cref="LoreEntry" />; <see cref="ID" /> is the optional authored
     /// dot-handle id, an authoring identity that never appears model-visible. <see cref="AuthoringID" /> — the
-    /// authored dot handle or its canonical-ID fallback — drives deterministic ordering and per-scope uniqueness
-    /// (AI-004 requirement 14). The source path stays backend-private for diagnostics and the final sorting
-    /// tie-breaker (AI-004 requirement 20).
+    /// authored dot handle or its canonical-ID fallback — drives deterministic ordering and per-scope uniqueness.
+    /// The source path stays backend-private for diagnostics and the final sorting
+    /// tie-breaker.
     /// </summary>
     internal sealed record LoreMarkdownDocument(
         string? ID,

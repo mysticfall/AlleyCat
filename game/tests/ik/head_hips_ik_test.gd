@@ -2,7 +2,7 @@ extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ik/head_hips_ik_test.tscn"
 
-const OUTPUT_ROOT := "IK-001/head_hips_ik"
+const OUTPUT_ROOT := "ik/head_hips_ik"
 
 const REQUIRED_CAMERAS := [
 	"FrontCamera",
@@ -28,7 +28,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: failed to load test scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: failed to load test scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -37,24 +37,24 @@ func _run() -> void:
 	var head_target: Node3D = SceneUtils.require_node(photobooth, ^"Markers/HeadTarget") as Node3D
 	var target_poses: Node3D = SceneUtils.require_node(photobooth, ^"Markers/TargetPoses") as Node3D
 	if head_target == null or target_poses == null:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: required marker nodes are missing in the test scene")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: required marker nodes are missing in the test scene")
 		return
 
 	var pose_markers: Dictionary = _resolve_pose_markers(target_poses)
 	if pose_markers.is_empty():
-		SceneUtils.fatal_error_and_quit("IK-001 runner: failed to resolve required pose markers")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: failed to resolve required pose markers")
 		return
 
 	var skeleton: Skeleton3D = _find_first_skeleton(photobooth)
 	if skeleton == null:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: failed to find Skeleton3D in the subject scene")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: failed to find Skeleton3D in the subject scene")
 		return
 
 	if not _bind_ik_target(skeleton, head_target):
 		return
 
 	if _has_user_arg("--validate-only"):
-		print("IK-001 runner: validate-only mode completed successfully")
+		print("Head-hips IK runner: validate-only mode completed successfully")
 		quit(0)
 		return
 
@@ -93,7 +93,7 @@ func _capture_pose_scenarios(photobooth: Photobooth, pose_markers: Dictionary, h
 
 		var marker: DebugMarker = pose_markers.get(marker_name) as DebugMarker
 		if marker == null:
-			SceneUtils.fatal_error_and_quit("IK-001 runner: required pose marker '%s' is missing" % marker_name)
+			SceneUtils.fatal_error_and_quit("Head-hips IK runner: required pose marker '%s' is missing" % marker_name)
 			return
 
 		_set_pose_marker_visibility(pose_markers, marker_name)
@@ -114,7 +114,7 @@ func _resolve_pose_markers(target_poses: Node3D) -> Dictionary:
 		var marker_name: String = pose["marker"] as String
 		var marker: DebugMarker = target_poses.get_node_or_null(NodePath(marker_name)) as DebugMarker
 		if marker == null:
-			SceneUtils.fatal_error_and_quit("IK-001 runner: required marker '%s' not found under TargetPoses" % marker_name)
+			SceneUtils.fatal_error_and_quit("Head-hips IK runner: required marker '%s' not found under TargetPoses" % marker_name)
 			return {}
 
 		markers[marker_name] = marker
@@ -125,7 +125,7 @@ func _resolve_pose_markers(target_poses: Node3D) -> Dictionary:
 func _bind_ik_target(skeleton: Skeleton3D, head_target: Node3D) -> bool:
 	var ik_node: CCDIK3D = skeleton.get_node_or_null(^"NeckSpineIK") as CCDIK3D
 	if ik_node == null:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: subject skeleton must author a local NeckSpineIK CCDIK3D node")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: subject skeleton must author a local NeckSpineIK CCDIK3D node")
 		return false
 
 	if not _validate_local_ik_configuration(skeleton, ik_node):
@@ -133,7 +133,7 @@ func _bind_ik_target(skeleton: Skeleton3D, head_target: Node3D) -> bool:
 
 	var target_path: NodePath = ik_node.get_path_to(head_target)
 	if target_path.is_empty():
-		SceneUtils.fatal_error_and_quit("IK-001 runner: failed to resolve external target path for neck-spine IK")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: failed to resolve external target path for neck-spine IK")
 		return false
 
 	ik_node.set("settings/0/target_node", target_path)
@@ -145,29 +145,29 @@ func _validate_local_ik_configuration(skeleton: Skeleton3D, ik_node: CCDIK3D) ->
 	var root_bone_index: int = skeleton.find_bone("Spine")
 	var head_bone_index: int = skeleton.find_bone("Head")
 	if root_bone_index < 0 or head_bone_index < 0:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: subject skeleton must resolve canonical Spine and Head bones")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: subject skeleton must resolve canonical Spine and Head bones")
 		return false
 
 	if ik_node.get("settings/0/root_bone") != root_bone_index or ik_node.get("settings/0/end_bone") != head_bone_index:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: NeckSpineIK chain must resolve from Spine to the template Head bone")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: NeckSpineIK chain must resolve from Spine to the template Head bone")
 		return false
 
 	if ik_node.get("settings/0/joint_count") != 5:
-		SceneUtils.fatal_error_and_quit("IK-001 runner: NeckSpineIK must configure exactly five joints")
+		SceneUtils.fatal_error_and_quit("Head-hips IK runner: NeckSpineIK must configure exactly five joints")
 		return false
 
 	var expected_rotation_axes := [0, 0, 3, 3, 0]
 	for joint_index: int in expected_rotation_axes.size():
 		if ik_node.get("settings/0/joints/%d/rotation_axis" % joint_index) != expected_rotation_axes[joint_index]:
-			SceneUtils.fatal_error_and_quit("IK-001 runner: NeckSpineIK joint %d has an unexpected rotation axis" % joint_index)
+			SceneUtils.fatal_error_and_quit("Head-hips IK runner: NeckSpineIK joint %d has an unexpected rotation axis" % joint_index)
 			return false
 
 		var limitation: Variant = ik_node.get("settings/0/joints/%d/limitation" % joint_index)
 		if joint_index < 4 and limitation == null:
-			SceneUtils.fatal_error_and_quit("IK-001 runner: NeckSpineIK constrained joint %d has no limitation" % joint_index)
+			SceneUtils.fatal_error_and_quit("Head-hips IK runner: NeckSpineIK constrained joint %d has no limitation" % joint_index)
 			return false
 		if joint_index == 4 and limitation != null:
-			SceneUtils.fatal_error_and_quit("IK-001 runner: NeckSpineIK final joint must remain deliberately unrestricted")
+			SceneUtils.fatal_error_and_quit("Head-hips IK runner: NeckSpineIK final joint must remain deliberately unrestricted")
 			return false
 
 	return true

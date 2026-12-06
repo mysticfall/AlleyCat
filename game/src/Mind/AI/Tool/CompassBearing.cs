@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
-/// The one shared conversion between model-facing compass bearings and world facing (AI-015 TR-5), in SCN-002's
+/// The one shared conversion between model-facing compass bearings and world facing, in the
 /// minimap axis convention: bearing 0 = map up (−Z), 90 = right (+X), 180 = down (+Z), 270 = left (−X), measured
 /// clockwise. Bearing <c>b</c> faces world direction (sin b, 0, −cos b); a world facing converts back by the
 /// inverse.

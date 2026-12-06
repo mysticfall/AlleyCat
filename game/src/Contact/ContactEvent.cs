@@ -3,7 +3,7 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The immutable, self-describing classified contact contract consumers subscribe to (INTR-005 TR8, TR9): the
+/// The immutable, self-describing classified contact contract consumers subscribe to: the
 /// class; a class-appropriate intensity; the receiver body part with resolved region slots; the counterpart
 /// descriptor with owner attribution; the contact direction as a receiver-relative normal in the bone-local
 /// space of the contacted body part; the duration; and an optional template-authored natural-language
@@ -103,7 +103,7 @@ public sealed record ContactEvent
         if (_regions.Length > 0 && _regions.Count(static region => region.IsPrimary) != 1)
         {
             throw new ArgumentException(
-                "A non-empty region list must mark exactly one primary region (INTR-005 TR18d).", nameof(regions));
+                "A non-empty region list must mark exactly one primary region.", nameof(regions));
         }
 
         Contact = contact;
@@ -161,13 +161,13 @@ public sealed record ContactEvent
 
     /// <summary>
     /// Resolved sub-part region slots with the primary marked; empty when the contact matched no authored
-    /// region and stayed at body-part granularity (INTR-005 TR16, TR18d).
+    /// region and stayed at body-part granularity.
     /// </summary>
     public IReadOnlyList<ContactRegionMatch> Regions => _regions;
 
     /// <summary>
     /// Receiver-relative contact normal expressed in the bone-local space of the contacted body part; the
-    /// world-space normal remains available from the raw layer (INTR-005 TR8).
+    /// world-space normal remains available from the raw layer.
     /// </summary>
     public Vector3 Direction
     {
@@ -182,7 +182,7 @@ public sealed record ContactEvent
 
     /// <summary>
     /// Template-authored natural-language description carried verbatim; <see langword="null" /> unless
-    /// authored — never synthesised (INTR-005 User Requirement 7).
+    /// authored — never synthesised.
     /// </summary>
     public string? Description
     {

@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.Tests.Interaction.Hands;
 
 /// <summary>
-/// Plain-host unit coverage for deterministic BODY-001/INTR-002 hand grab selection over paths that precede
+/// Plain-host unit coverage for deterministic hand grab selection over paths that precede
 /// candidate content validation. Nearest-candidate ranking, discovery-order tie-breaking, range filtering,
 /// and mixed held/available eligibility all admit candidates through the shared instance-exact reference
 /// validation (<see cref="GrabPointCandidate.TryGetValidatedReference" />), which requires a real Godot
@@ -18,7 +18,7 @@ namespace AlleyCat.Tests.Interaction.Hands;
 public sealed class HandGrabCandidateSelectorTests
 {
     /// <summary>
-    /// Verifies a held grabbable is excluded from selection (INTR-001 TR18; INTR-002 TR3) before any candidate
+    /// Verifies a held grabbable is excluded from selection before any candidate
     /// content work, so a scene holding every discoverable grabbable yields no selection. Mixed held/available
     /// ranking with real validated content is covered by the integration regressions: the plain dotnet host
     /// cannot construct the <see cref="Animation" /> resources the shared content validation requires.
@@ -41,7 +41,7 @@ public sealed class HandGrabCandidateSelectorTests
     }
 
     /// <summary>
-    /// Verifies BODY-001 exposes grab state and grab/release actions on IHand.
+    /// Verifies exposes grab state and grab/release actions on IHand.
     /// </summary>
     [Fact]
     public void IHandContract_ExposesGrabStateAndActions()

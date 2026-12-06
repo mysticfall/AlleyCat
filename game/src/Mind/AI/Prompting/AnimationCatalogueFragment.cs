@@ -4,7 +4,7 @@ using AlleyCat.Animations;
 namespace AlleyCat.Mind.AI.Prompting;
 
 /// <summary>
-/// Formats the static per-character animation catalogue fragment (ANIM-003 Mind Integration, Prompt Catalogue
+/// Formats the static per-character animation catalogue fragment (Prompt Catalogue
 /// Fragment): each non-empty category under its in-character heading, each compatible entry once as its backticked id
 /// followed by its tags. Descriptions, paths and pack names are never listed. Locomotion is listed by variant (entry).
 /// </summary>

@@ -3,12 +3,11 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Per-side cache of the last valid world-space optical wrist transform with freeze-on-loss semantics
-/// (XR-002 TR5, TR25).
+/// Per-side cache of the last valid world-space optical wrist transform with freeze-on-loss semantics.
 /// </summary>
 /// <remarks>
 /// A captured transform stays available while tracking is lost, so consumers keep receiving the last valid
-/// world-space pose. Capturing a non-finite sample is rejected and treated as a loss (XR-002 TR20).
+/// world-space pose. Capturing a non-finite sample is rejected and treated as a loss.
 /// <see cref="Reset" /> ends the current optical session.
 /// </remarks>
 public sealed class XRWristFreezeCache

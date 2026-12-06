@@ -3,9 +3,9 @@ using NumericsVector3 = System.Numerics.Vector3;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One sweeper's coalesced observation of a receiver body for one physics tick (INTR-005 TR2, TR3, TR18b): the
+/// One sweeper's coalesced observation of a receiver body for one physics tick: the
 /// query shapes' merged contact geometry plus the counterpart's measured velocity, before the monitor contributes
-/// the receiver-side velocity sample (TR18f). All vectors are world space.
+/// the receiver-side velocity sample. All vectors are world space.
 /// </summary>
 /// <param name="ContactPoint">World-space contact point of the coalesced contact.</param>
 /// <param name="ContactNormal">World-space receiver-surface outward normal at the contact point.</param>

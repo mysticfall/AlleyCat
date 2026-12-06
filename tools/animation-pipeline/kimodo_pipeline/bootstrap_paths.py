@@ -9,7 +9,7 @@ contract:
 * ``kimodo_retarget_setup`` — per-character, at the character authoring root.
 * ``locomotion_[variant]_authoring`` — per-character authoring workspace.
 
-Animated idle sources (KIMODO-SRC-006) sit beside their playable variant,
+Animated idle sources sit beside their playable variant,
 independently of the character root that owns the calibrated setup.
 """
 from __future__ import annotations

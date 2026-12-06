@@ -13,14 +13,14 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI.Tool;
 
 /// <summary>
-/// Deterministic coverage of the coordinate navigation contracts (AI-015 TR-1–TR-3, TR-5, TR-6, TR-15, TR-16,
-/// TR-19): the shared bearing conversion and normalisation, pace mapping, the shared own-position text, the
+/// Deterministic coverage of the coordinate navigation contracts: the shared bearing conversion and normalisation, pace
+/// mapping, the shared own-position text, the
 /// normative tool names, descriptions and parameter schemas, the navigation-capability composition gate, and the
 /// outcome observation's delivery shape.
 /// </summary>
 public sealed class CoordinateNavigationContractTests
 {
-    /// <summary>Bearings 0, 90, 180 and 270 face −Z, +X, +Z and −X, and convert back by the inverse (TR-5).</summary>
+    /// <summary>Bearings 0, 90, 180 and 270 face −Z, +X, +Z and −X, and convert back by the inverse.</summary>
     [Theory]
     [InlineData(0d, 0f, -1f)]
     [InlineData(90d, 1f, 0f)]
@@ -38,7 +38,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// A navigation yaw converts to the bearing of the direction it faces: yaw −90° faces +X (bearing 90) and yaw
-    /// +90° faces −X (bearing 270), matching NAV-001's yaw convention atan2(−facing.x, −facing.z) (TR-5).
+    /// +90° faces −X (bearing 270), matching yaw convention atan2(−facing.x, −facing.z).
     /// </summary>
     [Theory]
     [InlineData(-90d, 90d)]
@@ -50,7 +50,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// Any finite heading normalises into [0, 360) — negative, exactly 360 and above — and non-finite values are
-    /// refused (TR-5).
+    /// refused.
     /// </summary>
     [Theory]
     [InlineData(-90d, 270d)]
@@ -67,7 +67,7 @@ public sealed class CoordinateNavigationContractTests
         Assert.False(double.IsNegative(normalised));
     }
 
-    /// <summary>Non-finite bearings are refused (TR-5).</summary>
+    /// <summary>Non-finite bearings are refused.</summary>
     [Theory]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
@@ -80,7 +80,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// Paces map to the documented normalised speeds, a missing pace defaults to <c>walk</c>, and an unknown pace is
-    /// refused (TR-6).
+    /// refused.
     /// </summary>
     [Theory]
     [InlineData("stroll", "stroll", 0.5f)]
@@ -95,7 +95,7 @@ public sealed class CoordinateNavigationContractTests
         Assert.Equal(speed, resolvedSpeed);
     }
 
-    /// <summary>Raw speeds and unknown names are not paces (TR-6).</summary>
+    /// <summary>Raw speeds and unknown names are not paces.</summary>
     [Theory]
     [InlineData("run")]
     [InlineData("0.5")]
@@ -104,7 +104,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// The shared own-position text rounds position to 0.1 m half away from zero, never prints negative zero, and
-    /// rounds the heading to a whole degree in [0, 360), in invariant culture regardless of the current culture (TR-15).
+    /// rounds the heading to a whole degree in [0, 360), in invariant culture regardless of the current culture.
     /// </summary>
     [Theory]
     [InlineData(1.25d, -3.96d, 89.5d, "You are at (1.3, -4.0), facing 90°.")]
@@ -125,7 +125,7 @@ public sealed class CoordinateNavigationContractTests
         }
     }
 
-    /// <summary>The tool names and model-facing descriptions match AI-015 TR-2/TR-3 verbatim.</summary>
+    /// <summary>The tool names and model-facing descriptions match verbatim.</summary>
     [Fact]
     public void ToolNamesAndDescriptions_MatchTheNormativeTexts()
     {
@@ -155,10 +155,9 @@ public sealed class CoordinateNavigationContractTests
     }
 
     /// <summary>
-    /// The model-facing schemas expose exactly the normative parameters with their TR-3 texts: <c>walk_to</c> takes
+    /// The model-facing schemas expose exactly the normative parameters with their fixed texts: <c>walk_to</c> takes
     /// required <c>x</c>/<c>z</c>, optional <c>heading</c> and a <c>pace</c> enum of the three names; <c>turn_to</c>
-    /// takes required <c>heading</c>; <c>stop</c> takes nothing. No identity or target-name parameter exists
-    /// (TR-1–TR-3).
+    /// takes required <c>heading</c>; <c>stop</c> takes nothing. No identity or target-name parameter exists.
     /// </summary>
     [Fact]
     public void ToolSchemas_ExposeOnlyTheNormativeParameters()
@@ -194,7 +193,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// A model call through the schema-bound function reaches the controller: an unknown pace comes back as a
-    /// contained refusal text rather than an exception (TR-6, TR-10).
+    /// contained refusal text rather than an exception.
     /// </summary>
     [Fact]
     public async Task WalkToFunction_ReturnsContainedRefusalForUnknownPace()
@@ -224,7 +223,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// The composition gate resolves navigation only for a subject exposing exactly one <c>INavigation</c>
-    /// component (TR-1).
+    /// component.
     /// </summary>
     [Fact]
     public void CompositionGate_ResolvesNavigationOnlyForNavigationCapableSubjects()
@@ -239,7 +238,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// Outcomes are ordinary event-timeline observations: never-expiring and event-eligible under the default
-    /// policy, claiming no fresh turn, so AI-002 delivery and wake behaviour apply unchanged (TR-14).
+    /// policy, claiming no fresh turn, so delivery and wake behaviour apply unchanged.
     /// </summary>
     [Fact]
     public void Outcome_IsAnOrdinaryEventEligibleObservation()
@@ -261,7 +260,7 @@ public sealed class CoordinateNavigationContractTests
 
     /// <summary>
     /// Only <c>arrived</c> and <c>failed</c> outcomes wake a parked agent; <c>stopped</c> and <c>replaced</c> follow
-    /// the NPC's own call, and existing observation kinds keep the non-waking default (AI-015 TR-14 as amended).
+    /// the NPC's own call, and existing observation kinds keep the non-waking default.
     /// </summary>
     [Fact]
     public void Wake_OnlyArrivedAndFailedOutcomesOptIn()
@@ -278,8 +277,8 @@ public sealed class CoordinateNavigationContractTests
     }
 
     /// <summary>
-    /// The AI minimap composition requests the fixed 40 px grid spacing override (TR-17), and its capture
-    /// description carries no own-position sentence (TR-16).
+    /// The AI minimap composition requests the fixed 40 px grid spacing override, and its capture
+    /// description carries no own-position sentence.
     /// </summary>
     [Fact]
     public void AIMinimap_RequestsTheGridOverrideAndCarriesNoOwnPositionText()

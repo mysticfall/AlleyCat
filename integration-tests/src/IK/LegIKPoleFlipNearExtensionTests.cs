@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Regression coverage for ANIM-002: the knee pole must remain in front of the
+/// Regression coverage for locomotion: the knee pole must remain in front of the
 /// leg near full forward extension, never snapping to the back of the leg.
 /// </summary>
 public sealed class LegIKPoleFlipNearExtensionTests
@@ -34,7 +34,7 @@ public sealed class LegIKPoleFlipNearExtensionTests
     /// <see cref="SkeletonModifier3D"/> instances in this headless integration
     /// harness, so the resolver is exercised directly via the public
     /// <c>_ProcessModificationWithDelta</c> entry point after the bones are
-    /// positioned. This drives the exact code path fixed for ANIM-002.
+    /// positioned. This drives the exact code path fixed for locomotion.
     /// </remarks>
     [Headless]
     [Fact]
@@ -120,7 +120,7 @@ public sealed class LegIKPoleFlipNearExtensionTests
 
                     legIkController._ProcessModificationWithDelta(0.016);
 
-                    // Animated and target foot positions are aligned in this fixture, making IK-003 o2 and
+                    // Animated and target foot positions are aligned in this fixture, making o2 and
                     // desired-foot o1 the same point. The assertion therefore verifies pole direction without
                     // depending on the runtime-selected placement origin.
                     Vector3 midpointToPole = leftPoleTarget.GlobalPosition - sharedFootMidpointWorld;

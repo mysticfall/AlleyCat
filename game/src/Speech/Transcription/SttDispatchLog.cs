@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.Speech.Transcription;
 
 /// <summary>
-/// Speech-to-text dispatch diagnostics owned by the transcription subsystem (SPCH-003), routed through the shared
-/// pipeline diagnostic machinery of CORE-007.
+/// Speech-to-text dispatch diagnostics owned by the transcription subsystem, routed through the shared
+/// logging-pipeline diagnostic machinery.
 /// </summary>
 /// <remarks>
 /// The dispatch marker emits at debug level under the dedicated <c>AlleyCat.Pipeline.STT</c> child category, whose

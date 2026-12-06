@@ -6,7 +6,7 @@ namespace AlleyCat.Mind.AI.Prompting;
 
 /// <summary>
 /// Renders ordered observation records through their type-owned canonical text: the observation lines of the
-/// runtime-authored synthetic scene-update exchange's tool result (AI-002 TR-18, AI-003 TR-8).
+/// runtime-authored synthetic scene-update exchange's tool result.
 /// </summary>
 internal sealed class ObservationHistoryRenderer(ICharacter character)
 {

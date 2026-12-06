@@ -12,8 +12,8 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Godot-runtime coverage for the visible-cue description lines presented beside a captured view (playtest R1's
-/// multi-cue work): the lines come from the vision layer's own most recent visual survey — never a new geometric
+/// Godot-runtime coverage for the visible-cue description lines presented beside a captured view:
+/// the lines come from the vision layer's own most recent visual survey — never a new geometric
 /// test — render owner-anchored through each cue's authored description, and compose nothing when the vision has
 /// no survey knowledge or no description renders.
 /// </summary>
@@ -103,7 +103,7 @@ public sealed class VisibleCueDescriptionsIntegrationTests
         Assert.Empty(lines);
     }
 
-    /// <summary>The delivered-message append presents the lines as one labelled list block (playtest R4).</summary>
+    /// <summary>The delivered-message append presents the lines as one labelled list block.</summary>
     [Fact]
     public async Task AppendToMessage_PresentsTheLinesAsOneLabelledListBlock()
     {

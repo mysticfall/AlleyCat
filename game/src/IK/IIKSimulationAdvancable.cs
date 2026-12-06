@@ -2,7 +2,7 @@ namespace AlleyCat.IK;
 
 /// <summary>
 /// IK target provider whose internal interpolation advances on supplied simulation time instead of wall-clock
-/// reads (IK-005 TR20). The owning <see cref="CharacterIK" /> advances it exactly once per authoritative
+/// reads. The owning <see cref="CharacterIK" /> advances it exactly once per authoritative
 /// physics-actuation tick, at the canonical source-sampling epoch.
 /// </summary>
 public interface IIKSimulationAdvancable

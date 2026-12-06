@@ -5,7 +5,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.XR;
 
-/// <summary>Behavioural validation of XR-002's transactional calibration-profile resolver.</summary>
+/// <summary>Behavioural validation of transactional calibration-profile resolver.</summary>
 public sealed class OpticalFingerTrackingCalibrationProfileTests
 {
     private static readonly OpticalFingerCalibrationMetadata _validMetadata = new(
@@ -88,7 +88,7 @@ public sealed class OpticalFingerTrackingCalibrationProfileTests
             CreateValidRecords()[..^1],
             "expected exactly 30 entries but found 29");
 
-    /// <summary>A missing thumb record rejects the complete profile: all 30 records are required (XR-002 TR44).</summary>
+    /// <summary>A missing thumb record rejects the complete profile: all 30 records are required.</summary>
     [Fact]
     public void MissingThumbRecord_FailsTransactionally()
     {
@@ -198,7 +198,7 @@ public sealed class OpticalFingerTrackingCalibrationProfileTests
 
     /// <summary>
     /// A non-identity non-thumb K rejects the complete profile rather than being silently ignored: K is
-    /// identity-only deprecated compatibility metadata (XR-002 TR44, AC25).
+    /// identity-only deprecated compatibility metadata.
     /// </summary>
     [Fact]
     public void NonIdentityBasisCorrespondence_FailsTransactionally()
@@ -214,7 +214,7 @@ public sealed class OpticalFingerTrackingCalibrationProfileTests
 
     /// <summary>
     /// A non-identity thumb K rejects the complete profile exactly like a non-thumb record: the K rejection
-    /// covers all 30 records (XR-002 TR44, AC25).
+    /// covers all 30 records.
     /// </summary>
     [Fact]
     public void NonIdentityThumbBasisCorrespondence_FailsTransactionally()
@@ -233,7 +233,7 @@ public sealed class OpticalFingerTrackingCalibrationProfileTests
 
     /// <summary>
     /// The negative quaternion hemisphere of identity still encodes the identity rotation and therefore remains
-    /// valid identity-only K metadata (XR-002 TR44).
+    /// valid identity-only K metadata.
     /// </summary>
     [Fact]
     public void NegativeIdentityBasisCorrespondence_RemainsValid()
@@ -322,7 +322,7 @@ public sealed class OpticalFingerTrackingCalibrationProfileTests
     }
 
     /// <summary>
-    /// The per-side metacarpal correspondence records validate fail-closed (XR-002 TR45, TR28.7): a
+    /// The per-side metacarpal correspondence records validate fail-closed: a
     /// non-finite or non-unit Q0 anchor and a non-finite or non-positive K_meta gain each reject the
     /// complete profile transactionally — the only non-unit gain in the system is never silently coerced.
     /// </summary>

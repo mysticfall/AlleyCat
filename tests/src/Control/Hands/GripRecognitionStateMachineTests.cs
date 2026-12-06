@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Control.Hands;
 
 /// <summary>
-/// Unit coverage of the grip hysteresis and stability state machine (XR-002 TR48, TR51; CTRL-002 TR12, TR14):
+/// Unit coverage of the grip hysteresis and stability state machine:
 /// stability-interval edge emission, interrupt and candidate-change resets, hysteresis between the
 /// thresholds, over-clench and insufficient-validity fail-closed behaviour.
 /// </summary>
@@ -133,7 +133,7 @@ public sealed class GripRecognitionStateMachineTests
 
     /// <summary>
     /// Insufficient validity resets accumulation and emits no edge — including no synthetic release while
-    /// grabbed (XR-002 TR48, TR51; CTRL-002 TR15).
+    /// grabbed.
     /// </summary>
     [Fact]
     public void InsufficientValidity_FailsClosedWithoutSyntheticRelease()
@@ -154,7 +154,7 @@ public sealed class GripRecognitionStateMachineTests
     }
 
     /// <summary>
-    /// Reset forces the grabbed latch and clears accumulation (CTRL-002 TR6, TR8, TR18): the coordinator's
+    /// Reset forces the grabbed latch and clears accumulation: the coordinator's
     /// reconciliation hook for externally driven lifecycle changes and pause boundaries.
     /// </summary>
     [Fact]
@@ -183,7 +183,7 @@ public sealed class GripRecognitionStateMachineTests
 
     /// <summary>
     /// A reset to not-grabbed suppresses the post-reset edge burst a threshold condition held across the reset
-    /// would otherwise emit (CTRL-002 TR18 — no burst fires on unpause).
+    /// would otherwise emit (no burst fires on unpause).
     /// </summary>
     [Fact]
     public void ResetToNotGrabbed_WithGrabThresholdHeld_DoesNotEmitABurst()

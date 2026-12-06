@@ -5,7 +5,7 @@ namespace AlleyCat.Mind.AI.SceneStatus;
 
 /// <summary>
 /// Projects the agent's own current stance and gait — each catalogue category's effective entry — for the
-/// current-scene status (ANIM-003 Mind Integration, Scene Status Line; AI-003 TR5).
+/// current-scene status.
 /// </summary>
 [GlobalClass]
 public sealed partial class OwnAnimationSceneStatusProjector : SceneStatusProjector

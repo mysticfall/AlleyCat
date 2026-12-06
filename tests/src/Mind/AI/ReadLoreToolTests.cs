@@ -7,7 +7,7 @@ namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
 /// Unit coverage for the read-only lore tool's model-facing surface: the delegate exposes only the entry-ID list as
-/// model input next to the trusted context binding (AI-002 TR-23).
+/// model input next to the trusted context binding.
 /// </summary>
 public sealed class ReadLoreToolTests
 {
@@ -31,7 +31,7 @@ public sealed class ReadLoreToolTests
         Assert.Equal(typeof(CancellationToken), parameters[2].ParameterType);
     }
 
-    /// <summary>The production lore tool keeps the model-facing function name stable (AI-002 TR-13).</summary>
+    /// <summary>The production lore tool keeps the model-facing function name stable.</summary>
     [Fact]
     public void ProductionToolName_IsStable()
         => Assert.Equal("read_lore", ReadLoreTool.ProductionToolName);

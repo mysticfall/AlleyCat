@@ -14,7 +14,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Control;
 
 /// <summary>
-/// CTRL-002 and INTR-002 coverage: occupied-candidate exclusion regressions (INTR-001 TR18-TR19; INTR-002 TR3)
+/// Grab input and hand grab coverage: occupied-candidate exclusion regressions
 /// converted from the retired opt-in probe — a holder held by any hand is unavailable to a new candidate query
 /// for both holder implementations and both input provenances, while the current owner's own operations stay
 /// unaffected and <c>Grab</c> remains the atomic commit-time ownership guard — plus the controller pause/resume
@@ -34,7 +34,7 @@ public sealed class HeldEligibilityPauseDiagnosticIntegrationTests
     ];
 
     /// <summary>
-    /// INTR-001 TR18 / INTR-002 TR3 regression: while the right hand holds the nearer object A, the left hand's
+    /// Regression: while the right hand holds the nearer object A, the left hand's
     /// holder-level query and the real selection surface exclude A, so the grab begins against the farther
     /// available object B and commits there without a freshness rejection, leaving the owner untouched.
     /// </summary>
@@ -185,7 +185,7 @@ public sealed class HeldEligibilityPauseDiagnosticIntegrationTests
     }
 
     /// <summary>
-    /// Commit-race regression (INTR-001 TR19): availability filtering is not a reservation — both hands may go
+    /// Commit-race regression: availability filtering is not a reservation — both hands may go
     /// pending on the same free object, only one commit succeeds, and the loser's next refresh observes the new
     /// unavailability and abandons. A genuine double commit of two query-time candidates against the atomic
     /// ownership guard is rejected without granting double ownership.
@@ -299,7 +299,7 @@ public sealed class HeldEligibilityPauseDiagnosticIntegrationTests
     }
 
     /// <summary>
-    /// CTRL-002 UR9, TR19-TR22 regression (converted from the retired opt-in probe): production mock relay
+    /// Regression (converted from the retired opt-in probe): production mock relay
     /// events and <see cref="Game.Paused" /> drive the real <c>PlayerController</c> and <c>HandPoseBehaviour</c>.
     /// While paused, valid digital/analogue grip state is observed without issuing grab actions; on resume,
     /// reconciliation acts exactly once — an open grip cancels Pending or releases Held, a held grip and an

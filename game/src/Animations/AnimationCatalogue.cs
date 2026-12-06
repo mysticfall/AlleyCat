@@ -9,7 +9,7 @@ namespace AlleyCat.Animations;
 
 /// <summary>
 /// A character's animation catalogue: composes ordered <see cref="AnimationVariantLayer" /> nodes into per-category
-/// views (ANIM-003 TR6–TR11). The catalogue is built once before first use and stays fixed for the session.
+/// views. The catalogue is built once before first use and stays fixed for the session.
 /// </summary>
 [GlobalClass]
 public partial class AnimationCatalogue : Node
@@ -31,7 +31,7 @@ public partial class AnimationCatalogue : Node
 
     /// <summary>
     /// Diagnostic and test view of all composed entries in catalogue order, before character compatibility
-    /// filtering. Consumers must use <see cref="Idle" /> and <see cref="Locomotion" /> instead (ANIM-003 TR9).
+    /// filtering. Consumers must use <see cref="Idle" /> and <see cref="Locomotion" /> instead.
     /// </summary>
     internal IReadOnlyList<AnimationEntry> Entries => EnsureBuilt()._entries;
 

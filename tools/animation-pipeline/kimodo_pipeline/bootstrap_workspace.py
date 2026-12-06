@@ -56,7 +56,7 @@ from .bootstrap_validation import (
 from .compatibility import ensure_registered
 from .temp_paths import resolve_temp_root
 
-# Gate 1 baseline approval is per character (KIMODO-CHAR-002): the approved
+# Gate 1 baseline approval is per character: the approved
 # bytes of the three bootstrap inputs live in ``character_baselines``, where
 # onboarding a new character means adding that character's own baseline entry
 # while every existing character's entry stays untouched.  Any drift (most

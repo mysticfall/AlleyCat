@@ -4,7 +4,7 @@ namespace AlleyCat.Contact;
 
 /// <summary>
 /// One physics tick's objective observation of a contact pair, measured by a sweeper's query shapes and the
-/// receiver-side velocity sampler (INTR-005 TR3, TR18b, TR18f). All vectors are world space; the raw stream
+/// receiver-side velocity sampler. All vectors are world space; the raw stream
 /// derives the carried measurement set from successive frames. Frames are input to the raw layer only — no
 /// classification logic reads them.
 /// </summary>

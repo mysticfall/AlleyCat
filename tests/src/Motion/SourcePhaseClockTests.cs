@@ -3,7 +3,8 @@ using Xunit;
 
 namespace AlleyCat.Tests.Motion;
 
-/// <summary>ANIM-002 elapsed phase, finite coverage and interruption contracts independent of Godot/inference.</summary>
+/// <summary>Reviewed-set elapsed phase, finite coverage and interruption contracts independent of
+/// Godot/inference.</summary>
 public sealed class SourcePhaseClockTests
 {
     /// <summary>Approved angular-episode offset is explicit phase, while elapsed time, cycle count and stop remain independent.</summary>

@@ -3,7 +3,7 @@ namespace AlleyCat.Mind.AI.Lore;
 /// <summary>
 /// Markdown catalogue formatter: each group renders a level-one heading followed by one row per entry with its
 /// backticked canonical full ID, title, and optional description, never its body, source path, or authoring
-/// dot-handle id (AI-004 requirements 45 and 51). Groups emit in World, Characters, Locations order, empty
+/// dot-handle id. Groups emit in World, Characters, Locations order, empty
 /// groups are omitted, and empty input renders empty output.
 /// </summary>
 public sealed class MarkdownLoreCataloguePromptFormatter : ILoreCataloguePromptFormatter

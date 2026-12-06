@@ -16,7 +16,7 @@ using MindBase = AlleyCat.Mind.Mind;
 namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
-/// Focused runtime coverage for the AI-009 attention-driven head-orientation controller, its NPC role-template
+/// Focused runtime coverage for the attention-driven head-orientation controller, its NPC role-template
 /// composition, and its NPC installer wiring into the head IK provider slot.
 /// </summary>
 public sealed class OrientingControllerIntegrationTests : IDisposable
@@ -27,7 +27,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
     /// <inheritdoc />
     public void Dispose() => _nativeFreeMotion.Dispose();
 
-    /// <summary>AC11: defaults and both installed NPC configurations retain decision-cadence timing headroom.</summary>
+    /// <summary>Defaults and both installed NPC configurations retain decision-cadence timing headroom.</summary>
     [Headless]
     [Fact]
     public void DefaultCentringDelay_ExceedsConfiguredEvaluationInterval()
@@ -100,7 +100,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
     private const float FullCentringMinimumDegrees = 3f;
 
     /// <summary>
-    /// NPC role templates compose the controller as a direct Mind child beside the AI-007 selector and author the
+    /// NPC role templates compose the controller as a direct Mind child beside the selector and author the
     /// head provider slot wiring the installer pipeline rebases and validates.
     /// </summary>
     [Headless]
@@ -266,7 +266,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
             PlaceAnchorAtLocalAngles(anchor, head, viewpoint, localYawDegrees: -8f, localPitchDegrees: 0f);
             vision.LookTarget = anchor;
             RunFramesWithFollowedHead(controller, head, 20);
-            // HEAD-2 rationale: release eases toward the upstream (authored rest) pose, so the pose held
+            // Rationale: release eases toward the upstream (authored rest) pose, so the pose held
             // through the re-assignment glance is ≈ the rest orientation rather than world-forward; the
             // anchor sits 8° local from it, so the held measurement reads ≈8° rather than the scalar-era
             // ≈22°. The invariant under test — the timer restarts and the new anchor is not centred before
@@ -598,7 +598,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
     /// The published intent basis stays roll-free across frames measured against the character-stable up — not
     /// world up — even when the solved head is externally rolled between frames: transient solved-head roll (idle
     /// sway, twist redistribution, CCDIK roll) must decay instead of being absorbed into the neutral reference and
-    /// republished forever (AI-009 TR 19–20, acceptance criterion 15; diagnostic baseline: −11.97° sustained roll
+    /// republished forever (diagnostic baseline: −11.97° sustained roll
     /// over a 3.2 s lateral hold).
     /// </summary>
     [Headless]
@@ -705,7 +705,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
     /// While a valid neck pivot is assigned, the published intent origin swings about the pivot by exactly the
     /// commanded aim rotation — a downward aim swings the origin down about the pivot, the swing angle matches the
     /// commanded aim, and the pivot radius is preserved — giving the Neck-Spine CCDIK chain positional error to
-    /// distribute across the neck and upper spine (AI-009 TR 21, acceptance criterion 16).
+    /// distribute across the neck and upper spine.
     /// </summary>
     [Headless]
     [Fact]
@@ -807,7 +807,7 @@ public sealed class OrientingControllerIntegrationTests : IDisposable
 
     /// <summary>
     /// Without a valid neck pivot — never assigned, or assigned but since freed — the published intent origin
-    /// stays at the current solved head origin (AI-009 TR 22, acceptance criterion 16), while assigning a valid
+    /// stays at the current solved head origin, while assigning a valid
     /// pivot moves it away from the head origin.
     /// </summary>
     [Headless]

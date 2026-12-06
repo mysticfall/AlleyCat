@@ -9,7 +9,7 @@ namespace AlleyCat.Mind.AI.Prompting;
 /// Runtime-backed prompt section that renders the grouped catalogue of remaining available lore for the active
 /// content root and observer perspective. Entries the shared stack's automatic essential-world and scene-character
 /// injection already selected are excluded by entry ID through the same shared selection logic, never by duplicated
-/// rules or whole-category removal (AI-004 requirements 44 to 46).
+/// rules or whole-category removal.
 /// </summary>
 [GlobalClass]
 public partial class LoreCataloguePromptSection : PromptSection
@@ -22,7 +22,7 @@ public partial class LoreCataloguePromptSection : PromptSection
         ArgumentNullException.ThrowIfNull(buildContext);
 
         // Reuse the automatic sections' actual selection logic so the exclusion set is exactly what automatic
-        // injection supplies, and the same identity validation protects the catalogue (AI-004 requirement 44). The
+        // injection supplies, and the same identity validation protects the catalogue. The
         // essential query already validates the observer lore identity, so the catalogue query cannot see an
         // invalid observer.
         LoreQuery essentialQuery = LorePromptSelection.CreateEssentialQuery(

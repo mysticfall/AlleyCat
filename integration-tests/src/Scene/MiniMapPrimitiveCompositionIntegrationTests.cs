@@ -7,8 +7,8 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-2 runtime coverage: fragment self-containment, primitive geometry and projection (rectangle, circle
-/// under non-uniform scale, triangle apex under yaw, labels), authored-offset labels, and TR-8 transform behaviour
+/// Runtime coverage: fragment self-containment, primitive geometry and projection (rectangle, circle
+/// under non-uniform scale, triangle apex under yaw, labels), authored-offset labels, and transform behaviour
 /// including ignored Y translation.
 /// </summary>
 public sealed class MiniMapPrimitiveCompositionIntegrationTests
@@ -17,7 +17,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// A marker composing every primitive type renders one filled fragment per shape plus glyph-path text, and the
-    /// SVG stays self-contained: no <c>&lt;text&gt;</c>, no external references (TR-5/TR-6/TR-15).
+    /// SVG stays self-contained: no <c>&lt;text&gt;</c>, no external references.
     /// </summary>
     [Fact]
     public async Task EveryPrimitive_RendersSelfContainedGeometryWithAuthoredColours()
@@ -66,8 +66,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// Configured label text containing XML-special characters is escaped in its SVG attribute context — the output
-    /// stays well-formed with no unescaped raw specials, so identical state keeps producing byte-identical SVG
-    /// (TR-13/TA-4).
+    /// stays well-formed with no unescaped raw specials, so identical state keeps producing byte-identical SVG.
     /// </summary>
     [Fact]
     public async Task ConfiguredLabel_WithXmlSpecialCharacters_RendersEscapedAttributeText()
@@ -103,7 +102,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// A centred rectangle projects to the four contract pixels under the render's declared viewport and scale
-    /// (TR-6/TR-10 mapping: +X right, +Z down).
+    /// (+X right, +Z down).
     /// </summary>
     [Fact]
     public async Task Rectangle_ProjectsAtContractPixelCoordinates()
@@ -148,7 +147,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// Under non-uniform positive scale a circle projects as an ellipse: the parsed footprint spans twice the
-    /// radius along the doubled axis (TR-6).
+    /// radius along the doubled axis.
     /// </summary>
     [Fact]
     public async Task Circle_UnderNonUniformScale_ProjectsAsEllipse()
@@ -190,7 +189,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// The triangle apex points along local −Z (map up) and rotates with the marker's yaw while the map itself stays
-    /// unrotated (UR-4/TR-6).
+    /// unrotated.
     /// </summary>
     [Fact]
     public async Task Triangle_ApexFollowsMarkerYaw()
@@ -263,7 +262,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// An identity label displays the canonical <c>FullId</c> of the nearest identifiable ancestor of the marker,
-    /// walking through intermediate nodes, with no per-character configuration (UR-5/TR-7).
+    /// walking through intermediate nodes, with no per-character configuration.
     /// </summary>
     [Fact]
     public async Task IdentityLabel_ResolvesFullIdFromNearestIdentifiableAncestor()
@@ -309,7 +308,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// A label's authored world anchor counts as footprint extent: a label-only marker stretches the viewport beyond
-    /// the minimum world extent guard (TR-10 amendment).
+    /// the minimum world extent guard.
     /// </summary>
     [Fact]
     public async Task LabelAnchor_ContributesFootprintExtent()
@@ -346,8 +345,8 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
     }
 
     /// <summary>
-    /// Translation in Y is ignored by the X/Z projection: moving a marker vertically changes nothing in the output
-    /// (TR-8), and the repeated request remains byte-identical (TR-13).
+    /// Translation in Y is ignored by the X/Z projection: moving a marker vertically changes nothing in the output,
+    /// and the repeated request remains byte-identical.
     /// </summary>
     [Fact]
     public async Task TranslationInY_IsIgnoredByProjection()
@@ -386,7 +385,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
     }
 
     /// <summary>
-    /// Negative (mirroring) scale projects mirrored geometry rather than being rejected (TR-8).
+    /// Negative (mirroring) scale projects mirrored geometry rather than being rejected.
     /// </summary>
     [Fact]
     public async Task NegativeScale_ProjectsMirroredGeometry()
@@ -432,7 +431,7 @@ public sealed class MiniMapPrimitiveCompositionIntegrationTests
 
     /// <summary>
     /// Tilt is projected, not rejected: a pitched marker still renders, with its depth axis foreshortened by the tilt
-    /// cosine (TR-8/TR-16 transient-degenerate distinction: this pose stays above zero area).
+    /// cosine (transient-degenerate distinction: this pose stays above zero area).
     /// </summary>
     [Fact]
     public async Task Tilt_ProjectsRatherThanRejects()

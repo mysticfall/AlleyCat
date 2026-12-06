@@ -12,7 +12,7 @@ namespace AlleyCat.Tests.SceneSystem;
 /// </summary>
 public sealed class SceneContextTests
 {
-    /// <summary>CORE-009 TR-13: no NFC merging, while exact duplicate registration still fails.</summary>
+    /// <summary>No NFC merging, while exact duplicate registration still fails.</summary>
     [Fact]
     public void Constructor_UnicodeIdentitiesRemainOrdinallyDistinctAndExactDuplicatesFail()
     {
@@ -140,7 +140,7 @@ public sealed class SceneContextTests
         _ = Assert.Throws<InvalidOperationException>(() => context.Resolve("loc:interrogation_room"));
     }
 
-    /// <summary>Lookup only accepts canonical CORE-009 FullId input.</summary>
+    /// <summary>Lookup only accepts canonical FullId input.</summary>
     [Theory]
     [InlineData("")]
     [InlineData("ally")]

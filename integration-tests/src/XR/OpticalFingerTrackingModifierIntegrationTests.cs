@@ -13,14 +13,14 @@ namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
 /// Integration coverage for the player-only optical finger retargeting modifier using the deterministic mock
-/// runtime joint provider (XR-002 TR11-TR32).
+/// runtime joint provider.
 /// </summary>
 /// <remarks>
 /// Skeleton modifiers apply as per-frame overlays over the authored pose: the engine restores the authored
 /// local pose after each modification pass. Effective finger output is therefore observed through a probe
 /// modifier ordered after the modifier under test, which captures the live pipeline state during its own
 /// pass.
-/// Source-delta expectations follow the constrained anatomical semantics (XR-002 TR20-TR22, TR26): every mock
+/// Source-delta expectations follow the constrained anatomical semantics: every mock
 /// joint is injected as <c>wristRotation * cumulativeLocal</c>, so the wrist-rotation, metacarpal, and chain terms
 /// cancel in the parent-relative quotient that supplies <c>S</c>. Thumbs map <c>S</c> through the test-owned
 /// authored-animation oracle — the roll-free metacarpal swing through the Reset-local bend/splay frame and
@@ -50,7 +50,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Authored finger rotations, including an applied grab pose, remain byte-identical while the committed
-    /// mode is controller even when valid optical samples are available (XR-002 TR17-TR18, AC6).
+    /// mode is controller even when valid optical samples are available.
     /// </summary>
     [Headless]
     [Fact]
@@ -88,7 +88,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// Valid optical samples write all 30 finger bones' tracked outputs — direct source deltas for thumbs and
     /// rest-corrected destination rotations for non-thumbs — while hand, arm, positions, and scales remain
-    /// untouched (XR-002 TR12-TR14, TR21, AC14-AC16).
+    /// untouched.
     /// </summary>
     [Headless(false)]
     [Fact]
@@ -103,8 +103,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
             Dictionary<string, Vector3> scalesBefore = CaptureScales(fixture);
             Dictionary<string, Quaternion> nonFingerRotationsBefore = CaptureNonFingerRotations(fixture);
 
-            // Session entry at flex 1.0: every valid bone writes its tracked destination output immediately
-            // (XR-002 TR14, TR21).
+            // Session entry at flex 1.0: every valid bone writes its tracked destination output immediately.
             _ = fixture.Runtime.SetHandObservations(
                 XRHandSourceObservation.Optical,
                 XRHandSourceObservation.Optical);
@@ -160,7 +159,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Source transforms with conspicuous translations never change destination bone positions while their
-    /// parent-relative rotations still apply (XR-002 TR13, TR15).
+    /// parent-relative rotations still apply.
     /// </summary>
     [Headless]
     [Fact]
@@ -268,7 +267,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// With a real grab pose applied through the player AnimationTree, tracked optical rotations win over the
     /// authored pose — writing the tracked destination outputs while blend parameters and the selected
-    /// authored pose stay intact (XR-002 TR17, TR21, AC6).
+    /// authored pose stay intact.
     /// </summary>
     [Headless]
     [Fact]
@@ -319,7 +318,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
             Quaternion authoredGrabLeft = poseCapture.Rotations[leftIndexProximal];
 
             // Session entry at flex 1.0: the first valid sample writes the tracked output immediately — the
-            // authored entry pose never enters the mapping (XR-002 TR21). The identity profile is assigned only
+            // authored entry pose never enters the mapping. The identity profile is assigned only
             // now: the deferred template installation re-applies exported properties across frames and would
             // clobber an earlier assignment with the authored production profile.
             OpticalFingerTrackingCalibrationProfile identityProfile = CreateIdentityCalibrationProfile();
@@ -369,7 +368,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
             // The modifier never mutates authored AnimationTree state: the grab pose stays selected at full
             // blend, routed to the exact pose instance under its instance-exact key so the authored library
-            // entry is not substituted by name (XR-002 TR19, OG17).
+            // entry is not substituted by name.
             AnimationNodeBlendTree rootTree = Assert.IsType<AnimationNodeBlendTree>(tree.TreeRoot, exactMatch: false);
             AnimationNodeAnimation rightPoseNode = Assert.IsType<AnimationNodeAnimation>(
                 rootTree.GetNode(HandPoseAnimationTreePaths.GetPoseAnimationNodeName(LimbSide.Right)),
@@ -393,7 +392,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Leaving optical mode performs no bone writes and clears the session cache, so the still-selected
-    /// authored grab pose immediately regains authority (XR-002 TR18, TR24, AC19).
+    /// authored grab pose immediately regains authority.
     /// </summary>
     [Headless]
     [Fact]
@@ -458,7 +457,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
                 modifier.IsOpticalSessionActive,
                 "Expected the optical session to activate before player mapping assertions.");
 
-            // A later sample at a stronger flex writes the stronger tracked output (XR-002 TR21).
+            // A later sample at a stronger flex writes the stronger tracked output.
             InjectTrackedHandPose(runtimeFixture.Runtime, LimbSide.Left, 2.2f);
             InjectTrackedHandPose(runtimeFixture.Runtime, LimbSide.Right, 2.2f);
 
@@ -495,7 +494,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An invalid joint freezes at its cached rotation while a valid sibling continues updating in the same
-    /// frame (XR-002 TR22, AC18).
+    /// frame.
     /// </summary>
     [Headless]
     [Fact]
@@ -545,7 +544,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// A joint whose required source parent is invalid retains its cached rotation even though the child
-    /// sample itself is present and tracked (XR-002 TR20, TR22).
+    /// sample itself is present and tracked.
     /// </summary>
     [Headless]
     [Fact]
@@ -591,8 +590,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// A non-thumb proximal derives from its metacarpal source parent, never from the wrist: the injected
-    /// metacarpal local flexion is excluded from the proximal source delta before its rest neutral is applied
-    /// (XR-002 TR14, AC16).
+    /// metacarpal local flexion is excluded from the proximal source delta before its rest neutral is applied.
     /// </summary>
     /// <remarks>
     /// The injected index proximal local is <c>Rot(X, 0.30 · flex)</c> while the collapsed wrist-relative
@@ -656,7 +654,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// An invalid metacarpal source parent freezes that finger's proximal — there is no wrist fallback —
     /// while the proximal's own sample stays valid, its intermediate child keeps updating through its valid
-    /// proximal parent, and other fingers continue (XR-002 TR14, TR20, TR22, AC16).
+    /// proximal parent, and other fingers continue.
     /// </summary>
     [Headless]
     [Fact]
@@ -710,7 +708,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Whole-hand sample loss freezes every finger of that hand at its cached rotations while the other hand
-    /// keeps updating (XR-002 TR23, AC4).
+    /// keeps updating.
     /// </summary>
     [Headless]
     [Fact]
@@ -767,7 +765,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Entering optical mode with no valid samples keeps the entry snapshot fixed while authored animation
-    /// keeps advancing (XR-002 TR21, AC18).
+    /// keeps advancing.
     /// </summary>
     [Headless]
     [Fact]
@@ -817,7 +815,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// Re-entering optical mode snapshots the then-current authored rotations instead of replaying stale
-    /// tracking from the previous session (XR-002 TR21, TR24).
+    /// tracking from the previous session.
     /// </summary>
     [Headless]
     [Fact]
@@ -892,7 +890,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// A joint whose first samples are invalid keeps the authored entry snapshot frozen; at its first valid
     /// sample later in the session it writes the then-current tracked destination output — identical to what an
     /// early-valid joint would write at that flex, because no capture-time baseline exists — while
-    /// earlier-valid siblings track the latest sample (XR-002 TR21-TR22).
+    /// earlier-valid siblings track the latest sample.
     /// </summary>
     [Headless]
     [Fact]
@@ -981,7 +979,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// Rebinding the modifier to another skeleton clears the optical session and cache; rebinding back
     /// re-enters the session writing the then-current tracked outputs instead of continuing the previous
-    /// session's state (XR-002 TR21, TR24).
+    /// session's state.
     /// </summary>
     [Headless]
     [Fact]
@@ -1079,7 +1077,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// Re-entering optical mode after leaving it clears the previous session's cache: a first valid sample
     /// of the second session writes the tracked output for the second session's samples instead of
-    /// continuing the first session's output (XR-002 TR21, TR24).
+    /// continuing the first session's output.
     /// </summary>
     [Headless]
     [Fact]
@@ -1162,8 +1160,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     }
 
     /// <summary>
-    /// Non-finite joint samples are rejected by the provider contract so the cached rotation is retained
-    /// (XR-002 TR20).
+    /// Non-finite joint samples are rejected by the provider contract so the cached rotation is retained.
     /// </summary>
     [Headless]
     [Fact]
@@ -1217,7 +1214,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// An asymmetric non-identity rest fixture exercises the effective neutral through the actual skeleton modifier
     /// pipeline. At identity source delta, all non-middle chains receive one chain-wide swing towards the same-hand
-    /// middle proximal direction while preserving imported curvature and rotation-only ownership (XR-002 R30, AC29-30).
+    /// middle proximal direction while preserving imported curvature and rotation-only ownership.
     /// </summary>
     [Headless]
     [Fact]
@@ -1345,8 +1342,8 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     }
 
     /// <summary>
-    /// Configuring a replacement authored-reference path is honoured without code or asset changes
-    /// (XR-002 TR25, A15): the modifier loads exactly the configured paths directly, so pointing the flexion
+    /// Configuring a replacement authored-reference path is honoured without code or asset changes:
+    /// the modifier loads exactly the configured paths directly, so pointing the flexion
     /// reference at the neutral Reset resource — a valid single-key Animation with the wrong semantics —
     /// fails the authored-angle gate with the exact contract reason, while the pinned defaults bind.
     /// </summary>
@@ -1394,7 +1391,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// An overall profile-resolution failure clears every record before processing. No valid first duplicate or
     /// stale prior-session record may continue driving; thumbs freeze at their authored entry snapshot exactly
-    /// like non-thumbs (XR-002 TR34, AC25).
+    /// like non-thumbs.
     /// </summary>
     [Headless]
     [Fact]
@@ -1462,8 +1459,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An absent profile freezes every destination — thumbs included — at its authored entry snapshot: thumbs are
-    /// record-driven through the constrained Stage 1 model and never fall back to a direct mapping
-    /// (XR-002 TR34, AC25).
+    /// record-driven through the constrained Stage 1 model and never fall back to a direct mapping.
     /// </summary>
     [Headless]
     [Fact]
@@ -1509,7 +1505,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// All 30 canonical finger-bone names resolve on the reference skeleton, the player template carries
     /// exactly one optical modifier, and a missing required bone produces a clear validation failure without
-    /// writes (XR-002 TR12, AC14).
+    /// writes.
     /// </summary>
     [Headless]
     [Fact]
@@ -1611,7 +1607,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// Deliberate tracked spread — a proximal-only local rotation about the source palm axis — transfers as a
     /// signed, visible proximal swing of the exact tracked magnitude towards the mapped hinge side, while the
     /// PIP/DIP destinations stay exactly at their effective neutrals and the neutral is recovered when the spread
-    /// is released (XR-002 TR22, AC24).
+    /// is released.
     /// </summary>
     [Headless]
     [Fact]
@@ -1650,7 +1646,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
                             spreadRelation,
                             Quaternion.Identity)
                         // The intermediate/distal locals are pure identity deltas, so they hold the effective
-                        // neutral exactly (XR-002 TR23).
+                        // neutral exactly.
                         : OpticalFingerTrackingTestTopology.ExpectedDestinationNeutral(fixture.Skeleton, side, joint);
                     AssertRotationApproximately(
                         expected,
@@ -1659,7 +1655,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
                 }
 
                 // The visible magnitude equals the tracked spread and tilts the proximal direction towards the
-                // mapped hinge side (d_s = l cos φ − h sin φ), not into the palm (XR-002 TR22, H3).
+                // mapped hinge side (d_s = l cos φ − h sin φ), not into the palm.
                 Quaternion neutral = OpticalFingerTrackingTestTopology.ExpectedDestinationNeutral(
                     fixture.Skeleton,
                     side,
@@ -1672,7 +1668,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
                     $"Expected the deliberate spread to tilt {FingerBoneName(side, XRHandJoint.IndexProximal)} by the tracked amount.");
             }
 
-            // Releasing the spread returns exactly to the effective neutral (XR-002 TR23, H2).
+            // Releasing the spread returns exactly to the effective neutral.
             InjectTrackedHandPose(fixture.Runtime, LimbSide.Left, 0.0f);
             InjectTrackedHandPose(fixture.Runtime, LimbSide.Right, 0.0f);
 
@@ -1698,7 +1694,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// <summary>
     /// Combined partial curl and deliberate spread stays coherent: the proximal receives both motion
     /// components through one roll-free swing while the intermediate/distal receive only the hinge flexion of
-    /// their own tracked locals (XR-002 TR21-TR22, AC24, H4).
+    /// their own tracked locals.
     /// </summary>
     [Headless]
     [Fact]
@@ -1751,7 +1747,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// Artificial source-roll contamination — a local roll about the source longitudinal direction on every
     /// tracked joint — never reaches any destination: the non-thumb proximal swing and hinge joints discard it,
     /// and the Stage 1 thumb discards the metacarpal axial opposition roll and the hinge joints' roll exactly
-    /// like the non-thumb model (XR-002 TR21-TR22, TR24, TR26, A3, H6).
+    /// like the non-thumb model.
     /// </summary>
     [Headless]
     [Fact]
@@ -1804,8 +1800,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An invalid wrist joint freezes the thumb metacarpal and proximal destinations — their required source
-    /// parent — while the thumb distal, the non-thumb chains, and the other hand continue tracking
-    /// (XR-002 TR28, A11).
+    /// parent — while the thumb distal, the non-thumb chains, and the other hand continue tracking.
     /// </summary>
     [Headless]
     [Fact]
@@ -1869,8 +1864,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An invalid thumb metacarpal freezes the thumb metacarpal and proximal destinations while the thumb distal
-    /// keeps tracking through its still-valid thumb proximal parent and the non-thumb chains stay live
-    /// (XR-002 TR28, A11).
+    /// keeps tracking through its still-valid thumb proximal parent and the non-thumb chains stay live.
     /// </summary>
     [Headless]
     [Fact]
@@ -1929,8 +1923,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An invalid thumb proximal freezes the thumb proximal and distal destinations while the thumb
-    /// metacarpal keeps tracking through its still-valid wrist parent and the non-thumb chains stay live
-    /// (XR-002 TR28, A11).
+    /// metacarpal keeps tracking through its still-valid wrist parent and the non-thumb chains stay live.
     /// </summary>
     [Headless]
     [Fact]
@@ -1994,7 +1987,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
     /// <summary>
     /// An invalid thumb distal freezes only the thumb distal destination while the thumb metacarpal and
-    /// proximal keep tracking alongside the non-thumb chains (XR-002 TR28, A11).
+    /// proximal keep tracking alongside the non-thumb chains.
     /// </summary>
     [Headless]
     [Fact]
@@ -2104,7 +2097,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
     /// local flexion, regardless of wrist yaw, metacarpal offsets, chain state, translations, or session history.
     /// This supplies S. Every destination maps S through the test-owned anatomical oracle — the Stage 1 thumb
     /// model for thumbs and the constrained non-thumb model for the rest — with this fixture's identity S0
-    /// profile (XR-002 TR20-TR29).
+    /// profile.
     /// </summary>
     private static Quaternion ExpectedSourceDelta(XRHandJoint joint, float flexScale)
         => Basis.Identity.Rotated(Vector3.Right, JointLocalFlexRadians(joint) * flexScale).GetRotationQuaternion();
@@ -2280,7 +2273,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
         Vector3 wristOrigin = new(side == LimbSide.Left ? -0.25f : 0.25f, 1.0f, -0.35f);
 
         // A skipped wrist must keep its invalidated flags: re-injecting the sample would silently mark it
-        // tracked again and destroy the invalid-wrist stimulus (XR-002 TR28).
+        // tracked again and destroy the invalid-wrist stimulus.
         if (skipJoints is null || !skipJoints.Contains(XRHandJoint.Wrist))
         {
             runtime.SetHandJointSample(side, XRHandJoint.Wrist, new Transform3D(wristRotation, wristOrigin));
@@ -2298,7 +2291,7 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
 
             // The injected local is a right-composed product — flexion about the delivered hinge +X, then a
             // deliberate spread about the delivered palmward +Z on proximals, then an artificial roll about the
-            // delivered longitudinal +Y (XR-002 TR17) — so contamination scenarios apply the roll on the local
+            // delivered longitudinal +Y — so contamination scenarios apply the roll on the local
             // side the anatomical mapping must discard.
             var local = new Quaternion(Vector3.Right, JointLocalFlexRadians(joint) * flexScale);
             if (proximalSpreadRadians != 0.0f && OpticalFingerTrackingTestTopology.IsProximalDestination(joint))
@@ -2593,11 +2586,11 @@ public sealed class OpticalFingerTrackingModifierIntegrationTests
                         }
 
                         // The default rest carries a natural palmward bend and a root spread so the binding-time
-                        // anatomical frame consensus gates (XR-002 TR19) pass with margin: root span ratio is
+                        // anatomical frame consensus gates pass with margin: root span ratio is
                         // about 1.5, natural bends about 9 degrees, and the four curvature directions cluster.
                         // The thumb chain keeps a dedicated rest — retained unchanged so the fixtures keep
                         // exercising the scale-tolerant thumb rest-basis extraction — while the authored
-                        // thumb binding (XR-002 TR25-TR28) consumes the rest bases for the neutrals and the
+                        // thumb binding consumes the rest bases for the neutrals and the
                         // thumb-proximal rest origin for the frame longitudinal, never segment-centre
                         // geometry.
                         Transform3D rest = nonThumbChain < 0

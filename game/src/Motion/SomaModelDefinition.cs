@@ -3,7 +3,7 @@ using AlleyCat.Models;
 namespace AlleyCat.Motion;
 
 /// <summary>
-/// CORE-011 definition of the shared MotionBricks backend. It loads only the native session; per-consumer codec state
+/// Definition of the shared MotionBricks backend. It loads only the native session; per-consumer codec state
 /// (model frames, rest pose, index maps) belongs to each <see cref="SomaInferenceWorker" />, so codec failures are
 /// never cached under this key. Concurrency stays at the default of one call at a time.
 /// </summary>

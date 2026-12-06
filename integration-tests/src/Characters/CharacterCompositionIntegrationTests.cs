@@ -75,7 +75,7 @@ public sealed class CharacterCompositionIntegrationTests
     }
 
     /// <summary>
-    /// Player composition projects every capability in the exact CHAR-002 order.
+    /// Player composition projects every capability in the exact order.
     /// </summary>
     [Headless]
     [Fact]
@@ -205,7 +205,7 @@ public sealed class CharacterCompositionIntegrationTests
 
     /// <summary>
     /// The reference female NPC template authors production <c>MotionBricksNavigation</c> as its character navigation
-    /// (CHAR-002 TR12/TR39, NAV-001 TR5) without a player <see cref="ILocomotive"/> or locomotion dependency.
+    /// without a player <see cref="ILocomotive"/> or locomotion dependency.
     /// </summary>
     [Headless]
     [Fact]

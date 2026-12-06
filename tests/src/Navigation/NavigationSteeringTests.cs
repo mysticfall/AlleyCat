@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Navigation;
 
 /// <summary>
-/// Pure deterministic coverage for NAV-001 steering policy.
+/// Pure deterministic coverage for steering policy.
 /// </summary>
 public sealed class NavigationSteeringTests
 {

@@ -17,9 +17,9 @@ public interface ILoreQueryService
 
     /// <summary>
     /// Queries every runtime-eligible lore entry in the bound content root and observer perspective, including
-    /// entries that prompt-side automatic injection selects (AI-004 requirement 44). Entries return in World,
+    /// entries that prompt-side automatic injection selects. Entries return in World,
     /// Characters, Locations group order with deterministic ordering inside each group. Ambiguous entry IDs
-    /// within the scope fail the query (AI-004 requirement 43).
+    /// within the scope fail the query.
     /// </summary>
     Task<IReadOnlyList<LoreEntry>> QueryCatalogueAsync(
         ContentContext content,
@@ -29,11 +29,11 @@ public interface ILoreQueryService
     /// <summary>
     /// Looks up lore entries by exact canonical IDs in the query's selected lore base: one observer's
     /// perspective — the only base LLM-facing composition ever selects — or the canonical wiki without an
-    /// observer for non-LLM consumers (AI-004 requirements 48 and 52). Results align with the query's distinct
+    /// observer for non-LLM consumers. Results align with the query's distinct
     /// first-request-ordered IDs and explicitly mark unknown IDs unavailable without revealing whether another
     /// scope contains them; an unavailable result carries a hint naming the canonical form when the request
     /// matched an in-scope authored dot-handle id. Ambiguous authoring identities or colliding canonical path
-    /// segments within the scope fail the whole query (AI-004 requirement 43).
+    /// segments within the scope fail the whole query.
     /// </summary>
     Task<IReadOnlyList<LoreEntryLookup>> QueryEntriesAsync(
         ContentContext content,

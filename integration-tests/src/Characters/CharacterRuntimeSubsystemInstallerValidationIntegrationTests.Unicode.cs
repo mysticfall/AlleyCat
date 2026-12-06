@@ -15,7 +15,7 @@ public sealed partial class CharacterRuntimeSubsystemInstallerValidationIntegrat
     [Headless]
     [Fact]
     public Task Install_KoreanIdentity_ResolvesInheritsVoiceAndWritesScriptedCycle()
-        => AssertInstalledIdentityCycleAsync("강주영");
+        => AssertInstalledIdentityCycleAsync("홍길동");
 
     /// <summary>The identical ASCII control distinguishes an invalid fixture from identity rejection.</summary>
     [Headless]
@@ -23,11 +23,12 @@ public sealed partial class CharacterRuntimeSubsystemInstallerValidationIntegrat
     public Task Install_AsciiIdentity_ControlCompletesTheSameScriptedCycle()
         => AssertInstalledIdentityCycleAsync("unicode_control");
 
-    /// <summary>The combined CORE-009/AI-011 candidate keeps the original window and adds Korean JSON readability.</summary>
+    /// <summary>The combined scene-identity and transcript candidate keeps the original window and adds Korean JSON
+    /// readability.</summary>
     [Headless]
     [Fact]
     public Task Install_KoreanIdentity_CompletedCycleHasReadableJson()
-        => AssertInstalledIdentityCycleAsync("강주영", requireReadableJson: true);
+        => AssertInstalledIdentityCycleAsync("홍길동", requireReadableJson: true);
 
     private static async Task AssertInstalledIdentityCycleAsync(string id, bool requireReadableJson = false)
     {

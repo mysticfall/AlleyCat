@@ -10,7 +10,7 @@ namespace AlleyCat.Mind.Perception;
 /// <summary>
 /// Interprets completed speech: resolves the speaking character, carries the speaker's explicitly declared
 /// recipients into one actor- and addressee-aware observation, and stamps player-authored speech with trusted
-/// private provenance (AI-006 TR-4/11/12).
+/// private provenance.
 /// </summary>
 /// <remarks>
 /// Recipients are declarations, never a hearing filter: every listener receives the speech regardless of whom it
@@ -58,7 +58,7 @@ public sealed partial class SpeechPerception : Perception<SpeechPercept>
 
     /// <summary>
     /// Determines whether the speaker is the scene's player character, establishing trusted player provenance
-    /// from scene membership (AI-006 TR-12).
+    /// from scene membership.
     /// </summary>
     private static bool IsPlayerSpeaker(ICharacter speaker)
         => speaker is Node node && node.IsInGroup(ISceneContext.PlayerGroupName);

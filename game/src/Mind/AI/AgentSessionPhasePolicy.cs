@@ -12,7 +12,7 @@ namespace AlleyCat.Mind.AI;
 /// Whether the function's invocation executes under admission arbitration: its phase registers as
 /// pending-admission before invocation, the submission's voice-pipeline admission transaction commits through the
 /// runner's admission arbitration, and a matching attended cue linearising after admission protects the phase
-/// instead of cancelling it, keeping admitted speech committed at playback hand-off (AI-002 TR-14).
+/// instead of cancelling it, keeping admitted speech committed at playback hand-off.
 /// </param>
 internal sealed record AgentSessionPhasePolicy(bool AdmissionArbitrated)
 {
@@ -32,7 +32,7 @@ internal sealed record AgentSessionPhasePolicy(bool AdmissionArbitrated)
 
 /// <summary>
 /// Per-function session parking policy registered at the composition boundary when session tools are composed and
-/// consulted by the session runner when a settled tool batch is judged for default parking (§11). The runner
+/// consulted by the session runner when a settled tool batch is judged for default parking. The runner
 /// understands only this generic descriptor — never a concrete production tool, function name, or tool type.
 /// </summary>
 /// <param name="ParksSessionByDefault">
@@ -91,7 +91,7 @@ internal sealed class PhasePolicyBoundFunction(AIFunction function, AgentSession
 /// <summary>
 /// Composed function carrying its composition-registered session parking policy: the session runner
 /// pattern-matches this carrier — and nothing about the wrapped function's identity — when a settled tool batch
-/// is judged for default parking (§11).
+/// is judged for default parking.
 /// </summary>
 internal sealed class ParkingBoundFunction(AIFunction function, AgentSessionParkingPolicy policy)
     : ComposedAIFunction(function)

@@ -120,7 +120,7 @@ public sealed record LoreQuery
 }
 
 /// <summary>
-/// Selects the lore base a canonical retrieval reads (AI-004 requirement 52): the canonical wiki base — read
+/// Selects the lore base a canonical retrieval reads: the canonical wiki base — read
 /// without an observer for non-LLM consumers — or one observer's perspective base, which is the only base any
 /// LLM-facing path resolves against.
 /// </summary>
@@ -135,7 +135,7 @@ public enum LoreBase
 
 /// <summary>
 /// Describes an observer-scoped catalogue query: every runtime-eligible entry in the bound content root and
-/// observer perspective across the world, character, and location collections (AI-004 requirement 44). Entries
+/// observer perspective across the world, character, and location collections. Entries
 /// return in World, Characters, Locations group order with deterministic ordering inside each group. Selection
 /// driven by prompt-side automatic injection stays a prompt concern; the catalogue query itself excludes
 /// nothing.
@@ -161,13 +161,12 @@ public sealed record LoreCatalogueQuery
 /// <c>[type]:[wiki-relative path]</c> — for example <c>char:vadim</c>, <c>loc:interrogation_room</c>, or
 /// <c>world:notes/nested</c> — matched by exact ordinal equality of the type and each path segment, with hyphens
 /// and underscores equivalent within segments and no case folding, trimming, subject-ID interpretation, or alias
-/// lookup (AI-004 requirement 43). The complete batch is validated before any read: it must be non-empty with no
-/// null or blank IDs, and repeated IDs are deduplicated by ordinal equality while preserving first-request order
-/// (AI-004 requirement 47).
+/// lookup. The complete batch is validated before any read: it must be non-empty with no
+/// null or blank IDs, and repeated IDs are deduplicated by ordinal equality while preserving first-request order.
 /// </summary>
 /// <remarks>
 /// The query selects its resolution base explicitly (observer-scoped perspective or canonical wiki) or defers to
-/// the service's configured scope (AI-004 requirement 52). The LLM-facing <c>read_lore</c> path always supplies
+/// the service's configured scope. The LLM-facing <c>read_lore</c> path always supplies
 /// the active observer, so it never reads the canonical wiki.
 /// </remarks>
 public sealed record LoreEntryIDQuery
@@ -191,8 +190,7 @@ public sealed record LoreEntryIDQuery
     }
 
     /// <summary>
-    /// Creates a canonical-ID batch lookup that defers base selection to the service's configured scope
-    /// (AI-004 requirement 52).
+    /// Creates a canonical-ID batch lookup that defers base selection to the service's configured scope.
     /// </summary>
     public LoreEntryIDQuery(IEnumerable<string> entryIDs)
     {

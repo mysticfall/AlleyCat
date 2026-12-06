@@ -7,11 +7,11 @@ namespace AlleyCat.Mind.Observation;
 /// <summary>
 /// Speech observed from the owning character, a recognised other character, or an unknown speaker, together with
 /// the set of characters the speaker's speech addressed: explicitly declared recipients for the speaker's own and
-/// recognised others' speech, empty — undecided — when the speaker declared none (AI-001 TR-13..15).
+/// recognised others' speech, empty — undecided — when the speaker declared none.
 /// </summary>
 public sealed record ObservedSpeech : ObservedAction
 {
-    /// <summary>Self speech keeps its historic importance: it never pressures scheduling (AI-001 TR-14).</summary>
+    /// <summary>Self speech keeps its historic importance: it never pressures scheduling.</summary>
     private const float SelfImportance = 0f;
 
     /// <summary>
@@ -32,7 +32,7 @@ public sealed record ObservedSpeech : ObservedAction
     /// </summary>
     private const float AddressedToAnotherImportance = 0.25f;
 
-    /// <summary>Undecided speech keeps the historic flat attention contribution on the speaker (AI-001 TR-14).</summary>
+    /// <summary>Undecided speech keeps the historic flat attention contribution on the speaker.</summary>
     private const float UndecidedSpeakerContribution = 0.5f;
 
     /// <summary>Addressed-to-me speech raises the speaker above the undecided baseline contribution.</summary>
@@ -44,7 +44,7 @@ public sealed record ObservedSpeech : ObservedAction
     /// <summary>Overheard speech applies one smaller attention contribution to each declared addressee.</summary>
     private const float OverheardAddresseeContribution = 0.25f;
 
-    /// <summary>The unified stable semantic key shared by every observed-speech perspective (AI-001 TR-13).</summary>
+    /// <summary>The unified stable semantic key shared by every observed-speech perspective.</summary>
     public const string TypeKeyValue = "speech.observed";
 
     /// <summary>Validates and creates one observed-speech observation.</summary>
@@ -53,7 +53,7 @@ public sealed record ObservedSpeech : ObservedAction
     /// <param name="addressees">
     /// Canonical FullIds of every character the speaker's speech addressed, or <see langword="null"/>
     /// or empty when the addressee is undecided. Ignored for an unknown speaker, which is always undecided because
-    /// recipients cannot be attributed without a recognised speaker (AI-001 TR-15, AI-006 TR-4).
+    /// recipients cannot be attributed without a recognised speaker.
     /// </param>
     public ObservedSpeech(string? actorId, string content, IReadOnlyList<string>? addressees = null)
         : base(actorId)
@@ -70,7 +70,7 @@ public sealed record ObservedSpeech : ObservedAction
 
     /// <summary>
     /// Gets the immutable, ordered set of canonical character FullIds the speaker's speech addressed. Empty means
-    /// undecided (AI-001 TR-13).
+    /// undecided.
     /// </summary>
     public IReadOnlyList<string> Addressees
     {
@@ -94,7 +94,7 @@ public sealed record ObservedSpeech : ObservedAction
     /// <summary>
     /// Derives this observation's observer-relative addressee state: self speech dominates, an unknown speaker is
     /// always undecided, and a recognised speaker's set decides between addressed-to-me, addressed-to-another, and
-    /// undecided (AI-001 TR-14).
+    /// undecided.
     /// </summary>
     public SpeechAddresseeState GetAddresseeState(ObservationContext context)
     {
@@ -136,7 +136,7 @@ public sealed record ObservedSpeech : ObservedAction
                 ? $"Heard `{actorId}` say: {Content}"
                 : $"Heard an unknown speaker say: {Content}",
             SpeechAddresseeState.AddressedToMe => $"Heard `{ActorId}` say to me: {Content}",
-            // Canonical IDs read as handles, not prose, in every model-visible surface (AI-004 requirement 51).
+            // Canonical IDs read as handles, not prose, in every model-visible surface.
             SpeechAddresseeState.AddressedToAnother => $"Heard `{ActorId}` say to {RenderAddresseeList()}: {Content}",
             _ => throw new InvalidOperationException($"Unhandled addressee state for '{TypeKeyValue}'."),
         };
@@ -144,7 +144,7 @@ public sealed record ObservedSpeech : ObservedAction
 
     /// <summary>
     /// Renders the addressee set as backticked canonical handles joined by commas and a final
-    /// <c>and</c> (AI-001 TR-15, AI-004 requirement 51).
+    /// <c>and</c>.
     /// </summary>
     private string RenderAddresseeList()
         => Addressees.Count == 1
@@ -168,7 +168,7 @@ public sealed record ObservedSpeech : ObservedAction
     /// <summary>
     /// Only addressed-to-me speech requires a fresh turn: it bypasses thresholds and invalidates stale reasoning.
     /// Self, overheard, and undecided speech never claim the observer's turn — except undecided or overheard
-    /// speech authored by the player, which always does (AI-001 TR-14).
+    /// speech authored by the player, which always does.
     /// </summary>
     /// <remarks>
     /// Temporary experimental rule: the player declares no recipients, so blank recipients cannot distinguish an
@@ -208,7 +208,7 @@ public sealed record ObservedSpeech : ObservedAction
 
     /// <summary>
     /// Builds overheard-speech attention: one base contribution on the speaker followed by one smaller
-    /// contribution on each declared addressee, in addressee-set order (AI-001 TR-14).
+    /// contribution on each declared addressee, in addressee-set order.
     /// </summary>
     private IReadOnlyList<AttentionEffect> BuildOverheardEffects()
     {
@@ -224,7 +224,7 @@ public sealed record ObservedSpeech : ObservedAction
 
     /// <summary>
     /// Validates every addressee as a canonical character FullId without duplicates, then defensively copies the
-    /// set so later caller-side mutation cannot rewrite a committed observation (AI-001 TR-13).
+    /// set so later caller-side mutation cannot rewrite a committed observation.
     /// </summary>
     private static IReadOnlyList<string> ValidateAndCopyAddressees(IReadOnlyList<string>? addressees)
     {

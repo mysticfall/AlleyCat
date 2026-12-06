@@ -6,11 +6,11 @@ namespace AlleyCat.XR.HandTracking;
 /// <summary>
 /// Pure value maths for the authored-animation thumb axis model: Reset→flexion authored-axis derivation,
 /// Reset palm-plane construction, the deterministic metacarpal bend/splay frame with its fail-closed gates,
-/// and the bilateral mirror contract (XR-002 TR26, TR28).
+/// and the bilateral mirror contract.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Authored axes (XR-002 TR26).</strong> For each thumb joint <c>j</c>, binding reads the absolute
+/// <strong>Authored axes.</strong> For each thumb joint <c>j</c>, binding reads the absolute
 /// parent-local Reset key <c>R_j</c> and flexion key <c>F_j</c> and derives
 /// <c>F'_j = hemisphere_align(F_j, R_j)</c>, <c>A_j = normalise(inverse(R_j) × F'_j)</c>,
 /// <c>alpha_j = 2·atan2(|A_j.xyz|, A_j.w)</c> (at least 2°), and <c>a_j = normalise(A_j.xyz)</c>. The
@@ -19,7 +19,7 @@ namespace AlleyCat.XR.HandTracking;
 /// rotation and must not appear. <c>alpha_j</c> is diagnostics and provenance only — never gain.
 /// </para>
 /// <para>
-/// <strong>Frames (XR-002 TR28.1).</strong> <c>S</c> is the skeleton-local global space,
+/// <strong>Frames.</strong> <c>S</c> is the skeleton-local global space,
 /// <c>P_b</c> the absolute parent-local pose frame, <c>R_b</c> the Reset bone frame, and <c>H</c> the Reset
 /// hand-local frame. Every authored metacarpal frame vector <c>(l, b, h)</c> lives in the Reset metacarpal
 /// right-local factor — the coordinate system on the right of <c>N_meta</c> in
@@ -27,7 +27,7 @@ namespace AlleyCat.XR.HandTracking;
 /// <c>o_thumb_proximal</c> is expressed in, because pose translations compose in the parent's pose frame.
 /// </para>
 /// <para>
-/// <strong>Palm plane (XR-002 TR28.3).</strong> In the Reset hand-local frame <c>H</c> (hand origin at 0):
+/// <strong>Palm plane.</strong> In the Reset hand-local frame <c>H</c> (hand origin at 0):
 /// <c>C</c> is the mean of the four non-thumb proximal root positions, <c>P</c> the wrist/hand midpoint,
 /// <c>u = normalise(C − P)</c>, <c>t</c> the index-to-little span projected perpendicular to <c>u</c>, and
 /// <c>n_palm,H = sigma_side × normalise(t × u)</c> with the normative cross order <c>t × u</c> and
@@ -42,7 +42,7 @@ namespace AlleyCat.XR.HandTracking;
 /// frame.
 /// </para>
 /// <para>
-/// <strong>Metacarpal frame (XR-002 TR28.4).</strong> In Reset metacarpal local space:
+/// <strong>Metacarpal frame.</strong> In Reset metacarpal local space:
 /// <c>l = normalise(o_thumb_proximal)</c> (equivalently
 /// <c>normalise(inverse(Q_meta^R) × (p_prox^R − p_meta^R))</c>), <c>h_raw = a_meta − l·dot(a_meta, l)</c>,
 /// <c>rho = |h_raw|</c> (at least <c>sin 35°</c>), <c>h = h_raw / rho</c>, and <c>b = h × l</c> with no
@@ -51,7 +51,7 @@ namespace AlleyCat.XR.HandTracking;
 /// not a synthetic-tip frame.
 /// </para>
 /// <para>
-/// <strong>Mirror contract (XR-002 TR28.6).</strong> In skeleton space the polar mirror is
+/// <strong>Mirror contract.</strong> In skeleton space the polar mirror is
 /// <c>M = diag(−1, +1, +1)</c> for the FK positions and the polar vectors <c>l</c>, <c>b</c>, and
 /// <c>n</c>; the axial vector mirrors as <c>h_left_expected = −M·h_right</c>; the local authored axes
 /// mirror as <c>a_left_expected = J·a_right</c> with <c>J = diag(+1, −1, −1)</c>. Residuals must stay
@@ -65,14 +65,14 @@ namespace AlleyCat.XR.HandTracking;
 /// </remarks>
 public static class AuthoredThumbAxisMath
 {
-    /// <summary>Required minimum authored reference angle in degrees (XR-002 TR26, TR28.5).</summary>
+    /// <summary>Required minimum authored reference angle in degrees.</summary>
     public const float MinimumAuthoredAngleDegrees = 2.0f;
 
-    /// <summary>Required minimum projected authored-axis component <c>rho</c>: <c>sin 35°</c> (XR-002 TR28.4-28.5).</summary>
+    /// <summary>Required minimum projected authored-axis component <c>rho</c>: <c>sin 35°</c>.</summary>
     public const float MinimumRho = 0.573576436f;
 
     /// <summary>
-    /// Required minimum normalised palmward alignment <c>dot(b, normalise(n_perp))</c> (XR-002 TR28.5), where
+    /// Required minimum normalised palmward alignment <c>dot(b, normalise(n_perp))</c>, where
     /// <c>n_perp = n_palm,meta − l·dot(n_palm,meta, l)</c>. The raw <c>dot(b, n_palm,meta)</c> is
     /// anatomy-capped at <c>sin theta(l, n_palm,meta)</c> because <c>b ⊥ l</c> by construction (reference
     /// female: <c>theta ≈ 47.8°</c>, raw ceiling ≈ 0.7407, normalised dot ≈ 0.99958 on both hands).
@@ -80,31 +80,31 @@ public static class AuthoredThumbAxisMath
     public const float MinimumPalmAlignmentDot = 0.8f;
 
     /// <summary>
-    /// Required minimum palm-normal perpendicular component: <c>|n_perp| ≥ sin 20°</c> (XR-002 TR28.5). When
+    /// Required minimum palm-normal perpendicular component: <c>|n_perp| ≥ sin 20°</c>. When
     /// the thumb longitudinal lies nearly along the palm normal the projected palmward direction is
     /// ill-defined and the gate fails closed.
     /// </summary>
     public const float MinimumPalmNormalPerpendicularComponent = 0.342020143f;
 
-    /// <summary>Required minimum movement alignment: <c>cos 35°</c> (XR-002 TR28.5).</summary>
+    /// <summary>Required minimum movement alignment: <c>cos 35°</c>.</summary>
     public const float MinimumMovementAlignmentDot = 0.819152044f;
 
-    /// <summary>Required minimum soft-fist swing <c>beta</c> in degrees (XR-002 TR28.5).</summary>
+    /// <summary>Required minimum soft-fist swing <c>beta</c> in degrees.</summary>
     public const float MinimumSoftFistSwingDegrees = 2.0f;
 
-    /// <summary>Required minimum palm projected span divided by the mean proximal length (XR-002 TR28.5).</summary>
+    /// <summary>Required minimum palm projected span divided by the mean proximal length.</summary>
     public const float MinimumPalmSpanRatio = 0.5f;
 
-    /// <summary>Maximum bilateral mirror angular residual in degrees (XR-002 TR28.6).</summary>
+    /// <summary>Maximum bilateral mirror angular residual in degrees.</summary>
     public const float MaximumMirrorAngularDegrees = 0.1f;
 
-    /// <summary>Maximum bilateral mirror component norm residual (XR-002 TR28.6).</summary>
+    /// <summary>Maximum bilateral mirror component norm residual.</summary>
     public const float MaximumMirrorComponentNorm = 1e-4f;
 
-    /// <summary>Maximum bilateral mirror reference-angle difference in degrees (XR-002 TR28.6).</summary>
+    /// <summary>Maximum bilateral mirror reference-angle difference in degrees.</summary>
     public const float MaximumMirrorAngleDifferenceDegrees = 0.1f;
 
-    /// <summary>Quaternion unit-length tolerance: <c>|length² − 1| ≤ 0.001</c> (XR-002 TR25, TR28.5).</summary>
+    /// <summary>Quaternion unit-length tolerance: <c>|length² − 1| ≤ 0.001</c>.</summary>
     public const float QuaternionUnitTolerance = 0.001f;
 
     private const float DirectionLengthSquaredEpsilon = 1e-10f;
@@ -112,7 +112,7 @@ public static class AuthoredThumbAxisMath
 
     /// <summary>
     /// Returns <paramref name="value" /> or its negation — whichever has a non-negative dot product with
-    /// <paramref name="reference" /> — resolving the quaternion double cover before quotienting (XR-002 TR26).
+    /// <paramref name="reference" /> — resolving the quaternion double cover before quotienting.
     /// </summary>
     public static Quaternion HemisphereAlign(Quaternion value, Quaternion reference)
         => value.Normalized().Dot(reference.Normalized()) < 0.0f
@@ -122,7 +122,7 @@ public static class AuthoredThumbAxisMath
     /// <summary>
     /// Derives one joint's authored destination axis from the absolute parent-local Reset and flexion keys:
     /// <c>A_j = normalise(inverse(R_j) × hemisphere_align(F_j, R_j))</c>, with the reference angle and the
-    /// hemisphere-flip decision retained as diagnostics (XR-002 TR26).
+    /// hemisphere-flip decision retained as diagnostics.
     /// </summary>
     /// <remarks>
     /// Fails closed when either quaternion is non-finite or fails <c>|length² − 1| ≤ 0.001</c>, or when the
@@ -220,7 +220,7 @@ public static class AuthoredThumbAxisMath
 
         spanAxis = spanAxis.Normalized();
 
-        // Normative cross order t × u (XR-002 TR28.3); |t × u| = |t| because t ⊥ u by construction.
+        // Normative cross order t × u; |t × u| = |t| because t ⊥ u by construction.
         Vector3 palmNormal = spanAxis.Cross(longitudinal);
         if (!IsFinite(palmNormal) || palmNormal.LengthSquared() <= DirectionLengthSquaredEpsilon)
         {
@@ -230,13 +230,13 @@ public static class AuthoredThumbAxisMath
 
         palmNormal = palmNormal.Normalized();
 
-        // sigma_Left = -1, sigma_Right = +1 (XR-002 TR28.3): the only side-dependent constant, applied to the
+        // sigma_Left = -1, sigma_Right = +1: the only side-dependent constant, applied to the
         // normative t × u cross product and never selected from geometry. Calibrated on the reference
         // female's real hand-local chirality (wrist/hand-parent FK origin at -Y, proximal roots at +Y).
         palmNormal *= side == LimbSide.Left ? -1.0f : 1.0f;
         Vector3 palmNormalInMetacarpalLocal =
             new Basis(geometry.MetacarpalResetLocal.Inverse()) * palmNormal;
-        // Span gate normaliser: the mean of the four hand-origin→proximal-root distances in H (XR-002 TR28.5).
+        // Span gate normaliser: the mean of the four hand-origin→proximal-root distances in H.
         float meanProximalLength = (index.Length() + middle.Length() + ring.Length() + little.Length()) / 4.0f;
         float spanRatio = meanProximalLength > 0.0f ? projectedSpanLength / meanProximalLength : 0.0f;
         if (spanRatio < MinimumPalmSpanRatio)
@@ -299,7 +299,7 @@ public static class AuthoredThumbAxisMath
 
         softFistDirection = softFistDirection.Normalized();
 
-        // Normalised palmward gate (XR-002 TR28.5): n_perp is the palm normal projected perpendicular to l,
+        // Normalised palmward gate: n_perp is the palm normal projected perpendicular to l,
         // because b ⊥ l by construction caps the raw dot(b, n_palm,meta) at sin theta(l, n_palm,meta)
         // (reference female: theta ≈ 47.8°, raw ceiling 0.7407). The sin 20° floor fails closed when the
         // longitudinal lies nearly along the palm normal and the projected palmward direction is ill-defined.
@@ -375,7 +375,7 @@ public static class AuthoredThumbAxisMath
     }
 
     /// <summary>
-    /// Validates the bilateral mirror contract (XR-002 TR28.6): skeleton-space polar mirror
+    /// Validates the bilateral mirror contract: skeleton-space polar mirror
     /// <c>M = diag(−1, +1, +1)</c> for the Reset positions and the polar vectors <c>l</c>, <c>b</c>, and
     /// <c>n</c>; the axial <c>h_left_expected = −M·h_right</c>; and the local authored axes
     /// <c>a_left_expected = J·a_right</c> with <c>J = diag(+1, −1, −1)</c>.
@@ -415,7 +415,7 @@ public static class AuthoredThumbAxisMath
             return false;
         }
 
-        // Skeleton-space projections: Q_b^R · v_local (XR-002 TR28.1, TR28.6).
+        // Skeleton-space projections: Q_b^R · v_local.
         Basis leftMetacarpalGlobal = new(leftGeometry.MetacarpalResetGlobal);
         Basis rightMetacarpalGlobal = new(rightGeometry.MetacarpalResetGlobal);
         Basis leftHandGlobal = new(leftGeometry.HandResetGlobal);
@@ -582,10 +582,10 @@ public static class AuthoredThumbAxisMath
             : 180.0f;
     }
 
-    /// <summary>Skeleton-space polar mirror <c>M = diag(−1, +1, +1)</c> (XR-002 TR28.6).</summary>
+    /// <summary>Skeleton-space polar mirror <c>M = diag(−1, +1, +1)</c>.</summary>
     public static Vector3 MirrorPolar(Vector3 value) => new(-value.X, value.Y, value.Z);
 
-    /// <summary>Local authored-axis mirror <c>J = diag(+1, −1, −1)</c> (XR-002 TR26, TR28.6).</summary>
+    /// <summary>Local authored-axis mirror <c>J = diag(+1, −1, −1)</c>.</summary>
     public static Vector3 MirrorLocal(Vector3 value) => new(value.X, -value.Y, -value.Z);
 
     private static bool IsUnitRotation(Quaternion value, string label, out string error)
@@ -624,7 +624,7 @@ public static class AuthoredThumbAxisMath
             return false;
         }
 
-        // Right-handed with b = h × l: l × b = h, b × h = l, h × l = b (XR-002 TR28.4).
+        // Right-handed with b = h × l: l × b = h, b × h = l, h × l = b.
         if (longitudinal.DistanceTo(bend.Cross(splay)) > BasisTolerance
             || bend.DistanceTo(splay.Cross(longitudinal)) > BasisTolerance
             || splay.DistanceTo(longitudinal.Cross(bend)) > BasisTolerance)
@@ -657,8 +657,8 @@ public static class AuthoredThumbAxisMath
 
 /// <summary>
 /// One thumb joint's authored destination axis with its provenance: the hemisphere-aligned authored rotation
-/// <c>A_j</c>, the normalised axis <c>a_j</c>, the reference angle, and the hemisphere-flip decision
-/// (XR-002 TR26). The angle is diagnostics and provenance only — never gain.
+/// <c>A_j</c>, the normalised axis <c>a_j</c>, the reference angle, and the hemisphere-flip decision.
+/// The angle is diagnostics and provenance only — never gain.
 /// </summary>
 public readonly record struct AuthoredThumbAxis(
     Vector3 Axis,
@@ -667,7 +667,7 @@ public readonly record struct AuthoredThumbAxis(
     Quaternion AuthoredRotation);
 
 /// <summary>
-/// The Reset forward-kinematics inputs consumed by the authored thumb model (XR-002 TR28.2-28.4): the Reset
+/// The Reset forward-kinematics inputs consumed by the authored thumb model: the Reset
 /// hand-global and metacarpal rotations, the skeleton-space Reset positions of the wrist, hand, and four
 /// non-thumb proximal roots, and the imported thumb-proximal rest origin that supplies <c>l</c>.
 /// </summary>
@@ -690,7 +690,7 @@ public readonly record struct AuthoredThumbResetGeometry(
     Vector3 SkeletonLittleProximalPosition);
 
 /// <summary>
-/// The Reset hand-local palm plane (XR-002 TR28.3): the proximal-root centroid, the wrist/hand midpoint
+/// The Reset hand-local palm plane: the proximal-root centroid, the wrist/hand midpoint
 /// reference, the longitudinal <c>u</c> and projected span <c>t</c> axes, the side-signed palm normal in
 /// hand-local and metacarpal-local Reset frames, and the projected-span ratio against its pinned normaliser.
 /// </summary>
@@ -704,12 +704,13 @@ public readonly record struct AuthoredThumbPalmPlane(
     float SpanRatio);
 
 /// <summary>
-/// The runtime metacarpal correspondence frame (XR-002 TR28.7): the binding palm plane's
+/// The runtime metacarpal correspondence frame: the binding palm plane's
 /// <c>(u, t, n_palm,H)</c> axes in the Reset hand-local frame, paired with the source wrist axes
 /// <c>(+Y, +X, +Z)</c> through the measured side-dependent signs — Left <c>(t: −1, n: +1)</c>,
 /// Right <c>(t: +1, n: +1)</c>, both with <c>det = +1</c> — that define
 /// <c>C_side = B_dest × B_source⁻¹</c>. Published by the bilateral binding from the same palm-plane
-/// construction the TR28.5 gates validated; the runtime anchored hand-frame transfer consumes it directly.
+/// construction the bilateral palm-plane gates validated; the runtime anchored hand-frame transfer consumes it
+/// directly.
 /// </summary>
 public readonly record struct AuthoredThumbCorrespondenceFrame(
     Vector3 Longitudinal,
@@ -717,10 +718,10 @@ public readonly record struct AuthoredThumbCorrespondenceFrame(
     Vector3 PalmNormal);
 
 /// <summary>
-/// The deterministic roll-free metacarpal bend/splay frame in Reset metacarpal local space (XR-002 TR28.4):
+/// The deterministic roll-free metacarpal bend/splay frame in Reset metacarpal local space:
 /// longitudinal <c>l</c>, bend <c>b = h × l</c>, and splay <c>h</c>, with the gate evidence — <c>rho</c>, the
 /// soft-fist swing <c>beta</c>, the movement and normalised palm alignment dots, the soft-fist direction,
-/// the axis/longitudinal separation, and the palm-gate forensics (XR-002 TR28.5): the raw
+/// the axis/longitudinal separation, and the palm-gate forensics: the raw
 /// <c>dot(b, n_palm,meta)</c> with its <c>sin theta(l, n_palm,meta)</c> anatomy cap, the perpendicular
 /// component <c>|n_perp|</c>, and <c>theta(l, n_palm,meta)</c> itself.
 /// </summary>
@@ -739,7 +740,7 @@ public readonly record struct AuthoredThumbMetacarpalFrame(
     float LongitudinalPalmAngleDegrees);
 
 /// <summary>
-/// Bilateral mirror residuals of the authored thumb model (XR-002 TR28.6): per-vector angular and component
+/// Bilateral mirror residuals of the authored thumb model: per-vector angular and component
 /// norms in degrees/unit space, the maximums, and the per-joint reference-angle differences.
 /// </summary>
 public readonly record struct AuthoredThumbMirrorResiduals(

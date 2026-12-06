@@ -19,7 +19,8 @@ namespace AlleyCat.Mind.Attention;
 /// <param name="FoldSpineRadiusMillimetres">Distance from the Spine origin to the published fold origin.</param>
 /// <param name="Alpha0ReconstructionMillimetres">Distance between the alpha=0 FK head origin and the captured
 /// upstream head origin (sanity: both must agree to numerical precision in the supported neutral domain).</param>
-/// <param name="OrbitTargetWorld">The old TR 21 orbit target this evaluation's selection referenced (direction only).</param>
+/// <param name="OrbitTargetWorld">The old aimed-origin orbit target this evaluation's selection referenced (direction
+/// only).</param>
 /// <param name="SpineOriginWorld">Chain-root (Spine) bone origin in world space; folds never move it.</param>
 /// <param name="PublishedOriginWorld">The published intent origin after pitch engagement and yaw composition.</param>
 /// <param name="GridAnglesDegrees">Direction error of every fixed-grid sample, index 0…32 inclusive.</param>
@@ -415,7 +416,8 @@ internal static class DownwardFoldGeometry
 /// <param name="CommandPitchRadians">The candidate command pitch this selection resolved.</param>
 /// <param name="HeadOriginEnvelope">The blended, yaw-composed head origin in the frame's declared coordinates.</param>
 /// <param name="FoldPointEnvelope">The pure fold-family FK member at <paramref name="Alpha"/> (diagnostic).</param>
-/// <param name="OrbitTargetEnvelope">The separate full TR 21 orbit target for the same command (diagnostic).</param>
+/// <param name="OrbitTargetEnvelope">The separate full aimed-origin orbit target for the same command
+/// (diagnostic).</param>
 /// <param name="SpineOriginEnvelope">Chain-root (Spine) bone origin in the frame's declared coordinates.</param>
 public readonly record struct DownwardFoldSelection(
     bool Applied,
@@ -666,7 +668,7 @@ public sealed class DownwardFoldPredictionFrame
     {
         SelectionScans++;
 
-        // Pitch-only orbit displacement V = Rx(pitch) · Uᵀ · (h − p): the TR 21 lever rotation with the
+        // Pitch-only orbit displacement V = Rx(pitch) · Uᵀ · (h − p): the aimed-origin lever rotation with the
         // command yaw peeled off, so the full orbit target is p + Ry(yaw) · V for every command.
         (double ox, double oy, double oz) = ApplyUpstreamTransposedThenPitch(
             candidatePitchRadians, _upstreamHeadOrigin - _pivotPosition);
@@ -851,7 +853,7 @@ public sealed class DownwardFoldPredictionFrame
             + (_upstreamFaceBasis.Z.Y * (double)lever.Y)
             + (_upstreamFaceBasis.Z.Z * (double)lever.Z);
 
-        // Rx(pitch): right-handed rotation about +X — for the AI-009 convention (positive pitch up,
+        // Rx(pitch): right-handed rotation about +X — for the convention (positive pitch up,
         // forward −Z) a positive pitch raises the forward axis: y' = y·cos − z·sin, z' = y·sin + z·cos
         // evaluated on the envelope-frame lever.
         double cosPitch = Math.Cos(pitchRadians);

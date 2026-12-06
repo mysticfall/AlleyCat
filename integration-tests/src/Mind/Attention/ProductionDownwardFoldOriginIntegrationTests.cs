@@ -14,7 +14,7 @@ namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
 /// Runtime proof of the PRODUCTION downward fold integration on the real female fixture skeleton:
-/// the normal controller path — no prototype override — keeps the unchanged TR 21 orbit construction
+/// the normal controller path — no prototype override — keeps the unchanged aimed-origin orbit construction
 /// for neutral and lateral commands (gate abstention, non-regressed yaw/mixed behaviour), publishes a
 /// legal fold-family member instead of the geometrically excluded orbit for deep downward demands, and
 /// falls back to the orbit construction with an explicit outside-domain diagnostic when the upstream

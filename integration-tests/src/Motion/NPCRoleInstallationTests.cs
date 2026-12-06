@@ -3,8 +3,6 @@ using AlleyCat.IntegrationTests.Support;
 using AlleyCat.Navigation;
 using AlleyCat.Rigging.Installation;
 using AlleyCat.Rigging.Physics;
-using AlleyCat.Speech.Generation;
-using AlleyCat.Speech.Voice;
 using Godot;
 using Xunit;
 using CharacterHub = AlleyCat.Character.Character;
@@ -20,7 +18,7 @@ public sealed class NPCRoleInstallationTests : IDisposable
     /// <inheritdoc />
     public void Dispose() => _nativeFreeMotion.Dispose();
 
-    private const string ContentNPC = "res://content/the_price_of_dissent/characters/이만복/이만복_npc.tscn";
+    private const string ReferenceMaleNPC = "res://assets/characters/reference/vadim_npc.tscn";
 
     /// <summary>Positive control for the original female role.</summary>
     [Fact]
@@ -30,15 +28,18 @@ public sealed class NPCRoleInstallationTests : IDisposable
     /// <summary>The male role must publish the real installed driver too.</summary>
     [Fact]
     public Task ReferenceMale_InstallsBoundNavigation()
-        => CheckInstallation("res://assets/characters/reference/vadim_npc.tscn");
+        => CheckInstallation(ReferenceMaleNPC);
 
-    /// <summary>A different model node name must not redirect or disable the mount.</summary>
+    /// <summary>
+    /// A model node name that differs from the template's, with actor-authored nodes under the skeleton, must not
+    /// redirect or disable the mount.
+    /// </summary>
     [Fact]
-    public Task ContentNPC_InstallsOnOriginalSkeleton() => CheckInstallation(ContentNPC);
+    public Task RenamedModelNPC_InstallsOnOriginalSkeleton() => CheckInstallation(ReferenceMaleNPC, renameModel: true);
 
     /// <summary>Changing just the root name must not change any binding.</summary>
     [Fact]
-    public Task RenamedContentNPC_InstallsOnOriginalSkeleton() => CheckInstallation(ContentNPC, rename: true);
+    public Task RenamedRootNPC_InstallsOnOriginalSkeleton() => CheckInstallation(ReferenceMaleNPC, rename: true);
 
     /// <summary>Independent default override and clear survive real template installation without changing entries.</summary>
     [Fact]
@@ -65,7 +66,7 @@ public sealed class NPCRoleInstallationTests : IDisposable
         Assert.Equal("feminine", catalogue.Locomotion.Effective.ID);
     }
 
-    private static async Task CheckInstallation(string scene, bool rename = false, Action<AnimationCatalogue>? catalogueCheck = null)
+    private static async Task CheckInstallation(string scene, bool rename = false, bool renameModel = false, Action<AnimationCatalogue>? catalogueCheck = null)
     {
         SceneTree tree = TestUtils.GetSceneTree();
         var viewport = new SubViewport { OwnWorld3D = true };
@@ -92,7 +93,19 @@ public sealed class NPCRoleInstallationTests : IDisposable
             string identity = actor.Id;
             RigRoleTemplateSceneInstaller installer = actor.GetNode<RigRoleTemplateSceneInstaller>("NPCCharacterInstaller");
             BodyColliderProfile? profile = installer.ColliderProfile;
-            Node3D? eyes = skeleton.GetNodeOrNull<Node3D>("BoneAttachment3D/Eyes");
+            Node3D? eyes = null;
+            if (renameModel)
+            {
+                // The template addresses the model as "Male"; an actor model under another name, carrying its own
+                // skeleton attachments, must still receive the mount on its original skeleton.
+                Assert.NotEqual("InstallationProbeModel", model.Name.ToString());
+                model.Name = "InstallationProbeModel";
+                var attachment = new BoneAttachment3D { Name = "BoneAttachment3D", BoneName = "Head" };
+                eyes = new Node3D { Name = "Eyes", Visible = false };
+                attachment.AddChild(eyes);
+                skeleton.AddChild(attachment);
+            }
+
             if (rename)
             {
                 actor.Name = "InstallationProbeRoot";
@@ -111,16 +124,12 @@ public sealed class NPCRoleInstallationTests : IDisposable
             Assert.Equal(identity, actor.Id);
             (catalogueCheck ?? AssertReferenceCatalogue)(AnimationCatalogue.RequireFor(actor));
             Assert.Same(profile, installer.ColliderProfile);
-            if (scene == ContentNPC)
+            if (renameModel)
             {
+                Assert.Equal("InstallationProbeModel", model.Name.ToString());
                 Assert.NotNull(eyes);
                 Assert.Same(eyes, skeleton.GetNode("BoneAttachment3D/Eyes"));
                 Assert.False(eyes.Visible);
-                Assert.Equal("res://assets/characters/eyes/materials/eye_brown.tres",
-                    eyes.GetNode<MeshInstance3D>("RightEye").GetSurfaceOverrideMaterial(0).ResourcePath);
-                SupertonicSpeechGenerator speech = Assert.IsType<SupertonicSpeechGenerator>(Assert.IsType<AIVoice>(actor.Voice).SpeechGenerator);
-                Assert.Equal("M2", speech.Voice);
-                Assert.Equal("ko", speech.Language);
             }
             Assert.Equal(NavigationDestinationResult.Accepted,
                 navigation.SetDestination(new Transform3D(Basis.Identity, Vector3.Forward)));

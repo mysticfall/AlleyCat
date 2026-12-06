@@ -8,15 +8,15 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-1 runtime coverage: marker group self-registration with lifecycle-driven membership, live per-render
-/// group discovery, DI-only renderer resolution, and the namespace/coupling contracts of TR-1 and TR-4.
+/// Runtime coverage: marker group self-registration with lifecycle-driven membership, live per-render
+/// group discovery, DI-only renderer resolution, and the namespace and coupling contracts.
 /// </summary>
 public sealed class MiniMapMarkerDiscoveryIntegrationTests
 {
     /// <summary>
     /// Markers join the dedicated scene group on every tree entry (<c>_EnterTree</c>, so re-adding a removed marker
     /// re-registers it) and leave it in <c>_ExitTree</c>, exposing the shared
-    /// group-name constant (TR-2/TR-3).
+    /// group-name constant.
     /// </summary>
     [Fact]
     public async Task Marker_SelfRegistersIntoDedicatedGroupOnEnterTreeAndDeregistersOnExitTree()
@@ -59,7 +59,7 @@ public sealed class MiniMapMarkerDiscoveryIntegrationTests
 
     /// <summary>
     /// Markers added and removed through normal scene-tree lifecycle appear and disappear on subsequent renders with
-    /// no renderer registration API (UR-2/TA-1).
+    /// no renderer registration API.
     /// </summary>
     [Fact]
     public async Task MarkerMembership_LifecycleChangesAreReflectedInSubsequentRenders()
@@ -120,8 +120,8 @@ public sealed class MiniMapMarkerDiscoveryIntegrationTests
     }
 
     /// <summary>
-    /// The renderer resolves through CORE-004 global service resolution only: the running game's provider carries the
-    /// singleton, and the type exposes no static accessor of its own (TR-9).
+    /// The renderer resolves through global service resolution only: the running game's provider carries the
+    /// singleton, and the type exposes no static accessor of its own.
     /// </summary>
     [Fact]
     public void Renderer_ResolvesThroughGlobalDependencyInjectionWithoutStaticAccessors()
@@ -137,8 +137,8 @@ public sealed class MiniMapMarkerDiscoveryIntegrationTests
     }
 
     /// <summary>
-    /// TR-1 places every minimap type in <c>AlleyCat.Scene.MiniMap</c> with none leaking into the root scene
-    /// namespace, and TR-4 forbids scene-context and character coupling in the renderer source.
+    /// Every minimap type lives in <c>AlleyCat.Scene.MiniMap</c> with none leaking into the root scene
+    /// namespace, and the renderer source forbids scene-context and character coupling in the renderer source.
     /// </summary>
     [Fact]
     public void MiniMapTypes_StayInTheirNamespaceAndAvoidSceneContextAndCharacterCoupling()
@@ -173,7 +173,7 @@ public sealed class MiniMapMarkerDiscoveryIntegrationTests
 
     /// <summary>
     /// A character hosting a marker receives no special handling: the marker is discovered by group membership
-    /// wherever its creator parented it, and the renderer needs no character API to render it (TR-3/TR-4).
+    /// wherever its creator parented it, and the renderer needs no character API to render it.
     /// </summary>
     [Fact]
     public async Task Marker_UnderAnOrdinaryCharacter_IsDiscoveredByGroupMembershipAlone()

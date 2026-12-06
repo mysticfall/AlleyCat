@@ -190,7 +190,7 @@ public sealed class DecisionPayloadDumpRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// Dumps follow the session-transcript convention (AI-011 TR-2–TR-5): beneath one latched session directory,
+    /// Dumps follow the session-transcript convention: beneath one latched session directory,
     /// inside the character's own directory — the same location the per-character transcript logs use — with each
     /// producer's category filing into its own subdirectory beside them.
     /// </summary>

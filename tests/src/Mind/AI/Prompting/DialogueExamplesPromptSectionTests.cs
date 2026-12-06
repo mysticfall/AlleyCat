@@ -13,7 +13,7 @@ namespace AlleyCat.Tests.Mind.AI.Prompting;
 /// <summary>
 /// Unit coverage for the pure path-resolution and identity logic behind the dialogue examples section: the
 /// observer <c>FullId</c> maps to a colon-free perspective path under the active content root, for the default
-/// root and content packs alike, and an invalid identity fails clearly at the usage boundary (AI-012 TR-1, TR-6).
+/// root and content packs alike, and an invalid identity fails clearly at the usage boundary.
 /// </summary>
 public sealed class DialogueExamplesPromptSectionTests
 {
@@ -28,7 +28,7 @@ public sealed class DialogueExamplesPromptSectionTests
 
     /// <summary>
     /// The default content root resolves <c>char:vadim</c> to the perspective dialogue file with no colon in the
-    /// path below the resource scheme (AI-012 TR-1).
+    /// path below the resource scheme.
     /// </summary>
     [Fact]
     public void Resolve_DefaultRoot_MapsObserverFullIdToColonFreePerspectivePath()
@@ -41,7 +41,7 @@ public sealed class DialogueExamplesPromptSectionTests
 
     /// <summary>
     /// A content pack root resolves the same observer to the pack's own perspective dialogue file, so pack
-    /// examples behave identically to default-root examples (AI-012 TR-1, TR-9).
+    /// examples behave identically to default-root examples.
     /// </summary>
     [Fact]
     public void Resolve_ContentPackRoot_MapsObserverFullIdToPackPerspectivePath()
@@ -68,7 +68,7 @@ public sealed class DialogueExamplesPromptSectionTests
 
     /// <summary>
     /// An invalid observer identity fails with a section-naming error at the usage boundary, never as a raw
-    /// identity failure, and only when the section actually resolves its path (AI-012 TR-6).
+    /// identity failure, and only when the section actually resolves its path.
     /// </summary>
     [Theory]
     [InlineData("")]
@@ -91,7 +91,7 @@ public sealed class DialogueExamplesPromptSectionTests
 
     /// <summary>
     /// The section validates identity only when used: building content for an invalid owner fails with the
-    /// section-naming error before any file access (AI-012 TR-6).
+    /// section-naming error before any file access.
     /// </summary>
     [Fact]
     public async Task GetContentAsync_WithInvalidOwnerFullId_FailsClearlyWhenSectionIsUsed()

@@ -6,7 +6,7 @@ namespace AlleyCat.Tests.Mind.Attention;
 
 /// <summary>
 /// Continuous selection and animated re-anchoring coverage for the shared fold-family prediction
-/// frame: exact TR 21 reproduction on the orbit regime (including animated upstream faces), yaw
+/// frame: exact aimed-origin orbit reproduction on the orbit regime (including animated upstream faces), yaw
 /// composition on the downward regime, the continuous strength-12 demand deepening, continuity of the
 /// resolved origin in pitch and in yaw at deep pitch (the former |yaw| gate), animation-owned pose
 /// re-anchoring, and finite degenerate failure. The grid FK comes from the independently tested
@@ -137,7 +137,8 @@ public sealed class DownwardFoldPredictionFrameTests
         return poses;
     }
 
-    /// <summary>Independent TR 21 oracle: <c>p + Ry(yaw)·Rx(pitch)·Uᵀ·(h − p)</c> in Godot quaternion math.</summary>
+    /// <summary>Independent aimed-origin orbit oracle: <c>p + Ry(yaw)·Rx(pitch)·Uᵀ·(h − p)</c> in Godot quaternion
+    /// math.</summary>
     private static Vector3 Tr21Orbit(double yawRadians, double pitchRadians, Basis upstream, Vector3 head, Vector3 pivot)
         => pivot
             + (new Basis(new Quaternion(Vector3.Up, (float)yawRadians) * new Quaternion(Vector3.Right, (float)pitchRadians))
@@ -169,7 +170,7 @@ public sealed class DownwardFoldPredictionFrameTests
             Vector3 expected = Tr21Orbit(yaw, pitch, Basis.Identity, head, pivot);
             Assert.True(
                 (resolved - expected).Length() < 1e-4f,
-                $"Orbit regime at ({ToDegrees(yaw):F1}°, {ToDegrees(pitch):F1}°): resolved {resolved} vs TR 21 " +
+                $"Orbit regime at ({ToDegrees(yaw):F1}°, {ToDegrees(pitch):F1}°): resolved {resolved} vs orbit " +
                 $"{expected}, delta {(resolved - expected).Length() * 1000d:F4} mm.");
         }
     }

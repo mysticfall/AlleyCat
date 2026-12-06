@@ -144,7 +144,7 @@ public sealed class VisualDescriptionObservationLifetimePolicy : IObservationLif
 }
 
 /// <summary>
-/// Policy for observed stance and gait changes (ANIM-003 Mind Integration): keyed by subject and category, equal values
+/// Policy for observed stance and gait changes: keyed by subject and category, equal values
 /// suppress and changed values supersede the earlier active entry. Unlike the visual-description precedent the type is
 /// event-eligible, so the description reaches the model through the automatic scene-update exchange.
 /// </summary>

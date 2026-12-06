@@ -7,15 +7,15 @@ using NumericsVector3 = System.Numerics.Vector3;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The receiver-side aggregation and emission component (INTR-005 TR5): a monitor hosts the raw contact
+/// The receiver-side aggregation and emission component: a monitor hosts the raw contact
 /// lifecycle stream for its receiver host — the character or surface whose receiver bodies feed it —
-/// contributes the receiver-side velocity sample for every observation (TR18f), transforms contact points into
+/// contributes the receiver-side velocity sample for every observation, transforms contact points into
 /// the bone-local space of the contacted body part to refine them against authored
-/// <see cref="ContactRegionProfile" /> regions (TR16), hosts the classification engine with one state machine
+/// <see cref="ContactRegionProfile" /> regions, hosts the classification engine with one state machine
 /// per active contact, and emits classified <see cref="ContactEvent" />s on classification transitions only.
 /// Raw observations arrive through the receiver itself: generated character body parts forward what their
 /// sweeper delivered through <see cref="IContactObservationReceiver" />, and world receivers feed the monitor
-/// they host on their own body, so one delivery path serves character and world receivers alike (TR11).
+/// they host on their own body, so one delivery path serves character and world receivers alike.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -26,13 +26,13 @@ namespace AlleyCat.Contact;
 /// sweepers and monitors.
 /// </para>
 /// <para>
-/// <strong>Receiver velocity sampling (TR18f).</strong> Receiver velocity is the per-physics-tick finite
+/// <strong>Receiver velocity sampling.</strong> Receiver velocity is the per-physics-tick finite
 /// difference of the receiver body's world origin, sampled in the monitor at observation time. A body's first
 /// observation carries no receiver velocity — there is no earlier sample to difference — so readers of
 /// <see cref="GetActiveRawContacts" /> see finite relative velocities from the second observed tick onwards.
 /// </para>
 /// <para>
-/// <strong>Validation instrumentation (TR4).</strong> The monitor exposes the raw stream's active-contact
+/// <strong>Validation instrumentation.</strong> The monitor exposes the raw stream's active-contact
 /// snapshots and a bounded record of recent raw events so tests can assert contact identity stability,
 /// lifecycle ordering, and every carried measurement without subscribing below the raw/classified seam.
 /// </para>
@@ -63,7 +63,7 @@ public partial class ContactMonitor : Node
     } = string.Empty;
 
     /// <summary>
-    /// Authored sub-part regions this monitor refines contacts against (INTR-005 TR16, TR18c); unset contacts
+    /// Authored sub-part regions this monitor refines contacts against; unset contacts
     /// stay at body-part granularity.
     /// </summary>
     [ExportGroup("Regions")]
@@ -75,8 +75,8 @@ public partial class ContactMonitor : Node
     }
 
     /// <summary>
-    /// Approach normal speed at or above which a contact begins as Impact/Hit, in m/s; positive
-    /// (INTR-005 TR17). Defaults to the shipped code default; scene-authored values win.
+    /// Approach normal speed at or above which a contact begins as Impact/Hit, in m/s; positive.
+    /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [ExportGroup("Classification")]
     [Export]
@@ -87,7 +87,7 @@ public partial class ContactMonitor : Node
     } = ContactClassificationPolicy.Default.ImpactApproachSpeedThreshold;
 
     /// <summary>
-    /// Sustained penetration depth that keeps a press condition alive, in m; positive (INTR-005 TR17).
+    /// Sustained penetration depth that keeps a press condition alive, in m; positive.
     /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
@@ -98,7 +98,7 @@ public partial class ContactMonitor : Node
     } = ContactClassificationPolicy.Default.PressDepthThreshold;
 
     /// <summary>
-    /// Normal closing speed that counts as increasing pressure, in m/s; positive (INTR-005 TR17).
+    /// Normal closing speed that counts as increasing pressure, in m/s; positive.
     /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
@@ -109,7 +109,7 @@ public partial class ContactMonitor : Node
     } = ContactClassificationPolicy.Default.PressRateThreshold;
 
     /// <summary>
-    /// Continuous press condition required before Press is confirmed, in seconds; positive (INTR-005 TR17).
+    /// Continuous press condition required before Press is confirmed, in seconds; positive.
     /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
@@ -120,7 +120,7 @@ public partial class ContactMonitor : Node
     } = ContactClassificationPolicy.Default.PressConfirmationSeconds;
 
     /// <summary>
-    /// Tangential slip speed at or above which motion counts as a stroke, in m/s; positive (INTR-005 TR17).
+    /// Tangential slip speed at or above which motion counts as a stroke, in m/s; positive.
     /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
@@ -132,7 +132,7 @@ public partial class ContactMonitor : Node
 
     /// <summary>
     /// Continuous stroke condition required before an earlier Touch is revised to Caress/Stroke, in seconds;
-    /// positive (INTR-005 TR17). Defaults to the shipped code default; scene-authored values win.
+    /// positive. Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
     public float CaressConfirmationSeconds
@@ -142,8 +142,8 @@ public partial class ContactMonitor : Node
     } = ContactClassificationPolicy.Default.CaressConfirmationSeconds;
 
     /// <summary>
-    /// Continuous settled time required before contact settles into Rest/Lean, in seconds; positive
-    /// (INTR-005 TR17). Defaults to the shipped code default; scene-authored values win.
+    /// Continuous settled time required before contact settles into Rest/Lean, in seconds; positive.
+    /// Defaults to the shipped code default; scene-authored values win.
     /// </summary>
     [Export]
     public float RestDelaySeconds
@@ -154,7 +154,7 @@ public partial class ContactMonitor : Node
 
     /// <summary>
     /// Relative speed at or below which contact counts as settled, in m/s; positive and strictly below
-    /// <see cref="CaressSlipSpeedThreshold" /> (INTR-005 TR17). Defaults to the shipped code default;
+    /// <see cref="CaressSlipSpeedThreshold" />. Defaults to the shipped code default;
     /// scene-authored values win.
     /// </summary>
     [Export]
@@ -164,7 +164,7 @@ public partial class ContactMonitor : Node
         set;
     } = ContactClassificationPolicy.Default.RestSettledSpeedThreshold;
 
-    /// <summary>Raised once for every emitted classified contact event; steady contact emits nothing (TR6).</summary>
+    /// <summary>Raised once for every emitted classified contact event; steady contact emits nothing.</summary>
     public event Action<ContactEvent>? ContactEventEmitted;
 
     private readonly List<RawContactEvent> _rawEvents = [];
@@ -182,7 +182,7 @@ public partial class ContactMonitor : Node
     private ContactClassificationEngine _engine = new(ContactClassificationPolicy.Default);
 
     /// <summary>
-    /// Gets the classification policy built from the exported classification tunables (INTR-005 TR17).
+    /// Gets the classification policy built from the exported classification tunables.
     /// Built once at <c>_Ready</c> — the point where malformed authored tunables fail fast — so before the
     /// monitor enters the tree it carries the shipped code defaults.
     /// </summary>
@@ -262,9 +262,9 @@ public partial class ContactMonitor : Node
     /// <summary>
     /// Receives one raw observation of a receiver body for the current physics tick — the hub's external
     /// raw-event submission surface: generated body parts forward the sweeper's observation through
-    /// <see cref="IContactObservationReceiver" /> (INTR-005 TR5, TR10, TR11), and a world receiver's sweeper
+    /// <see cref="IContactObservationReceiver" />, and a world receiver's sweeper
     /// submits directly to the monitor the receiver body hosts. The monitor contributes the receiver-side
-    /// velocity sample (TR18f), builds the raw frame, and feeds the raw stream.
+    /// velocity sample, builds the raw frame, and feeds the raw stream.
     /// </summary>
     /// <param name="source">The contacting counterpart party.</param>
     /// <param name="receiverBody">The receiver-eligible body the sweeper contacted.</param>
@@ -298,14 +298,14 @@ public partial class ContactMonitor : Node
     }
 
     /// <summary>
-    /// Gets a snapshot of every active raw contact — the raw layer's validation instrumentation surface
-    /// (INTR-005 TR4). Allocates; it is a diagnostics surface, not a per-frame hot path.
+    /// Gets a snapshot of every active raw contact — the raw layer's validation instrumentation surface.
+    /// Allocates; it is a diagnostics surface, not a per-frame hot path.
     /// </summary>
     public IReadOnlyList<RawContactSnapshot> GetActiveRawContacts() => [.. _stream.ActiveContacts];
 
     /// <summary>
     /// Gets the most recent raw lifecycle events, oldest first, bounded to a fixed record length — validation
-    /// instrumentation for lifecycle ordering and carried measurements (INTR-005 TR4). Allocates on access.
+    /// instrumentation for lifecycle ordering and carried measurements. Allocates on access.
     /// </summary>
     public IReadOnlyList<RawContactEvent> GetRecentRawEvents() => [.. _recentRawEvents];
 
@@ -314,7 +314,7 @@ public partial class ContactMonitor : Node
     /// the <see cref="ContactClassificationPolicy" /> constructor — the single owner of the validation
     /// semantics — so authored values that are non-finite, non-positive, or settle the rest threshold at or
     /// above the caress slip threshold are rejected fail-fast at <c>_Ready</c>, before any classification
-    /// decision runs (INTR-005 TR17).
+    /// decision runs.
     /// </summary>
     private ContactClassificationPolicy ResolveClassificationPolicy()
         => new(
@@ -345,7 +345,7 @@ public partial class ContactMonitor : Node
 
     /// <summary>
     /// Re-expresses a world-space contact normal in the receiver frame — the anchored bone's world frame when
-    /// the receiver is bone-anchored, otherwise the receiver body's own frame (TR5, TR8). Falls back to the
+    /// the receiver is bone-anchored, otherwise the receiver body's own frame. Falls back to the
     /// world normal when the frame is degenerate.
     /// </summary>
     private static NumericsVector3 ResolveFrameLocalDirection(Transform3D receiverFrame, NumericsVector3 worldNormal)
@@ -357,7 +357,7 @@ public partial class ContactMonitor : Node
     }
 
     /// <summary>
-    /// Refines one contact to its authored sub-part regions (INTR-005 TR5, TR16): transforms the world contact
+    /// Refines one contact to its authored sub-part regions: transforms the world contact
     /// point into the bone-local space of the contacted body part and asks the region resolver which authored
     /// volumes on that bone contain it. Receivers without a bone anchor — or without authored regions — resolve
     /// no matches and stay at body-part granularity.
@@ -403,9 +403,9 @@ public partial class ContactMonitor : Node
 
     /// <summary>
     /// Resolves the receiver party for one receiver body: the display name comes from the body part
-    /// (INTR-005 TR8) and the owner identity rides the raw-event path — the character the part reported —
+    /// and the owner identity rides the raw-event path — the character the part reported —
     /// falling back to the monitor's host <see cref="OwnerName" /> for receivers that carry no owner, such
-    /// as world surfaces (TR11).
+    /// as world surfaces.
     /// </summary>
     private ContactParty GetOrCreateReceiverParty(PhysicsBody3D body, string? ownerName)
     {
@@ -436,7 +436,7 @@ public partial class ContactMonitor : Node
 
     /// <summary>
     /// Samples one receiver body's velocity as the finite difference of its world origin since the previous
-    /// observation (TR18f): the first observation of a body carries no velocity — there is no earlier sample —
+    /// observation: the first observation of a body carries no velocity — there is no earlier sample —
     /// and two observations within the same tick reuse the first sample's velocity so multiple sweepers cannot
     /// zero each other's differences.
     /// </summary>

@@ -42,7 +42,7 @@ public interface IXRRuntime
     }
 
     /// <summary>
-    /// Gets the committed global hand-pose mode shared by both hands (XR-002 TR1, TR27).
+    /// Gets the committed global hand-pose mode shared by both hands.
     /// </summary>
     XRHandTrackingMode HandTrackingMode
     {
@@ -50,7 +50,7 @@ public interface IXRRuntime
     }
 
     /// <summary>
-    /// Gets the optical hand-joint provider consumed by the finger retargeting modifier (XR-002 TR28).
+    /// Gets the optical hand-joint provider consumed by the finger retargeting modifier.
     /// </summary>
     IXRHandJointProvider OpticalHandJoints
     {
@@ -58,7 +58,7 @@ public interface IXRRuntime
     }
 
     /// <summary>
-    /// Gets the per-side hand-pose source selected by the committed global hand-pose mode (XR-002 TR27).
+    /// Gets the per-side hand-pose source selected by the committed global hand-pose mode.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     /// <returns>The hand-pose source for the requested side.</returns>

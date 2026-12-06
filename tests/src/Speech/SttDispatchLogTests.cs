@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.Tests.Speech;
 
 /// <summary>
-/// Unit coverage for the speech-owned STT dispatch marker and its dedicated pipeline child category (SPCH-003).
+/// Unit coverage for the speech-owned STT dispatch marker and its dedicated pipeline child category.
 /// </summary>
 [Collection(PipelineDiagnosticsCollection.Name)]
 public sealed class SttDispatchLogTests : IDisposable

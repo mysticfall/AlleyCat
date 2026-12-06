@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI.Lore;
 
 /// <summary>
-/// Unit coverage for AI-004 path-authoritative Markdown lore loading: read-time triage, parse-time body
+/// Unit coverage for path-authoritative Markdown lore loading: read-time triage, parse-time body
 /// cleaning, frontmatter validation, canonical-ID derivation, and the canonical query surface.
 /// </summary>
 public sealed class MarkdownLoreQueryServiceTests
@@ -80,7 +80,7 @@ public sealed class MarkdownLoreQueryServiceTests
     }
 
     /// <summary>
-    /// The AI-004 essential marker must reject malformed values instead of treating them as false.
+    /// The essential marker must reject malformed values instead of treating them as false.
     /// </summary>
     [Fact]
     public void ParseDocument_RejectsInvalidEssentialValue()
@@ -104,7 +104,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Identity is path-authoritative: a <c>subject_id</c> frontmatter field fails load validation outright on
-    /// both bases (AI-004 requirements 9 and 36).
+    /// both bases.
     /// </summary>
     [Theory]
     [InlineData(LoreBase.Perspective)]
@@ -136,7 +136,7 @@ public sealed class MarkdownLoreQueryServiceTests
     /// <summary>
     /// A page whose frontmatter carries a <c>title</c> but no <c>id</c> loads with its path-derived authoring
     /// identity: the authored dot-handle id stays <c>null</c> while the canonical ID addresses the entry like
-    /// any other (AI-004 requirements 9 and 36).
+    /// any other.
     /// </summary>
     [Fact]
     public void ParseDocument_LoadsTitleBearingIDLessPageWithPathDerivedIdentity()
@@ -190,7 +190,7 @@ public sealed class MarkdownLoreQueryServiceTests
     /// <summary>
     /// Field validation applies to every runtime-eligible page — any page carrying an <c>id</c> or a
     /// <c>title</c> — so a title-bearing id-less page with an invalid <c>essential</c> value fails hard instead
-    /// of skipping (AI-004 requirement 36).
+    /// of skipping.
     /// </summary>
     [Fact]
     public void ParseDocument_RejectsInvalidFieldValueOnTitleBearingIDLessPage()
@@ -211,7 +211,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Frontmatter carrying neither an <c>id</c> nor a <c>title</c> is authoring-time only: the page is skipped
-    /// silently (AI-004 requirement 36).
+    /// silently.
     /// </summary>
     [Fact]
     public void ParseDocument_SkipsPageWithoutIDAndTitleSilently()
@@ -308,7 +308,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Kind, canonical subject binding, and canonical full ID derive from the collection directory and path
-    /// segments for every kind, including nested world pages (AI-004 requirements 6 and 43).
+    /// segments for every kind, including nested world pages.
     /// </summary>
     [Theory]
     [InlineData(LoreSubjectKind.World, "charter", "world:charter", null)]
@@ -345,7 +345,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// A character or location page's path-derived subject binding is what contextual subject requests match —
-    /// with hyphen/underscore equivalence (AI-004 requirement 31).
+    /// with hyphen/underscore equivalence.
     /// </summary>
     [Fact]
     public void ParseDocument_ParsesPriorityAndDerivesSubjectBindingFromPath()
@@ -373,7 +373,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Wiki pages carry a bare <c>id</c> plus load-bearing <c>type</c> validated against the path: a hyphen in
-    /// the file name matches an underscore in the authored id (AI-004 requirement 9).
+    /// the file name matches an underscore in the authored id.
     /// </summary>
     [Fact]
     public void ParseDocument_AcceptsWikiBareIDAndTypeMatchingThePath()
@@ -400,7 +400,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// A wiki <c>id</c> that disagrees with the page's path — beyond hyphen/underscore equivalence — fails load
-    /// validation because the path owns the identity (AI-004 requirement 9).
+    /// validation because the path owns the identity.
     /// </summary>
     [Fact]
     public void ParseDocument_RejectsWikiIDThatDoesNotMatchThePath()
@@ -428,7 +428,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Composed <c>type:id</c> values never appear as frontmatter values: a wiki <c>id</c> carrying its type
-    /// prefix fails load validation (AI-004 requirement 9).
+    /// prefix fails load validation.
     /// </summary>
     [Fact]
     public void ParseDocument_RejectsComposedWikiIDValue()
@@ -481,7 +481,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// An optional frontmatter <c>type</c> that contradicts its collection directory fails load validation on
-    /// either base (AI-004 requirements 9 and 36).
+    /// either base.
     /// </summary>
     [Theory]
     [InlineData(LoreBase.Perspective)]
@@ -511,7 +511,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// The optional description is single-line authored metadata: absent or blank values mean no description
-    /// and populated values carry through without quotes (AI-004 requirement 42).
+    /// and populated values carry through without quotes.
     /// </summary>
     [Theory]
     [InlineData(null, null)]
@@ -792,13 +792,13 @@ public sealed class MarkdownLoreQueryServiceTests
             id: test.page
             title: Test Page
             ---
-            See [[perspectives/char/mali/world/slaves/Slaves|What I Am Now]](`mali.slaves`) now.
+            See [[perspectives/char/sample/world/places/Places|Where I Live]](`sample.places`) now.
             """;
 
         MarkdownLoreQueryService.LoreMarkdownDocument? document = MarkdownLoreQueryService.ParseDocument(markdown, SourcePath);
 
         Assert.NotNull(document);
-        Assert.Equal("See What I Am Now(`mali.slaves`) now.", document.Body);
+        Assert.Equal("See Where I Live(`sample.places`) now.", document.Body);
     }
 
     /// <summary>
@@ -967,8 +967,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Entry ordering applies priority, authoring identity — the authored dot-handle <c>id</c> or its
-    /// path-derived canonical fallback — title, and source path in that order using ordinal comparisons
-    /// (AI-004 requirement 14).
+    /// path-derived canonical fallback — title, and source path in that order using ordinal comparisons.
     /// </summary>
     [Fact]
     public void CompareDocuments_AppliesDeterministicOrderingContractBeforePublicProjection()
@@ -1137,7 +1136,7 @@ public sealed class MarkdownLoreQueryServiceTests
     }
 
     /// <summary>
-    /// Catalogue queries preserve the canonical observer FullId (AI-004 requirement 44).
+    /// Catalogue queries preserve the canonical observer FullId.
     /// </summary>
     [Fact]
     public void CatalogueQuery_PreservesCanonicalObserverFullId()
@@ -1160,16 +1159,14 @@ public sealed class MarkdownLoreQueryServiceTests
     }
 
     /// <summary>
-    /// The complete ID batch is validated before reads: a null batch is rejected outright (AI-004 requirement
-    /// 47).
+    /// The complete ID batch is validated before reads: a null batch is rejected outright.
     /// </summary>
     [Fact]
     public void EntryIDQuery_RejectsNullBatch()
         => _ = Assert.Throws<ArgumentNullException>(() => new LoreEntryIDQuery("char:vadim", null!));
 
     /// <summary>
-    /// The complete ID batch is validated before reads: an empty batch is invalid input, not an empty lookup
-    /// (AI-004 requirement 47).
+    /// The complete ID batch is validated before reads: an empty batch is invalid input, not an empty lookup.
     /// </summary>
     [Theory]
     [InlineData("")]
@@ -1184,7 +1181,7 @@ public sealed class MarkdownLoreQueryServiceTests
     }
 
     /// <summary>
-    /// The complete ID batch is validated before reads: null items are invalid input (AI-004 requirement 47).
+    /// The complete ID batch is validated before reads: null items are invalid input.
     /// </summary>
     [Fact]
     public void EntryIDQuery_RejectsNullIDItem()
@@ -1196,8 +1193,7 @@ public sealed class MarkdownLoreQueryServiceTests
     }
 
     /// <summary>
-    /// The batch must contain at least one ID: an empty list is invalid input rather than an empty result
-    /// (AI-004 requirement 47).
+    /// The batch must contain at least one ID: an empty list is invalid input rather than an empty result.
     /// </summary>
     [Fact]
     public void EntryIDQuery_RejectsEmptyBatch()
@@ -1210,7 +1206,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Canonical IDs are exact opaque strings: duplicates collapse by ordinal equality in first-request order with
-    /// no case folding and no trimming of requested values (AI-004 requirements 43 and 47).
+    /// no case folding and no trimming of requested values.
     /// </summary>
     [Fact]
     public void EntryIDQuery_DeduplicatesByOrdinalEqualityPreservingFirstRequestOrder()
@@ -1224,7 +1220,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// The query surface selects its base explicitly — observer-scoped perspective or canonical wiki — or defers
-    /// to the service's configured scope (AI-004 requirement 52).
+    /// to the service's configured scope.
     /// </summary>
     [Fact]
     public void EntryIDQuery_SelectsBaseExplicitlyOrDefersToTheConfiguredScope()
@@ -1243,7 +1239,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Retrieval accepts a short id with an explicit kind, composing the canonical ID — including multi-segment
-    /// world paths — and rejects malformed short ids (AI-004 requirement 52).
+    /// world paths — and rejects malformed short ids.
     /// </summary>
     [Fact]
     public void FromShortID_ComposesCanonicalIDsFromKindAndShortID()
@@ -1266,8 +1262,7 @@ public sealed class MarkdownLoreQueryServiceTests
 
     /// <summary>
     /// Lookup results associate the requested canonical ID with either a found entry or an explicit unavailable
-    /// status, and a miss carries a canonical hint exactly when the request matched an authored dot-handle id
-    /// (AI-004 requirement 48).
+    /// status, and a miss carries a canonical hint exactly when the request matched an authored dot-handle id.
     /// </summary>
     [Fact]
     public void LoreEntryLookup_MarksExplicitUnavailableStatusAndCanonicalHint()

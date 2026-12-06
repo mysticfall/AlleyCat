@@ -1,6 +1,7 @@
 extends SceneTree
 
-# Headless ANIM-003 animation variant validator. Runs the game's shared descriptor and template validation (AnimationVariantLoader) through
+# Headless animation variant validator. Runs the game's shared descriptor and template validation
+# (AnimationVariantLoader) through
 # AnimationVariantValidationCommand and never modifies authored files. Requires the game's C# assembly to be built.
 #
 # Usage (user arguments after `--`):

@@ -25,7 +25,7 @@ public enum OrientingAnchorState
 /// <see langword="true"/> when the settings satisfy every tuning contract; otherwise <see langword="false"/>.
 /// </param>
 /// <param name="FailureReason">
-/// Human-readable description of the first failed contract, in the AI-007 settings-validation message style;
+/// Human-readable description of the first failed contract, in the settings-validation message style;
 /// <see langword="null"/> when the settings are valid.
 /// </param>
 public readonly record struct OrientingSettingsValidation(bool IsValid, string? FailureReason);
@@ -43,7 +43,7 @@ public readonly record struct OrientingSettingsValidation(bool IsValid, string? 
 /// <param name="EnvelopeUpRadians">Upward head orientation envelope in radians.</param>
 /// <param name="EnvelopeDownRadians">Downward head orientation envelope in radians.</param>
 /// <param name="CentringDelaySeconds">
-/// Continuous same-anchor assignment required before sustained centring engages. Must exceed the AI-007 secondary
+/// Continuous same-anchor assignment required before sustained centring engages. Must exceed the secondary
 /// dwell default (0.5 s) with a safe margin so brief secondary glances never become centring.
 /// </param>
 /// <param name="ReactionDelaySeconds">Engagement pause before the head starts toward a newly engaged aim.</param>
@@ -86,9 +86,9 @@ public sealed record OrientingSettings(
     double ResidualEccentricityVerticalRadians)
 {
     /// <summary>
-    /// Gets the physiological tuning defaults declared by AI-009: comfort cone of ±15° horizontal and 10° up /
+    /// Gets the physiological tuning defaults: comfort cone of ±15° horizontal and 10° up /
     /// 15° down, orientation envelope of ±75° horizontal and 40° up / 55° down, centring delay of 0.6 s
-    /// (exceeding the AI-007 default secondary dwell of 0.5 s by a 0.1 s margin), reaction delay of 0.18 s,
+    /// (exceeding the default secondary dwell of 0.5 s by a 0.1 s margin), reaction delay of 0.18 s,
     /// head rates materially slower than eye seek (eyes use a 0.08 s seek smoothing), and modest hysteresis and
     /// ramp values chosen for smooth engagement.
     /// </summary>
@@ -202,7 +202,7 @@ public sealed record OrientingSettings(
 }
 
 /// <summary>
-/// The geometric feedback data for one orienting evaluation (AI-009 TR 14, HEAD-2), expressed entirely in the
+/// The geometric feedback data for one orienting evaluation, expressed entirely in the
 /// declared envelope frame — the character-relative anatomical frame whose up axis is the roll reference. All
 /// positions are frame coordinates; bases are proper orthonormal rotations.
 /// </summary>
@@ -234,7 +234,7 @@ public readonly record struct GeometricFeedbackSnapshot(
 /// <summary>
 /// One delta-driven orienting evaluation input: anchor continuity, the evaluation sequence identifying the
 /// skeleton evaluation this state belongs to, and the geometric feedback snapshot. Comfort classification and
-/// saturation/centring targets are computed from actual solved-face-local geometry (HEAD-2) — never by
+/// saturation/centring targets are computed from actual solved-face-local geometry — never by
 /// subtracting commanded angles from measured ones.
 /// </summary>
 /// <param name="DeltaSeconds">Finite, non-negative elapsed seconds since the previous evaluation.</param>
@@ -261,11 +261,11 @@ public readonly record struct OrientingAim(
     double Influence);
 
 /// <summary>
-/// Delta-driven, deterministic head-orientation decision seam for AI-009. The policy consumes the geometric
+/// Delta-driven, deterministic head-orientation decision seam. The policy consumes the geometric
 /// feedback snapshot (anchor, k−1 solved face/eye geometry and the upstream snapshot, all in the character
 /// envelope frame) plus anchor-assignment continuity, and produces the desired command (yaw, pitch) in that
 /// stable anatomical frame plus influence — the EyesLookMath precedent of a pure, Godot-typed seam injectable
-/// into unit tests. Comfort classification and saturation/centring targets are geometric (HEAD-2): the anchor
+/// into unit tests. Comfort classification and saturation/centring targets are geometric: the anchor
 /// direction is measured in the actual solved face frame and resolved by the bounded
 /// <see cref="GeometricGazeSaturation"/> helper; per-axis subtraction of commanded angles from measured ones is
 /// never used, in classification or in correction.
@@ -278,7 +278,7 @@ public readonly record struct OrientingAim(
 /// <item><description>Sustained centring: the same anchor continuously assigned for at least
 /// <see cref="OrientingSettings.CentringDelaySeconds"/> aims the head at the anchor through the geometric
 /// helper's centring mode — the least command that minimises face-local target eccentricity inside the
-/// envelope. The assignment frame counts zero continuous duration, matching the AI-007 dwell
+/// envelope. The assignment frame counts zero continuous duration, matching the dwell
 /// convention.</description></item>
 /// <item><description>Saturation: an anchor direction outside the comfort cone of the head's actual solved
 /// eye-line — classified geometrically in the solved face frame with per-axis hysteresis — aims the head at the
@@ -381,7 +381,7 @@ public sealed class OrientingPolicy(OrientingSettings settings)
 
         if (!_aimBootstrapped)
         {
-            // Bootstrap the command state to the current upstream pose (TR 14's marked upstream sample): the
+            // Bootstrap the command state to the current upstream pose (the marked upstream sample): the
             // command space is absolute in the envelope frame, so an un-bootstrapped zero would command
             // "face character-forward" and yank any rig whose authored rest pose is not the envelope forward.
             (double upstreamYaw, double upstreamPitch) = ExtractUpstreamCommand(evaluation.Feedback);
@@ -397,7 +397,7 @@ public sealed class OrientingPolicy(OrientingSettings settings)
         bool hasAnchor = evaluation.AnchorState != OrientingAnchorState.None;
         bool isSustained = hasAnchor && _anchorElapsedSeconds >= _settings.CentringDelaySeconds;
 
-        // Geometric comfort classification (HEAD-2, TR 14): the anchor direction measured in the ACTUAL solved
+        // Geometric comfort classification: the anchor direction measured in the ACTUAL solved
         // face frame — the k−1 solved feedback — never the commanded-angles-subtracted scalar family this
         // replaces. Partial influence and constrained solves classify on the same actual observation.
         (double faceLocalYaw, double faceLocalPitch) = ExtractSolvedFaceLocalTarget(evaluation.Feedback);
@@ -511,7 +511,7 @@ public sealed class OrientingPolicy(OrientingSettings settings)
     }
 
     /// <summary>
-    /// Extracts the anchor direction's angles in the actual solved face frame (AI-009 signed forward
+    /// Extracts the anchor direction's angles in the actual solved face frame (signed forward
     /// convention, elevation form, vertical-ray guarded), the geometric comfort classification input.
     /// </summary>
     private static (double YawRadians, double PitchRadians) ExtractSolvedFaceLocalTarget(
@@ -536,7 +536,7 @@ public sealed class OrientingPolicy(OrientingSettings settings)
 
     /// <summary>
     /// Extracts the roll-free command angles of the upstream face pose — the release target: ease toward the
-    /// animation-owned orientation while influence decays (TR 12/TR 20), never a solved-neutral re-anchor.
+    /// animation-owned orientation while influence decays, never a solved-neutral re-anchor.
     /// </summary>
     private static (double YawRadians, double PitchRadians) ExtractUpstreamCommand(GeometricFeedbackSnapshot feedback)
     {

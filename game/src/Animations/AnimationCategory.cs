@@ -1,14 +1,14 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Variant animation categories covered by the ANIM-003 animation catalogue.
+/// Variant animation categories covered by the animation catalogue.
 /// </summary>
 public enum AnimationCategory
 {
     /// <summary>A native idle clip played on the reference character skeleton.</summary>
     Idle,
 
-    /// <summary>A locomotion variant backed by one ANIM-002 reviewed set.</summary>
+    /// <summary>A locomotion variant backed by one reviewed set.</summary>
     Locomotion
 }
 

@@ -3,7 +3,7 @@ namespace AlleyCat.IK;
 /// <summary>
 /// Marks the span in which <see cref="CharacterIK" /> resolves foot targets inside its foot-provider skeleton modifier
 /// stage: after the AnimationTree has applied the current tick and after that tick's actor movement, before lower-leg
-/// solving. Stateful foot providers advance only inside the span of their own skeleton (IK-003 Technical Requirement 8).
+/// solving. Stateful foot providers advance only inside the span of their own skeleton.
 /// </summary>
 /// <remarks>
 /// The span is per thread and per owner: while one character resolves its feet, a provider of another character's

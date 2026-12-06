@@ -4,12 +4,12 @@ using static AlleyCat.Tests.Animations.VariantTestEntries;
 
 namespace AlleyCat.Tests.Animations;
 
-/// <summary>ANIM-003 TR18–TR20: settle easing, transition blend weights and the bridge playback plan.</summary>
+/// <summary>Settle easing, transition blend weights and the bridge playback plan.</summary>
 public sealed class IdleTransitionTests
 {
     private const double Bridge = 49.0 / 30;
 
-    /// <summary>Ease-in and ease-out start and end at zero rate and meet the unwarped middle at full rate (TR18).</summary>
+    /// <summary>Ease-in and ease-out start and end at zero rate and meet the unwarped middle at full rate.</summary>
     [Fact]
     public void Warp_EasesFromAndToRestWithContinuousRate()
     {
@@ -66,7 +66,7 @@ public sealed class IdleTransitionTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => BridgeTimeWarp.Create(1, double.NaN, 0));
     }
 
-    /// <summary>The velocity blend weight starts and ends flat, so neither side gets a velocity step (TR20).</summary>
+    /// <summary>The velocity blend weight starts and ends flat, so neither side gets a velocity step.</summary>
     [Fact]
     public void Blend_IsSmoothAndBounded()
     {
@@ -95,7 +95,8 @@ public sealed class IdleTransitionTests
         => Assert.Equal(new IdleBridgePlan(easeIn, easeOut, stationary, blend, kind), IdleBridgePlanner.Plan(source, from, to));
 
     /// <summary>
-    /// A NAV arrival target placed away from the actor travels even from an idle source; only an in-place idle change
+    /// A navigation arrival target placed away from the actor travels even from an idle source; only an in-place idle
+    /// change
     /// holds the actor (a short successor destination from a settled idle must move).
     /// </summary>
     [Theory]

@@ -1,4 +1,4 @@
-"""Synthetic Blender coverage for the idle-source staging command (KIMODO-SRC-006)."""
+"""Synthetic Blender coverage for the idle-source staging command."""
 from __future__ import annotations
 
 import hashlib

@@ -8,11 +8,11 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Self-contact coverage of the contact detection chain (INTR-005 plan step 5, UR6, TR12): a character's own
+/// Self-contact coverage of the contact detection chain: a character's own
 /// hand sweeper — a generic <see cref="ContactSource" /> tracking a kinematic hand body — sweeps the same
-/// rig's generated <see cref="PhysicalBodyPart3D" /> proxies. Pairs the RIG-001 self-collision exception
-/// topology excludes (the hand against its own hand and lower-arm proxies; RIG-001 TR12 adjacent-bone
-/// exceptions, TR13 same-side exceptions, TR15 hand-target exceptions) never report, while a co-existing pair
+/// rig's generated <see cref="PhysicalBodyPart3D" /> proxies. Pairs the self-collision exception
+/// topology excludes (the hand against its own hand and lower-arm proxies; adjacent-bone
+/// exceptions, same-side exceptions, hand-target exceptions) never report, while a co-existing pair
 /// — the hand against its own chest — delivers a classified self-contact event through the same
 /// <see cref="ContactMonitor.ContactEventEmitted" /> path as external contact, with self attribution on both
 /// parties.
@@ -33,8 +33,8 @@ public sealed class SelfContactIntegrationTests
 
     /// <summary>
     /// Verifies the topology-excluded self pairs never report: the hand sweeper resting fully on its own hand
-    /// proxy and then sliding onto its own lower-arm proxy — both inside the RIG-001 exception set —
-    /// discovers no receivers and emits nothing, although the geometry genuinely overlaps (INTR-005 TR12).
+    /// proxy and then sliding onto its own lower-arm proxy — both inside the exception set —
+    /// discovers no receivers and emits nothing, although the geometry genuinely overlaps.
     /// </summary>
     [Headless]
     [Fact]
@@ -62,7 +62,7 @@ public sealed class SelfContactIntegrationTests
             Assert.Empty(fixture.Monitor.GetActiveRawContacts());
             Assert.Equal(0, fixture.HandSource.LastSweepReceiverCountForTesting);
 
-            // Slide along the forearm onto its proxy — the adjacent-bone excluded pair (RIG-001 TR12).
+            // Slide along the forearm onto its proxy — the adjacent-bone excluded pair.
             await fixture.MoveHandAsync(sceneTree, World(_lowerArmProxyLocal));
             Assert.True(
                 fixture.HandBody.GlobalPosition.DistanceTo(lowerArmProxy.GlobalPosition) <= 0.005f,
@@ -83,9 +83,9 @@ public sealed class SelfContactIntegrationTests
 
     /// <summary>
     /// Verifies a co-existing self pair delivers self-contact through the shared path: the character's hand
-    /// approaching its own chest proxy — not adjacent, not same-side, so the RIG-001 topology lets the pair
+    /// approaching its own chest proxy — not adjacent, not same-side, so the topology lets the pair
     /// physically co-exist in contact — classifies Touch at Begin with the character's attribution on both
-    /// parties (INTR-005 UR6, TR11, TR12).
+    /// parties.
     /// </summary>
     [Headless]
     [Fact]
@@ -112,7 +112,7 @@ public sealed class SelfContactIntegrationTests
             Assert.Null(touch.PreviousClass);
 
             // Self attribution on both parties: the receiver and the counterpart belong to the same character,
-            // carried in the payload through the same delivery path as external contact (TR11, TR12).
+            // carried in the payload through the same delivery path as external contact.
             Assert.Equal("Chest", touch.Receiver.DisplayName);
             Assert.Equal("Sky", touch.Receiver.OwnerName);
             Assert.Equal("Sky's Chest", touch.Receiver.Descriptor);
@@ -146,10 +146,10 @@ public sealed class SelfContactIntegrationTests
     }
 
     /// <summary>
-    /// Verifies the one RIG-001 topology boundary previously unexercised (step-6 preamble): the hand
+    /// Verifies the one topology boundary previously unexercised (step-6 preamble): the hand
     /// against its own upper-arm proxy — not adjacent, not same-side, so the topology lets the pair
     /// physically co-exist in contact — IS reported as self-contact, while sitting outside the hand-target
-    /// exception set that keeps the hand and lower-arm pairs silent (INTR-005 TR12; RIG-001 TR12, TR13).
+    /// exception set that keeps the hand and lower-arm pairs silent.
     /// The hand approaches from above the shoulder, a path that cannot clip the chest beside the upper arm.
     /// </summary>
     [Headless]
@@ -225,8 +225,8 @@ public sealed class SelfContactIntegrationTests
     /// forearm, and hand — the arm folded so the hand rests in front of the chest — a
     /// <see cref="ContactMonitor" /> on the character host, and the character's own hand body carrying a
     /// <see cref="ContactSource" /> sweeper whose <see cref="ContactSource.ExcludedReceivers" /> carries the
-    /// rig's own hand and lower-arm proxies: the RIG-001 exception set for a tracked hand (RIG-001 TR12
-    /// adjacent-bone, TR13 same-side, TR15 hand-target exceptions). Shape queries do not consult physics
+    /// rig's own hand and lower-arm proxies: the exception set for a tracked hand (adjacent-bone,
+    /// same-side and hand-target exceptions). Shape queries do not consult physics
     /// collision exceptions, so the set is wired explicitly.
     /// </summary>
     private sealed class SelfContactFixture(
@@ -323,8 +323,8 @@ public sealed class SelfContactIntegrationTests
             Assert.True(rig.GeneratedProxyCount >= 5, "The rig should generate Chest, Head, upper-arm, forearm, and hand proxies.");
             PlaceAttachmentsAtBoneRests(rig);
 
-            // The RIG-001 self-collision exception set for this tracked hand: its own hand proxy and its own
-            // lower-arm proxy (RIG-001 TR12, TR15). The chest and every other proxy stay deliverable, so the
+            // The self-collision exception set for this tracked hand: its own hand proxy and its own
+            // lower-arm proxy. The chest and every other proxy stay deliverable, so the
             // same sweeper senses self-contact where the topology allows the pair to co-exist.
             IReadOnlyList<PhysicsBody3D> handProxies = rig.GetGeneratedProxyBodiesForBone("Right Hand");
             IReadOnlyList<PhysicsBody3D> lowerArmProxies = rig.GetGeneratedProxyBodiesForBone("Right Lower Arm");

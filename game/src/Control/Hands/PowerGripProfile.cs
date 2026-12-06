@@ -5,7 +5,7 @@ using Godot;
 namespace AlleyCat.Control.Hands;
 
 /// <summary>
-/// The animation-derived power-grip definition of one side (XR-002 TR48): the per-destination directional
+/// The animation-derived power-grip definition of one side: the per-destination directional
 /// progress features — each destination's reference articulation axis and angle measured from the effective
 /// neutrals <c>N_j</c> the shared projection uses — plus the derived per-destination and per-chain weights of
 /// the weighted aggregate.
@@ -109,7 +109,7 @@ public sealed class PowerGripProfile : IGripRecognitionProfile
 
     /// <summary>
     /// Derives the weighted-aggregate power-grip definition of one side from its sampled reference pose and the
-    /// effective neutrals the shared projection uses (XR-002 TR48; INTR-001 TR14).
+    /// effective neutrals the shared projection uses.
     /// </summary>
     /// <param name="reference">The side's sampled destination-local reference pose.</param>
     /// <param name="sideEffectiveNeutrals">
@@ -155,7 +155,7 @@ public sealed class PowerGripProfile : IGripRecognitionProfile
             }
 
             // O_j = normalise(N_j⁻¹ × hemisphere_align(R_j, N_j)): the reference articulation measured from the
-            // calibrated neutral, in destination-local terms (XR-002 TR48).
+            // calibrated neutral, in destination-local terms.
             Quaternion aligned = referencePose.Dot(neutral) < 0.0f
                 ? new Quaternion(-referencePose.X, -referencePose.Y, -referencePose.Z, -referencePose.W)
                 : referencePose;

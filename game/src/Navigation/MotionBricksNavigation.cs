@@ -400,7 +400,7 @@ public partial class MotionBricksNavigation : NavigationBase
         return new Transform3D(new Basis(Vector3.Up, yaw), _actor!.GlobalPosition);
     }
 
-    // Settles NAV state once a bridge into an idle has handed the body to the native clip (ANIM-003 TR13).
+    // Settles navigation state once a bridge into an idle has handed the body to the native clip.
     private void EnterIdle()
     {
         if (!NativeIdleOwnsBody)
@@ -440,7 +440,7 @@ public partial class MotionBricksNavigation : NavigationBase
         }
     }
 
-    // Bridge from the current realised pose into the start of the effective idle (ANIM-003 TR15–TR17): an idle
+    // Bridge from the current realised pose into the start of the effective idle: an idle
     // change while settled or bridging between idles, or a stop that interrupts movement.
     private void SubmitIdleTransition()
     {

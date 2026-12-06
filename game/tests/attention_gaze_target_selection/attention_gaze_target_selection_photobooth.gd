@@ -22,12 +22,12 @@ func _init() -> void:
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("AI-007 attention gaze photobooth must run with a renderer, never headless")
+		SceneUtils.fatal_error_and_quit("Attention gaze photobooth must run with a renderer, never headless")
 		return
 
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("AI-007 retry photobooth failed to load %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Retry photobooth failed to load %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -39,7 +39,7 @@ func _run() -> void:
 	var left_cue: Node3D = SceneUtils.require_node(photobooth, ^"Subject/LeftTarget/Cue") as Node3D
 	var right_cue: Node3D = SceneUtils.require_node(photobooth, ^"Subject/RightTarget/Cue") as Node3D
 	if driver == null or observer_viewpoint == null or left_cue == null or right_cue == null:
-		SceneUtils.fatal_error_and_quit("AI-007 retry photobooth required runtime nodes are missing")
+		SceneUtils.fatal_error_and_quit("Retry photobooth required runtime nodes are missing")
 		return
 
 	driver.call("Activate")
@@ -75,14 +75,14 @@ func _validate_isolated_scene(photobooth: Photobooth) -> void:
 	for actor: Node in get_nodes_in_group("Actors"):
 		actor_paths.append(str(actor.get_path()))
 	if actor_paths.size() != 1 or actor_paths[0] != str(photobooth.get_node(^"Subject/Observer").get_path()):
-		SceneUtils.fatal_error_and_quit("AI-007 retry fixture requires exactly one observing NPC, found: %s" % "; ".join(actor_paths))
+		SceneUtils.fatal_error_and_quit("Retry fixture requires exactly one observing NPC, found: %s" % "; ".join(actor_paths))
 		return
 
 	var cue_subject_paths := PackedStringArray()
 	for cue_subject: Node in get_nodes_in_group("AI007CueSubjects"):
 		cue_subject_paths.append(str(cue_subject.get_path()))
 	if cue_subject_paths.size() != 2:
-		SceneUtils.fatal_error_and_quit("AI-007 retry fixture requires exactly two target cues, found: %s" % "; ".join(cue_subject_paths))
+		SceneUtils.fatal_error_and_quit("Retry fixture requires exactly two target cues, found: %s" % "; ".join(cue_subject_paths))
 		return
 	print("AI007_RETRY_SCENE_TREE observer=%s target_cues=%s" % [actor_paths[0], "; ".join(cue_subject_paths)])
 
@@ -108,7 +108,7 @@ func _settle_renderer_and_eye_state() -> void:
 
 func _validate_camera_and_target_layout(camera: Camera3D, viewpoint: Node3D, left_cue: Node3D, right_cue: Node3D) -> void:
 	if root.get_camera_3d() != camera or not camera.is_current():
-		SceneUtils.fatal_error_and_quit("AI-007 retry capture camera is not current in the root viewport")
+		SceneUtils.fatal_error_and_quit("Retry capture camera is not current in the root viewport")
 		return
 
 	var camera_local: Vector3 = viewpoint.global_transform.affine_inverse() * camera.global_position
@@ -128,13 +128,13 @@ func _validate_camera_and_target_layout(camera: Camera3D, viewpoint: Node3D, lef
 		]
 	)
 	if camera_local.z >= 0.0:
-		SceneUtils.fatal_error_and_quit("AI-007 retry face camera is not in front of the observer face")
+		SceneUtils.fatal_error_and_quit("Retry face camera is not in front of the observer face")
 		return
 	if left_local.z >= 0.0 or right_local.z >= 0.0 or left_local.x >= 0.0 or right_local.x <= 0.0:
-		SceneUtils.fatal_error_and_quit("AI-007 retry directional target semantics are invalid")
+		SceneUtils.fatal_error_and_quit("Retry directional target semantics are invalid")
 		return
 	if camera.is_position_behind(left_cue.global_position) or camera.is_position_behind(right_cue.global_position):
-		SceneUtils.fatal_error_and_quit("AI-007 retry framing does not contain both target cues")
+		SceneUtils.fatal_error_and_quit("Retry framing does not contain both target cues")
 		return
 	print(
 		"AI007_RETRY_CAMERA_MARKER_CHECK root_camera=%s camera_local=(%.3f,%.3f,%.3f) left_local=(%.3f,%.3f,%.3f) right_local=(%.3f,%.3f,%.3f)" % [
@@ -161,10 +161,10 @@ func _capture_assigned_scenario(driver: Node, expected_cue: Node3D, scenario_nam
 	var horizontal_seek: float = float(driver.call("GetEyeAnimationParameter", HORIZONTAL_SEEK_PARAM))
 	var vertical_seek: float = float(driver.call("GetEyeAnimationParameter", VERTICAL_SEEK_PARAM))
 	if scenario_name == LEFT_SCENARIO and horizontal_seek <= 0.5:
-		SceneUtils.fatal_error_and_quit("AI-007 retry left-attended gaze did not visibly move to the observer-left eye pose")
+		SceneUtils.fatal_error_and_quit("Retry left-attended gaze did not visibly move to the observer-left eye pose")
 		return
 	if scenario_name == RIGHT_SCENARIO and horizontal_seek >= 0.5:
-		SceneUtils.fatal_error_and_quit("AI-007 retry right-attended gaze did not visibly move to the observer-right eye pose")
+		SceneUtils.fatal_error_and_quit("Retry right-attended gaze did not visibly move to the observer-right eye pose")
 		return
 	print(
 		"AI007_RETRY_SCENARIO scenario=%s assigned=%s horizontal_seek=%.4f vertical_seek=%.4f" % [
@@ -194,11 +194,11 @@ func _abort_blink(photobooth: Photobooth) -> void:
 
 func _assert_assigned_target(driver: Node, expected_cue: Node3D, scenario_name: String) -> void:
 	if not bool(driver.call("HasAssignedLookTarget")):
-		SceneUtils.fatal_error_and_quit("AI-007 retry scenario %s did not retain an explicit EyesBehaviour target" % scenario_name)
+		SceneUtils.fatal_error_and_quit("Retry scenario %s did not retain an explicit EyesBehaviour target" % scenario_name)
 		return
 	var assigned_path: String = str(driver.call("GetAssignedLookTargetPath"))
 	if assigned_path != str(expected_cue.get_path()):
-		SceneUtils.fatal_error_and_quit("AI-007 retry scenario %s assigned %s, expected selector cue %s" % [scenario_name, assigned_path, expected_cue.get_path()])
+		SceneUtils.fatal_error_and_quit("Retry scenario %s assigned %s, expected selector cue %s" % [scenario_name, assigned_path, expected_cue.get_path()])
 
 
 func _assert_blink_state(photobooth: Node, expected_closed: bool) -> void:
@@ -210,10 +210,10 @@ func _assert_blink_state(photobooth: Node, expected_closed: bool) -> void:
 	var eyelash_closed := _blend_shape_value(eyelash_mesh, "eyeBlinkLeft")
 	var closure: float = maxf(face_closed, eyelash_closed)
 	if expected_closed and closure < BLINK_EYE_CLOSURE_THRESHOLD:
-		SceneUtils.fatal_error_and_quit("AI-007 retry blink capture did not reach visible eye closure; closure=%.3f" % closure)
+		SceneUtils.fatal_error_and_quit("Retry blink capture did not reach visible eye closure; closure=%.3f" % closure)
 		return
 	if not expected_closed and closure > OPEN_EYE_THRESHOLD:
-		SceneUtils.fatal_error_and_quit("AI-007 retry open-eye capture still has blink closure; closure=%.3f" % closure)
+		SceneUtils.fatal_error_and_quit("Retry open-eye capture still has blink closure; closure=%.3f" % closure)
 		return
 	print("AI007_RETRY_BLINK_CHECK closed=%s closure=%.3f request=%s" % [expected_closed, closure, str(_eye_blink_request(photobooth))])
 

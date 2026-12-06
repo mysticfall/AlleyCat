@@ -60,7 +60,7 @@ public partial class OpenAIClientProvider : ClientProvider
     public OpenAIChatClientKind ChatClientKind { get; set; } = DefaultChatClientKind;
 
     /// <summary>
-    /// The effective chat client kind of the last constructed client (AI-002 TR-36): the configuration override
+    /// The effective chat client kind of the last constructed client: the configuration override
     /// when one is set, otherwise this resource's own <see cref="ChatClientKind" />. Never resolved before the
     /// first construction, so reading it cannot trigger production settings loading.
     /// </summary>
@@ -69,7 +69,7 @@ public partial class OpenAIClientProvider : ClientProvider
 
     /// <summary>
     /// Pins every request of this provider's constructed clients to the subject character's own llama-server
-    /// slot (AI-002 TR-37–TR-38) by injecting a top-level <c>"id_slot"</c> field whose value is derived from the
+    /// slot by injecting a top-level <c>"id_slot"</c> field whose value is derived from the
     /// character's canonical identity.
     /// </summary>
     /// <remarks>
@@ -98,8 +98,7 @@ public partial class OpenAIClientProvider : ClientProvider
     {
         // Fail closed in integration-test sessions: a scene-started mind defaults to this provider, so an
         // ordinary test session must never reach production settings loading or transport construction — only
-        // the separate AITest path used by explicitly opted-in live tests may construct live clients
-        // (TEST-001 UR-7).
+        // the separate AITest path used by explicitly opted-in live tests may construct live clients.
         if (RuntimeContext.IsIntegrationTest())
         {
             throw new InvalidOperationException(
@@ -111,14 +110,14 @@ public partial class OpenAIClientProvider : ClientProvider
         OpenAIClientProviderSettings settings = _settings ??= OpenAIClientProviderSettings.Load(ConfigPath);
         OpenAIChatClientKind effectiveKind = ResolveEffectiveChatClientKind(settings.ChatClientKind, ChatClientKind);
         _constructedChatClientKind = effectiveKind;
-        // The slot pin resolves here — once per subject character, fixed for the constructed client's lifetime
-        // (AI-002 TR-37): the value follows the character, not the resource, so minds sharing one provider
+        // The slot pin resolves here — once per subject character, fixed for the constructed client's lifetime:
+        // the value follows the character, not the resource, so minds sharing one provider
         // resource pin to their own slots.
         return CreateChatClient(effectiveKind, settings, slotId: ResolveSlotId(EnableSlotPinning, subjectFullId));
     }
 
     /// <summary>
-    /// Resolves the construction-fixed slot id (AI-002 TR-37): <see langword="null" /> — no injection, bodies
+    /// Resolves the construction-fixed slot id: <see langword="null" /> — no injection, bodies
     /// byte-identical to an unconfigured provider's — unless the switch is enabled, in which case the value is
     /// derived from the subject character's canonical identity.
     /// </summary>
@@ -126,7 +125,7 @@ public partial class OpenAIClientProvider : ClientProvider
         => enableSlotPinning ? DeriveSlotId(subjectFullId) : null;
 
     /// <summary>
-    /// Derives the llama-server slot id for a subject character (AI-002 TR-38): a deterministic FNV-1a 64-bit
+    /// Derives the llama-server slot id for a subject character: a deterministic FNV-1a 64-bit
     /// hash over the identity's UTF-8 bytes, folded to a non-negative 31-bit integer. The mapping is stable
     /// across sessions, process launches, and machines — .NET's per-process randomised
     /// <c>string.GetHashCode()</c> is unsuitable — and collisions between different characters are permitted:
@@ -149,7 +148,7 @@ public partial class OpenAIClientProvider : ClientProvider
     }
 
     /// <summary>
-    /// Resolves the effective chat client kind (AI-002 TR-36): a configured nonblank value overrides the provider
+    /// Resolves the effective chat client kind: a configured nonblank value overrides the provider
     /// resource property; an unset or blank value falls back to it, so existing provider resources behave
     /// unchanged unless the configuration key is set.
     /// </summary>
@@ -167,7 +166,7 @@ public partial class OpenAIClientProvider : ClientProvider
         ArgumentNullException.ThrowIfNull(settings);
         if (slotId is { } derivedSlotId)
         {
-            // Provider- and character-scoped (AI-002 TR-37): the policy joins the pipeline once at construction
+            // Provider- and character-scoped: the policy joins the pipeline once at construction
             // and stamps every outgoing request body of this client — on both endpoint kinds — with the fixed
             // derived value.
             clientOptions ??= settings.CreateClientOptions();
@@ -317,7 +316,7 @@ public partial class OpenAIClientProvider : ClientProvider
 
     /// <summary>
     /// Pipeline policy stamping every outgoing request body with the construction-fixed slot pin
-    /// (<c>"id_slot"</c>, AI-002 TR-37): it runs before the transport — once per message, so exact transport
+    /// (<c>"id_slot"</c>): it runs before the transport — once per message, so exact transport
     /// retries reuse the already-rewritten body — and applies identically to the Chat Completions and Responses
     /// kinds, whose request bodies are JSON objects. Rewriting preserves every original top-level field; an
     /// <c>id_slot</c> field that somehow pre-exists is replaced, never duplicated.
@@ -445,7 +444,7 @@ public partial class OpenAIClientProvider : ClientProvider
 
         /// <summary>
         /// Creates the default endpoint options; also materialised directly when slot pinning must attach its
-        /// pipeline policy to a caller-supplied-options-free construction (AI-002 TR-37).
+        /// pipeline policy to a caller-supplied-options-free construction.
         /// </summary>
         internal OpenAIClientOptions CreateClientOptions()
             => OpenAIClientOptionsFactory.Create(CreateEndpointUri(), TimeoutSeconds);
@@ -567,7 +566,7 @@ public partial class OpenAIClientProvider : ClientProvider
             };
 
         /// <summary>
-        /// Parses the configured chat client kind case-insensitively (AI-002 TR-35): unset or blank means no
+        /// Parses the configured chat client kind case-insensitively: unset or blank means no
         /// override — the provider resource property applies — and an unrecognised nonblank value is rejected
         /// locally before any provider request.
         /// </summary>

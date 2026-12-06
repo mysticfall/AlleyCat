@@ -14,7 +14,7 @@ using static AlleyCat.IntegrationTests.Mind.AI.Decision.ScriptedWaitVerdicts;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Wake-worthy observations (AI-015 TR-14 as amended): an <c>arrived</c> or <c>failed</c> navigation outcome ends a
+/// Wake-worthy observations: an <c>arrived</c> or <c>failed</c> navigation outcome ends a
 /// parked wait at once, so the agent's next turn runs and receives the outcome through the ordinary
 /// <c>scene_update</c> exchange exactly once; a running turn is never interrupted, an outcome that lands during a
 /// turn still ends the wait that turn starts until a request has presented it, and <c>stopped</c> or <c>replaced</c>
@@ -64,7 +64,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// AI-002 criterion 27, armed timer: a wait parked on an explicit 60 s quiet time ends at once on an arrival with the
+    /// Armed timer: a wait parked on an explicit 60 s quiet time ends at once on an arrival with the
     /// immediate act-now wake, not the timer's, long before the timer could expire.
     /// </summary>
     [Fact]
@@ -89,7 +89,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// AI-002 criterion 27, evaluation in flight: an arrival during a held wait-decision evaluation ends the wait with the
+    /// Evaluation in flight: an arrival during a held wait-decision evaluation ends the wait with the
     /// act-now wake; when the abandoned evaluation later returns an act-now verdict, it is not applied — the next wait the
     /// woken turn starts stays parked.
     /// </summary>
@@ -125,7 +125,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// AI-002 criterion 27, failed provider response: the request that first presents a pending arrival returns an
+    /// Failed provider response: the request that first presents a pending arrival returns an
     /// invalid response and is discarded; the wake stays pending through the recovery backoff, and the accepted recovery
     /// request delivers the arrival exactly once and clears the wake, so the wait it starts stays parked.
     /// </summary>
@@ -162,7 +162,7 @@ public sealed partial class AgenticMindSessionLifecycleIntegrationTests
     }
 
     /// <summary>
-    /// User acceptance 3 (AI-015 UR-6): the model can speak while a walk runs. One batch starts a production
+    /// The model can speak while a walk runs. One batch starts a production
     /// <c>walk_to</c> and speaks; the speech commits and parks the session before the walk ends, and the walk's arrival
     /// later wakes the park, with the next request delivering the outcome exactly once beside the start text.
     /// </summary>

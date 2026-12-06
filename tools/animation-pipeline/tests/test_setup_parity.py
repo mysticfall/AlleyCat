@@ -1,4 +1,4 @@
-"""Pure setup-parity comparison coverage (KIMODO-SET-002)."""
+"""Pure setup-parity comparison coverage."""
 from __future__ import annotations
 
 from kimodo_pipeline.setup_parity import (

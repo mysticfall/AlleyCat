@@ -6,7 +6,7 @@ namespace AlleyCat.Animations;
 
 /// <summary>
 /// Per-category view over a character's catalogue. Lists only entries compatible with the character, in catalogue
-/// order, and resolves the effective entry (ANIM-003 TR9, TR10).
+/// order, and resolves the effective entry.
 /// </summary>
 public abstract class AnimationCategoryView
 {
@@ -127,7 +127,7 @@ public sealed class IdleAnimationView : AnimationCategoryView
 }
 
 /// <summary>
-/// Locomotion view: resolves entries to ANIM-002 reviewed sets, loaded by the existing set loader.
+/// Locomotion view: resolves entries to reviewed sets, loaded by the existing set loader.
 /// </summary>
 public sealed class LocomotionAnimationView : AnimationCategoryView
 {

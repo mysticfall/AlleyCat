@@ -126,7 +126,7 @@ public static class EyesLookMath
     /// <summary>
     /// Resolves horizontal and vertical animation seek times from a target position.
     /// </summary>
-    [Obsolete("Use ResolveLookSeekTimes because VISION-001 controls AnimationNodeTimeSeek seek times.")]
+    [Obsolete("Use ResolveLookSeekTimes because the eyes animation tree controls AnimationNodeTimeSeek seek times.")]
     public static Vector2 ResolveLookWeights(
         Transform3D eyeOriginGlobalTransform,
         Vector3 targetGlobalPosition,
@@ -141,7 +141,7 @@ public static class EyesLookMath
     /// <summary>
     /// Resolves horizontal and vertical animation seek times from an eye-origin local direction.
     /// </summary>
-    [Obsolete("Use ResolveLookSeekTimesFromLocalDirection because VISION-001 controls AnimationNodeTimeSeek seek times.")]
+    [Obsolete("Use ResolveLookSeekTimesFromLocalDirection because the eyes animation tree controls AnimationNodeTimeSeek seek times.")]
     public static Vector2 ResolveLookWeightsFromLocalDirection(
         Vector3 localDirection,
         float maxHorizontalAngleRadians,

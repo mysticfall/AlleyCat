@@ -1,7 +1,7 @@
 @tool
 extends EditorNode3DGizmoPlugin
 
-## Authoring-time 3D footprint gizmos for every minimap primitive (SCN-002 TR-17). Outlines come from the
+## Authoring-time 3D footprint gizmos for every minimap primitive. Outlines come from the
 ## production GetFootprintOutline method, so gizmos always reflect the authored primitive the renderer captures.
 
 

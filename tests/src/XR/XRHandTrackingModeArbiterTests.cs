@@ -4,12 +4,12 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage for the bilateral hand-pose mode arbiter state table (XR-002 TR1-TR5, AC10).
+/// Unit coverage for the bilateral hand-pose mode arbiter state table.
 /// </summary>
 public sealed class XRHandTrackingModeArbiterTests
 {
     /// <summary>
-    /// The arbiter must start committed to the controller mode before any evaluation (XR-002 TR1).
+    /// The arbiter must start committed to the controller mode before any evaluation.
     /// </summary>
     [Fact]
     public void CommittedMode_BeforeAnyEvaluation_IsController()
@@ -38,7 +38,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// Bilateral controller agreement while already committed to controller must retain the mode without a change
-    /// notification (state table row 2).
+    /// notification.
     /// </summary>
     [Fact]
     public void Evaluate_BothController_WhileCommittedController_ReturnsNoChangeWithoutEvent()
@@ -56,7 +56,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// Bilateral optical agreement while committed to controller must commit optical and raise the change event
-    /// exactly once (state table row 1).
+    /// exactly once.
     /// </summary>
     [Fact]
     public void Evaluate_BothOptical_WhileCommittedController_CommitsOpticalAndRaisesOnce()
@@ -74,7 +74,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// Every disagreement permutation must retain the prior committed mode under both committed bases
-    /// (state table rows 3 and 6, AC3).
+    ///.
     /// </summary>
     [Theory]
     [InlineData(XRHandTrackingMode.Controller, XRHandSourceObservation.Controller, XRHandSourceObservation.Optical)]
@@ -100,7 +100,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// One or both sides ambiguous must retain the prior committed mode under both committed bases
-    /// (state table rows 3 and 6, AC3).
+    ///.
     /// </summary>
     [Theory]
     [InlineData(XRHandTrackingMode.Controller, XRHandSourceObservation.Ambiguous, XRHandSourceObservation.Ambiguous)]
@@ -130,7 +130,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// Optical sample loss — one or both sides dropping to ambiguity while committed to optical — must retain the
-    /// optical mode; sample loss never exits optical (XR-002 TR5, state table row 6, AC3).
+    /// optical mode; sample loss never exits optical.
     /// </summary>
     [Theory]
     [InlineData(XRHandSourceObservation.Ambiguous, XRHandSourceObservation.Optical)]
@@ -153,8 +153,7 @@ public sealed class XRHandTrackingModeArbiterTests
     }
 
     /// <summary>
-    /// Later bilateral controller agreement while committed to optical must switch back to controller
-    /// (state table row 4, AC5).
+    /// Later bilateral controller agreement while committed to optical must switch back to controller.
     /// </summary>
     [Fact]
     public void Evaluate_BothController_WhileCommittedOptical_CommitsController()
@@ -173,7 +172,7 @@ public sealed class XRHandTrackingModeArbiterTests
 
     /// <summary>
     /// Repeated bilateral agreement with the already-committed mode must not raise duplicate change notifications
-    /// (state table rows 2 and 5).
+    ///.
     /// </summary>
     [Fact]
     public void Evaluate_RepeatedAgreementWithCommittedMode_RaisesNoDuplicateEvents()

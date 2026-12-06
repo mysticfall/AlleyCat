@@ -275,7 +275,7 @@ public partial class DynamicPhysicalRig : Node
         {
             IReadOnlyList<BodyColliderShapeDescriptor> sourceShapeDescriptors = colliderProfile.QueryShapeDescriptors();
 
-            // Generated parts are the raw-event origin (INTR-005 TR5, TR10, TR11): the hub they forward to
+            // Generated parts are the raw-event origin: the hub they forward to
             // and the owner identity they carry are resolved once here, at generation time.
             (_contactHub, _contactHubOwnerName) = ResolveContactHub();
 
@@ -495,7 +495,7 @@ public partial class DynamicPhysicalRig : Node
             ContactOwnerName = _contactHubOwnerName,
         };
 
-        // Generated character body parts are contact receivers through this proxy type (INTR-005 TR10); the
+        // Generated character body parts are contact receivers through this proxy type; the
         // group is the normative receiver-eligibility contract behind every sweeper query.
         proxyBody.AddToGroup(ContactReceiverGroup.Name);
 
@@ -503,7 +503,7 @@ public partial class DynamicPhysicalRig : Node
     }
 
     /// <summary>
-    /// Resolves the contact hub for generated parts once per build (INTR-005 TR5, TR10, TR11): the
+    /// Resolves the contact hub for generated parts once per build: the
     /// <see cref="ContactMonitor" /> hosted anywhere in the subtree of the nearest ancestor that roots this
     /// rig's character — any placement under the character root must work, so the search is a subtree scan,
     /// not an immediate-children check. The walk stops at the character-hub boundary, so a rig inside a

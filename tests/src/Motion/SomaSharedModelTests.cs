@@ -7,7 +7,8 @@ using Xunit;
 namespace AlleyCat.Tests.Motion;
 
 /// <summary>
-/// CORE-011 TR19–23 for MotionBricks: workers are per-consumer handles over one shared native session per model key,
+/// Shared-model contract for MotionBricks: workers are per-consumer handles over one shared native session per model
+/// key,
 /// with codec state and its failures kept per consumer. Native-free: the shared backend is a detached session.
 /// </summary>
 public sealed class SomaSharedModelTests

@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of sub-part region resolution (INTR-005 TR5, TR16, TR18d): no-match passthrough at body-part
+/// Unit coverage of sub-part region resolution: no-match passthrough at body-part
 /// granularity, authored-priority ordering with the smallest-volume tie-break, deterministic full-tie ordering,
 /// primary marking, and bone anchoring scope.
 /// </summary>
@@ -28,7 +28,7 @@ public sealed class ContactRegionResolverTests
             priority,
             tags);
 
-    /// <summary>A point inside no authored region resolves to no matches — body-part granularity (TR16).</summary>
+    /// <summary>A point inside no authored region resolves to no matches — body-part granularity.</summary>
     [Fact]
     public void Resolve_OutsideAllRegions_ReturnsNoMatches()
     {
@@ -95,7 +95,7 @@ public sealed class ContactRegionResolverTests
 
     /// <summary>
     /// Equal priorities break to the smallest volume: the smaller containing region is primary, and both
-    /// matches are reported with exactly one primary (INTR-005 TR18d).
+    /// matches are reported with exactly one primary.
     /// </summary>
     [Fact]
     public void Resolve_EqualPriority_BreaksToSmallestVolume()
@@ -117,7 +117,7 @@ public sealed class ContactRegionResolverTests
     }
 
     /// <summary>When priority and volume both tie, the name's ordinal order decides — deterministically for any
-    /// authoring permutation (final TR18d choice beyond the spec's rule).</summary>
+    /// authoring permutation.</summary>
     [Theory]
     [InlineData("Cheek A", "Cheek B")]
     [InlineData("Cheek B", "Cheek A")]

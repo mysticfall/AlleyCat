@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch the background-only RIG-002 axial declared candidate-set audit.
+"""Launch the background-only axial declared candidate-set audit.
 
 The audit is read-only: it measures the declared twist-only axial candidate
 study set (see /tmp/opencode/rig-002-twist-only-axial-candidates.md) and records
@@ -33,7 +33,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=REPO_ROOT / "game/temp/RIG-002/twist-only/candidate-evidence.json",
+        default=REPO_ROOT / "game/temp/forearm_twist/twist-only/candidate-evidence.json",
     )
     values = parser.parse_args()
     if not values.blender:

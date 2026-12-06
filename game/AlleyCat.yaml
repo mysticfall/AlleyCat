@@ -6,7 +6,7 @@
 # should change.
 
 # Speech-to-text backend settings (OpenAI-SDK-compatible REST), read by the player template's OpenAITranscriber.
-# The spoken language of the selected content pack overrides Language at runtime (CORE-008); Model must stay a
+# The spoken language of the selected content pack overrides Language at runtime; Model must stay a
 # multilingual variant so non-English packs transcribe in their own language.
 STT:
     Host: "http://localhost:8000/v1"
@@ -40,16 +40,16 @@ AI:
     # configured value is rejected before dispatch when Chat Completions is selected. Returned summaries
     # are diagnostic provider renderings, not guaranteed reasoning: backends may return none at all.
     #ReasoningVerbosity: "detailed"
-    # Visual AI context delivery for character minds (AI-013). Accepted values: tools, auto, off.
+    # Visual AI context delivery for character minds. Accepted values: tools, auto, off.
     # tools (the default): the model calls the minimap and view-capture tools itself; auto: both images
     # are captured and attached to every request; off: no visual context at all. Unset or blank means
     # tools. The mode is read once at session start and stays fixed for that session.
     #VisualContextMode: "tools"
-    # Chat client adapter kind selecting the provider endpoint's protocol (AI-002). Accepted values:
+    # Chat client adapter kind selecting the provider endpoint's protocol. Accepted values:
     # chatcompletions, responses. A configured value overrides the provider resource's own kind; unset
     # or blank keeps it (default responses). OpenAI-compatible backends — OpenRouter, llama.cpp, and
     # similar — must be declared chatcompletions: such backends drop image parts inside tool outputs,
-    # so a responses misconfiguration fails silently as image loss in AI-013 visual-context results.
+    # so a responses misconfiguration fails silently as image loss in visual-context results.
     #ChatClientKind: "chatcompletions"
 
 # Live LLM test backend settings, read only by opt-in integration tests run with --live-llm.
@@ -90,9 +90,9 @@ DecisionWait:
 Diagnostics:
     AI:
         EnableRequestResponseLogging: true
-        # Human-readable per-cycle Markdown transcripts under user://logs/mind/ (AI-011); disabled by default.
+        # Human-readable per-cycle Markdown transcripts under user://logs/mind/; disabled by default.
         EnableSessionTranscriptLogging: false
-        # Per-evaluation JSON decision-payload dumps following the transcript-log convention (AI-011 TR-2–TR-5):
+        # Per-evaluation JSON decision-payload dumps following the transcript-log convention:
         # under user://logs/mind/<game-run-timestamp>/<character>/decision-payloads/, one subdirectory per question
         # category (decision-gate experiment: gaze/ for the look-target policy, wait/ for the wait gate), beside
         # that character's session transcripts: the verbatim evidence and questions the decision gate dispatched,

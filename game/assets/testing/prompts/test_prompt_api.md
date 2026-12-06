@@ -1,1 +1,1 @@
-File-backed prompt content for AI-003.
+File-backed prompt content for the file prompt section.

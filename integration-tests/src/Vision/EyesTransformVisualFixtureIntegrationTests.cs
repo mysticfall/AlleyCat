@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Loads the VISION-001 transform-gaze photobooth fixture scene and verifies its
+/// Loads the transform-gaze photobooth fixture scene and verifies its
 /// non-visual behaviour end to end: valid both-pair eye authoring, active transform
 /// mode, coordinated clamped rotation towards a directional target, and a forced blink
 /// while the blendshape look blends stay zero.

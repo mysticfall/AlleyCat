@@ -9,7 +9,7 @@ namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
 /// Player-only finger retargeting modifier that drives the 30 canonical finger bones from tracked optical hand
-/// joints while the committed global hand-pose mode is optical (XR-002 TR11-TR16).
+/// joints while the committed global hand-pose mode is optical.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,64 +17,64 @@ namespace AlleyCat.XR.HandTracking;
 /// (15 per <c>Left</c>/<c>Right</c>-prefixed side) on the parent <see cref="Skeleton3D" /> and writes
 /// <em>rotation-only</em> local poses through <see cref="Skeleton3D.SetBonePoseRotation" />. It never
 /// resolves or writes hand, wrist, arm, palm, or fingertip bones, never writes bone positions, bone scales,
-/// or global poses — VRIK exclusively owns wrist/hand solving (XR-002 TR13).
+/// or global poses — VRIK exclusively owns wrist/hand solving.
 /// </para>
 /// <para>
 /// Writes are gated on the committed global mode (<c>XRManager.Runtime.HandTrackingMode == Optical</c>), not on
-/// <see cref="SkeletonModifier3D.Active" />, which remains the normal Godot enable switch (XR-002 TR30-TR31).
+/// <see cref="SkeletonModifier3D.Active" />, which remains the normal Godot enable switch.
 /// Controller-mode runtimes without optical support are tolerated by simply never writing.
 /// </para>
 /// <para>
-/// <strong>Constrained anatomical mapping (XR-002 TR14, TR17-TR29) — through the shared projection seam.</strong>
+/// <strong>Constrained anatomical mapping — through the shared projection seam.</strong>
 /// The modifier delegates its entire per-destination mapping to <see cref="OpticalFingerProjectionBinding" />,
 /// the single source of truth that turns raw joint samples into the 15 destination-local finger rotations of a
 /// side — the same seam the candidate-aware optical grab recogniser consumes for recognition, so the skeleton
-/// writes and the recognition predictions can never diverge (XR-002 TR49, CTRL-002 TR13). The binding derives,
+/// writes and the recognition predictions can never diverge. The binding derives,
 /// per accepted destination, <c>S = sourceParentWorld⁻¹ × sourceJointWorld</c> and the neutral child-frame delta
-/// <c>Delta = S0⁻¹ × S</c>, normalised and hemisphere-aligned to identity (XR-002 TR20), then transfers only the
+/// <c>Delta = S0⁻¹ × S</c>, normalised and hemisphere-aligned to identity, then transfers only the
 /// motion the avatar can represent through <see cref="FingerAnatomicalMath" />: intermediate (PIP) and distal
 /// (DIP) destinations receive signed hinge flexion about the shared per-hand hinge <c>H</c> — expressed per bone
 /// as <c>h_d,j = inverse(Q'_j) × H</c> and written as <c>D_j = N_j × rotation(h_d,j, theta)</c> — while proximal
 /// destinations receive flexion plus deliberate spread as one roll-free directional swing
-/// <c>D_p = N_p × R_p</c>. The thumb destinations follow the authored-animation Stage 1 model (XR-002
-/// TR24-TR29): binding samples two immutable Blender-authored single-frame pose references — the neutral
+/// <c>D_p = N_p × R_p</c>. The thumb destinations follow the authored-animation Stage 1 model: binding samples two
+/// immutable Blender-authored single-frame pose references — the neutral
 /// <c>Reset</c> and the soft-fist <c>Grab-pipe-10</c>, configurable through the exported reference paths — and
 /// derives six independent authored axes plus both deterministic Reset-local metacarpal bend/splay frames and
-/// both Reset palm planes. The metacarpal receives the anchored hand-frame correspondence transfer (XR-002
-/// TR28.7): <c>d_w = S_meta × (+Y)</c> from the live wrist→metacarpal relation, <c>d_h = C_side × d_w</c>
+/// both Reset palm planes. The metacarpal receives the anchored hand-frame correspondence transfer: <c>d_w = S_meta ×
+/// (+Y)</c> from the live wrist→metacarpal relation, <c>d_h = C_side × d_w</c>
 /// pairing the source wrist axes with the binding palm plane through the measured side-dependent signs,
 /// <c>d_0 = Q0 × (N_meta⁻¹ × d_h)</c> anchored on the calibrated neutral, and
 /// <c>D_meta = N_meta × rotation(axis, k_eff · angle)</c> with <c>(axis, angle) = shortest_arc(l, d_0)</c> and
 /// the pinned per-side swing gain; the proximal/distal each receive their own signed hinge flexion about their
 /// authored axis, <c>D = N × rotation(a_j, theta)</c> — never through a rest-geometry-derived destination
 /// frame, a shared hinge, or a synthetic tip. The thumb neutrals are the
-/// normalised local Reset keys sampled from the immutable neutral reference animation at binding (XR-002
-/// TR29) — never TR43's chain-neutral swings and never the imported rest locals, which remain
+/// normalised local Reset keys sampled from the immutable neutral reference animation at binding — never computed
+/// chain-neutral swings and never the imported rest locals, which remain
 /// finite binding-qualification inputs — and no thumb tip is fabricated. Source longitudinal roll and
 /// off-hinge swing are deliberately discarded
 /// everywhere; at Stage 1 the thumb metacarpal's axial opposition roll is deliberately discarded too (Stage 2,
-/// Out Of Scope). A delta of identity reproduces the cached effective neutral <c>N_j</c> exactly (XR-002
-/// TR23, TR26-TR27). The per-side mapping is: thumb metacarpal/proximal/distal take
+/// Out Of Scope). A delta of identity reproduces the cached effective neutral <c>N_j</c> exactly. The per-side mapping
+/// is: thumb metacarpal/proximal/distal take
 /// wrist→thumb-metacarpal, thumb-metacarpal→thumb-proximal, and thumb-proximal→thumb-distal; each non-thumb
 /// proximal/intermediate/distal takes its respective metacarpal→proximal, proximal→intermediate, and
 /// intermediate→distal relation. The four non-thumb metacarpals (index/middle/ring/little) are
 /// <em>source-only reference parents</em>: they anchor proximal rotations but are never written. Profile value
 /// S0 is resolved from the profile into the binding's calibration state on mode entry — together with the
-/// per-side metacarpal correspondence records <c>Q0</c>/<c>K_meta</c> (XR-002 TR45); the effective N is staged
+/// per-side metacarpal correspondence records <c>Q0</c>/<c>K_meta</c>; the effective N is staged
 /// into the binding during skeleton binding — from destination rest geometry for the non-thumb destinations and
-/// from the sampled Reset keys for the thumbs (XR-002 TR29) — together with the per-bone local hinge axes,
+/// from the sampled Reset keys for the thumbs — together with the per-bone local hinge axes,
 /// local proximal frames, thumb metacarpal frame, and correspondence frames. The serialised profile N remains
 /// compatibility/provenance metadata and is never composed with the derived N; serialised K is identity-only
 /// deprecated compatibility metadata and never enters the mapping. Missing or invalid records freeze only
 /// their destinations; they never fall back to an unnormalised direct write.
 /// </para>
 /// <para>
-/// <strong>Binding (XR-002 TR18-TR19, TR25-TR26, TR28, TR43).</strong> At skeleton binding the modifier
+/// <strong>Binding.</strong> At skeleton binding the modifier
 /// transactionally derives, per hand, the 12 effective non-thumb neutrals, the desired neutral global
 /// orientations, the shared anatomical frame <c>(L, B, H)</c>, the local proximal frames, and the local hinge
 /// axes — all from immutable <c>Skeleton3D.GetBoneGlobalRest()</c> geometry — plus the thumb authored-rest
 /// rotations validated through the scale-tolerant <see cref="ThumbRestBasisMath" /> extraction as
-/// qualification inputs, the thumb neutrals taken from the sampled Reset keys (XR-002 TR29), the six
+/// qualification inputs, the thumb neutrals taken from the sampled Reset keys, the six
 /// authored axes sampled from the two directly loaded reference resources, both Reset palm planes, and both
 /// metacarpal frames and correspondence frames with every gate and the bilateral mirror contract.
 /// Publication happens only after BOTH
@@ -92,32 +92,32 @@ namespace AlleyCat.XR.HandTracking;
 /// scale or shear. Joint and parent transforms are always fetched in the same processing pass.
 /// </para>
 /// <para>
-/// Validity and freeze semantics (XR-002 TR33-TR37): a destination bone accepts a sample only when BOTH its
+/// Validity and freeze semantics: a destination bone accepts a sample only when BOTH its
 /// source joint AND its required source parent joint pass the provider gate —
 /// <see cref="IXRHandJointProvider.TryGetJoint" /> returning <see langword="true" /> already enforces
 /// finite and orientation-usable (tracked-or-valid) joint and required source-parent, and the modifier
 /// re-checks both fetched samples defensively. Accepted samples apply immediately without smoothing, then
 /// are hemisphere-stabilised against the cached previously written rotation so provider-side quaternion
-/// sign flips cannot produce numerically disjoint writes. Direct source-dependency freeze applies per chain
-/// (XR-002 TR29, TR35): an invalid metacarpal freezes only its proximal destination — there is deliberately NO
+/// sign flips cannot produce numerically disjoint writes. Direct source-dependency freeze applies per chain:
+/// an invalid metacarpal freezes only its proximal destination — there is deliberately NO
 /// wrist fallback for non-thumb proximals; an invalid proximal freezes its proximal and intermediate
 /// destinations; an invalid intermediate freezes its intermediate and distal destinations; an invalid distal
-/// freezes its distal destination; unrelated chains stay live. The thumb follows its own ladder
-/// (XR-002 TR28): an invalid wrist joint freezes the thumb metacarpal and proximal destinations (their
+/// freezes its distal destination; unrelated chains stay live. The thumb follows its own ladder:
+/// an invalid wrist joint freezes the thumb metacarpal and proximal destinations (their
 /// required source parent) without freezing the non-thumb chains; an invalid thumb metacarpal freezes the thumb
 /// metacarpal and proximal; an invalid thumb proximal freezes the proximal and distal; an invalid thumb distal
 /// freezes the distal only; thumb invalidity leaves the non-thumb chains live and vice versa. Whole-hand
 /// tracking loss freezes that hand through the same per-destination ladder because every joint is then invalid,
-/// while the other hand continues (XR-002 TR30, TR36). A degenerate anatomical input (XR-002 TR21-TR22, TR26)
+/// while the other hand continues. A degenerate anatomical input
 /// fails only its own destination the same way. Invalid joints reapply their cached local rotation
 /// independently; the cache holds the last written local rotation. Entering optical mode snapshots the current
 /// authored local finger rotations as the initial cache — the ONLY role of the authored pose, which no mapping
-/// term consumes; a joint whose samples stay invalid keeps that snapshot frozen (XR-002 TR34). Exiting
+/// term consumes; a joint whose samples stay invalid keeps that snapshot frozen. Exiting
 /// performs no bone writes and clears the cache so the authored pose immediately regains authority without
-/// being cleared; skeleton rebinds reset the same state (XR-002 TR34).
+/// being cleared; skeleton rebinds reset the same state.
 /// </para>
 /// <para>
-/// <strong>Per-hand grab-pose arbitration (XR-002 UR16, TR30-TR31; INTR-003 TR19-TR21; INTR-002 R60-61).</strong>
+/// <strong>Per-hand grab-pose arbitration.</strong>
 /// Before writing each hand the modifier queries <c>XRManager.OpticalGrabArbiter</c> — the single authoritative
 /// arbitration seam <c>HandPoseBehaviour</c> publishes after optical pending selection, at commit, and clears on
 /// every exit path. While a grab is pending, the modifier blends that hand toward the candidate reference over
@@ -128,17 +128,17 @@ namespace AlleyCat.XR.HandTracking;
 /// end), slerping per finger from the last-written tracked pose — cached per side, the values currently on the
 /// bones — to the sampled authored grab reference. The window's final write equals the authored reference
 /// exactly, so the handoff to the AnimationTree is seamless; afterwards the modifier performs zero writes for
-/// that hand while the grab stays held (XR-002 TR31; OG11) and raw optical sampling stays hidden — the
+/// that hand while the grab stays held and raw optical sampling stays hidden — the
 /// release recogniser fetches its own provider samples. When arbitration clears while the session stays
 /// active, writing resumes from the hand's current (authored) pose, slerping to the live projected tracked
 /// pose over the same window, then normal tracking continues. Tracking loss mid-blend-out freezes at the
 /// current blend value and pauses the blend clock until samples recover; blend state resets on session exit
 /// and on arbitration clear, and the opposite hand keeps its normal tracking writes throughout. These
-/// transition-window writes are the sanctioned implementation of XR-002 UR16's seamless-transition
+/// transition-window writes are the sanctioned implementation of the seamless-transition
 /// requirement; outside the window there are no writes for a committed hand.
 /// </para>
 /// <para>
-/// This modifier is player-template-only topology (CHAR-001 TR49-TR50) and depends on neither hand-interaction state
+/// This modifier is player-template-only topology and depends on neither hand-interaction state
 /// nor authored AnimationTree state; authored animations and AnimationTree parameters are never mutated.
 /// </para>
 /// </remarks>
@@ -162,13 +162,12 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Canonical destination bone names in processing order: the 15 <c>Left</c>-prefixed finger bones followed by the
-    /// 15 <c>Right</c>-prefixed finger bones, each side in <see cref="XRHandJoints.DestinationJoints" /> order
-    /// (XR-002 TR12).
+    /// 15 <c>Right</c>-prefixed finger bones, each side in <see cref="XRHandJoints.DestinationJoints" /> order.
     /// </summary>
     public static IReadOnlyList<string> CanonicalFingerBoneNames
         => OpticalFingerProjectionBinding.CanonicalFingerBoneNames;
 
-    /// <summary>Replaceable neutral-normalisation profile for all 30 destinations (XR-002 TR44).</summary>
+    /// <summary>Replaceable neutral-normalisation profile for all 30 destinations.</summary>
     [Export]
     public OpticalFingerTrackingCalibrationProfile? CalibrationProfile
     {
@@ -177,7 +176,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Project-relative path of the immutable Blender-authored single-frame neutral (Reset) reference
-    /// animation whose keys feed the authored thumb axes and the Reset forward kinematics (XR-002 TR25).
+    /// animation whose keys feed the authored thumb axes and the Reset forward kinematics.
     /// General and deliberately non-thumb-prefixed so later increments can reuse it for other fingers.
     /// </summary>
     [Export]
@@ -189,7 +188,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Project-relative path of the immutable Blender-authored single-frame soft-fist flexion reference
-    /// animation whose keys feed the authored thumb axes (XR-002 TR25). The configured resource is an
+    /// animation whose keys feed the authored thumb axes. The configured resource is an
     /// authoritative binding input and may be changed through this path when the authored reference changes.
     /// </summary>
     [Export]
@@ -201,7 +200,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
         = "res://assets/animations/hand-pose/Grab-pipe-10.tres";
 
     /// <summary>
-    /// Duration in seconds of the per-hand optical-grab pose blend window (XR-002 UR16; INTR-002 R60-61):
+    /// Duration in seconds of the per-hand optical-grab pose blend window:
     /// how long the modifier keeps writing a hand after arbitration flips to held (last-written tracked pose
     /// → sampled authored reference) and after arbitration clears (authored pose → live tracked projection)
     /// before zero-write suppression or normal tracking takes over. The default 0.2 s is coordinated with
@@ -234,15 +233,15 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Whether all <see cref="FingerBoneCount" /> canonical finger destination bones resolved on the currently
-    /// bound skeleton. Retargeting stays disabled until the topology validates (XR-002 TR12).
+    /// bound skeleton. Retargeting stays disabled until the topology validates.
     /// </summary>
     public bool IsFingerTopologyValid => _topologyValidated && _missingFingerBones.Length == 0 && _restNeutralValid;
 
     /// <summary>
     /// Projects one side's raw joint samples through this modifier's shared calibrated anatomical projection
-    /// binding (XR-002 TR20-TR29) — the same single source of truth this modifier's skeleton writes flow
+    /// binding — the same single source of truth this modifier's skeleton writes flow
     /// through, exposed read-only so the mode-aware optical grab recogniser's predictions can never diverge
-    /// from the written poses (XR-002 TR49; CTRL-002 TR13). Binding and calibration state stay owned by this
+    /// from the written poses. Binding and calibration state stay owned by this
     /// modifier's skeleton-binding and optical-session lifecycle; consumers cannot stage or clear them.
     /// </summary>
     /// <param name="side">Hand side to project.</param>
@@ -260,7 +259,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Copies one side's 15 effective neutrals from the shared projection binding — the profile-derivation
-    /// inputs of the animation-derived grip references, in canonical destination order (XR-002 TR48).
+    /// inputs of the animation-derived grip references, in canonical destination order.
     /// </summary>
     public bool TryCopyOpticalFingerEffectiveNeutrals(LimbSide side, Span<Quaternion> destination)
         => _projection.TryCopySideEffectiveNeutrals(side, destination);
@@ -272,7 +271,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
     public long OpticalFingerProjectionBindingGeneration => _projection.Generation;
 
     /// <summary>
-    /// Current per-hand optical-grab pose-arbitration blend phase of this modifier (XR-002 UR16, TR30-TR31) —
+    /// Current per-hand optical-grab pose-arbitration blend phase of this modifier —
     /// diagnostic and test observation of the commit-blend/held-suppressed/release-blend/tracking lifecycle.
     /// </summary>
     /// <param name="side">Hand side to query.</param>
@@ -289,11 +288,11 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     private readonly bool[] _calibrationWarningLogged = new bool[OpticalFingerTrackingCalibrationProfile.RecordCount];
 
-    // Shared calibrated anatomical projection seam (XR-002 TR20-TR29): the single source of truth for the
+    // Shared calibrated anatomical projection seam: the single source of truth for the
     // per-destination mapping this modifier writes and the optical grab recogniser predicts with.
     private readonly OpticalFingerProjectionBinding _projection = new();
 
-    // Per-hand optical-grab pose-arbitration blend state (XR-002 UR16, TR30-TR31): pending assistance, commit
+    // Per-hand optical-grab pose-arbitration blend state: pending assistance, commit
     // handoff, zero-write suppression while held, and return-to-tracking blend-out.
     private readonly OpticalGrabPoseBlendState[] _grabPoseBlends = [new(), new()];
 
@@ -444,7 +443,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
         if (poseBlend.IsWriteSuppressed)
         {
-            // XR-002 TR31; OG11: while the grab stays committed the authored animation owns this hand's finger
+            // While the grab stays committed the authored animation owns this hand's finger
             // presentation and the modifier writes nothing. Raw optical sampling stays hidden — the release
             // recogniser fetches its own provider samples — so there is nothing to do for this hand.
             return;
@@ -454,7 +453,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
         // The shared calibrated anatomical projection produces the exact rotations this modifier writes —
         // through the same seam the optical grab recogniser predicts with, so the write path and the
-        // recognition path can never diverge (XR-002 TR20-TR29, TR49). An unstaged binding or calibration is
+        // recognition path can never diverge. An unstaged binding or calibration is
         // unreachable here because topology validation and session entry gate this call; fail closed anyway.
         if (!_projection.TryProject(side, _jointSamples, _projectedPoses))
         {
@@ -516,7 +515,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
             {
                 // Invalid joint or invalid required source parent, an invalid calibration record, or a
                 // degenerate anatomical input: reapply this joint's cached local rotation — the last written
-                // result — without freezing valid siblings (XR-002 TR21-TR22, TR26, TR28-TR29, TR34-TR35).
+                // result — without freezing valid siblings.
                 WarnFrozenDestinationOnce(side, fingerIndex, pose.Status);
                 rotation = _cachedRotations[cacheIndex];
             }
@@ -589,8 +588,8 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Begins the commit blend-in: the blend starts from the last pose this modifier actually wrote — the
-    /// values currently on the bones — and targets the held grab's sampled authored reference (XR-002 UR16,
-    /// TR31). A grab whose reference cannot be sampled retains live tracking rather than relinquishing writes
+    /// values currently on the bones — and targets the held grab's sampled authored reference. A grab whose reference
+    /// cannot be sampled retains live tracking rather than relinquishing writes
     /// without an exact controller readiness publication.
     /// </summary>
     private void BeginCommitBlend(
@@ -679,7 +678,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
     /// <summary>
     /// Begins the release blend-out from the hand's current effective pose — the authored reference once
     /// suppressed, or the mid-window commit value when the grab released before the commit blend completed —
-    /// toward the live projected tracked pose (XR-002 UR16; INTR-002 R61). A clear on an already-tracking
+    /// toward the live projected tracked pose. A clear on an already-tracking
     /// hand just resets the blend bookkeeping.
     /// </summary>
     private void BeginReleaseBlend(LimbSide side, OpticalGrabPoseBlendState poseBlend)
@@ -726,7 +725,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Writes one commit-blend frame: per finger, the slerp from the last-written tracked pose toward the
-    /// hemisphere-aligned authored reference at the current progress (XR-002 UR16). The window's final write
+    /// hemisphere-aligned authored reference at the current progress. The window's final write
     /// equals the authored reference exactly, handing off seamlessly to the AnimationTree.
     /// </summary>
     private void WriteCommitBlendWindow(Skeleton3D skeleton, OpticalGrabPoseBlendState poseBlend, int sideOffset)
@@ -756,7 +755,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
     /// projected tracked rotation. The clock advances before the write so the completing frame writes the
     /// exact live target, handing off seamlessly to normal tracking. Invalid destinations freeze at their
     /// last written blend value; whole-hand tracking loss additionally freezes the blend clock until samples
-    /// recover (XR-002 TR36 mirrored).
+    /// recover (mirrored).
     /// </summary>
     private void WriteReleaseBlendWindow(
         Skeleton3D skeleton,
@@ -798,7 +797,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Logs the freeze and resume of the release-blend clock once per episode and the window's completion
-    /// (XR-002 UR16; TR36 freeze semantics mirrored for the blend-out).
+    /// (freeze semantics mirrored for the blend-out).
     /// </summary>
     private void UpdateReleaseBlendClockLogging(
         LimbSide side,
@@ -865,7 +864,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
     {
         // The authored local snapshot is ONLY the initial freeze-cache value: mapping never consumes it, so a
         // joint whose samples stay invalid holds this pose while every valid joint writes tracked data
-        // immediately (XR-002 TR34).
+        // immediately.
         for (int index = 0; index < FingerBoneCount; index++)
         {
             _cachedRotations[index] = skeleton.GetBonePoseRotation(_boneIndices[index]);
@@ -886,7 +885,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
         {
             // Fail closed even if a future profile resolver accidentally returns per-record output with an overall
             // failure. No invalid session may consume a partial result or values pinned by an earlier session;
-            // the all-invalid staged calibration keeps every destination on its freeze fallback (XR-002 TR34).
+            // the all-invalid staged calibration keeps every destination on its freeze fallback.
             Array.Clear(resolvedCalibration);
             Array.Clear(calibrationValid);
             Array.Clear(metacarpalCalibration);
@@ -938,7 +937,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
 
     /// <summary>
     /// Clears both hands' arbitration blend bookkeeping — blend state resets on session exit, skeleton rebind,
-    /// and whenever an already-tracking hand's arbitration clears (XR-002 TR30-TR31, TR37).
+    /// and whenever an already-tracking hand's arbitration clears.
     /// </summary>
     private void ResetArbitrationBlendState()
     {
@@ -1032,7 +1031,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
                 skeleton.GetBoneGlobalRest(handBoneIndex),
                 chains);
 
-            // The thumb chain occupies the first three per-side destination slots (XR-002 TR25): topology and
+            // The thumb chain occupies the first three per-side destination slots: topology and
             // the scale-tolerant rest-basis extraction are validated alongside the authored-reference-derived
             // axes and metacarpal frame — never segment-centre geometry.
             int thumbMetacarpalIndex = _boneIndices[sideDestinationOffset];
@@ -1053,7 +1052,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
                 skeleton.GetBoneRest(thumbDistalIndex).Basis);
         }
 
-        // Authored-reference sampling (XR-002 TR25, TR28.2): both immutable single-frame pose resources load
+        // Authored-reference sampling: both immutable single-frame pose resources load
         // directly and every required key plus the Reset forward kinematics is read without registering on a
         // live animation node, mutating a resource, or reading live pose state.
         if (!AuthoredThumbReferenceSampler.TrySample(
@@ -1067,7 +1066,7 @@ public partial class OpticalFingerTrackingModifier : SkeletonModifier3D
             return false;
         }
 
-        // Transactional bilateral publication (XR-002 TR18, TR25-TR26, TR28): the effective neutrals, desired
+        // Transactional bilateral publication: the effective neutrals, desired
         // globals, per-hand frames, local axes, six authored thumb axes, both metacarpal frames, and both
         // metacarpal correspondence frames become usable only after BOTH hands pass every neutral, consensus,
         // thumb-binding, authored-axis, and bilateral-mirror gate.

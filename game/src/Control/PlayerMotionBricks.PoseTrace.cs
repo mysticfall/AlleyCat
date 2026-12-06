@@ -35,7 +35,7 @@ public partial class PlayerMotionBricks
             {
                 controllerSchema = "alleycat-player-footwork-v1",
                 evidence = PoseTraceEvidenceLabel,
-                transport = "NavigationSessionWriter sealed JSONL/ACNAV001 binary container; not NAV gameplay semantics",
+                transport = "NavigationSessionWriter sealed JSONL/ACNAV001 binary container; not navigation gameplay semantics",
                 legacyTrace = Path.GetFileName(InputTracePath),
                 utc = DateTime.UtcNow,
                 engine = Engine.GetVersionInfo()["string"].AsString(),
@@ -49,7 +49,7 @@ public partial class PlayerMotionBricks
                     reviewedRoles = ContinuousDriver?.ReviewedRoles is not null,
                     reconcile = ContinuousDriver?.Reconcile,
                     normalVRIK = _recordingVRIK is not null && !_recordingVRIK.AnimationBodyDiagnostic,
-                    stationaryTurnCompatibility = "reviewed virtual CTRL only; exact same-sign .95/1 bins against live submitted/played owners",
+                    stationaryTurnCompatibility = "reviewed virtual player control only; exact same-sign .95/1 bins against live submitted/played owners",
                     WalkingSteeringDegreesPerSecond,
                     Deadzone,
                     rightInputQuantisation = .05,

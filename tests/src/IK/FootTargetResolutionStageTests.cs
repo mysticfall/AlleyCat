@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.IK;
 
 /// <summary>
-/// IK-003 Technical Requirement 8 resolution span: scoped to the resolving skeleton and thread, nestable, and harmless
+/// Foot-target resolution span: scoped to the resolving skeleton and thread, nestable, and harmless
 /// when a scope or a copy of it is disposed twice.
 /// </summary>
 public sealed class FootTargetResolutionStageTests

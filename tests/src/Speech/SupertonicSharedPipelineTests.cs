@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.Speech;
 
 /// <summary>
-/// Unit coverage for the shared Supertonic pipeline (SPCH-007 TR-16, AC18; CORE-011-TAC-002/003/007): one load per
+/// Unit coverage for the shared Supertonic pipeline: one load per
 /// model directory and requested backend, per-call voice and language isolation, once-per-backend fallback
 /// diagnostics, and a cached load failure delivered to every generator without retry.
 /// </summary>
@@ -128,8 +128,7 @@ public sealed class SupertonicSharedPipelineTests
     /// <summary>
     /// A generator request started before its generator releases the handle (scene exit) settles as cancelled, never
     /// as <see cref="ObjectDisposedException" /> or a stale result, whichever stage it is waiting in when the handle is
-    /// released: the shared load, the per-request preparation (voice style) or the in-flight synthesis
-    /// (CORE-011 UR3, TR22).
+    /// released: the shared load, the per-request preparation (voice style) or the in-flight synthesis.
     /// </summary>
     /// <param name="stage">Stage the request is held in when the handle is released.</param>
     [Theory]

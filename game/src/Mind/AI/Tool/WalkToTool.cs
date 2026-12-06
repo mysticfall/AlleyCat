@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
-/// The <c>walk_to</c> coordinate navigation tool (AI-015 TR-1–TR-3, TR-7): starts walking to absolute world X/Z
+/// The <c>walk_to</c> coordinate navigation tool: starts walking to absolute world X/Z
 /// metres read off the minimap grid, optionally facing a compass bearing on arrival at a named pace. Composed by
 /// AgenticMind only for navigation-capable subjects, bound to the subject's navigation through the session's
 /// <see cref="CoordinateNavigationController" />; an authored instance without that binding fails clearly at use.
@@ -12,10 +12,10 @@ namespace AlleyCat.Mind.AI.Tool;
 [GlobalClass]
 public sealed partial class WalkToTool : AgentTool
 {
-    /// <summary>Normative model-facing name (AI-015 TR-2).</summary>
+    /// <summary>Normative model-facing name.</summary>
     internal const string ProductionToolName = "walk_to";
 
-    /// <summary>Normative model-facing description (AI-015 TR-3).</summary>
+    /// <summary>Normative model-facing description.</summary>
     internal const string ProductionToolDescription =
         "Start walking to a spot on the ground. Give the destination as absolute world coordinates read from the "
         + "minimap grid labels: `x` in metres (increases to the right on the map) and `z` in metres (increases "

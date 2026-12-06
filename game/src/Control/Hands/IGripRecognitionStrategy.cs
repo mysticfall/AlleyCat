@@ -6,7 +6,7 @@ namespace AlleyCat.Control.Hands;
 
 /// <summary>
 /// Generic recognition evaluation consumed by the hysteresis state machine: the aggregate grip score and the
-/// validity verdict (XR-002 TR48; CTRL-002 TR12-TR14).
+/// validity verdict.
 /// </summary>
 /// <param name="Score">
 /// Aggregate grip progress — 0 at the calibrated neutral, 1 at the reference articulation, above 1 for
@@ -41,7 +41,7 @@ public interface IGripRecognitionProfile
 }
 
 /// <summary>
-/// Strategy seam for candidate-keyed gesture recognition (XR-002 TR50; CTRL-002 TR22; INTR-001 TR17): derives a
+/// Strategy seam for candidate-keyed gesture recognition: derives a
 /// gesture profile from a candidate animation's sampled side reference and evaluates live projected poses
 /// against it. The animation-derived power grip is the only implementation this increment; precision/pinch
 /// recognition is deferred and must be addable here without structural change — recognition never branches on
@@ -102,7 +102,7 @@ public interface IGripRecognitionStrategy
 }
 
 /// <summary>
-/// Candidate-keyed strategy resolution (INTR-001 TR17): the animation-derived power grip is the only registered
+/// Candidate-keyed strategy resolution: the animation-derived power grip is the only registered
 /// strategy this increment. Resolving anything else fails explicitly — there is no silent fallback to power
 /// grip or any default.
 /// </summary>
@@ -143,8 +143,7 @@ public sealed class GripRecognitionStrategyResolver : IGripRecognitionStrategyRe
 
     /// <summary>
     /// Resolves a recognition strategy by identifier. Unknown identifiers fail explicitly with an actionable
-    /// error naming the requested strategy and the single registered one; precision/pinch remains deferred
-    /// (XR-002 TR50).
+    /// error naming the requested strategy and the single registered one; precision/pinch remains deferred.
     /// </summary>
     public bool TryResolve(string name, out IGripRecognitionStrategy strategy, out string error)
     {

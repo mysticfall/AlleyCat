@@ -17,7 +17,7 @@ public interface IAnimationVariantResources
     /// <returns><see langword="null" /> when accepted; otherwise a reason.</returns>
     string? CheckClip(string resourcePath);
 
-    /// <summary>Checks that the existing ANIM-002 reviewed-set loader accepts a set file.</summary>
+    /// <summary>Checks that the existing reviewed-set loader accepts a set file.</summary>
     /// <returns><see langword="null" /> when accepted; otherwise a reason.</returns>
     string? CheckReviewedSet(string resourcePath);
 }

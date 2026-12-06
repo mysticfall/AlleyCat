@@ -14,7 +14,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Speech;
 
 /// <summary>
-/// Runtime coverage for the offline Supertonic speech generator at its inference-pipeline boundary (SPCH-007).
+/// Runtime coverage for the offline Supertonic speech generator at its inference-pipeline boundary.
 /// </summary>
 public sealed partial class SupertonicSpeechGeneratorIntegrationTests
 {
@@ -27,7 +27,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
         ?? throw new InvalidOperationException("Expected SpeechGenerator.InvokeGenerationAsync for runtime speech tests.");
 
     /// <summary>
-    /// Exported defaults must match the SPCH-007 contract without any configuration binding.
+    /// Exported defaults must match the contract without any configuration binding.
     /// </summary>
     [Fact]
     [Headless]
@@ -243,7 +243,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
 
     /// <summary>
     /// A CPU pin must synthesise successfully without a CUDA fallback warning and trace CPU as the
-    /// active backend (SPCH-007 AC 10 and AC 12).
+    /// active backend.
     /// </summary>
     [Fact]
     [Headless]
@@ -385,7 +385,8 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
     }
 
     /// <summary>
-    /// Disabled generators must not dispatch signal-driven requests, per the SPCH-004 Enabled gating contract.
+    /// Disabled generators must not dispatch signal-driven requests, per the speech generator's Enabled gating
+    /// contract.
     /// </summary>
     [Fact]
     [Headless]
@@ -489,8 +490,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
 
     /// <summary>
     /// A content-pack language supplied through the gameplay wiring hook must reach the inference pipeline on every
-    /// generation with precedence over the exported <c>Language</c> property, in both English and Korean
-    /// (SPCH-007 TR-15, AC-15).
+    /// generation with precedence over the exported <c>Language</c> property, in both English and Korean.
     /// </summary>
     [Fact]
     [Headless]
@@ -552,7 +552,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
 
     /// <summary>
     /// Without a supplied content language, the exported <c>Language</c> property stays authoritative after the
-    /// generator enters the tree, preserving the standalone component and fixture path (SPCH-007 TR-15, AC-16).
+    /// generator enters the tree, preserving the standalone component and fixture path.
     /// </summary>
     [Fact]
     [Headless]
@@ -609,7 +609,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
     /// <summary>
     /// Several generators with the same model directory and execution backend share one loaded pipeline, keep their
     /// own language per request, and log the CUDA fallback warning once for the shared backend; a later request after
-    /// one generator leaves does not reload the pipeline (SPCH-007 TR-16, AC18).
+    /// one generator leaves does not reload the pipeline.
     /// </summary>
     [Fact]
     [Headless]
@@ -686,7 +686,7 @@ public sealed partial class SupertonicSpeechGeneratorIntegrationTests
 
     /// <summary>
     /// A failed shared pipeline load is cached: every generator sharing the key reports it through the failure signal
-    /// and no request retries the load (SPCH-007 TR-16; CORE-011 TR8).
+    /// and no request retries the load.
     /// </summary>
     [Fact]
     [Headless]

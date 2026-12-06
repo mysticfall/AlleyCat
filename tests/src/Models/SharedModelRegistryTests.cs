@@ -4,13 +4,13 @@ using Xunit;
 namespace AlleyCat.Tests.Models;
 
 /// <summary>
-/// CORE-011 registry contract: lazy exactly-once loading per key, coalescing, cached load failure, and lifetime.
+/// Registry contract: lazy exactly-once loading per key, coalescing, cached load failure, and lifetime.
 /// </summary>
 public sealed class SharedModelRegistryTests
 {
     private static readonly TimeSpan _bound = SharedModelTestTimeouts.Bound;
 
-    /// <summary>CORE-011-TAC-002 (TR6–7): concurrent first requests for one key coalesce into one load.</summary>
+    /// <summary>Concurrent first requests for one key coalesce into one load.</summary>
     [Fact]
     public async Task Resolve_ConcurrentFirstRequests_CoalesceIntoOneLoad()
     {
@@ -33,7 +33,7 @@ public sealed class SharedModelRegistryTests
         Assert.Equal(1, definition.LoadCount);
     }
 
-    /// <summary>CORE-011-TAC-002 (TR6–7): loads per key stay at one regardless of consumer count.</summary>
+    /// <summary>Loads per key stay at one regardless of consumer count.</summary>
     [Fact]
     public async Task Resolve_ManyConsumersOfEqualKeys_ShareOneBackend()
     {
@@ -55,7 +55,7 @@ public sealed class SharedModelRegistryTests
         Assert.Same(model, registry.Resolve(others[0]));
     }
 
-    /// <summary>CORE-011-TAC-002 (TR6): unequal keys, including a different provider, load separately.</summary>
+    /// <summary>Unequal keys, including a different provider, load separately.</summary>
     [Fact]
     public async Task Resolve_UnequalKeys_LoadSeparately()
     {
@@ -71,7 +71,7 @@ public sealed class SharedModelRegistryTests
         Assert.Equal([1, 1, 1], [cuda.LoadCount, cpu.LoadCount, other.LoadCount]);
     }
 
-    /// <summary>CORE-011 TR7: the first request never runs the load on the caller's thread or waits for it.</summary>
+    /// <summary>The first request never runs the load on the caller's thread or waits for it.</summary>
     [Fact]
     public async Task Resolve_BlockingLoad_DoesNotBlockCaller()
     {
@@ -96,7 +96,7 @@ public sealed class SharedModelRegistryTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-003 (TR8): a load failure reaches queued, later and newly resolving requesters, and no retry
+    /// A load failure reaches queued, later and newly resolving requesters, and no retry
     /// happens.
     /// </summary>
     [Fact]
@@ -133,7 +133,7 @@ public sealed class SharedModelRegistryTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-003 (TR8): a failure in one consumer's own state faults only that consumer's request and is not
+    /// A failure in one consumer's own state faults only that consumer's request and is not
     /// cached under the model key.
     /// </summary>
     [Fact]
@@ -153,7 +153,7 @@ public sealed class SharedModelRegistryTests
         Assert.Equal(1, definition.LoadCount);
     }
 
-    /// <summary>CORE-011-TAC-002 (TR10): releasing consumers never disposes or unloads the shared backend.</summary>
+    /// <summary>Releasing consumers never disposes or unloads the shared backend.</summary>
     [Fact]
     public async Task ReleasingConsumers_DoesNotDisposeBackend()
     {
@@ -184,7 +184,7 @@ public sealed class SharedModelRegistryTests
         _ = Assert.Throws<InvalidOperationException>(() => registry.Resolve(new OtherDefinition(key)));
     }
 
-    /// <summary>CORE-011 TR24: the registry stops admitting new models at shutdown.</summary>
+    /// <summary>The registry stops admitting new models at shutdown.</summary>
     [Fact]
     public async Task Resolve_AfterStop_Throws()
     {
@@ -196,7 +196,7 @@ public sealed class SharedModelRegistryTests
             registry.Resolve(TestDefinition.Immediate(new TestModelKey("/models/a.onnx"), new TestBackend())));
     }
 
-    /// <summary>CORE-011-TAC-009 (TR25): load events are observable, and a failing observer changes nothing.</summary>
+    /// <summary>Load events are observable, and a failing observer changes nothing.</summary>
     [Fact]
     public async Task Observer_SeesLoadEvents_AndObserverFailureDoesNotAlterScheduling()
     {

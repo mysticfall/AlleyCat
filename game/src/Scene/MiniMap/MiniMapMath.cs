@@ -6,10 +6,10 @@ namespace AlleyCat.Scene.MiniMap;
 /// <summary>Shared numeric helpers for minimap capture and composition.</summary>
 internal static class MiniMapMath
 {
-    /// <summary>World polygon area below which a footprint counts as transiently collapsed (TR-16).</summary>
+    /// <summary>World polygon area below which a footprint counts as transiently collapsed.</summary>
     internal const float DegenerateAreaSquareMetres = 1e-6f;
 
-    /// <summary>The only rejected transform class is non-finiteness (TR-8).</summary>
+    /// <summary>The only rejected transform class is non-finiteness.</summary>
     internal static bool IsFinite(Transform3D transform) =>
         transform.Origin.IsFinite() && transform.Basis.X.IsFinite() && transform.Basis.Y.IsFinite() && transform.Basis.Z.IsFinite();
 

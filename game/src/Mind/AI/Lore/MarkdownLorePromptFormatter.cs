@@ -3,7 +3,7 @@ using System.Text;
 namespace AlleyCat.Mind.AI.Lore;
 
 /// <summary>
-/// Formats lore entries as Markdown (AI-004 requirement 21): each entry renders a level-one heading from its
+/// Formats lore entries as Markdown: each entry renders a level-one heading from its
 /// verbatim title, one blank line, the entry's backticked canonical full ID on its own line, one blank line, and
 /// the normalised body with headings demoted so they always nest beneath the title heading. The ID line is
 /// uniform for world, character, and location entries and always shows the canonical ID — never an authoring

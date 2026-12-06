@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction;
 
 /// <summary>
-/// Runtime coverage for the INTR-001 spherical grab-point implementation.
+/// Runtime coverage for the spherical grab-point implementation.
 /// </summary>
 public sealed class SphericalGrabPointIntegrationTests
 {

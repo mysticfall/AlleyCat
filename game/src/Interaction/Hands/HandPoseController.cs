@@ -6,7 +6,7 @@ using Godot;
 namespace AlleyCat.Interaction.Hands;
 
 /// <summary>
-/// Controls BODY-001 Hands hand-pose blend parameters on an <see cref="AnimationTree"/>.
+/// Controls hand-pose blend parameters on an <see cref="AnimationTree"/>.
 /// </summary>
 public sealed class HandPoseController
 {
@@ -36,7 +36,7 @@ public sealed class HandPoseController
     /// <summary>
     /// Initialises a controller bound to the supplied animation tree.
     /// </summary>
-    /// <param name="animationTree">AnimationTree containing the BODY-001 Hands blend nodes.</param>
+    /// <param name="animationTree">AnimationTree containing the hand-pose blend nodes.</param>
     public HandPoseController(AnimationTree animationTree)
     {
         AnimationTree = animationTree ?? throw new ArgumentNullException(nameof(animationTree));

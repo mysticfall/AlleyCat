@@ -21,7 +21,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI.Prompting;
 /// Godot-runtime coverage proving the authored shared guidance and the corrected tool metadata actually reach the
 /// model together with the context they describe: one captured provider request carries the rendered shared
 /// instruction, a new player reply marked newly presented in the event timeline, fresh current-scene status, and
-/// the session-tool inventory (AI-002 TR-15/16; AI-003).
+/// the session-tool inventory.
 /// </summary>
 [Headless]
 public sealed partial class SharedGuidanceDeliveryIntegrationTests
@@ -60,7 +60,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         // The exact request-shape and inventory expectations below pin the default `tools` visual-context mode, so
@@ -78,12 +78,11 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
             CapturedRequest freshRequest = clientProvider.Captures[1];
 
             // The replacement request replays the bootstrap, the consolidated synthetic scene-update exchange
-            // for the fresh player reply, and the fresh scene-status suffix rendered last (AI-002 TR-2/18).
+            // for the fresh player reply, and the fresh scene-status suffix rendered last.
             Assert.Equal(
                 [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
                 freshRequest.Messages.Select(static message => message.Role));
-            // No event-history user message or newly-presented marking exists anywhere model-facing
-            // (AI-002 TR-3, AI-003 TR-10).
+            // No event-history user message or newly-presented marking exists anywhere model-facing.
             Assert.DoesNotContain(
                 "<Event History>",
                 string.Join('\n', freshRequest.Messages.Select(static message => message.Text)),
@@ -93,7 +92,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
                 string.Join('\n', freshRequest.Messages.Select(static message => message.Text)),
                 StringComparison.Ordinal);
             // The fresh player reply reaches the model exactly once through the synthetic exchange's tool
-            // result (AI-002 TR-18).
+            // result.
             FunctionResultContent delivery = Assert.IsType<FunctionResultContent>(
                 Assert.Single(freshRequest.Messages[2].Contents));
             Assert.Equal(
@@ -115,14 +114,13 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
 
             // The authored shared guidance reaches the request fully rendered: non-empty, built from this mind's
             // character context, and free of unresolved template placeholders. Exact prose wording is game content
-            // and stays tunable (AI-003 TR-12), so only delivery is asserted here.
+            // and stays tunable, so only delivery is asserted here.
             Assert.NotEmpty(freshRequest.Instructions);
             Assert.Contains(owner.FullId, freshRequest.Instructions, StringComparison.Ordinal);
             Assert.DoesNotContain("{{", freshRequest.Instructions, StringComparison.Ordinal);
 
             // The corrected tool metadata reaches the model on the same request. The default `tools` visual-context
-            // mode composes the two zero-argument AI-013 visual tools beside the production inventory (AI-002 TR-13
-            // as amended; AI-013 TR-2).
+            // mode composes the two zero-argument visual tools beside the production inventory.
             Assert.Equal(
                 ["capture_view", "minimap", "read_lore", "speak", "wait"],
                 [.. freshRequest.Tools.Keys.OrderBy(static name => name, StringComparer.Ordinal)]);
@@ -143,7 +141,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
 
     /// <summary>
     /// The delivered instruction teaches addressee wording, including neutral entries, and distinguishes an
-    /// addressed reply opportunity from overheard context (AI-003 UR-10, TR-13/TR-15).
+    /// addressed reply opportunity from overheard context.
     /// </summary>
     [Fact]
     public async Task ProviderRequest_InstructionTeachesSpeechAddresseeInterpretation()
@@ -168,7 +166,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         mind.SetSceneContextLoaderForTesting(() => new SceneContext([owner, player]));
@@ -200,7 +198,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
     }
 
     /// <summary>
-    /// The delivered instruction anchors each time correctly (AI-003 TR-9, TR-14): the current scene time describes
+    /// The delivered instruction anchors each time correctly: the current scene time describes
     /// the latest request's snapshot, while a retained event's age is relative to the scene update that first
     /// delivered it and is never re-aged — so a retained "just now" is not presented as happening now.
     /// </summary>
@@ -227,7 +225,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         mind.SetSceneContextLoaderForTesting(() => new SceneContext([owner, player]));
@@ -369,7 +367,7 @@ public sealed partial class SharedGuidanceDeliveryIntegrationTests
     }
 
     /// <summary>
-    /// Extracts the player-reply line from the synthetic delivery's tool-result text (AI-002 TR-18): canonical
+    /// Extracts the player-reply line from the synthetic delivery's tool-result text: canonical
     /// observation lines carry a trailing game-time suffix.
     /// </summary>
     private static string ExtractObservedLine(string? delivered)

@@ -29,7 +29,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     private int _outstandingItems;
 
     /// <summary>
-    /// Identity of the current admitted FIFO queue generation (SPCH-005 TR-32, TR-39), incremented each time the
+    /// Identity of the current admitted FIFO queue generation, incremented each time the
     /// queue is flushed — through <see cref="CutSpeech" />, pre-hand-off caller cancellation, or node teardown —
     /// so items admitted into a flushed generation are recognised as stale and their deferred hand-offs refused.
     /// Submissions admitted after a flush start a fresh generation. Guarded by
@@ -38,7 +38,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     private int _queueGeneration;
 
     /// <summary>
-    /// Voice-owned pipeline cancellation source for the queue item currently being processed (SPCH-005 TR-39):
+    /// Voice-owned pipeline cancellation source for the queue item currently being processed:
     /// linked to no caller token — only the node lifetime — and cancelled exclusively by a queue-generation
     /// flush, never by an ordinary queued successor. Created when the pump dequeues an item and retired at that
     /// item's playback hand-off commit — or, for an item that never commits, by its pipeline's settlement —
@@ -50,7 +50,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     /// <summary>
     /// Gate held by the utterance that has crossed its playback hand-off and has not yet raised
     /// <see cref="LipSyncPlayer.PlaybackCompleted" />; null when playback is available. Successor items await this
-    /// gate before their own hand-off so direct-replacement playback never cuts the active utterance short (TR-30).
+    /// gate before their own hand-off so direct-replacement playback never cuts the active utterance short.
     /// Guarded by <see cref="_submissionLock" />.
     /// </summary>
     private TaskCompletionSource? _activePlaybackGate;
@@ -139,7 +139,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
 
     /// <summary>
     /// Submits speech as an explicitly cancellable submission whose queue admission is arbitrated against attended
-    /// start/resume suppression holds (SPCH-005 TR-37). Implements the optional voice admission
+    /// start/resume suppression holds. Implements the optional voice admission
     /// capability discovered through <see cref="IAdmissionCapableVoice" /> — never a concrete-voice cast.
     /// </summary>
     /// <param name="speech">Speech text to submit.</param>
@@ -164,7 +164,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
         AdmittedSpeech? item = AdmitSpeech(acceptedSpeech, cancellable: true, cancellationToken, admission, recipients);
         if (item is null)
         {
-            // The attended cue won the arbitration (SPCH-005 TR-37): no queue item exists, so nothing further can
+            // The attended cue won the arbitration: no queue item exists, so nothing further can
             // settle and the caller surfaces its not-delivered result rather than throwing.
             return false;
         }
@@ -188,7 +188,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
             _outstandingItems = 0;
             // Teardown is an authoritative terminal flush: the in-flight pipeline source is already cancelled
             // through its node-lifetime link, and the generation bump refuses any deferred hand-off that races
-            // with teardown (TR-18, TR-32).
+            // with teardown.
             _queueGeneration++;
             activePlaybackGate = _activePlaybackGate;
             _activePlaybackGate = null;
@@ -217,8 +217,8 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     /// </summary>
     /// <remarks>
     /// <para>
-    /// This is the interruption-driven cut (SPCH-005 TR-32; the underlying stop/cut capability is defined in
-    /// SPCH-001 and SPCH-002): the lip-sync player's stop does not raise
+    /// This is the interruption-driven cut (the underlying stop/cut capability belongs to
+    /// the lip-sync and voice players): the lip-sync player's stop does not raise
     /// <see cref="LipSyncPlayer.PlaybackCompleted" />, so the playback gate and speaking-window bookkeeping the
     /// notification would have performed are settled here exactly once. The whole admitted queue generation is
     /// invalidated — queued items are discarded as expected silent cancellation, with no <c>SpeechFailed</c>,
@@ -289,7 +289,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     /// <summary>
     /// Registers the guarded caller-cancellation callback for an admitted cancellable submission, invoking the
     /// handler directly when cancellation already fired between admission and registration so the queue flush can
-    /// never be missed (SPCH-005 TR-39).
+    /// never be missed.
     /// </summary>
     /// <param name="item">Admitted item whose caller token is observed.</param>
     /// <param name="cancellationToken">Caller-supplied cancellation token.</param>
@@ -314,7 +314,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     /// playback hand-off.</param>
     /// <param name="callerToken">Caller-supplied cancellation observed until admission commits and, for
     /// cancellable submissions, through the guarded callback until playback hand-off.</param>
-    /// <param name="admission">Runner-owned admission transaction (SPCH-005 TR-37), or null for ordinary
+    /// <param name="admission">Runner-owned admission transaction, or null for ordinary
     /// admission-only submissions. A gated submission commits its queue item inside the transaction — under this
     /// submission lock first and then the agent-runner state lock — and returns null, committing nothing, when a
     /// matching attended cue hold linearised first.</param>
@@ -355,7 +355,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
             {
                 if (!gate.TryAdmit(() => AdmitItemLocked(admitted, ref startPump)))
                 {
-                    // The attended cue hold linearised first (SPCH-005 TR-37): no queue item, FIFO disturbance, or
+                    // The attended cue hold linearised first: no queue item, FIFO disturbance, or
                     // window effect exists, so FIFO draining, window state, and teardown contracts are unaffected.
                     return null;
                 }
@@ -483,7 +483,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
 
     /// <summary>
     /// Handles caller cancellation of an explicitly cancellable submission, linearised against the playback
-    /// hand-off under the submission lock (SPCH-005 TR-25, TR-32, TR-39).
+    /// hand-off under the submission lock.
     /// </summary>
     /// <param name="item">Admitted item whose caller token was cancelled.</param>
     /// <remarks>
@@ -505,7 +505,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
         {
             if (IsNodeLifetimeEnded || item.HandOffCommitted || item.Settled || item.Generation != _queueGeneration)
             {
-                // Post-hand-off cancellation is a no-op (TR-25/TR-39); a settled or stale item already belongs to
+                // Post-hand-off cancellation is a no-op; a settled or stale item already belongs to
                 // a flushed generation and must not invalidate the fresh generation that followed it.
                 return;
             }
@@ -526,7 +526,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
     }
 
     /// <summary>
-    /// Invalidates the current queue generation (SPCH-005 TR-32): every queued item is handed back for silent
+    /// Invalidates the current queue generation: every queued item is handed back for silent
     /// settlement and the voice-owned pipeline source of uncommitted in-flight generation, preparation, and
     /// lip-sync work is returned for cancellation by the caller. The source is null when the in-flight item
     /// already committed its playback hand-off — committed playback is never cut by a flush. Later submissions
@@ -568,7 +568,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
 
     /// <summary>
     /// Indicates an item's pipeline was withdrawn as expected silent cancellation: its own caller cancelled before
-    /// hand-off, or the queue generation it belonged to was flushed (SPCH-005 TR-32, TR-39).
+    /// hand-off, or the queue generation it belonged to was flushed.
     /// </summary>
     private static bool IsSilentWithdrawal(AdmittedSpeech item, CancellationToken pipelineCancellation)
         => item.CancelRequested || item.Settled || pipelineCancellation.IsCancellationRequested;
@@ -634,7 +634,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
                 }
 
                 item = _pendingSpeech.Dequeue();
-                // The voice owns this pipeline source (TR-39): linked to the node lifetime only — never to a
+                // The voice owns this pipeline source: linked to the node lifetime only — never to a
                 // caller token — and cancelled exclusively when the item's queue generation is flushed.
                 pipelineCancellationSource = CancellationTokenSource.CreateLinkedTokenSource(NodeLifetimeCancellationToken);
                 _activePipelineCancellation = pipelineCancellationSource;
@@ -682,7 +682,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
             pipelineCancellation.ThrowIfCancellationRequested();
 
             // Preparation may overlap the active utterance's playback; the hand-off below now waits for that
-            // playback to complete so the successor cannot cut its predecessor short (TR-30).
+            // playback to complete so the successor cannot cut its predecessor short.
             await AwaitActivePlaybackGateAsync(pipelineCancellation);
 
             // The mapped mesh count only exists once playback hand-off binds the prepared frames to the character
@@ -728,7 +728,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
         catch (Exception) when (IsSilentWithdrawal(item, pipelineCancellation))
         {
             // A backend fault racing the flush still settles silently: flushed work never surfaces a failure,
-            // a listener publication, or a retry (SPCH-005 TR-32).
+            // a listener publication, or a retry.
             AbortAdmittedItemSilently(item);
         }
         catch (AudioConversionException ex)
@@ -777,14 +777,14 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
         bool commit;
         lock (_submissionLock)
         {
-            // Linearised against the guarded cancellation callback (TR-39): cancellation observed first marked
+            // Linearised against the guarded cancellation callback: cancellation observed first marked
             // the item stale or flushed its queue generation, refusing playback; a hand-off that linearised first
             // sets HandOffCommitted and makes any later caller cancellation a no-op.
             commit = !item.CancelRequested && item.Generation == _queueGeneration;
             item.HandOffCommitted = commit;
             if (commit && ReferenceEquals(_activePipelineCancellation, pipelineCancellationSource))
             {
-                // The commit boundary retires the pipeline source (TR-32/TR-39): from here the item's playback
+                // The commit boundary retires the pipeline source: from here the item's playback
                 // is committed, so a queued sibling's cancellation flushing the generation must not reach this
                 // source and cut the committed stream mid-playback. CutSpeech stays authoritative for committed
                 // playback because it stops the lip-sync player explicitly rather than through this source, and
@@ -1118,7 +1118,7 @@ public partial class AIVoice : Voice, IAdmissionCapableVoice
         public IReadOnlyList<string>? Recipients { get; } = declaredRecipients;
 
         /// <summary>
-        /// Queue generation this item was admitted into; a flush invalidates it (SPCH-005 TR-32), so a mismatch
+        /// Queue generation this item was admitted into; a flush invalidates it, so a mismatch
         /// with the voice's current generation marks the item stale and refuses its deferred playback hand-off.
         /// Guarded by the owning voice's submission lock.
         /// </summary>

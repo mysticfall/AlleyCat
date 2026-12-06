@@ -123,7 +123,7 @@ class IdleInputFailureTests(unittest.TestCase):
 
 
 class AnimatedIdleInputFailureTests(unittest.TestCase):
-    """Admission for animated idle loops (KIMODO-SRC-006, ANIM-003 authoring), distinct from Role B."""
+    """Admission for animated idle loops (authoring), distinct from Role B."""
 
     def _record(self, curves: list[dict]) -> dict:
         return {

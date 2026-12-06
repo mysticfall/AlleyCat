@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Items;
 
 /// <summary>
-/// Integration coverage for ITEM-001 reusable physics chain assembly and attachment behaviour.
+/// Integration coverage for reusable physics chain assembly and attachment behaviour.
 /// </summary>
 public sealed class PhysicsChainIntegrationTests
 {
@@ -339,7 +339,7 @@ public sealed class PhysicsChainIntegrationTests
             $"Inter-link attachment gap exceeded tolerance during long-run verification. Worst observed gap: {worstObservedInterLinkGap:F4} m.");
 
         GD.Print(
-            $"ITEM-001 long-run metrics: duration={LongRunSimulationSeconds:F0}s, max_weight_travel={longestObservedWeightTravel:F4} m, " +
+            $"Long-run metrics: duration={LongRunSimulationSeconds:F0}s, max_weight_travel={longestObservedWeightTravel:F4} m, " +
             $"max_start_gap={worstObservedStartAttachmentGap:F4} m, max_end_gap={worstObservedEndAttachmentGap:F4} m, " +
             $"max_inter_link_gap={worstObservedInterLinkGap:F4} m.");
     }
@@ -426,7 +426,7 @@ public sealed class PhysicsChainIntegrationTests
 
         float priorPinJointEndpointSpanGrowth = PriorPinJointTensionMaxEndpointSpanMetres - PriorPinJointTensionInitialEndpointSpanMetres;
 
-        string report = "ITEM-001 extended-chain lengthwise tension diagnostic: "
+        string report = "Extended-chain lengthwise tension diagnostic: "
             + $"frames={tensionFrameCount}, end_weight_mass={endWeight.Mass:F1} kg, additional_force={tensionForceNewtons:F1} N, "
             + $"links={linksContainer.GetChildCount()}, joints={jointsContainer.GetChildCount()}, "
             + $"link_joint_type={chain.Get("LinkJointType").AsInt32()}, link_swing_span={(float)chain.Get("LinkJointSwingSpan"):F3} rad, link_twist_span={(float)chain.Get("LinkJointTwistSpan"):F3} rad, "

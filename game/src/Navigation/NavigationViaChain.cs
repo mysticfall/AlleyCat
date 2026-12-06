@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Navigation;
 
 /// <summary>
-/// Pure via-point chain arithmetic (NAV-001 TR18–19): concatenating per-segment navigation queries into one
+/// Pure via-point chain arithmetic: concatenating per-segment navigation queries into one
 /// ordered route polyline through the vias, with junction deduplication and each via's cumulative distance
 /// along that polyline, and the station clamp that keeps an unvisited via a binding route point. No engine
 /// calls — the caller supplies the segment query, so the ordering, dedup and clamp contracts are unit-testable.
@@ -63,7 +63,7 @@ public static class NavigationViaChain
     }
 
     /// <summary>
-    /// The station clamp for one route decision (TR18: vias are passed in order and never leapfrogged while
+    /// The station clamp for one route decision (vias are passed in order and never leapfrogged while
     /// unvisited): the section station may not advance past the nearest still-unvisited via's route distance.
     /// Once the actor's realised distance reaches the via (it is passing through it), the clamp releases and
     /// the next decision may station beyond it — the via's pass radius, not this clamp, is the criterion.

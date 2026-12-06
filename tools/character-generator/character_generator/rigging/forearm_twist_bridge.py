@@ -1,4 +1,4 @@
-"""Candidate-independent RIG-002 bridge provenance and bend metric primitives.
+"""Candidate-independent bridge provenance and bend metric primitives.
 
 The manifest deliberately records neutral data captured *before* helper
 redistribution.  It is a source artefact, not a reconstruction from a generated
@@ -43,19 +43,19 @@ MINIMUM_BIN_REFERENCE_VERTICES = 10
 MINIMUM_RADIUS_METRES = 1.0e-5
 MINIMUM_TRIANGLE_AREA_METRES_SQUARED = 1.0e-10
 
-# The shipped runtime ForearmTwistModifier TwistWeight (RIG-002 TR4).  This is
+# The shipped runtime ForearmTwistModifier TwistWeight.  This is
 # the runtime helper-rotation weight and is deliberately distinct from the
 # weight-distribution profile helper fractions used to author mesh weights.
 RUNTIME_TWIST_WEIGHT = 0.50
 
-# Anatomical bend fixture angles (RIG-002 TR8): pronation is derived, never
+# Anatomical bend fixture angles: pronation is derived, never
 # these constants; only the commanded bend magnitudes are fixed by the spec.
 BEND_FLEXION_DEGREES = 60.0
 BEND_EXTENSION_DEGREES = -60.0
 
 # The bend population widens the measured region from the mixed bridge to the
 # surrounding wrist and the distal-forearm transition so a pinch relocated
-# outside the bridge cannot evade the gates (RIG-002 TR9).
+# outside the bridge cannot evade the gates.
 BEND_POPULATION_T_MIN = 0.55
 BEND_POPULATION_T_MAX = 1.15
 BEND_POPULATION_RADIUS_MAXIMUM = 0.18
@@ -86,7 +86,7 @@ BEND_EVIDENCE_ASSERTIONS = {
     },
     "palm_geometry_minimum_alignment": {
         "value": 0.35,
-        "rationale": "Hand-rest +Z must agree with thumb geometry; measured alignment spans 0.4516 (Ayana) to 0.7467 (reference male; reference female 0.5399), symmetric across sides, while a wrong-axis or wrong-sign derivation measures near zero or negative. Relaxed stances tilt the thumb, so the little finger carries the strict bound below.",
+        "rationale": "Hand-rest +Z must agree with thumb geometry; measured alignment spans 0.4516 to 0.7467 across measured characters (reference female 0.5399, reference male 0.7467), symmetric across sides, while a wrong-axis or wrong-sign derivation measures near zero or negative. Relaxed stances tilt the thumb, so the little finger carries the strict bound below.",
     },
     "little_geometry_minimum_alignment": {
         "value": 0.8,
@@ -118,7 +118,7 @@ BEND_EVIDENCE_ASSERTIONS = {
     },
     "manifest_parity_position_metres": {
         "value": 2.0e-5,
-        "rationale": "Generator and audit must reproduce the same declared-frame deformation within the RIG-002 TR11 parity scale.",
+        "rationale": "Generator and audit must reproduce the same declared-frame deformation within the parity scale.",
     },
     "manifest_parity_radians": {
         "value": 1.0e-3,
@@ -130,7 +130,7 @@ BEND_EVIDENCE_ASSERTIONS = {
     },
 }
 
-# Declared bend quality gates (RIG-002 TR9).  Provisional starting points for
+# Declared bend quality gates.  Provisional starting points for
 # user review before Stage 4 optimisation; every value is emitted verbatim in
 # the evidence JSON so it can be read straight out of the measurement record.
 BEND_THRESHOLD_CONFIG = {
@@ -640,7 +640,7 @@ def _matrix3_from_quaternion(quaternion: Quaternion) -> Matrix4:
 
 
 # --------------------------------------------------------------------------------------
-# Anatomical wrist-bend frame and pose construction (RIG-002 TR8).
+# Anatomical wrist-bend frame and pose construction.
 #
 # Every quantity below lives in armature space unless its name says otherwise; the
 # declared measurement frame is the lower-arm rest frame of the measured side.  All
@@ -897,7 +897,7 @@ def skin_point(
 
 
 # --------------------------------------------------------------------------------------
-# Bend population pinning (RIG-002 TR9).
+# Bend population pinning.
 # --------------------------------------------------------------------------------------
 
 
@@ -907,7 +907,7 @@ def bend_population_class(vertex: BridgeVertex) -> bool:
     # The chain pool covers the full lower-arm-to-hand helper chain: the single
     # twist helper carries no wrist-zone ownership on a fresh export, so
     # membership is identical to the source lower+hand pool with the authored
-    # helper mass measured once it exists (RIG-002 TR11 population carry-over).
+    # helper mass measured once it exists (population carry-over).
     forearm_chain_pool = vertex.lower + vertex.helper + vertex.hand
     return (
         BEND_POPULATION_T_MIN <= vertex.t < BEND_POPULATION_T_MAX
@@ -956,7 +956,7 @@ def pin_bend_population(
 
 
 # --------------------------------------------------------------------------------------
-# Two-family bend metrics (RIG-002 TR9).
+# Two-family bend metrics.
 #
 # All positions are plain tuples in the declared lower-arm rest frame; every
 # reference construction is candidate-independent and manifest-frozen.
@@ -1127,7 +1127,7 @@ def continuity_metrics(
 ) -> dict[str, object]:
     """Adjacent-triangle continuity: max dihedral-angle increase versus neutral.
 
-    Declared crease measure (RIG-002 TR9): a weight cliff concentrates the bend
+    Declared crease measure: a weight cliff concentrates the bend
     across one mesh edge, sharply increasing its dihedral angle, while a smooth
     weight transition distributes it.  Measuring the *increase* over the neutral
     dihedral keeps authored sharp edges from failing the gate.
@@ -1242,8 +1242,8 @@ def evaluate_candidate_eligibility(
 ) -> dict[str, object]:
     """Optimiser eligibility: BOTH the axial gates and the anatomical-bend gates.
 
-    The bend gates must have been evaluated at the shipped runtime twist weight
-    (RIG-002 TR10); a candidate passing axial gates alone is not eligible.
+    The bend gates must have been evaluated at the shipped runtime twist weight;
+    a candidate passing axial gates alone is not eligible.
     """
 
     bend_passed = bool(bend_gates["all_passed"])

@@ -8,7 +8,7 @@ namespace AlleyCat.Mind.AI;
 
 /// <summary>
 /// Executes one long-running agent session as a replayed transcript driven through bounded, stateless provider
-/// requests (AI-002 TR-1/2).
+/// requests.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,10 +16,10 @@ namespace AlleyCat.Mind.AI;
 /// <c>ChatClientAgent</c>/<c>AIAgent.RunAsync</c> abstractions. The framework's run loop applies one cancellation
 /// token to the whole run, so it cannot cancel only an in-flight generation while a tool in flight continues
 /// normally with its cut-short result; it does not provide the strict whole-batch tool-only validation before any
-/// execution (AI-002 TR-12); and its history and function-invocation machinery would append protocol entries beyond
-/// assistant tool calls and tool results, which the transient transcript contract keeps out (AI-002 TR-1/2) — a
-/// contract that now retains every accepted exchange for the whole session instead of disposing settled batches
-/// (AI-002 TR-17). Where the framework fits without deviation — the stateless transport underneath — it is used
+/// execution; and its history and function-invocation machinery would append protocol entries beyond
+/// assistant tool calls and tool results, which the transient transcript contract keeps out — a
+/// contract that now retains every accepted exchange for the whole session instead of disposing settled batches.
+/// Where the framework fits without deviation — the stateless transport underneath — it is used
 /// unchanged through <see cref="IChatClient"/>.
 /// </para>
 /// <para>
@@ -27,7 +27,7 @@ namespace AlleyCat.Mind.AI;
 /// accepted transcript itself is only touched by <see cref="RunAsync"/>.
 /// </para>
 /// <para>
-/// Transcript recording (AI-011 TR-5–TR-7) is an optional injected sink observing the request-cycle loop from
+/// Transcript recording is an optional injected sink observing the request-cycle loop from
 /// outside: the runner stays character-agnostic and filesystem-free, the sink receives one capture per resolved
 /// cycle, and recording never changes validation, acceptance, retention, delivered-watermark, scheduling, or
 /// cancellation semantics.
@@ -37,12 +37,12 @@ internal sealed class AgentSessionRunner
 {
     /// <summary>
     /// Canonical cancellation result for every tool call that produced no natural result, keeping a retained
-    /// in-flight exchange protocol-valid (AI-002 TR-19). Internal so transcript tests assert the runner-generated value
-    /// rather than a hand-supplied string (AI-011 TR-6).
+    /// in-flight exchange protocol-valid. Internal so transcript tests assert the runner-generated value
+    /// rather than a hand-supplied string.
     /// </summary>
     internal const string CancelledActionResult = "The action was cancelled before it completed.";
 
-    /// <summary>Root path label of a call's arguments object inside schema-mismatch descriptions (AI-011 TR-21).</summary>
+    /// <summary>Root path label of a call's arguments object inside schema-mismatch descriptions.</summary>
     internal const string ArgumentsPathRoot = "arguments";
 
     private static readonly TimeSpan[] _defaultRetryDelays =
@@ -103,13 +103,13 @@ internal sealed class AgentSessionRunner
             InvalidResponseRecoveryPolicy.DefaultBackoffDelays);
         _requestContextSource = requestContextSource ?? EmptyAgentRequestContextSource.Instance;
         // Recording is scoped to this runner's lifetime: the gate closes in RunAsync's finally, so an abandoned
-        // continuation can never reach the recorder after the session loop has exited (AI-011 TR-6/TR-7).
+        // continuation can never reach the recorder after the session loop has exited.
         _transcriptSink = new SessionScopedTranscriptSink(transcriptSink ?? NullAgentSessionTranscriptSink.Instance);
         _functions = ResolveFunctions(productionTools);
         _parkUntilNextTurn = parkUntilNextTurn;
         foreach ((string name, AIFunction function) in _functions)
         {
-            // Default session parking (§11) is decided by the composition-registered parking policy bound to each
+            // Default session parking is decided by the composition-registered parking policy bound to each
             // composed function — resolved once here through arbitrary wrapper layers, never by tool identity.
             AgentSessionParkingPolicy? parking = ResolveParkingPolicy(function);
             if (parking is null)
@@ -133,7 +133,7 @@ internal sealed class AgentSessionRunner
             Instructions = _instructions,
             Tools = [.. _functions.Values],
             ToolMode = ChatToolMode.RequireAny,
-            // Responses may carry multiple tool calls, validated and executed serially as one batch (AI-002 TR-12).
+            // Responses may carry multiple tool calls, validated and executed serially as one batch.
             AllowMultipleToolCalls = true,
             ResponseFormat = null,
         };
@@ -144,7 +144,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Records a fresh-turn invalidation (AI-002 TR-4/5) that immediately supersedes every piece of work originating
+    /// Records a fresh-turn invalidation that immediately supersedes every piece of work originating
     /// from the current stale response: the active phase — generation, invalid-response backoff, or the active tool
     /// call of a validated batch — is cancelled co-operatively at once, and the stale latch persists across
     /// generation, validation, backoff, and the complete remaining tool batch until the replacement request is
@@ -155,10 +155,10 @@ internal sealed class AgentSessionRunner
         => InvalidateForFreshTurnCore(cancelActivePhase: true, freshSpeechKeys: null);
 
     /// <summary>
-    /// Records a fresh-turn invalidation (AI-002 TR-4/5) whose cancellation of the active phase is optional: a
+    /// Records a fresh-turn invalidation whose cancellation of the active phase is optional: a
     /// wait-owned fresh signal passes <paramref name="cancelActivePhase"/> as false because the woken wait — the
-    /// active phase and the sole delivery channel for its window — must complete naturally with its delivery
-    /// (AI-002 TR-8/10), after which the stale latch persists across the wait's natural result, skips the batch's
+    /// active phase and the sole delivery channel for its window — must complete naturally with its delivery,
+    /// after which the stale latch persists across the wait's natural result, skips the batch's
     /// remaining calls with canonical cancellation results, and precedes exactly one replacement request. Every
     /// other caller cancels the active phase co-operatively at once.
     /// </summary>
@@ -166,10 +166,10 @@ internal sealed class AgentSessionRunner
         => InvalidateForFreshTurnCore(cancelActivePhase, freshSpeechKeys: null);
 
     /// <summary>
-    /// Records a fresh-turn invalidation (AI-002 TR-4/5) whose active-phase cancellation is scoped by the fresh
+    /// Records a fresh-turn invalidation whose active-phase cancellation is scoped by the fresh
     /// delivery's speech keys: an admitted arbitrated phase whose admission beat every supplied key is never
-    /// cancelled by the matching player-speech lifecycle — it stays committed at playback hand-off (AI-002
-    /// TR-14) — while an empty, absent, or only partially matching key set is unrelated freshness and cancels with
+    /// cancelled by the matching player-speech lifecycle — it stays committed at playback hand-off — while an empty,
+    /// absent, or only partially matching key set is unrelated freshness and cancels with
     /// ordinary pre-hand-off authority. Keying never changes the epoch, stale-batch latch, or request-context
     /// materialisation semantics.
     /// </summary>
@@ -211,8 +211,8 @@ internal sealed class AgentSessionRunner
     /// Canonical request context supplies the committed speech.
     /// </summary>
     /// <remarks>
-    /// A cue that linearises after an admission-arbitrated submission was admitted does not cancel that phase
-    /// (AI-002 TR-14): its exact speech key is associated with the admitted phase so the protected submission
+    /// A cue that linearises after an admission-arbitrated submission was admitted does not cancel that phase:
+    /// its exact speech key is associated with the admitted phase so the protected submission
     /// settles naturally, while every other phase — including an arbitrated submission still awaiting admission —
     /// is cancelled co-operatively at once.
     /// </remarks>
@@ -238,7 +238,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Arbitrates the admission transaction of an admission-arbitrated tool phase (AI-002 TR-14) atomically under
+    /// Arbitrates the admission transaction of an admission-arbitrated tool phase atomically under
     /// the state lock: admission is refused — committing nothing — after fresh invalidation or when the session no
     /// longer owns a pending-arbitration phase; otherwise the caller's queue admission commits inside this critical
     /// section and the active phase is marked admitted, so later matching cues protect rather than cancel it.
@@ -344,7 +344,7 @@ internal sealed class AgentSessionRunner
     /// <summary>
     /// Determines whether the active phase is an admitted arbitrated submission protected by every key of the fresh
     /// delivery: protection applies only to the matching player-speech lifecycle, so an absent, empty, or partially
-    /// matching key set is unrelated freshness and keeps ordinary cancellation authority (AI-002 TR-14).
+    /// matching key set is unrelated freshness and keeps ordinary cancellation authority.
     /// </summary>
     /// <remarks>Must be called while holding <see cref="_stateLock"/>.</remarks>
     private bool IsProtectedByFreshSpeechKeysLocked(IReadOnlySet<SpeechContinuationKey>? freshSpeechKeys)
@@ -364,7 +364,7 @@ internal sealed class AgentSessionRunner
     /// <param name="lifetimeToken">Node-lifetime cancellation that ends the session quietly.</param>
     public async Task RunAsync(CancellationToken lifetimeToken)
     {
-        // Session-scoped transient protocol state, discarded at session end (AI-002 TR-1).
+        // Session-scoped transient protocol state, discarded at session end.
         lock (_stateLock)
         {
             _acceptedTranscript.AddRange(_runInputMessages);
@@ -373,7 +373,7 @@ internal sealed class AgentSessionRunner
         int requestCount = 0;
         int consecutiveInvalidResponseCount = 0;
 
-        // Resolves one cycle's transcript capture and reports it to the sink (AI-011 TR-6/TR-7). Recording is fully
+        // Resolves one cycle's transcript capture and reports it to the sink. Recording is fully
         // contained: a throwing sink — or a throwing warning logger — never propagates into the session loop and
         // never replaces the cycle's own cancellation or error outcome.
         void CompleteCycleTranscript(
@@ -403,7 +403,7 @@ internal sealed class AgentSessionRunner
             }
             catch (Exception)
             {
-                // Logging infrastructure failure stays contained with the recording failure (AI-011 TR-7).
+                // Logging infrastructure failure stays contained with the recording failure.
             }
         }
 
@@ -415,7 +415,7 @@ internal sealed class AgentSessionRunner
                 bool freshReplacement = false;
                 while (Interlocked.Exchange(ref _freshInvalidation, 0) != 0)
                 {
-                    // A fresh invalidation makes this boundary's request the replacement request (AI-002 TR-4).
+                    // A fresh invalidation makes this boundary's request the replacement request.
                     // A second signal while reaching the boundary repeats the arbitration before context is sampled.
                     freshReplacement = true;
                 }
@@ -425,7 +425,7 @@ internal sealed class AgentSessionRunner
                     // The replacement request materialises a new logical request from the scheduling ladder, so the
                     // current action chain — continuations, retries, and recovery rematerialisations included — ends
                     // here: retained visual-context images are disposed to their textual placeholders before any
-                    // replacement context is sampled (AI-013 TR-9).
+                    // replacement context is sampled.
                     DisposeRetainedVisualContextImages();
                 }
 
@@ -444,7 +444,7 @@ internal sealed class AgentSessionRunner
                     requestContext,
                     out long requestEpoch);
 
-                // Transcript capture (AI-011 TR-6) accompanies the cycle from its first provider interaction: a
+                // Transcript capture accompanies the cycle from its first provider interaction: a
                 // cycle that never reaches the provider is not recorded and does not consume a transcript turn
                 // number, and its outcome is only reported once the provider interaction actually started.
                 MindSessionCycleTranscript cycleTranscript = new()
@@ -455,9 +455,9 @@ internal sealed class AgentSessionRunner
                     RequestMessages = requestTranscript,
                     RequestOptions = _transcriptRequestOptions,
                 };
-                // Message-carried generated images (AI-013 TR-8): suffix messages are fresh per cycle and never
+                // Message-carried generated images: suffix messages are fresh per cycle and never
                 // retained, so every generated image part in them belongs to this cycle alone; its position within
-                // the frozen request drives the transcript's sibling file link (AI-011 TR-26–TR-27). A fabricated
+                // the frozen request drives the transcript's sibling file link. A fabricated
                 // tool-result message may carry its image inside the result content itself — the Responses
                 // transport path — while carrier and presentation messages carry theirs directly.
                 int suffixStartIndex = requestTranscript.Count - requestContext.SuffixMessages.Count;
@@ -482,8 +482,8 @@ internal sealed class AgentSessionRunner
                 }
                 lock (_stateLock)
                 {
-                    // Positions are stable within this frozen request: synthetic exchanges are retained forever
-                    // (AI-002 TR-17), so every appended runtime-authored message is marked on every later cycle too.
+                    // Positions are stable within this frozen request: synthetic exchanges are retained forever,
+                    // so every appended runtime-authored message is marked on every later cycle too.
                     cycleTranscript.RuntimeAuthoredMessageIndexes = [.. _runtimeAuthoredMessageIndexes];
                 }
 
@@ -517,7 +517,7 @@ internal sealed class AgentSessionRunner
                 if (response is null)
                 {
                     // Interrupted mid-generation — by fresh-turn invalidation or lifetime — so partial assistant
-                    // output was discarded; a fresh request replays the accepted transcript (AI-002 TR-4/5).
+                    // output was discarded; a fresh request replays the accepted transcript.
                     _requestContextSource.Discard(requestContext.Confirmation);
                     if (cycleTranscript.ProviderInteractionStarted)
                     {
@@ -557,8 +557,7 @@ internal sealed class AgentSessionRunner
                     bool recoveryCompleted;
                     try
                     {
-                        // The final rejection's specific reason travels into the terminal exhaustion outcome
-                        // (AI-011 TR-23).
+                        // The final rejection's specific reason travels into the terminal exhaustion outcome.
                         recoveryCompleted = await TryBackoffInvalidResponseRecoveryAsync(
                             requestCount,
                             nextInvalidResponseCount,
@@ -608,7 +607,7 @@ internal sealed class AgentSessionRunner
                 if (!TryAcceptResponse(response, requestEpoch, requestContext.Confirmation, lifetimeToken))
                 {
                     // Registration won while validation was running. The mutable turn remains available for its
-                    // replacement request and the response never reaches accepted history (AI-002 TR-5).
+                    // replacement request and the response never reaches accepted history.
                     _requestContextSource.Discard(requestContext.Confirmation);
                     cycleTranscript.Annotate(
                         MindTranscriptAnnotationKind.FreshTurnInvalidation,
@@ -621,8 +620,8 @@ internal sealed class AgentSessionRunner
                     continue;
                 }
 
-                // Text alongside tool calls was tolerated to keep the response valid (AI-002 TR-12): it is stripped
-                // from the retained exchange and recorded in the transcript sink (AI-011 TR-6).
+                // Text alongside tool calls was tolerated to keep the response valid: it is stripped
+                // from the retained exchange and recorded in the transcript sink.
                 cycleTranscript.StrippedTexts.AddRange(toleratedTexts);
 
                 List<AIContent> results = new(calls.Length);
@@ -636,7 +635,7 @@ internal sealed class AgentSessionRunner
                         lifetimeToken.ThrowIfCancellationRequested();
                         if (Volatile.Read(ref _freshInvalidation) != 0)
                         {
-                            // The originating response is stale (AI-002 TR-4/5): this and every remaining call is never
+                            // The originating response is stale: this and every remaining call is never
                             // invoked, and each call ID without a natural result receives exactly one canonical
                             // cancellation result so an appended exchange stays protocol-valid. Node lifetime is
                             // checked first and stays terminal without synthetic results.
@@ -657,7 +656,7 @@ internal sealed class AgentSessionRunner
                         }
 
                         // The invocation is captured at start so an interruption still leaves a record whose terminal
-                        // status shows it never delivered a result (AI-011 TR-6).
+                        // status shows it never delivered a result.
                         MindTranscriptToolInvocation invocation = new(call.Name, call.CallId, call.Arguments);
                         cycleTranscript.ToolInvocations.Add(invocation);
                         object? toolResult;
@@ -677,9 +676,9 @@ internal sealed class AgentSessionRunner
 
                         invocation.Status = MindTranscriptToolInvocationStatus.Completed;
                         // An image-carrying delivery unwraps into its unchanged textual result plus the generated
-                        // image (AI-013 TR-5): the text becomes the function result content, the image is presented
+                        // image: the text becomes the function result content, the image is presented
                         // within this exchange at retention and captured on the invocation for the transcript
-                        // sink's sibling file (AI-011 TR-26).
+                        // sink's sibling file.
                         if (toolResult is VisualContextDelivery delivery)
                         {
                             invocation.Result = delivery.Message;
@@ -718,7 +717,7 @@ internal sealed class AgentSessionRunner
                         + "the canonical cancellation result.");
                 }
 
-                // Retention boundary (AI-002 TR-17/TR-20): the batch has fully settled — every call executed or
+                // Retention boundary: the batch has fully settled — every call executed or
                 // canonically skipped — and the whole exchange joins the retained transcript: the stripped assistant
                 // messages appended atomically at acceptance plus this tool-result message. Nothing is ever removed.
                 lock (_stateLock)
@@ -727,8 +726,8 @@ internal sealed class AgentSessionRunner
                     if (exchangeImages.Count > 0)
                     {
                         // The generated images are presented within the same exchange, immediately after its
-                        // tool-result message (AI-013 TR-10), and stay model-visible until the next fresh
-                        // scheduling turn disposes them (TR-9).
+                        // tool-result message, and stay model-visible until the next fresh
+                        // scheduling turn disposes them.
                         _acceptedTranscript.Add(BuildVisualContextPresentation(exchangeImages));
                         _hasRetainedVisualContextImages = true;
                     }
@@ -738,7 +737,7 @@ internal sealed class AgentSessionRunner
 
                 if (ShouldParkAfterBatch(invocationSignals))
                 {
-                    // Automatic session parking (§12): the settled batch committed an in-game action, so the
+                    // Automatic session parking: the settled batch committed an in-game action, so the
                     // decision-wait gate — not an immediate follow-up request — decides when this character's
                     // next turn begins.
                     await ParkSessionAsync(lifetimeToken);
@@ -749,7 +748,7 @@ internal sealed class AgentSessionRunner
         }
         catch (OperationCanceledException) when (lifetimeToken.IsCancellationRequested)
         {
-            // Expected node-lifetime interruption is never a backend failure (AI-002 TR-14).
+            // Expected node-lifetime interruption is never a backend failure.
             _logger.LogInformation("Agent session ended by cancellation after {RequestCount} request(s).", requestCount);
         }
         finally
@@ -761,7 +760,7 @@ internal sealed class AgentSessionRunner
             }
 
             // The session loop has exited: close the transcript gate so any later capture attempt from an
-            // abandoned continuation becomes a contained no-op (AI-011 TR-6/TR-7).
+            // abandoned continuation becomes a contained no-op.
             _transcriptSink.End();
         }
     }
@@ -782,8 +781,8 @@ internal sealed class AgentSessionRunner
         {
             recoveryCancellation.Dispose();
             lifetimeToken.ThrowIfCancellationRequested();
-            // Superseded by a pending hold or fresh invalidation before the backoff began (AI-002 TR-4/5 versus
-            // TR-12): recovery yields without consuming the invalid-response budget.
+            // Superseded by a pending hold or fresh invalidation before the backoff began, which takes
+            // precedence over invalid-response recovery: recovery yields without consuming the invalid-response budget.
             return false;
         }
 
@@ -792,7 +791,8 @@ internal sealed class AgentSessionRunner
             lifetimeToken.ThrowIfCancellationRequested();
             if (recoveryCancellation.IsCancellationRequested || Volatile.Read(ref _freshInvalidation) != 0)
             {
-                // Superseded by a fresh-turn invalidation (AI-002 TR-4/5 versus TR-12): the fresh request replaces
+                // Superseded by a fresh-turn invalidation, which takes precedence over recovery: the fresh request
+                // replaces
                 // recovery without consuming the invalid-response budget or issuing an extra recovery request.
                 return false;
             }
@@ -850,7 +850,8 @@ internal sealed class AgentSessionRunner
                 phaseCancellation.Dispose();
                 lifetimeToken.ThrowIfCancellationRequested();
                 // A fresh-turn invalidation superseded this attempt before or between transport retries
-                // (AI-002 TR-4/5 versus TR-12): the loop issues the replacement request without consuming the
+                // (fresh-turn replacement takes precedence over recovery): the loop issues the replacement request
+                // without consuming the
                 // transport-retry budget.
                 _logger.LogDebug(
                     "Agent session request {RequestCount} superseded by a fresh-turn invalidation.",
@@ -861,19 +862,19 @@ internal sealed class AgentSessionRunner
             try
             {
                 _logger.LogDebug("Agent session request {RequestCount} starting.", requestCount);
-                // The provider interaction gate (AI-011 TR-6): from the first issued provider call, the cycle's
+                // The provider interaction gate: from the first issued provider call, the cycle's
                 // outcome resolves into a transcript record.
                 cycleTranscript.ProviderInteractionStarted = true;
                 ChatResponse response = await _chatClient.GetResponseAsync(requestTranscript, _chatOptions, phaseCancellation.Token);
                 // The returned response is retained for diagnostics immediately — before any cancellation or
                 // rejection check — so even a non-cooperative provider returning after node-lifetime cancellation
-                // leaves its contents on the transcript (AI-011 TR-6). Cancellation below stays terminal.
+                // leaves its contents on the transcript. Cancellation below stays terminal.
                 cycleTranscript.Response = response;
                 lifetimeToken.ThrowIfCancellationRequested();
                 if (phaseCancellation.IsCancellationRequested || Volatile.Read(ref _freshInvalidation) != 0)
                 {
                     // Cancelled generation — or a non-cooperative provider returning after invalidation — is
-                    // discarded whole: the stale response is never validated, appended, or executed (AI-002 TR-5).
+                    // discarded whole: the stale response is never validated, appended, or executed.
                     _logger.LogDebug("Agent session request {RequestCount} interrupted.", requestCount);
                     return null;
                 }
@@ -888,8 +889,8 @@ internal sealed class AgentSessionRunner
             {
                 // Self-inflicted phase cancellation — issued only by a fresh-turn invalidation, always after the
                 // stale latch is set and always before its own cancellation can arrive — is the expected
-                // invalidation path: never a backend failure, never retried (AI-002 TR-4/5). Node-lifetime
-                // cancellation is checked first and stays terminal (TR-14).
+                // invalidation path: never a backend failure, never retried. Node-lifetime
+                // cancellation is checked first and stays terminal.
                 _logger.LogDebug("Agent session request {RequestCount} interrupted.", requestCount);
                 return null;
             }
@@ -915,7 +916,7 @@ internal sealed class AgentSessionRunner
                 {
                     retryCancellation.Dispose();
                     lifetimeToken.ThrowIfCancellationRequested();
-                    // The pending hold or invalidation superseded the pending retry (AI-002 TR-4/5): the stale
+                    // The pending hold or invalidation superseded the pending retry: the stale
                     // request is never re-issued and the transport-retry budget is not consumed by it.
                     _logger.LogDebug(
                         "Agent session request {RequestCount} retry superseded by a fresh-turn invalidation.",
@@ -929,7 +930,7 @@ internal sealed class AgentSessionRunner
                 }
                 catch (OperationCanceledException) when (!lifetimeToken.IsCancellationRequested)
                 {
-                    // A fresh-turn invalidation superseded the pending retry (AI-002 TR-4/5): the stale request is
+                    // A fresh-turn invalidation superseded the pending retry: the stale request is
                     // never re-issued and the transport-retry budget is not consumed by the invalidation.
                     _logger.LogDebug(
                         "Agent session request {RequestCount} retry superseded by a fresh-turn invalidation.",
@@ -944,7 +945,7 @@ internal sealed class AgentSessionRunner
             }
             catch (Exception exception) when (IsTransientTransportFailure(exception, phaseCancellation.Token))
             {
-                // Retry exhaustion ends the session through the contained failure path (AI-002 TR-12): the failure
+                // Retry exhaustion ends the session through the contained failure path: the failure
                 // is never surfaced to the agent as a tool result or transcript entry.
                 throw new AgentSessionException(
                     $"The agent session request {requestCount} exhausted its transport retries: {exception.Message}",
@@ -973,7 +974,7 @@ internal sealed class AgentSessionRunner
         var phaseCancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetimeToken);
         // Whether this invocation executes under admission arbitration is decided by its composition-registered
         // per-function phase policy alone — never by inspecting the function's identity. An arbitrated invocation
-        // registers as a pending-admission phase (AI-002 TR-14; SPCH-005 TR-37): the submission's pipeline
+        // registers as a pending-admission phase: the submission's pipeline
         // admission transaction admits exactly this phase, and a cue linearising first either cancels it here —
         // tool selection alone stays ordinary cancellable work — or refuses that admission outright.
         var phase = new ActivePhaseState(
@@ -989,7 +990,7 @@ internal sealed class AgentSessionRunner
         {
             phaseCancellation.Dispose();
             lifetimeToken.ThrowIfCancellationRequested();
-            // The originating response is stale (AI-002 TR-4/5): this call never starts and its assistant call
+            // The originating response is stale: this call never starts and its assistant call
             // ID still receives exactly one canonical cancellation result so an appended exchange stays
             // protocol-valid.
             _logger.LogDebug(
@@ -1010,15 +1011,15 @@ internal sealed class AgentSessionRunner
         catch (OperationCanceledException)
         {
             // Fresh-turn invalidation makes a co-operatively cancelled tool return early with the canonical
-            // cancelled result (AI-002 TR-4/5); production tools normally report their own cut-short wording, and
+            // cancelled result; production tools normally report their own cut-short wording, and
             // a tool that crossed its commit boundary keeps its natural result above.
             _logger.LogDebug("Agent session tool '{ToolName}' interrupted.", function.Name);
             return CancelledActionResult;
         }
         catch (Exception exception)
         {
-            // Tool errors surface through the tool result so the agent decides whether and how to retry
-            // (AI-002 TR-12); they never end the session.
+            // Tool errors surface through the tool result so the agent decides whether and how to retry;
+            // they never end the session.
             _logger.LogWarning(exception, "Agent session tool '{ToolName}' failed.", function.Name);
             return $"The action failed: {exception.Message}";
         }
@@ -1031,9 +1032,9 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Freezes one logical provider request over the retained transcript (AI-002 TR-2/TR-4): the materialisation's
+    /// Freezes one logical provider request over the retained transcript: the materialisation's
     /// pending synthetic delivery exchange is appended to the retained transcript first — in chronological tail
-    /// position, with its synthetic call IDs registered session-wide and delivery marked irrevocably (TR-18/TR-19) —
+    /// position, with its synthetic call IDs registered session-wide and delivery marked irrevocably —
     /// then the request becomes the whole retained transcript followed by the materialisation's suffix, whose fresh
     /// current-scene message renders last.
     /// </summary>
@@ -1067,8 +1068,7 @@ internal sealed class AgentSessionRunner
                 }
 
                 // Delivery marking shares the acceptance critical section: the moment the synthetic exchange joins
-                // the retained transcript its observations are delivered forever, whatever happens to this request
-                // (AI-002 TR-19).
+                // the retained transcript its observations are delivered forever, whatever happens to this request.
                 _requestContextSource.Retain(requestContext.Confirmation);
             }
 
@@ -1078,7 +1078,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Builds the exchange-adjacent image presentation of one settled tool batch (AI-013 TR-10): one user message
+    /// Builds the exchange-adjacent image presentation of one settled tool batch: one user message
     /// immediately after the exchange's tool-result message, carrying a brief textual label identifying each
     /// generated image followed by the image parts themselves in the same order.
     /// </summary>
@@ -1087,7 +1087,7 @@ internal sealed class AgentSessionRunner
     /// protocol path by construction: the Chat Completions adapter maps tool-role messages to text-only tool
     /// results and silently drops any other content part in them, while both shipped adapters carry data image
     /// parts inside user messages — so the image is model-visible as an image at its exchange's position on both
-    /// paths (AI-013 TR-10).
+    /// paths.
     /// </remarks>
     private static ChatMessage BuildVisualContextPresentation(IReadOnlyList<VisualContextImage> images)
     {
@@ -1101,11 +1101,12 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Disposes every retained visual-context image at the fresh-scheduling-turn boundary (AI-013 TR-9, a scoped
-    /// exception to AI-002 TR-17): each image content is replaced in place — within its presentation message, at
+    /// Disposes every retained visual-context image at the fresh-scheduling-turn boundary (a scoped
+    /// exception to keeping retained exchanges unchanged): each image content is replaced in place — within its
+    /// presentation message, at
     /// its exchange position — by a textual placeholder recording the image kind, its area or centre, and the game
     /// time of capture. Nothing is removed: the tool calls, their arguments, and the carrying messages remain
-    /// retained forever, keeping the action record truthful and exchange unit integrity intact (AI-002 TR-20).
+    /// retained forever, keeping the action record truthful and exchange unit integrity intact.
     /// </summary>
     /// <remarks>
     /// Message instances are replaced rather than mutated so already-issued requests keep the exact contents they
@@ -1151,7 +1152,7 @@ internal sealed class AgentSessionRunner
     /// <summary>
     /// Atomically decides whether validated assistant output belongs to the request's epoch. If it does, the mutable
     /// assistant batch becomes accepted history — with tolerated text content stripped from the retained exchange
-    /// (AI-002 TR-12/TR-20) — and the same critical section confirms the request snapshot's watermark (AI-002 TR-5).
+    /// — and the same critical section confirms the request snapshot's watermark.
     /// </summary>
     private bool TryAcceptResponse(
         ChatResponse response,
@@ -1186,9 +1187,9 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Returns the retained-exchange view of one accepted assistant message (AI-002 TR-20): the message instance
+    /// Returns the retained-exchange view of one accepted assistant message: the message instance
     /// itself when it carries no text content, otherwise a copy carrying only its tool calls and reasoning content —
-    /// accompanying text is stripped and recorded separately (TR-12). The original parsed message stays untouched for
+    /// accompanying text is stripped and recorded separately. The original parsed message stays untouched for
     /// transcript capture.
     /// </summary>
     private static ChatMessage StripRetainedMessage(ChatMessage message)
@@ -1197,8 +1198,8 @@ internal sealed class AgentSessionRunner
             : message;
 
     /// <summary>
-    /// Collects the non-empty text contents tolerated alongside a validated response's tool calls (AI-002 TR-12):
-    /// the response stays valid, and each text becomes a stripped-text record in the transcript sink (AI-011 TR-11)
+    /// Collects the non-empty text contents tolerated alongside a validated response's tool calls:
+    /// the response stays valid, and each text becomes a stripped-text record in the transcript sink
     /// when the response is accepted.
     /// </summary>
     private static IEnumerable<string> CollectToleratedTexts(ChatResponse response)
@@ -1217,7 +1218,7 @@ internal sealed class AgentSessionRunner
         Tool,
     }
 
-    /// <summary>Admission state of an active tool phase under its composition-registered phase policy (AI-002 TR-14).</summary>
+    /// <summary>Admission state of an active tool phase under its composition-registered phase policy.</summary>
     private enum ToolPhaseAdmission
     {
         /// <summary>The phase's function was not composed with admission arbitration.</summary>
@@ -1280,7 +1281,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Judges a settled, accepted tool batch for default session parking (§12) on the typed boundary signals its
+    /// Judges a settled, accepted tool batch for default session parking on the typed boundary signals its
     /// invocations actually raised — never on the proposed calls, returned text, or how an invocation ended: a
     /// behaviour-tool invocation that crossed its accepted playback hand-off parks the session through the
     /// decision-wait gate, unconditionally, so the pause can never be opted out of or gamed; same-beat sequences are
@@ -1315,7 +1316,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Parks the session between turns (§11): the decision-wait gate — cadence, nudges, containment, and payload
+    /// Parks the session between turns: the decision-wait gate — cadence, nudges, containment, and payload
     /// dumps exactly as an explicit wait — decides when the world gives this character a reason to act again, and
     /// the park's wait exchange is then fabricated into the retained transcript so the model's own history reads
     /// the pause as a <c>wait</c> call. Fresh invalidations arriving during the park persist in the stale latch
@@ -1333,11 +1334,11 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Appends the park's fabricated <c>wait</c> exchange to the retained transcript (§11): an assistant tool
+    /// Appends the park's fabricated <c>wait</c> exchange to the retained transcript: an assistant tool
     /// call and its payload-free result in exactly the wire shape of a real wait invocation, registered in the
     /// session-wide call-ID namespace under its own runtime prefix — a distinct sub-namespace exactly as the
     /// scene-update and visual-context fabricated IDs — and marked runtime-authored like every other fabricated
-    /// exchange (AI-002 TR-17/TR-19). The next request carries it, so the model reads its own pause coherently.
+    /// exchange. The next request carries it, so the model reads its own pause coherently.
     /// </summary>
     private void AppendFabricatedSessionParkExchange(string resultMessage)
     {
@@ -1353,7 +1354,7 @@ internal sealed class AgentSessionRunner
         string recordedCallId;
         lock (_stateLock)
         {
-            // Reserve a session-unique ID before appending (AI-002 TR-18): the provider may already have consumed
+            // Reserve a session-unique ID before appending: the provider may already have consumed
             // an ID in this prefix, so the sequence advances past every ID the session has registered.
             do
             {
@@ -1378,7 +1379,7 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Resolves the composition-registered parking policy of one composed function through its arbitrary
-    /// composition wrapper layers (§11) — the same inspection contract as the phase policy, never tool identity.
+    /// composition wrapper layers — the same inspection contract as the phase policy, never tool identity.
     /// </summary>
     private static AgentSessionParkingPolicy? ResolveParkingPolicy(AIFunction function)
     {
@@ -1397,11 +1398,11 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Validates one response's shape and arguments — every call, identifier, argument, and content item —
-    /// before any tool in the batch executes (AI-002 TR-12), rejecting each failing branch with a
-    /// branch-specific diagnostic reason naming the parsed content that failed (AI-011 TR-20). The predicates
+    /// before any tool in the batch executes, rejecting each failing branch with a
+    /// branch-specific diagnostic reason naming the parsed content that failed. The predicates
     /// and their evaluation order are unchanged: only the rejection reason differs, so no verdict, acceptance
     /// rule, or recovery-budget behaviour changes. Text content alongside tool calls is tolerated and stripped at
-    /// acceptance (AI-002 TR-12).
+    /// acceptance.
     /// </summary>
     private FunctionCallContent[] ValidateResponse(ChatResponse response, int requestCount)
     {
@@ -1439,14 +1440,14 @@ internal sealed class AgentSessionRunner
                 if (content is TextContent)
                 {
                     // Text alongside tool calls is tolerated: the response stays valid and the text is stripped from
-                    // the retained exchange at acceptance (AI-002 TR-12).
+                    // the retained exchange at acceptance.
                     continue;
                 }
 
                 if (content is TextContent)
                 {
                     // Text alongside tool calls is tolerated: the response stays valid and the text is stripped from
-                    // the retained exchange at acceptance (AI-002 TR-12). A response whose every content item is text
+                    // the retained exchange at acceptance. A response whose every content item is text
                     // still fails the at-least-one-call check below.
                     continue;
                 }
@@ -1519,7 +1520,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Describes one non-call content item for an invalid-shape rejection reason (AI-011 TR-20): parsed content
+    /// Describes one non-call content item for an invalid-shape rejection reason: parsed content
     /// metadata only — never a raw provider payload.
     /// </summary>
     private static string DescribeNonCallContent(AIContent content)
@@ -1532,7 +1533,7 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Labels one function call for a rejection reason using its parsed identifier and tool name; neither is an
-    /// argument value (AI-011 TR-21).
+    /// argument value.
     /// </summary>
     private static string DescribeCall(FunctionCallContent call)
         => string.IsNullOrWhiteSpace(call.CallId)
@@ -1560,8 +1561,8 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Returns the argument-schema mismatch description of one call's arguments, or null when they match. The
-    /// description names the failing property path and the expected constraint without copying argument values
-    /// (AI-011 TR-21); acceptance itself is decided by the unchanged schema walk.
+    /// description names the failing property path and the expected constraint without copying argument values;
+    /// acceptance itself is decided by the unchanged schema walk.
     /// </summary>
     private static string? DescribeArgumentsMismatch(IDictionary<string, object?> arguments, AIFunction function)
     {
@@ -1580,13 +1581,13 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Walks one parsed value against its JSON schema, returning null when the value matches and otherwise a
-    /// description naming the failing property path and the expected constraint (AI-011 TR-20/TR-21). The walk's
+    /// description naming the failing property path and the expected constraint. The walk's
     /// structure and evaluation order are those of the schema matcher it replaces, so acceptance behaviour is
     /// unchanged while the verdict and its diagnostic now come from one shared implementation.
     /// </summary>
     /// <remarks>
     /// Internal so unit tests pin both the matching and mismatching descriptions against hand-built schemas,
-    /// independently of any provider (AI-011 TR-13).
+    /// independently of any provider.
     /// </remarks>
     internal static string? TryDescribeSchemaMismatch(JsonElement value, JsonElement schema, string path)
     {
@@ -1675,7 +1676,7 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Describes a type constraint failure using the schema's expected type and the parsed value's JSON kind —
-    /// metadata only, never the argument value itself (AI-011 TR-21).
+    /// metadata only, never the argument value itself.
     /// </summary>
     private static string DescribeTypeMismatch(JsonElement value, JsonElement type)
     {
@@ -1720,7 +1721,7 @@ internal sealed class AgentSessionRunner
             };
 
     /// <summary>
-    /// Classifies transport failures requiring bounded transparent retry (AI-002 TR-12). Provider and HTTP
+    /// Classifies transport failures requiring bounded transparent retry. Provider and HTTP
     /// timeouts — the OpenAI SDK's network timeout and <c>HttpClient</c> timeouts — surface as
     /// <see cref="TaskCanceledException" />/<see cref="OperationCanceledException" /> on a linked token rather than as
     /// <see cref="TimeoutException" /> and without cancelling the phase token, so a cancellation that cancelled
@@ -1757,7 +1758,7 @@ internal sealed class AgentSessionRunner
     }
 
     /// <summary>
-    /// Builds the invalid-response rejection with its branch-specific reason (AI-011 TR-20). The reason derives
+    /// Builds the invalid-response rejection with its branch-specific reason. The reason derives
     /// exclusively from the parsed response the runner already holds.
     /// </summary>
     private static AgentSessionException InvalidResponse(int requestCount, string reason)
@@ -1765,7 +1766,7 @@ internal sealed class AgentSessionRunner
 
     /// <summary>
     /// Builds the terminal exhaustion failure carrying both the exhaustion state and the branch-specific reason of
-    /// the final rejection (AI-011 TR-23).
+    /// the final rejection.
     /// </summary>
     private static AgentSessionException InvalidResponseRecoveryExhausted(
         int requestCount,
@@ -1779,7 +1780,7 @@ internal sealed class AgentSessionRunner
 
 /// <summary>
 /// Contained, session-ending failure of an agent session: logged without crashing the scene and never retried
-/// automatically (AI-002 TR-12).
+/// automatically.
 /// </summary>
 internal sealed class AgentSessionException(string message, Exception? innerException = null)
     : InvalidOperationException(message, innerException);

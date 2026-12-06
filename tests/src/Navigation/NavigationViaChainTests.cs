@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Navigation;
 
 /// <summary>
-/// Pure contracts of <see cref="NavigationViaChain"/> (NAV-001 TR18): the via chain concatenates per-segment
+/// Pure contracts of <see cref="NavigationViaChain"/>: the via chain concatenates per-segment
 /// queries in order with junction deduplication and correct cumulative via distances; an empty via list is the
 /// plain start→destination chain; and the station clamp keeps an unvisited via a binding route point while
 /// releasing once the actor's realised distance passes through it. All inputs and expectations are independent

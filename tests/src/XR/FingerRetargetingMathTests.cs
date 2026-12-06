@@ -8,7 +8,7 @@ namespace AlleyCat.Tests.XR;
 /// Unit coverage for the absolute anatomical parent-relative finger retargeting math: parent-relative
 /// derivation <c>parentWorld⁻¹ · childWorld</c>, neutral-delta derivation, independence from session-entry
 /// state and common world motion, the metacarpal-parent rule for non-thumb proximals, and quaternion
-/// hemisphere stabilisation (XR-002 TR20, TR27-TR29).
+/// hemisphere stabilisation.
 /// </summary>
 public sealed class FingerRetargetingMathTests
 {
@@ -17,7 +17,7 @@ public sealed class FingerRetargetingMathTests
     /// <summary>
     /// The neutral delta is the normalised, identity-hemisphere-aligned quotient
     /// <c>S0⁻¹ · S</c>: at the profile neutral it is exactly identity, a handed composition reproduces the
-    /// applied motion, and a hemisphere-flipped input yields the identical aligned output (XR-002 TR20-TR21).
+    /// applied motion, and a hemisphere-flipped input yields the identical aligned output.
     /// </summary>
     [Fact]
     public void DeriveNeutralDelta_ProfileNeutralAndHemisphereFlip_ReturnsStableIdentityAlignedDelta()
@@ -44,7 +44,7 @@ public sealed class FingerRetargetingMathTests
 
     /// <summary>
     /// The parent-relative quotient of two pure world rotations equals the independently composed child
-    /// orientation expressed in the parent frame (XR-002 TR20).
+    /// orientation expressed in the parent frame.
     /// </summary>
     [Fact]
     public void DeriveParentRelativeRotation_PureRotations_ReturnsChildInParentFrame()
@@ -78,7 +78,7 @@ public sealed class FingerRetargetingMathTests
     }
 
     /// <summary>
-    /// Common world rotation invariance — wrist motion and skeleton world rotation (XR-002 TR20): when the
+    /// Common world rotation invariance — wrist motion and skeleton world rotation: when the
     /// whole tracked pair is pre-multiplied by one common rotation, the derived parent-relative rotation is
     /// unchanged, so written locals never move when only the wrist or the skeleton root rotates. Under the
     /// removed temporal-delta scheme the written value additionally depended on a frozen session-entry
@@ -103,7 +103,7 @@ public sealed class FingerRetargetingMathTests
     }
 
     /// <summary>
-    /// Session-entry independence (XR-002 TR20): the write depends only on the CURRENT tracked pair. Two
+    /// Session-entry independence: the write depends only on the CURRENT tracked pair. Two
     /// sessions that arrive at the same current joint configuration through entirely different entry poses
     /// and wrist paths write the identical rotation — the removed entry-reference/frame-map scheme instead
     /// composed the since-entry delta onto a rest baseline, so its output differed whenever the physical
@@ -154,7 +154,7 @@ public sealed class FingerRetargetingMathTests
     }
 
     /// <summary>
-    /// Metacarpal-parent rule for non-thumb proximals (XR-002 TR20): with a metacarpal holding a static
+    /// Metacarpal-parent rule for non-thumb proximals: with a metacarpal holding a static
     /// wrist-relative spread — the WiVRn capture's roughly 29-degree little-metacarpal offset — the correct
     /// proximal write is the metacarpal-relative orientation <c>M⁻¹ · P</c>, which does NOT contain the
     /// spread; the collapsed wrist-relative derivation <c>W⁻¹ · P</c> does. The two differ materially, and
@@ -206,7 +206,7 @@ public sealed class FingerRetargetingMathTests
     }
 
     /// <summary>
-    /// Hemisphere stabilisation (XR-002 TR20): a provider sign flip of the same rotation is re-aligned to
+    /// Hemisphere stabilisation: a provider sign flip of the same rotation is re-aligned to
     /// the previously written hemisphere, an already-aligned candidate passes through unchanged, and the
     /// encoded rotation is never changed — only the quaternion's sign.
     /// </summary>

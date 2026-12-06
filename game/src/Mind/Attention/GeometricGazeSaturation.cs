@@ -22,7 +22,7 @@ public enum GazeSaturationMode
 
 /// <summary>
 /// Asymmetric per-axis angular bounds in radians, used for both the eye comfort cone and the head orientation
-/// envelope. Positive yaw is leftward and positive pitch is upward, matching the AI-009 signed forward convention.
+/// envelope. Positive yaw is leftward and positive pitch is upward, matching the signed forward convention.
 /// </summary>
 /// <param name="YawPositiveRadians">Bound for positive (leftward) yaw; finite and within the open interval (0, π/2).</param>
 /// <param name="YawNegativeRadians">Bound for negative (rightward) yaw; finite and within the open interval (0, π/2).</param>
@@ -41,7 +41,7 @@ public sealed record AngularBounds(
 /// <para>
 /// <b>Frames.</b> Every position and basis is expressed in the envelope frame <c>E</c>: a right-handed orthonormal
 /// frame whose up axis is <c>+Y</c> and whose reference forward is <c>−Z</c>, transported by whatever root owns the
-/// envelope (the character frame in the AI-009 reference design). The command is a complete roll-free orientation
+/// envelope (the character frame in the reference design). The command is a complete roll-free orientation
 /// <c>D = R_Y(yaw) · R_X(pitch)</c> relative to <c>E</c>; the envelope bounds constrain <c>(yaw, pitch)</c> directly,
 /// so every emitted orientation respects the envelope and is roll-free against <c>E</c>'s up by construction — no
 /// roll stripping is ever applied to a candidate.
@@ -49,9 +49,9 @@ public sealed record AngularBounds(
 /// <para>
 /// <b>Comfort geometry.</b> The comfort cone is measured face-locally: the target direction
 /// <c>(AnchorPosition − predictedEyeOrigin)</c> is expressed in the candidate face frame by an exact rotation
-/// transpose, and yaw/pitch are extracted with the AI-009 signed forward convention (positive yaw leftward,
+/// transpose, and yaw/pitch are extracted with the signed forward convention (positive yaw leftward,
 /// positive pitch upward, elevation form). Per-axis scalar subtraction of commanded angles is never used for
-/// classification or correction — that is the HEAD-2 defect family this helper replaces.
+/// classification or correction — that is the defect family this helper replaces.
 /// </para>
 /// <para>
 /// <b>Near-target prediction.</b> The predicted eye origin follows the reference design's positional construction:
@@ -75,7 +75,7 @@ public sealed record AngularBounds(
 /// <param name="FoldPrediction">Optional per-evaluation fold-family prediction frame (same evaluation's
 /// animation-owned upstream geometry, envelope frame). When present, EVERY candidate's predicted head
 /// origin is the frame's continuous resolution — the same single construction the controller publishes
-/// for that command, with no yaw/pitch gate: the frame's engagement blend reproduces the TR 21 orbit
+/// for that command, with no yaw/pitch gate: the frame's engagement blend reproduces the aimed-origin orbit
 /// exactly on the legacy regime and the yaw-composed fold family on the downward regime. The frame's
 /// upstream head/pivot/face values must be this request's own upstream geometry. A degenerate frame
 /// resolution falls back to the internal pivot-orbit prediction for that candidate.</param>
@@ -129,7 +129,7 @@ public sealed record GazeSaturationResult(
     int Iterations);
 
 /// <summary>
-/// Bounded, deterministic geometric saturation helper for AI-009 head orientation (spec gate 25). Given a held or
+/// Bounded, deterministic geometric saturation helper for head orientation (spec gate 25). Given a held or
 /// reference command, a gaze anchor, an asymmetric face-local comfort cone and a roll-free orientation envelope —
 /// all in the declared envelope frame — it computes the least orientation change applied to the commanded aim that
 /// brings the predicted target gaze direction inside the comfort cone while respecting the envelope, or, for
@@ -140,13 +140,13 @@ public sealed record GazeSaturationResult(
 /// <b>Method.</b> The solver is a fixed-point correction search over the roll-free command pair
 /// <c>(yaw, pitch)</c>. Each evaluation builds the candidate orientation analytically, recomputes the
 /// parallax-predicted eye origin for that pose, expresses the anchor ray in the candidate face frame by exact
-/// rotation composition, and extracts face-local yaw/pitch with the AI-009 signed forward convention. When the
+/// rotation composition, and extracts face-local yaw/pitch with the signed forward convention. When the
 /// objective is violated, the aim advances by exactly the measured excess (saturation) or the full measured angle
 /// (centring) in envelope-frame coordinates, then clamps to the envelope box; yaw before pitch in a fixed order.
 /// Because yaw/pitch corrections couple through the composition (a yaw step at pitched aim changes the face-local
 /// pitch and vice versa), a single pass is not exact: the loop iterates the correction to its fixed point and
 /// accepts the result only when the recomposed geometry verifies the objective within
-/// <see cref="ConvergenceToleranceRadians"/>. This is a checked, convergent composition — not the HEAD-2 family of
+/// <see cref="ConvergenceToleranceRadians"/>. This is a checked, convergent composition — not the defect family of
 /// an unchecked one-pass Euler correction plus roll stripping.
 /// </para>
 /// <para>
@@ -416,7 +416,7 @@ public static class GeometricGazeSaturation
     }
 
     /// <summary>
-    /// Extracts yaw/pitch with the AI-009 signed forward convention: yaw = atan2(−x, −z), pitch = atan2(y, √(x² + z²)).
+    /// Extracts yaw/pitch with the signed forward convention: yaw = atan2(−x, −z), pitch = atan2(y, √(x² + z²)).
     /// B5 guard: on an exact vertical ray (x = z = 0) the yaw term would read Atan2(−0, −0) = π under IEEE 754;
     /// the convention fixes yaw 0 there with pitch ±π/2, matching the spec's vertical-axis rule.
     /// </summary>

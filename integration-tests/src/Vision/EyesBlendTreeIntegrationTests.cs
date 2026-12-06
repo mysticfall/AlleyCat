@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Integration coverage for VISION-001 Eyes reference tree resources and controller behaviour.
+/// Integration coverage for eyes reference tree resources and controller behaviour.
 /// </summary>
 public sealed class EyesBlendTreeIntegrationTests
 {

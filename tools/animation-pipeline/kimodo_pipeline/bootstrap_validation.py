@@ -512,7 +512,7 @@ def idle_input_failures(
 def animated_idle_input_failures(idle: Mapping[str, Any]) -> list[str]:
     """Validate a plain animated idle-loop record for idle-source admission.
 
-    Admission for an animated idle loop (KIMODO-SRC-006 and the ANIM-003 Kimodo authoring path, Role A) is
+    Admission for an animated idle loop (the Kimodo idle authoring path, Role A) is
     deliberately distinct from the single-frame ``pose_ref_idle`` admission
     above: the donor action must be animated — its keys occupy more than one
     distinct frame — every channel must address a pose bone of the Kimodo

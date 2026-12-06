@@ -81,7 +81,7 @@ public partial class PhysicalBodyPart3D : AnimatableBody3D, IPhysicalInteraction
     /// Gets or sets the character's <see cref="ContactMonitor" /> classifier hub this part forwards raw
     /// contact observations to. Wired once by the owning rig when this part is generated — any placement
     /// of the hub under the character root resolves — so raw delivery never searches for a hub at contact
-    /// time (INTR-005 TR5, TR10, TR11).
+    /// time.
     /// </summary>
     public ContactMonitor? ContactHub
     {
@@ -91,7 +91,7 @@ public partial class PhysicalBodyPart3D : AnimatableBody3D, IPhysicalInteraction
 
     /// <summary>
     /// Gets or sets the owning character's name carried on every raw contact event this part forwards, so
-    /// receiver owner attribution rides the raw-event path (INTR-005 TR11); empty when the owning rig
+    /// receiver owner attribution rides the raw-event path; empty when the owning rig
     /// resolved no character identity, in which case the hub falls back to its own host attribution.
     /// </summary>
     public string ContactOwnerName

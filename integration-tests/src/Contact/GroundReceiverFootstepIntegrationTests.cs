@@ -7,13 +7,13 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Ground-receiver coverage of the contact detection chain (INTR-005 plan step 5, UR5, TR10, TR11): an
+/// Ground-receiver coverage of the contact detection chain: an
 /// opted-in world floor — no skeleton, no bone anchor, no authored regions — receives a scripted footstep
 /// driven by a generic <see cref="ContactSource" /> on a kinematic foot, through the same
 /// <see cref="ContactMonitor.ContactEventEmitted" /> delivery path as character body receivers. The event
 /// carries the foot's owner attribution in the counterpart party, the direction in the floor's body-local
 /// frame (the non-bone-anchored receiver fallback), and the raw layer shows the static floor sampling zero
-/// receiver velocity against the descending foot (TR18f).
+/// receiver velocity against the descending foot.
 /// </summary>
 public sealed class GroundReceiverFootstepIntegrationTests
 {
@@ -31,7 +31,7 @@ public sealed class GroundReceiverFootstepIntegrationTests
     /// Verifies a footstep onto an opted-in floor classifies Touch then Press — a representative footstep
     /// lifecycle — with foot owner attribution in the payload, the direction resolved in the floor's
     /// body-local frame, and meaningful relative velocity from the foot against a zero-velocity static
-    /// receiver (INTR-005 UR5, UR4, TR10, TR11, TR18f).
+    /// receiver.
     /// </summary>
     [Headless]
     [Fact]
@@ -52,7 +52,7 @@ public sealed class GroundReceiverFootstepIntegrationTests
             await fixture.MoveFootAsync(sceneTree, WorldY(TouchOffsetY));
 
             // The Begin sample carries the descent itself: the static floor samples zero receiver velocity, so
-            // the relative velocity is exactly the foot's −Y approach (TR18f).
+            // the relative velocity is exactly the foot's −Y approach.
             RawContactSnapshot beginContact = Assert.Single(fixture.Monitor.GetActiveRawContacts());
             Assert.Equal("Floor", beginContact.Receiver.DisplayName);
             System.Numerics.Vector3 approachVelocity = beginContact.LastSample.RelativeVelocity;
@@ -87,7 +87,7 @@ public sealed class GroundReceiverFootstepIntegrationTests
                 $"The press intensity should report the sustained penetration depth; intensity was " +
                 $"{press.Intensity:F4} m.");
 
-            // Owner attribution rides in the event payload, never in the delivery mechanism (TR11): the floor
+            // Owner attribution rides in the event payload, never in the delivery mechanism: the floor
             // party is an unowned world surface, the foot party carries its character.
             Assert.Equal("Floor", press.Receiver.DisplayName);
             Assert.Null(press.Receiver.OwnerName);
@@ -127,7 +127,7 @@ public sealed class GroundReceiverFootstepIntegrationTests
 
     /// <summary>
     /// Builds the ground-receiver wiring: a world floor that opts into receiving through the
-    /// <c>contact_receiver</c> group (TR10) and hosts a <see cref="ContactMonitor" /> as an unowned world
+    /// <c>contact_receiver</c> group and hosts a <see cref="ContactMonitor" /> as an unowned world
     /// surface, plus a kinematic foot body carrying a generic <see cref="ContactSource" /> sweeper with foot
     /// attribution. The floor body rolls +90° about X with its collision shape counter-rotated, so the world
     /// collider geometry is unchanged while the floor's body frame provably differs from the world frame the
@@ -175,7 +175,7 @@ public sealed class GroundReceiverFootstepIntegrationTests
                     Basis.FromEuler(new Vector3(-Mathf.Pi * 0.5f, 0.0f, 0.0f)),
                     Vector3.Zero),
             });
-            // World opt-in (TR10): receiver capability hosted by an arbitrary physics body through the group —
+            // World opt-in: receiver capability hosted by an arbitrary physics body through the group —
             // the same eligibility contract generated character body parts join.
             floor.AddToGroup(ContactReceiverGroup.Name);
             root.AddChild(floor);

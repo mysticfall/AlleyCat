@@ -106,7 +106,7 @@ public sealed class VadimInterrogationBaselineLiveIntegrationTests
                 + "delivering the name.");
         Assert.Equal(VadimOpeningKind.FullNameQuestion, result.OpeningKind);
 
-        // Deterministic plumbing assertions over the captured evidence only (AI-002 TR-2/3/18): the observation
+        // Deterministic plumbing assertions over the captured evidence only: the observation
         // window completed, the player line became model-visible through the synthetic exchange before window
         // response 1, and no retired event-history shape exists anywhere in the delivery request.
         Assert.True(result.WindowCompleted, "The observation window never completed.");

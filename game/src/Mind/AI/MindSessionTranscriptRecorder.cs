@@ -7,38 +7,37 @@ namespace AlleyCat.Mind.AI;
 
 /// <summary>
 /// Filesystem recorder writing one self-contained Markdown transcript file per provider request cycle under
-/// <c>user://logs/mind/&lt;game-run-start-timestamp&gt;/&lt;character-id&gt;/turn-NNNN.md</c> (AI-011 TR-2–TR-5), and
-/// maintaining each character folder's chronological <c>index.md</c> alongside those turn pages (AI-011
-/// TR-15–TR-19).
+/// <c>user://logs/mind/&lt;game-run-start-timestamp&gt;/&lt;character-id&gt;/turn-NNNN.md</c>, and
+/// maintaining each character folder's chronological <c>index.md</c> alongside those turn pages.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The run timestamp is the sortable process-start wall-clock time latched once per process, and the run directory
-/// is created lazily on the recorder's first recorded write (TR-2/TR-3). Turn numbering is a per-character,
-/// process-wide monotonic counter that starts at one and survives mind node re-creation within the same game run
-/// (TR-4). Writes are sequential: the runner reports each cycle once its outcome has resolved.
+/// is created lazily on the recorder's first recorded write. Turn numbering is a per-character,
+/// process-wide monotonic counter that starts at one and survives mind node re-creation within the same game run.
+/// Writes are sequential: the runner reports each cycle once its outcome has resolved.
 /// </para>
 /// <para>
 /// The index derives its entries from the live cycle objects at record time — never by reparsing rendered turn
 /// Markdown — and its per-character entry state is process-wide like the turn counter, so entries survive mind
-/// re-creation (TR-18). Index updates are serialised, rendered, and written replacement-safe under the state lock:
+/// re-creation. Index updates are serialised, rendered, and written replacement-safe under the state lock:
 /// entries are neither lost nor reordered, a turn page already written stays available when its index update fails,
-/// and a failed update leaves the previously written index intact (TR-19).
+/// and a failed update leaves the previously written index intact.
 /// </para>
 /// <para>
-/// Recording is fully contained (TR-7): every failure is logged as a warning and never propagates into the session
+/// Recording is fully contained: every failure is logged as a warning and never propagates into the session
 /// loop. The <c>user://</c> root is resolved through an injected resolver so the recorder's logic itself stays free
 /// of Godot types; only the injected default touches <c>ProjectSettings</c>.
 /// </para>
 /// </remarks>
 internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSink
 {
-    /// <summary>The canonical transcript root under the Godot user-data tree (AI-011 TR-2).</summary>
+    /// <summary>The canonical transcript root under the Godot user-data tree.</summary>
     internal const string UserRootPath = "user://logs/mind";
 
     /// <summary>
     /// Composes the process-wide session directory beneath the supplied root: the latched game-run-start
-    /// timestamp (TR-2/TR-3) — the one directory every per-character mind-log family groups under. Session
+    /// timestamp — the one directory every per-character mind-log family groups under. Session
     /// transcripts and decision-payload dumps resolve their session directory through this single helper, so both
     /// log families can never disagree about the session directory within one game run.
     /// </summary>
@@ -105,7 +104,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
 
             // A deactivated recorder is a contained no-op: a late continuation from an abandoned session — one
             // whose test seams were already restored — must never write, to the redirected root or the production
-            // root alike (AI-011 TR-7/TR-12).
+            // root alike.
             if (_deactivated)
             {
                 if (_logger.IsEnabled(LogLevel.Debug))
@@ -125,11 +124,11 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
             string contents = MindSessionTranscriptFormatter.Render(cycle, turnNumber, _characterId);
             File.WriteAllText(Path.Combine(directory, CreateTurnFileName(turnNumber)), contents);
 
-            // The cycle's generated images follow the successful turn write as sibling files (AI-011 TR-26): each
+            // The cycle's generated images follow the successful turn write as sibling files: each
             // failure is contained separately, so the turn page stays available and later images still write.
             WriteCycleImages(directory, turnNumber, cycle);
 
-            // The index update follows the successful turn write (AI-011 TR-19): its failure is contained
+            // The index update follows the successful turn write: its failure is contained
             // separately, so the turn page stays available and the previously written index survives.
             try
             {
@@ -142,7 +141,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
         }
         catch (Exception exception)
         {
-            // A recording failure never disturbs the running session (AI-011 TR-7): it surfaces as a warning only,
+            // A recording failure never disturbs the running session: it surfaces as a warning only,
             // and even a throwing warning logger stays contained.
             TryLogContainedFailure(exception, "Failed to record the mind session transcript");
         }
@@ -150,7 +149,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
 
     /// <summary>
     /// Appends one settled cycle's entry to the character's process-wide index state and rewrites the character
-    /// folder's <c>index.md</c> (AI-011 TR-15–TR-19). State mutation, rendering, and the replacement-safe write all
+    /// folder's <c>index.md</c>. State mutation, rendering, and the replacement-safe write all
     /// happen under the state lock, so concurrent updates of one character are serialised and entries are neither
     /// lost nor reordered.
     /// </summary>
@@ -236,7 +235,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
         => WriteReplacementSafe(Path.Combine(directory, IndexFileName), MindSessionTranscriptFormatter.RenderIndex(_characterId, entries));
 
     /// <summary>
-    /// Writes one file replacement-safely (AI-011 TR-19): the content is written to a sibling temporary file first
+    /// Writes one file replacement-safely: the content is written to a sibling temporary file first
     /// and moved over the target only once complete, so a failed update cannot destroy the previously written file.
     /// </summary>
     private static void WriteReplacementSafe(string path, string contents)
@@ -256,7 +255,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
             catch (Exception)
             {
                 // Cleaning up the abandoned temporary file is best-effort; the containment wrapper reports the
-                // original failure (AI-011 TR-7).
+                // original failure.
             }
 
             throw;
@@ -274,11 +273,11 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
         }
         catch (Exception)
         {
-            // Logging infrastructure failure must not propagate either (AI-011 TR-7).
+            // Logging infrastructure failure must not propagate either.
         }
     }
 
-    /// <summary>Builds the <c>turn-NNNN.md</c> file name, zero-padding to at least four digits (AI-011 TR-2).</summary>
+    /// <summary>Builds the <c>turn-NNNN.md</c> file name, zero-padding to at least four digits.</summary>
     internal static string CreateTurnFileName(int turnNumber)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(turnNumber, 1);
@@ -287,8 +286,8 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Enumerates one cycle's generated images with their derived sibling file names (AI-011 TR-26): every
-    /// invocation that generated an AI-013 image in invocation order, then every message-carried image of the
+    /// Enumerates one cycle's generated images with their derived sibling file names: every
+    /// invocation that generated an image in invocation order, then every message-carried image of the
     /// cycle's fresh request suffix in request order — the fabricated auto-mode visual-context exchange and its
     /// fallback carriers — numbered per kind within the cycle so the names stay unique within the character
     /// folder. The recorder and the formatter share this single enumeration, so written files and rendered links
@@ -331,7 +330,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Builds the sibling image file name (AI-011 TR-26): derived from the cycle's turn number and the image kind,
+    /// Builds the sibling image file name: derived from the cycle's turn number and the image kind,
     /// with the per-kind ordinal keeping the name unique within the character folder, and the extension fixed by
     /// the kind's media type — minimap PNG, view JPEG.
     /// </summary>
@@ -352,9 +351,9 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Writes each of the cycle's generated images exactly once as a sibling file beside the just-written turn page
-    /// (AI-011 TR-26): the bytes are the generated image itself as first captured, and each failing write is
-    /// contained alone — it warns without disturbing the session and never removes the turn page (TR-28).
+    /// Writes each of the cycle's generated images exactly once as a sibling file beside the just-written turn page:
+    /// the bytes are the generated image itself as first captured, and each failing write is
+    /// contained alone — it warns without disturbing the session and never removes the turn page.
     /// </summary>
     private void WriteCycleImages(string characterDirectory, int turnNumber, MindSessionCycleTranscript cycle)
     {
@@ -372,7 +371,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Internal test seam (AI-011 TR-12): redirects transcript writes away from the real <c>user://</c> tree. Pass
+    /// Internal test seam: redirects transcript writes away from the real <c>user://</c> tree. Pass
     /// null to restore production resolution, which also deactivates every live recorder so a late continuation
     /// from an abandoned session can never reach the production root. Not public API and not game configuration.
     /// </summary>
@@ -389,7 +388,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Internal test seam (AI-011 TR-12/TR-19): clears every per-character turn counter and index state so tests
+    /// Internal test seam: clears every per-character turn counter and index state so tests
     /// start from a known turn-numbering state, and deactivates every live recorder of a previous scope. Not public
     /// API and not game configuration.
     /// </summary>
@@ -420,7 +419,7 @@ internal sealed class MindSessionTranscriptRecorder : IAgentSessionTranscriptSin
     }
 
     /// <summary>
-    /// Latches the sortable process-start run timestamp exactly once per process (AI-011 TR-2/TR-3); the run
+    /// Latches the sortable process-start run timestamp exactly once per process; the run
     /// directory itself is still created lazily on the first recorded write.
     /// </summary>
     private static string EnsureRunTimestamp()

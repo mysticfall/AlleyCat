@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Models;
 
 /// <summary>
-/// CORE-011 scheduler contract: bounded concurrency, fair policy-driven dispatch, supersession, cancellation,
+/// Scheduler contract: bounded concurrency, fair policy-driven dispatch, supersession, cancellation,
 /// failure isolation and asynchronous completion. Dispatch decisions are synchronous under the scheduler lock, so
 /// observer events read immediately after a submit or release are deterministic.
 /// </summary>
@@ -44,7 +44,7 @@ public sealed class ModelSchedulerTests
         return model;
     }
 
-    /// <summary>CORE-011-TAC-004 (TR11): the default limit is 1 and running items never exceed it.</summary>
+    /// <summary>The default limit is 1 and running items never exceed it.</summary>
     [Fact]
     public async Task DefaultConcurrency_RunsOneItemAtATime()
     {
@@ -66,7 +66,7 @@ public sealed class ModelSchedulerTests
         Assert.Equal([0, 1, 2, 3], values);
     }
 
-    /// <summary>CORE-011-TAC-004 (TR11): a declared higher limit is honoured and never exceeded.</summary>
+    /// <summary>A declared higher limit is honoured and never exceeded.</summary>
     [Fact]
     public async Task DeclaredConcurrency_RunsUpToTheLimit()
     {
@@ -93,7 +93,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-004 (TR13): round-robin serves every consumer with pending items before any consumer gets a
+    /// Round-robin serves every consumer with pending items before any consumer gets a
     /// second turn, FIFO within one consumer.
     /// </summary>
     [Fact]
@@ -123,7 +123,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-004 (TR13, UR2): a consumer that resubmits as soon as its item starts cannot delay others.
+    /// A consumer that resubmits as soon as its item starts cannot delay others.
     /// </summary>
     [Fact]
     public async Task RoundRobin_ResubmittingConsumerDoesNotStarveOthers()
@@ -158,7 +158,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-004/005 (TR12–13): a substituted policy is honoured and receives the metadata bag unchanged.
+    /// A substituted policy is honoured and receives the metadata bag unchanged.
     /// </summary>
     [Fact]
     public async Task SubstitutedPolicy_IsHonoured_AndSeesMetadataUnchanged()
@@ -188,7 +188,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-005 (TR14–15): latest-wins per consumer and key; replaced queued items settle as cancelled
+    /// Latest-wins per consumer and key; replaced queued items settle as cancelled
     /// without running, and other consumers and other keys are untouched.
     /// </summary>
     [Fact]
@@ -228,7 +228,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-005 (TR14, TR16): a running item superseded by its consumer finishes uninterrupted, but its
+    /// A running item superseded by its consumer finishes uninterrupted, but its
     /// result is discarded and the consumer observes cancellation.
     /// </summary>
     [Fact]
@@ -256,7 +256,7 @@ public sealed class ModelSchedulerTests
         Assert.Equal(ModelWorkOutcome.Discarded, observer.Events.First(e => e.Kind == SharedModelEventKind.ItemCompleted).Outcome);
     }
 
-    /// <summary>CORE-011-TAC-005 (TR15): a cancelled queued item, or one cancelled before submission, never runs.</summary>
+    /// <summary>A cancelled queued item, or one cancelled before submission, never runs.</summary>
     [Fact]
     public async Task Cancellation_BeforeStart_DropsItemWithoutRunning()
     {
@@ -278,7 +278,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-005 (TR16): cancelling a running item does not interrupt it; its result is discarded on
+    /// Cancelling a running item does not interrupt it; its result is discarded on
     /// completion.
     /// </summary>
     [Fact]
@@ -298,7 +298,7 @@ public sealed class ModelSchedulerTests
         Assert.True(call.Finished);
     }
 
-    /// <summary>CORE-011-TAC-006 (TR17): an execution failure faults only its item and the scheduler continues.</summary>
+    /// <summary>An execution failure faults only its item and the scheduler continues.</summary>
     [Fact]
     public async Task ExecutionFailure_FaultsOnlyItsItem()
     {
@@ -318,7 +318,7 @@ public sealed class ModelSchedulerTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-006 (TR18): a consumer continuation that requests synchronous execution still does not run on
+    /// A consumer continuation that requests synchronous execution still does not run on
     /// the dispatch path; were it inline, the next item could not start while it blocks.
     /// </summary>
     [Fact]
@@ -341,7 +341,7 @@ public sealed class ModelSchedulerTests
         Assert.True(await blockingContinuation.WaitAsync(_bound));
     }
 
-    /// <summary>CORE-011 TR18: submission is thread-safe; concurrent submitters all settle exactly once.</summary>
+    /// <summary>Submission is thread-safe; concurrent submitters all settle exactly once.</summary>
     [Fact]
     public async Task ConcurrentSubmissions_AllSettle()
     {

@@ -7,12 +7,12 @@ namespace AlleyCat.XR.HandTracking;
 /// <summary>
 /// Replaceable, versioned optical finger source-neutral and basis profile for all 30 destinations — the 24
 /// non-thumb records plus 6 thumb records — plus the per-side metacarpal correspondence records
-/// <c>Q0</c>/<c>K_meta</c> of the anchored hand-frame transfer (XR-002 TR45, TR28.7). Serialised
+/// <c>Q0</c>/<c>K_meta</c> of the anchored hand-frame transfer. Serialised
 /// destination-neutral values remain schema-compatible metadata: the effective non-thumb runtime N comes from
-/// the bound skeleton's rest geometry and the thumb N from the sampled Reset key (XR-002 TR29).
+/// the bound skeleton's rest geometry and the thumb N from the sampled Reset key.
 /// <c>K</c> is identity-only deprecated compatibility metadata for non-thumb and thumb records alike: any
 /// non-identity value rejects its record — and therefore the complete profile — rather than being silently
-/// ignored (XR-002 TR44). The per-record <c>Gain</c> stays unit-only; the sole non-unit gain is the per-side
+/// ignored. The per-record <c>Gain</c> stays unit-only; the sole non-unit gain is the per-side
 /// metacarpal swing gain <c>K_meta</c>, carried as a profile-level record with its <c>Q0</c> anchor and
 /// validated fail-closed.
 /// </summary>
@@ -20,7 +20,7 @@ namespace AlleyCat.XR.HandTracking;
 [GlobalClass]
 public partial class OpticalFingerTrackingCalibrationProfile : Resource
 {
-    /// <summary>Schema understood by the current runtime; the thumb extension bumped it from "1" (XR-002 TR44).</summary>
+    /// <summary>Schema understood by the current runtime; the thumb extension bumped it from "1".</summary>
     public const string CurrentSchemaVersion = "2";
 
     /// <summary>Expected reference rig identifier.</summary>
@@ -32,7 +32,7 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
     /// <summary>Expected runtime identifier.</summary>
     public const string WiVRnRuntime = "WiVRn 26.6.2/OpenXR";
 
-    /// <summary>Number of required records per side: 3 thumb plus 12 non-thumb (XR-002 TR44).</summary>
+    /// <summary>Number of required records per side: 3 thumb plus 12 non-thumb.</summary>
     public const int RecordsPerSide = 15;
 
     /// <summary>Total number of required bilateral records.</summary>
@@ -85,7 +85,7 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
     public string Provenance { get; set; } = string.Empty;
 
     /// <summary>
-    /// Per-side metacarpal neutral anchor <c>Q0</c> for the left hand (XR-002 TR45, TR28.7): the rotation, in
+    /// Per-side metacarpal neutral anchor <c>Q0</c> for the left hand: the rotation, in
     /// the Reset metacarpal local factor, that lands the calibrated neutral transported direction on the
     /// authored longitudinal <c>l</c>. Serialised as the full quaternion because offline calibration derives it
     /// as <c>shortest_arc(l0, l)</c>, whose axis lies in the <c>(b, h)</c> plane rather than along <c>l</c> —
@@ -94,39 +94,39 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
     [Export]
     public Quaternion LeftMetacarpalNeutralAnchor { get; set; } = Quaternion.Identity;
 
-    /// <summary>Left-hand metacarpal swing gain <c>K_meta</c> (XR-002 TR45): the only non-unit gain, pinned 2.00.</summary>
+    /// <summary>Left-hand metacarpal swing gain <c>K_meta</c>: the only non-unit gain, pinned 2.00.</summary>
     [Export]
     public float LeftMetacarpalSwingGain { get; set; } = 1.0f;
 
     /// <summary>
-    /// Per-side metacarpal neutral anchor <c>Q0</c> for the right hand (XR-002 TR45, TR28.7) — the right-hand
+    /// Per-side metacarpal neutral anchor <c>Q0</c> for the right hand — the right-hand
     /// counterpart of <see cref="LeftMetacarpalNeutralAnchor" />.
     /// </summary>
     [Export]
     public Quaternion RightMetacarpalNeutralAnchor { get; set; } = Quaternion.Identity;
 
-    /// <summary>Right-hand metacarpal swing gain <c>K_meta</c> (XR-002 TR45): the only non-unit gain, pinned 2.25.</summary>
+    /// <summary>Right-hand metacarpal swing gain <c>K_meta</c>: the only non-unit gain, pinned 2.25.</summary>
     [Export]
     public float RightMetacarpalSwingGain { get; set; } = 1.0f;
 
-    /// <summary>Lower hinge-axis smoothstep threshold shared by both metacarpals (XR-002 R28.7).</summary>
+    /// <summary>Lower hinge-axis smoothstep threshold shared by both metacarpals.</summary>
     [Export]
     public float MetacarpalHingeGateStart { get; set; } = DefaultMetacarpalHingeGateStart;
 
-    /// <summary>Upper hinge-axis smoothstep threshold shared by both metacarpals (XR-002 R28.7).</summary>
+    /// <summary>Upper hinge-axis smoothstep threshold shared by both metacarpals.</summary>
     [Export]
     public float MetacarpalHingeGateEnd { get; set; } = DefaultMetacarpalHingeGateEnd;
 
-    /// <summary>Lower mirrored-bend smoothstep threshold shared by both metacarpals (XR-002 R28.7).</summary>
+    /// <summary>Lower mirrored-bend smoothstep threshold shared by both metacarpals.</summary>
     [Export]
     public float MetacarpalBendGateStart { get; set; } = DefaultMetacarpalBendGateStart;
 
-    /// <summary>Upper mirrored-bend smoothstep threshold shared by both metacarpals (XR-002 R28.7).</summary>
+    /// <summary>Upper mirrored-bend smoothstep threshold shared by both metacarpals.</summary>
     [Export]
     public float MetacarpalBendGateEnd { get; set; } = DefaultMetacarpalBendGateEnd;
 
     /// <summary>
-    /// Provenance of the per-side metacarpal correspondence records (XR-002 TR45).
+    /// Provenance of the per-side metacarpal correspondence records.
     /// </summary>
     [Export(PropertyHint.MultilineText)]
     public string MetacarpalCorrespondenceProvenance { get; set; } = string.Empty;
@@ -138,7 +138,7 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
     /// <summary>
     /// Resolves authored values into fixed caller-owned buffers. Authored quaternions remain untouched; valid values
     /// are normalised and canonicalised to one hemisphere in the resolved copy. The per-side metacarpal
-    /// correspondence records (XR-002 TR45, TR28.7) resolve into their own two-slot buffer under the same
+    /// correspondence records resolve into their own two-slot buffer under the same
     /// transactional contract.
     /// </summary>
     /// <param name="resolved">Fixed 30-record destination buffer.</param>
@@ -268,9 +268,9 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
                 continue;
             }
 
-            // K is identity-only deprecated compatibility metadata for non-thumb and thumb records alike
-            // (XR-002 TR44): the resolver rejects a non-identity value as an invalid record — driving its
-            // destination to Requirement 34's freeze fallback — rather than silently ignoring it.
+            // K is identity-only deprecated compatibility metadata for non-thumb and thumb records alike:
+            // the resolver rejects a non-identity value as an invalid record — driving its
+            // destination to the freeze fallback — rather than silently ignoring it.
             if (!IsIdentity(record.BasisCorrespondence))
             {
                 AppendError(errors, $"record {record.Side}/{record.Joint} has a non-identity K; basis correspondence is identity-only deprecated compatibility metadata");
@@ -284,7 +284,7 @@ public partial class OpticalFingerTrackingCalibrationProfile : Resource
             valid[recordIndex] = true;
         }
 
-        // Per-side metacarpal correspondence records (XR-002 TR45, TR28.7): the neutral anchor Q0 must be a
+        // Per-side metacarpal correspondence records: the neutral anchor Q0 must be a
         // finite unit quaternion and the metacarpal swing gain K_meta a finite positive scalar. An invalid
         // record rejects the complete profile — the only gain in the system that is not exactly 1, never a
         // fitted or clamped runtime value.
@@ -444,7 +444,7 @@ public readonly record struct ResolvedOpticalFingerCalibration(
     Quaternion BasisCorrespondence);
 
 /// <summary>
-/// The resolved per-side metacarpal correspondence record (XR-002 TR45, TR28.7): the neutral anchor
+/// The resolved per-side metacarpal correspondence record: the neutral anchor
 /// <c>Q0</c> in the Reset metacarpal local factor and the metacarpal swing gain <c>K_meta</c> — the only
 /// gain in the system that is not exactly 1. Never fitted at runtime.
 /// </summary>
@@ -467,7 +467,7 @@ public readonly record struct OpticalFingerCalibrationMetadata(
     string Provenance);
 
 /// <summary>
-/// Plain per-side metacarpal correspondence input for transactional calibration resolution (XR-002 TR45):
+/// Plain per-side metacarpal correspondence input for transactional calibration resolution:
 /// the neutral anchors and swing gains of both hands.
 /// </summary>
 public readonly record struct OpticalFingerMetacarpalCalibration(

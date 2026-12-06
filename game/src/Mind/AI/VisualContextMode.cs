@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Delivery mode of AI-013 visual context for one AgenticMind session.
+/// Delivery mode of visual context for one AgenticMind session.
 /// </summary>
 public enum VisualContextMode
 {
@@ -28,7 +28,7 @@ public enum VisualContextMode
 }
 
 /// <summary>
-/// Resolves the AI-013 visual-context mode from the <c>AI</c> configuration section (AI-013 TR-1), following the
+/// Resolves the visual-context mode from the <c>AI</c> configuration section, following the
 /// reasoning-effort binding pattern: values are trimmed and parsed case-insensitively, unset or blank means
 /// <see cref="VisualContextMode.Tools" />, and an unrecognised nonblank value is rejected locally with a diagnostic
 /// naming the configuration key and the permitted values.
@@ -51,7 +51,7 @@ internal static class VisualContextModeSettings
     /// </summary>
     /// <remarks>
     /// Only configuration unavailability falls back to the default: an unrecognised nonblank value is a genuine
-    /// misconfiguration and stays a loud local rejection (AI-013 TR-1), never silently replaced by the default.
+    /// misconfiguration and stays a loud local rejection, never silently replaced by the default.
     /// </remarks>
     public static VisualContextMode LoadOrDefault()
     {
@@ -63,7 +63,7 @@ internal static class VisualContextModeSettings
         catch (InvalidOperationException)
         {
             // Visual context is optional gameplay plumbing: isolated tests and non-Game runtime contexts may not
-            // have the Game service provider, and the documented default applies without one (AI-013 TR-1).
+            // have the Game service provider, and the documented default applies without one.
             return VisualContextMode.Tools;
         }
 
@@ -85,7 +85,7 @@ internal static class VisualContextModeSettings
 
     /// <summary>
     /// Parses the configured mode case-insensitively after trimming, mapping unset or blank onto the default
-    /// <see cref="VisualContextMode.Tools" /> and rejecting unrecognised values locally (AI-013 TR-1).
+    /// <see cref="VisualContextMode.Tools" /> and rejecting unrecognised values locally.
     /// </summary>
     internal static VisualContextMode Parse(string? value)
         => value?.Trim().ToLowerInvariant() switch

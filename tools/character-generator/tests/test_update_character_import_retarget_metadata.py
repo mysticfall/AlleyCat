@@ -45,17 +45,17 @@ class CharacterImportRetargetMetadataTests(unittest.TestCase):
     def test_main_sidecar_repairs_blank_character_root_metadata(self) -> None:
         main_import = BASE_IMPORT.replace(
             'source_file="res://assets/characters/sample/sample.colliders.blend"',
-            'source_file="res://assets/characters/ayana/ayana.blend"',
+            'source_file="res://assets/characters/sample/sample.blend"',
         ).replace(
             'nodes/root_type=""',
             'nodes/root_type=""\nnodes/root_name=""\nnodes/root_script=null',
         )
 
         with TemporaryDirectory() as temp_dir:
-            sidecar_path = Path(temp_dir) / "ayana.blend.import"
+            sidecar_path = Path(temp_dir) / "sample.blend.import"
             sidecar_path.write_text(main_import, encoding="utf-8")
 
-            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Ayana")
+            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Sample")
 
             text = sidecar_path.read_text(encoding="utf-8")
 
@@ -63,10 +63,10 @@ class CharacterImportRetargetMetadataTests(unittest.TestCase):
         self.assertIn('uid="uid://kept"', text)
         self.assertIn('path="res://.godot/imported/kept.scn"', text)
         self.assertIn('nodes/root_type="CharacterBody3D"', text)
-        self.assertIn('nodes/root_name="Ayana"', text)
+        self.assertIn('nodes/root_name="Sample"', text)
         self.assertIn('nodes/root_script=' + import_metadata.CHARACTER_ROOT_SCRIPT, text)
         self.assertIn('import_script/path=' + import_metadata.CHARACTER_IMPORT_SCRIPT, text)
-        self.assertIn('"PATH:Ayana/Skeleton3D": {', text)
+        self.assertIn('"PATH:Sample/Skeleton3D": {', text)
         self.assertIn(import_metadata.BONE_MAP_RESOURCE, text)
 
     def test_main_sidecar_preserves_existing_import_metadata_and_options(self) -> None:
@@ -78,7 +78,7 @@ path="res://.godot/imported/preserved.scn"
 
 [deps]
 
-source_file="res://assets/characters/ayana/ayana.blend"
+source_file="res://assets/characters/sample/sample.blend"
 dest_files=["res://.godot/imported/preserved.scn"]
 
 [params]
@@ -102,10 +102,10 @@ _subresources={
 blender/nodes/visible=0
 """
         with TemporaryDirectory() as temp_dir:
-            sidecar_path = Path(temp_dir) / "ayana.blend.import"
+            sidecar_path = Path(temp_dir) / "sample.blend.import"
             sidecar_path.write_text(populated_import, encoding="utf-8")
 
-            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Ayana")
+            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Sample")
 
             text = sidecar_path.read_text(encoding="utf-8")
 
@@ -117,7 +117,7 @@ blender/nodes/visible=0
         self.assertIn('blender/nodes/visible=0', text)
         self.assertIn('"animations": {', text)
         self.assertIn('nodes/root_type="CharacterBody3D"', text)
-        self.assertIn('nodes/root_name="Ayana"', text)
+        self.assertIn('nodes/root_name="Sample"', text)
         self.assertIn('nodes/root_script=' + import_metadata.CHARACTER_ROOT_SCRIPT, text)
         self.assertIn('import_script/path=' + import_metadata.CHARACTER_IMPORT_SCRIPT, text)
 
@@ -177,7 +177,7 @@ _subresources={
 }
 },
 "nodes": {
-"PATH:Ayana/Female_body": {
+"PATH:Sample/Female_body": {
 "import/skip_import": true
 }
 }
@@ -185,19 +185,19 @@ _subresources={
 animation/import=true
 """
         with TemporaryDirectory() as temp_dir:
-            sidecar_path = Path(temp_dir) / "ayana.blend.import"
+            sidecar_path = Path(temp_dir) / "sample.blend.import"
             sidecar_path.write_text(populated_import, encoding="utf-8")
 
-            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Ayana")
+            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Sample")
 
             text = sidecar_path.read_text(encoding="utf-8")
 
         self.assertTrue(changed)
         self.assertIn('"animations": {', text)
         self.assertIn('"settings/loop_mode": 1', text)
-        self.assertIn('"PATH:Ayana/Female_body": {', text)
+        self.assertIn('"PATH:Sample/Female_body": {', text)
         self.assertIn('"import/skip_import": true', text)
-        self.assertIn('"PATH:Ayana/Skeleton3D": {', text)
+        self.assertIn('"PATH:Sample/Skeleton3D": {', text)
         self.assertIn(import_metadata.BONE_MAP_RESOURCE, text)
 
     def test_main_sidecar_updates_existing_imported_skeleton_path(self) -> None:
@@ -224,10 +224,10 @@ _subresources={
 animation/import=true
 """
         with TemporaryDirectory() as temp_dir:
-            sidecar_path = Path(temp_dir) / "ayana.blend.import"
+            sidecar_path = Path(temp_dir) / "sample.blend.import"
             sidecar_path.write_text(populated_import, encoding="utf-8")
 
-            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Ayana")
+            changed = import_metadata.apply_main_retarget_metadata(sidecar_path, "Sample")
 
             text = sidecar_path.read_text(encoding="utf-8")
 
@@ -237,7 +237,7 @@ animation/import=true
         self.assertIn('"PATH:Female/Female_body": {', text)
         self.assertIn('"import/skip_import": true', text)
         self.assertIn('"PATH:Female/Skeleton3D": {', text)
-        self.assertNotIn('"PATH:Ayana/Skeleton3D": {', text)
+        self.assertNotIn('"PATH:Sample/Skeleton3D": {', text)
         self.assertNotIn('"retarget/bone_map": null', text)
         self.assertIn('"retarget/rest_fixer/fix_silhouette/enable": false', text)
         self.assertNotIn('"retarget/rest_fixer/fix_silhouette/filter"', text)
@@ -279,12 +279,12 @@ _subresources={
 
     def test_derives_import_paths_from_config_output_file(self) -> None:
         sidecars = import_metadata.derive_character_import_sidecars(
-            Path("game/assets/characters/ayana/ayana.blend")
+            Path("game/assets/characters/sample/sample.blend")
         )
 
-        self.assertEqual(Path("game/assets/characters/ayana/ayana.blend.import"), sidecars.main)
+        self.assertEqual(Path("game/assets/characters/sample/sample.blend.import"), sidecars.main)
         self.assertEqual(
-            Path("game/assets/characters/ayana/ayana.colliders.blend.import"),
+            Path("game/assets/characters/sample/sample.colliders.blend.import"),
             sidecars.colliders,
         )
 

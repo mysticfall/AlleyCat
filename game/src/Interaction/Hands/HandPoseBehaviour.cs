@@ -8,7 +8,7 @@ using Godot;
 namespace AlleyCat.Interaction.Hands;
 
 /// <summary>
-/// Godot node facade exposing BODY-001 Hands hand-pose control to scene consumers.
+/// Godot node facade exposing hand-pose control to scene consumers.
 /// </summary>
 [GlobalClass]
 public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
@@ -161,7 +161,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// <summary>
     /// Gets why the most recently abandoned pending grab ended, distinguishing bounded non-convergence — an
     /// unreachable or collision-limited commanded approach whose direct-attachment residual stopped shrinking
-    /// outside the commit gate — from candidate loss (IK-005 TR22). It resets when a new pending grab begins.
+    /// outside the commit gate — from candidate loss. It resets when a new pending grab begins.
     /// </summary>
     public HandGrabAbandonmentReason LastPendingGrabAbandonmentReason
     {
@@ -273,7 +273,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
 
     /// <summary>
     /// Physics ticks a pending Movable grab may spend without improving its direct-attachment residual before
-    /// the commanded approach is treated as non-convergent and abandoned (IK-005 TR22). Improvements reset the
+    /// the commanded approach is treated as non-convergent and abandoned. Improvements reset the
     /// interval, so ordinary and slow approaches remain pending; the commit gate itself is unchanged. The
     /// interval counts authoritative physics ticks so it stays bounded in wall time regardless of process-frame
     /// rate.
@@ -293,7 +293,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// Margin added to the skeleton-measured arm envelope when bounding the Movable approach command: the
     /// command may never sit further from the live shoulder than upper+lower arm length plus this margin,
     /// because the arm cannot physically realise such a command and compensation there can only chase its own
-    /// residual (IK-005 TR22).
+    /// residual.
     /// </summary>
     [Export(PropertyHint.Range, "0,0.2,0.005,or_greater,suffix:m")]
     public float MovableApproachCommandReachMarginMetres { get; set; } = 0.08f;
@@ -303,7 +303,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// from the settlement destination. A stable target-to-attachment offset is legitimate compensation and is
     /// preserved in full; only growth beyond this rebound allowance — the command chasing its own solver
     /// residual — is clamped, so reach-limited or obstructed compensation cannot compound into an unbounded
-    /// moving-goal loop (IK-005 TR22). The residual plateau is then reported as bounded non-convergence.
+    /// moving-goal loop. The residual plateau is then reported as bounded non-convergence.
     /// </summary>
     [Export(PropertyHint.Range, "0.001,0.05,0.001,or_greater,suffix:m")]
     public float MovableApproachCommandMaximumReboundMetres { get; set; } = 0.01f;
@@ -587,7 +587,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
         LastPendingMovableGrabRejectedByFreshness = false;
         // The approach compensation relation is sampled from the realised target and solved attachment; the
         // acquisition query above already consumed the independent canonical-epoch source intent. The command's
-        // initially calibrated offset from the destination bounds its later rebound (IK-005 TR22).
+        // initially calibrated offset from the destination bounds its later rebound.
         Transform3D expectedAttachment = ResolveExpectedAttachmentTransform(selection.Candidate);
         Transform3D uncompensatedApproach = ResolveApproachHandTarget(selection.Candidate, ResolveHandTransform());
         float initialCommandOffset = uncompensatedApproach.Origin.DistanceTo(expectedAttachment.Origin);
@@ -762,7 +762,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// selection. It consumes the independent XR source intent sampled at the canonical pipeline epoch, so
     /// assisted or compensated physical-target movement cannot move the query; it falls back to the realised
     /// hand transform when no usable canonical source sample exists, for example in component fixtures without
-    /// a wired default source (IK-005 TR19-TR21; INTR-002 recovery boundaries).
+    /// a wired default source (recovery boundaries).
     /// </summary>
     private Transform3D ResolveQueryHandTransform()
     {
@@ -831,7 +831,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
 
         // Physical relations (Immovable settling distance, approach compensation) read the realised target;
         // every acquisition query consumes the canonical-epoch source intent so assisted movement cannot move
-        // the query (IK-005 TR19-TR21).
+        // the query.
         Transform3D realisedTargetTransform = ResolveHandTransform();
         Transform3D sourceQueryTransform = ResolveQueryHandTransform();
         if (pending.Grabbable.Mobility == GrabbableMobility.Immovable)
@@ -896,7 +896,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
 
         // Pending-candidate collision protection follows the live pending grabbable: when the protected body
         // changes (a candidate switch during refresh), the previous body's protection reverts and the new
-        // body's applies; an unchanged body is a no-op (INTR-002 pending approach protection).
+        // body's applies; an unchanged body is a no-op (pending approach protection).
         UpdatePendingGrabCollisionProtection(pending.Grabbable);
 
         if (HandBoneAttachment is null || !IsInstanceValid(HandBoneAttachment))
@@ -910,7 +910,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
         if (IsPendingCandidatePersistentlyMoving(pending))
         {
             // A persistently moving candidate keeps relocating the settlement destination the approach must
-            // converge onto; distinguish that live chase from a stuck command (INTR-002 recovery boundaries).
+            // converge onto; distinguish that live chase from a stuck command (recovery boundaries).
             AbandonPendingGrabFor(HandGrabAbandonmentReason.MovingCandidate);
             return;
         }
@@ -920,7 +920,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
         {
             // Bounded non-convergence: the direct-attachment residual stopped shrinking outside the commit gate,
             // so the commanded approach is unreachable or collision-limited. Abandon through the ordinary path —
-            // the gate itself is never relaxed and no further compensation is commanded (IK-005 TR22).
+            // the gate itself is never relaxed and no further compensation is commanded.
             AbandonPendingGrabFor(HandGrabAbandonmentReason.NonConvergence);
             return;
         }
@@ -1011,7 +1011,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
         Transform3D proposedSettlementTransform = ResolveExpectedAttachmentTransform(refreshedCandidate);
         // The compensation relation is sampled from the realised target and the solved attachment — the frames
         // the prediction actually relates. The canonical source intent never enters the relation, and the
-        // relation never enters an acquisition query (IK-005 TR19-TR21). The command may rebound beyond its
+        // relation never enters an acquisition query. The command may rebound beyond its
         // calibrated offset only within the bounded allowance, so a reach-limited residual cannot compound
         // into an unbounded moving-goal loop.
         Transform3D proposedApproachTransform = ResolveApproachHandTarget(refreshedCandidate, realisedTargetTransform);
@@ -1020,14 +1020,14 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
             // The re-derived compensation would move the command beyond its calibrated offset or beyond the
             // arm's physical reach — the command chasing its own solver residual. Hold the last commanded
             // approach instead: the residual plateau is reported as bounded non-convergence, and no sweep
-            // drags the body, acquisition query, or item along (IK-005 TR22).
+            // drags the body, acquisition query, or item along.
             proposedApproachTransform = pending.LastCommandedApproachTransform;
         }
         if (!IsAttachmentTransformWithinTolerance(pending.CurrentSettlementTransform, proposedSettlementTransform))
         {
             // The candidate's expected attachment destination materially moved; the approach follows it and
-            // non-convergence accounting restarts, distinguishing a live chase from a stuck command
-            // (INTR-002 R17; IK-005 TR22). The chase recalibrates its command offset around the new
+            // non-convergence accounting restarts, distinguishing a live chase from a stuck command.
+            // The chase recalibrates its command offset around the new
             // destination.
             pending.BestAttachmentResidualMetres = float.PositiveInfinity;
             pending.LastImprovementPhysicsFrame = Engine.GetPhysicsFrames();
@@ -1058,8 +1058,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// <summary>
     /// Updates bounded non-convergence accounting from the direct-attachment residual: any improvement beyond
     /// <see cref="MovableAttachmentNonConvergenceImprovementMetres" /> below the best observed residual stamps
-    /// the current physics tick, restarting the bounded interval; a plateau leaves the stamp behind
-    /// (IK-005 TR22).
+    /// the current physics tick, restarting the bounded interval; a plateau leaves the stamp behind.
     /// </summary>
     private void TrackMovableAttachmentNonConvergence(PendingGrabState pending)
     {
@@ -1142,8 +1141,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// Whether the re-derived Movable approach command exceeds its bounded compensation envelope: its offset
     /// from the settlement destination has rebounded beyond the calibrated offset plus the allowance, or the
     /// command sits beyond the arm's physical reach around the live shoulder. A stable offset — however large —
-    /// stays bounded; only growth characteristic of the command chasing its own solver residual is unbounded
-    /// (IK-005 TR22).
+    /// stays bounded; only growth characteristic of the command chasing its own solver residual is unbounded.
     /// </summary>
     private bool IsMovableApproachCommandUnbounded(
         Transform3D approach,
@@ -1446,7 +1444,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
     /// Applies pending-candidate collision protection for the grabbable the approach is authorised to
     /// acquire: the candidate's physics body is exempted from the same-side hand proxies and hand IK target
     /// body — mirroring the held-movable exception set — and marked as approach-protected so the explicit
-    /// hand interaction channel cannot push it while the approach runs (INTR-002 pending approach
+    /// hand interaction channel cannot push it while the approach runs (pending approach
     /// protection). Non-physics candidates skip gracefully; an unchanged protected body is a no-op.
     /// </summary>
     private void UpdatePendingGrabCollisionProtection(IGrabbable grabbable)
@@ -1584,7 +1582,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
 
     /// <summary>
     /// Abandons the pending grab while recording why, so input layers and traces can distinguish bounded
-    /// non-convergence from candidate loss without observing solver internals (IK-005 TR22).
+    /// non-convergence from candidate loss without observing solver internals.
     /// </summary>
     private void AbandonPendingGrabFor(HandGrabAbandonmentReason reason)
     {
@@ -1618,8 +1616,7 @@ public sealed partial class HandPoseBehaviour : Node, IHand, IHandGrabLifecycle
 
     /// <summary>
     /// Publishes the held optical grab's per-hand presentation arbitration state at the commit transition — the
-    /// single authoritative write point, because only the hand observes commit, release, and abandonment exactly
-    /// (XR-002 TR30-TR31; INTR-003 TR19).
+    /// single authoritative write point, because only the hand observes commit, release, and abandonment exactly.
     /// </summary>
     private void PublishOpticalGrabPresentation()
     {

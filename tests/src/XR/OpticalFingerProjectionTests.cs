@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage of the shared calibrated anatomical projection seam (XR-002 TR20-TR29, TR49): synthetic
+/// Unit coverage of the shared calibrated anatomical projection seam: synthetic
 /// binding states and joint-sample batteries — synthesised with the same cumulative local-flexion pattern as
 /// the modifier integration fixtures — verify the predicted destination-local rotations against independent
 /// spec-written equations and the per-destination freeze ladder, without any skeleton.
@@ -20,8 +20,8 @@ public sealed class OpticalFingerProjectionTests
     /// <summary>
     /// With identity neutrals, +X local hinge axes, and local frames <c>(l=+Y, b=+Z(Back), h=+X)</c>, every
     /// destination given per-joint flexion <c>theta_j</c> about the delivered source hinge <c>+X</c> projects to
-    /// <c>rotation(+X, theta_j)</c> — hinge flexion (TR21), roll-free proximal swing (TR22), thumb hinges
-    /// (TR27), and the metacarpal correspondence transfer (TR28.7) agree on the synthetic frame.
+    /// <c>rotation(+X, theta_j)</c> — hinge flexion, roll-free proximal swing, thumb hinges,
+    /// and the metacarpal correspondence transfer agree on the synthetic frame.
     /// </summary>
     [Fact]
     public void IdentityNeutralBinding_ProjectsFlexionAboutLocalHingeForAllFifteenDestinations()
@@ -51,7 +51,7 @@ public sealed class OpticalFingerProjectionTests
 
     /// <summary>
     /// The projection composes the effective neutral: with <c>N_j = rotation(+Y, 20°)</c> every hinge and swing
-    /// destination becomes <c>N_j × rotation(+X, theta_j)</c> (XR-002 TR21-TR22).
+    /// destination becomes <c>N_j × rotation(+X, theta_j)</c>.
     /// </summary>
     [Fact]
     public void NonIdentityNeutrals_ComposeOntoTheProjectedRotation()
@@ -72,7 +72,7 @@ public sealed class OpticalFingerProjectionTests
     }
 
     /// <summary>
-    /// A non-identity source neutral <c>S0</c> shifts the delta: <c>Delta = S0⁻¹ × S</c> (XR-002 TR20), so the
+    /// A non-identity source neutral <c>S0</c> shifts the delta: <c>Delta = S0⁻¹ × S</c>, so the
     /// projected hinge angle is <c>theta_j − phi</c>.
     /// </summary>
     [Fact]
@@ -93,7 +93,7 @@ public sealed class OpticalFingerProjectionTests
         }
     }
 
-    /// <summary>The parent-relative quotient is invariant to any common world rotation of the sample set (XR-002 TR20).</summary>
+    /// <summary>The parent-relative quotient is invariant to any common world rotation of the sample set.</summary>
     [Fact]
     public void CommonWorldRotation_LeavesProjectionUnchanged()
     {
@@ -121,28 +121,29 @@ public sealed class OpticalFingerProjectionTests
         }
     }
 
-    /// <summary>An invalid non-thumb metacarpal freezes only its proximal destination — there is no wrist fallback (XR-002 TR35).</summary>
+    /// <summary>An invalid non-thumb metacarpal freezes only its proximal destination — there is no wrist
+    /// fallback.</summary>
     [Fact]
     public void InvalidIndexMetacarpal_FreezesOnlyTheIndexProximal()
         => AssertSingleInvalidJointFreezesExactly(
             XRHandJoint.IndexMetacarpal,
             [XRHandJoint.IndexProximal]);
 
-    /// <summary>An invalid proximal freezes its proximal and intermediate destinations (XR-002 TR35).</summary>
+    /// <summary>An invalid proximal freezes its proximal and intermediate destinations.</summary>
     [Fact]
     public void InvalidLittleProximal_FreezesProximalAndIntermediate()
         => AssertSingleInvalidJointFreezesExactly(
             XRHandJoint.LittleProximal,
             [XRHandJoint.LittleProximal, XRHandJoint.LittleIntermediate]);
 
-    /// <summary>An invalid intermediate freezes its intermediate and distal destinations (XR-002 TR35).</summary>
+    /// <summary>An invalid intermediate freezes its intermediate and distal destinations.</summary>
     [Fact]
     public void InvalidMiddleIntermediate_FreezesIntermediateAndDistal()
         => AssertSingleInvalidJointFreezesExactly(
             XRHandJoint.MiddleIntermediate,
             [XRHandJoint.MiddleIntermediate, XRHandJoint.MiddleDistal]);
 
-    /// <summary>An invalid distal freezes its distal destination only (XR-002 TR35).</summary>
+    /// <summary>An invalid distal freezes its distal destination only.</summary>
     [Fact]
     public void InvalidRingDistal_FreezesDistalOnly()
         => AssertSingleInvalidJointFreezesExactly(
@@ -151,7 +152,7 @@ public sealed class OpticalFingerProjectionTests
 
     /// <summary>
     /// An invalid wrist freezes exactly the thumb metacarpal and thumb proximal; the thumb distal and every
-    /// non-thumb chain continue (XR-002 TR28-TR29).
+    /// non-thumb chain continue.
     /// </summary>
     [Fact]
     public void InvalidWrist_FreezesThumbMetacarpalAndProximalOnly()
@@ -159,7 +160,7 @@ public sealed class OpticalFingerProjectionTests
             XRHandJoint.Wrist,
             [XRHandJoint.ThumbMetacarpal, XRHandJoint.ThumbProximal]);
 
-    /// <summary>Whole-hand sample loss freezes all fifteen destinations through the same ladder (XR-002 TR36).</summary>
+    /// <summary>Whole-hand sample loss freezes all fifteen destinations through the same ladder.</summary>
     [Fact]
     public void WholeHandLoss_FreezesAllFifteenDestinations()
     {
@@ -178,7 +179,8 @@ public sealed class OpticalFingerProjectionTests
         }
     }
 
-    /// <summary>An invalid calibration record freezes exactly its destinations; every other destination stays valid (XR-002 TR34).</summary>
+    /// <summary>An invalid calibration record freezes exactly its destinations; every other destination stays
+    /// valid.</summary>
     [Fact]
     public void InvalidCalibrationRecord_FreezesExactlyItsDestinations()
     {
@@ -205,7 +207,7 @@ public sealed class OpticalFingerProjectionTests
 
     /// <summary>
     /// A degenerate hinge delta — a π rotation about an axis perpendicular to the hinge — fails only the
-    /// affected hinge destination, not its chain siblings or the swing destinations (XR-002 TR21).
+    /// affected hinge destination, not its chain siblings or the swing destinations.
     /// </summary>
     [Fact]
     public void DegenerateHingeDelta_FreezesOnlyThatHingeDestination()
@@ -229,7 +231,7 @@ public sealed class OpticalFingerProjectionTests
         }
     }
 
-    /// <summary>An unstaged binding or calibration fails closed without producing projections (XR-002 TR34).</summary>
+    /// <summary>An unstaged binding or calibration fails closed without producing projections.</summary>
     [Fact]
     public void UnstagedBindingOrCalibration_FailsClosed()
     {

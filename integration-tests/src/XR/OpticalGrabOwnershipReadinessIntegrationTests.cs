@@ -12,7 +12,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
-/// CTRL-002 / XR-002 ownership regressions using the real hand lifecycle and modifier arbitration fixture. The
+/// Grab input ownership regressions using the real hand lifecycle and modifier arbitration fixture. The
 /// reflection adapter only reuses its focused world-space hand-target/bone placement helper.
 /// </summary>
 public sealed class OpticalGrabOwnershipReadinessIntegrationTests

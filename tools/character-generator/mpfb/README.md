@@ -1,7 +1,7 @@
 # MPFB Forearm-Twist Source Assets
 
-These generic source assets support [RIG-002](../../../wiki/specs/rigging/002-forearm-twist/index.md). They were authored for
-Blender 5.2 and MPFB 2.0.17. The custom-rig and weights JSON schema version is `110`.
+These generic source assets support [Player Body](../../../wiki/engineering/player-body.md#forearm-twist). They were
+authored for Blender 5.2 and MPFB 2.0.17. The custom-rig and weights JSON schema version is `110`.
 
 The assets are generic only. Use the installed reference preset appropriate to the character being regenerated; keep
 content-specific presets outside this directory.
@@ -47,11 +47,11 @@ python tools/character-generator/commands/run_forearm_twist_audit.py
 ```
 
 The command opens the checked-in female and male `.blend` files in Blender background/factory mode, never saves them,
-and writes machine-readable evidence to `game/temp/RIG-002/phase-1/blender-evidence.json`. The evidence includes the
-actual hierarchy and deform flags, rest and object frames, modifier settings, dense bilateral weight summaries, source
-weight resolution and normalisation, contamination and transition diagnostics, and neutral-relative deformation for
-the controlled hand/helper axial-rotation scenarios. Values under `assets` are measurements; the separate `thresholds`
-object documents validation tolerances. Run the focused Godot parity test after producing this file.
+and writes machine-readable evidence to `game/temp/forearm_twist/phase-1/blender-evidence.json`. The evidence includes
+the actual hierarchy and deform flags, rest and object frames, modifier settings, dense bilateral weight summaries,
+source weight resolution and normalisation, contamination and transition diagnostics, and neutral-relative deformation
+for the controlled hand/helper axial-rotation scenarios. Values under `assets` are measurements; the separate
+`thresholds` object documents validation tolerances. Run the focused Godot parity test after producing this file.
 
 ## Uninstall
 

@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Models;
 
 /// <summary>
-/// CORE-011 shutdown and handle-release contract: admission stops, queued work is cancelled, and backends are
+/// Shutdown and handle-release contract: admission stops, queued work is cancelled, and backends are
 /// disposed only after their load and in-flight calls return, without blocking the caller.
 /// </summary>
 public sealed class SharedModelShutdownTests
@@ -14,7 +14,7 @@ public sealed class SharedModelShutdownTests
     private static ModelWorkItem Item(string consumer) => new(new ModelConsumerId(consumer));
 
     /// <summary>
-    /// CORE-011-TAC-008 (TR24): shutdown cancels queued items, rejects new ones, returns before the in-flight call
+    /// Shutdown cancels queued items, rejects new ones, returns before the in-flight call
     /// finishes, and disposes the backend only after that call returns.
     /// </summary>
     [Fact]
@@ -47,7 +47,7 @@ public sealed class SharedModelShutdownTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-008 (TR24): shutdown during a load signals the loader and disposes the backend only after the load
+    /// Shutdown during a load signals the loader and disposes the backend only after the load
     /// returns, never concurrently with it.
     /// </summary>
     [Fact]
@@ -84,7 +84,7 @@ public sealed class SharedModelShutdownTests
     }
 
     /// <summary>
-    /// CORE-011-TAC-008 (TR24): a second stop after the first has completed, such as the owning <c>Game</c>'s tree
+    /// A second stop after the first has completed, such as the owning <c>Game</c>'s tree
     /// exit after the shutdown boundary, returns the same completion and never disposes the backend again.
     /// </summary>
     [Fact]
@@ -104,7 +104,7 @@ public sealed class SharedModelShutdownTests
         Assert.Equal(1, backend.DisposeCount);
     }
 
-    /// <summary>CORE-011-TAC-008 (TR24): stop completes for failed loads and aggregates every backend.</summary>
+    /// <summary>Stop completes for failed loads and aggregates every backend.</summary>
     [Fact]
     public async Task Stop_AggregatesEveryBackend_IncludingFailedLoads()
     {
@@ -122,7 +122,7 @@ public sealed class SharedModelShutdownTests
     }
 
     /// <summary>
-    /// CORE-011 TR22: disposing a handle cancels its queued items and discards its in-flight result without waiting,
+    /// Disposing a handle cancels its queued items and discards its in-flight result without waiting,
     /// leaves other consumers untouched, and never disposes the shared backend.
     /// </summary>
     [Fact]
@@ -153,7 +153,7 @@ public sealed class SharedModelShutdownTests
         Assert.Equal(0, backend.DisposeCount);
     }
 
-    /// <summary>CORE-011 TR12: a per-call token passed through a handle cancels only that call.</summary>
+    /// <summary>A per-call token passed through a handle cancels only that call.</summary>
     [Fact]
     public async Task HandlePerCallToken_CancelsOnlyThatCall()
     {

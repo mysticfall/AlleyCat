@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ui/loading_screen_visual_test.tscn"
-const OUTPUT_ROOT := "UI-002/loading_screen"
+const OUTPUT_ROOT := "ui/loading_screen"
 const WAITING_MESSAGE := "Stand up straight and recentre your headset to continue."
 const REPRESENTATIVE_PROGRESS_VALUE := 0.42
 
@@ -13,7 +13,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("UI-002 visual runner: failed to load scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Visual runner: failed to load scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -24,7 +24,7 @@ func _run() -> void:
 	var progress_bar: ProgressBar = SceneUtils.require_node(loading_screen, ^"CenterContent/LoadingProgressBar") as ProgressBar
 
 	if loading_screen == null or loading_message == null or progress_bar == null:
-		SceneUtils.fatal_error_and_quit("UI-002 visual runner: required loading-screen nodes are missing")
+		SceneUtils.fatal_error_and_quit("Visual runner: required loading-screen nodes are missing")
 		return
 
 	progress_bar.value = REPRESENTATIVE_PROGRESS_VALUE

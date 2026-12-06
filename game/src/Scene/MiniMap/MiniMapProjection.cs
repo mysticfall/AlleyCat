@@ -6,7 +6,7 @@ namespace AlleyCat.Scene.MiniMap;
 /// <summary>
 /// World-to-image projection shared by every fragment in one render: the world X/Z viewport, the uniform
 /// pixels-per-metre scale, and the glyph pipeline. <c>+X</c> maps right and <c>+Z</c> maps down; the map never rotates.
-/// Also carries the render's diagnostics so fragment builders can report transient skips, and the TR-20 label
+/// Also carries the render's diagnostics so fragment builders can report transient skips, and the label
 /// placement outcomes decided before composition so label fragments render at their placed positions.
 /// </summary>
 /// <param name="viewport">World X/Z rectangle mapped to the plot area.</param>
@@ -46,14 +46,14 @@ public sealed class MiniMapProjection(
     public Vector2 WorldToPixel(Vector2 world) => plotArea.Position + ((world - viewport.Position) * scale);
 
     /// <summary>
-    /// Records the TR-20 placement outcome for one marker label, decided by the placement pass before
+    /// Records the label placement outcome for one marker label, decided by the placement pass before
     /// composition; grid labels never enter this table.
     /// </summary>
     /// <param name="primitivePath">Label primitive node path, scope-relative.</param>
     /// <param name="placement">Placement outcome for the label.</param>
     internal void SetLabelPlacement(string primitivePath, MiniMapLabelPlacement placement) => _labelPlacements[primitivePath] = placement;
 
-    /// <summary>The recorded TR-20 placement outcome for a marker label, when it participated in placement.</summary>
+    /// <summary>The recorded label placement outcome for a marker label, when it participated in placement.</summary>
     /// <param name="primitivePath">Label primitive node path, scope-relative.</param>
     /// <returns>The placement outcome, or <c>null</c> when the label did not participate.</returns>
     internal MiniMapLabelPlacement? LabelPlacement(string primitivePath) => _labelPlacements.GetValueOrDefault(primitivePath);
@@ -90,7 +90,7 @@ public sealed class MiniMapProjection(
 
     /// <summary>
     /// The axis-aligned pixel bounding box of the glyph paths <see cref="WriteText" /> would render for this text
-    /// at this anchor — the TR-20 placement box. Throws <see cref="InvalidOperationException" /> on runes the
+    /// at this anchor — the label placement box. Throws <see cref="InvalidOperationException" /> on runes the
     /// bundled fallback chain does not cover, so the placement pass can omit the label with the same diagnostic.
     /// </summary>
     /// <param name="text">Text to bound; must be non-empty and not whitespace.</param>

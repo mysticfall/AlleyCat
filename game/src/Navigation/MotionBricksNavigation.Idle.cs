@@ -6,20 +6,20 @@ using Microsoft.Extensions.Logging;
 namespace AlleyCat.Navigation;
 
 /// <summary>
-/// ANIM-003 TR12–TR21 for NPCs: catalogue idles play natively on the reference skeleton; MotionBricks bridges connect
+/// Native idle playback for NPCs: catalogue idles play natively on the reference skeleton; MotionBricks bridges connect
 /// idles to each other and to locomotion from realised context, with settle easing, hips carry, unmapped-bone blending
 /// and interruption velocity blending.
 /// </summary>
 public partial class MotionBricksNavigation : IAnimationVariantControl
 {
-    /// <summary>Playback seconds of the settle ease-in at the start of a bridge leaving a native idle (TR18).</summary>
+    /// <summary>Playback seconds of the settle ease-in at the start of a bridge leaving a native idle.</summary>
     [ExportGroup("Idle Transitions")]
     [Export(PropertyHint.Range, "0,1,0.01")] public double IdleEaseIn { get; set; } = .2;
 
-    /// <summary>Playback seconds of the settle ease-out into an idle clip's frame 0 (TR18).</summary>
+    /// <summary>Playback seconds of the settle ease-out into an idle clip's frame 0.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public double IdleEaseOut { get; set; } = 1.0 / 3;
 
-    /// <summary>Seconds of the velocity blend from a still-moving presentation into a new bridge (TR20).</summary>
+    /// <summary>Seconds of the velocity blend from a still-moving presentation into a new bridge.</summary>
     [Export(PropertyHint.Range, "0,0.5,0.01")] public double TransitionBlendTime { get; set; } = 8.0 / 30;
 
     /// <summary>
@@ -54,7 +54,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         // The outgoing presentation, sampled each tick; allocated once per bridge install, not per frame.
         public Transform3D[] Pose { get; } = new Transform3D[channels];
 
-        // A velocity blend still running when this one started: the outgoing presentation was itself blended (TR20).
+        // A velocity blend still running when this one started: the outgoing presentation was itself blended.
         public FadeState? Inner { get; set; } = inner;
 
         // The outgoing bridge was still the current segment when this tick began, so its clock already advanced.
@@ -96,7 +96,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         : (_bridge ?? _outgoing)?.Category
             ?? (_segment is not null || HasDestination ? AnimationCategory.Locomotion : null);
 
-    /// <summary>Whether a native catalogue idle currently owns the body (TR13).</summary>
+    /// <summary>Whether a native catalogue idle currently owns the body.</summary>
     public bool NativeIdleOwnsBody
     {
         get; private set;
@@ -197,7 +197,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         else if (effective.Equals(presented))
         {
             // Redirected back to what the body is already playing or bridging into: the pending replacement is
-            // superseded and must never install (TR20).
+            // superseded and must never install.
             _idleTransitionRequested = false;
             CancelPendingIdleTransition();
         }
@@ -229,7 +229,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
             packet.Ticket, _actor!.Name);
     }
 
-    // Native→SOMA target window from the start of the clip (TR16), placed for an actor with the given yaw and position.
+    // Native→SOMA target window from the start of the clip, placed for an actor with the given yaw and position.
     private Transform3D[][] IdleTargetWindow(NativeIdleClip clip, Basis yaw, Vector3 position, float? modelHeading,
         bool stationary, out IdleTarget idle)
     {
@@ -256,8 +256,8 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         return target;
     }
 
-    // Locomotion→idle target (TR15–TR16): the effective idle's start, placed in the frame of an actor standing at the
-    // destination with the requested facing. Destination facing is game-owned (NAV-001), so the actor finishes exactly
+    // Locomotion→idle target: the effective idle's start, placed in the frame of an actor standing at the
+    // destination with the requested facing. Destination facing is game-owned, so the actor finishes exactly
     // on it and the presented body shows the clip's own heading offset. The arrival bridge carries the hips into the
     // clip's offset.
     private Transform3D[][] ArrivalIdleWindow()
@@ -294,7 +294,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
     {
         if (yaw is { } basis)
         {
-            // Game-owned actor yaw (ANIM TR4): the native clip plays in the actor frame, so the actor takes the facing
+            // Game-owned actor yaw: the native clip plays in the actor frame, so the actor takes the facing
             // the bridge target was placed with. The presented body does not move.
             _actor!.GlobalBasis = basis;
         }
@@ -316,7 +316,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
     {
         NativeIdleTime = _idleClip!.Wrap(NativeIdleTime + delta);
         IdleModifier!.Time = NativeIdleTime;
-        // TR13: the retargeter never writes the body while a native idle owns it.
+        // The retargeter never writes the body while a native idle owns it.
         _rig!.Relinquish();
         PlaybackObserved?.Invoke(0, null, 0);
         _record = true;
@@ -414,7 +414,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
     }
 
     // A non-overlap result replacing a native idle or a still-playing bridge: an idle-target bridge or a departure whose
-    // presentation kept moving during generation (TR20).
+    // presentation kept moving during generation.
     private bool ReplacesMovingPresentation(NativePacket packet) => !packet.Overlap &&
         (NativeIdleOwnsBody || _outgoing is not null || (_bridge is { } active && ReferenceEquals(active.Segment, _segment) && !active.Finished));
 
@@ -506,7 +506,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         return TransitionBlend.Weight(fade.Elapsed, TransitionBlendTime);
     }
 
-    // A destination interrupting a bridge keeps the bridge moving until the replacement arrives (TR20). A velocity
+    // A destination interrupting a bridge keeps the bridge moving until the replacement arrives. A velocity
     // blend still running into that bridge keeps running, so the presented pose does not jump to the raw bridge.
     private void RetainOutgoingBridge()
     {
@@ -589,7 +589,7 @@ public partial class MotionBricksNavigation : IAnimationVariantControl
         _ = sampler.TurnReference("left_turn");
         _ = sampler.TurnReference("right_turn");
         _reviewed = sampler;
-        // ANIM-002 TR4: results sampled from the abandoned variant are stale and must not be installed.
+        // Results sampled from the abandoned variant are stale and must not be installed.
         _roleRevision++;
         _locomotionSwitchAnnounce = HasDestination;
         CurrentLocomotion = entry;

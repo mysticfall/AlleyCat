@@ -6,9 +6,9 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-9 runtime coverage: per-request marker style overrides (TR-19) end to end — colour and label-text
+/// Runtime coverage: per-request marker style overrides end to end — colour and label-text
 /// restyling of exactly the matching markers, inert no-ops, byte-identity without overrides, the informational
-/// <c>UnusedOverride</c> contract (TR-16), shared-<c>FullId</c> styling, loud null-key/entry rejection, unchanged
+/// <c>UnusedOverride</c> contract, shared-<c>FullId</c> styling, loud null-key/entry rejection, unchanged
 /// extent/inclusion/order/framing/grid, and application from every render entry that accepts settings.
 /// </summary>
 public sealed class MiniMapOverrideIntegrationTests
@@ -42,7 +42,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// A colour-only override replaces the fill of every primitive of exactly the matching marker — shapes and label
-    /// glyphs alike — while every other marker keeps its authored fills (TR-19).
+    /// glyphs alike — while every other marker keeps its authored fills.
     /// </summary>
     [Fact]
     public async Task ColourOnlyOverride_RestylesExactlyTheMatchingMarkersFills()
@@ -86,7 +86,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// A label-text override replaces the rendered text of every label primitive of the matching marker regardless of
-    /// flavour — configured and identity labels alike — while fills keep their authored values (TR-19).
+    /// flavour — configured and identity labels alike — while fills keep their authored values.
     /// </summary>
     [Fact]
     public async Task LabelTextOverride_ReplacesBothLabelFlavours()
@@ -126,7 +126,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// Requests supplying no overrides — the feature absent — render byte-identically to a request carrying an empty
-    /// override collection (TR-13/TR-19 determinism: empty collection means none).
+    /// override collection (empty collection means none).
     /// </summary>
     [Fact]
     public async Task RequestsWithoutOverrides_RenderByteIdenticallyToEmptyOverrideCollection()
@@ -168,7 +168,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// An override entry with both <c>Colour</c> and <c>LabelText</c> unset is a legal inert no-op: the matching
-    /// marker renders exactly as authored and the matched key is not reported unused (TR-19).
+    /// marker renders exactly as authored and the matched key is not reported unused.
     /// </summary>
     [Fact]
     public async Task BothUnsetOverride_IsInertNoOp()
@@ -201,7 +201,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// An override key matching no discovered marker is reported as the informational <c>UnusedOverride</c>
-    /// diagnostic naming the key, and the render continues Ready with the other overrides applied (TR-16/TR-19).
+    /// diagnostic naming the key, and the render continues Ready with the other overrides applied.
     /// </summary>
     [Fact]
     public async Task UnusedOverrideKey_ReportsInformationalDiagnosticAndStillRenders()
@@ -238,7 +238,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// A key matching a distance-excluded marker is not unused — group membership is considered before the distance
-    /// filter — and overrides never change inclusion: the excluded marker stays absent (TR-16/TR-19).
+    /// filter — and overrides never change inclusion: the excluded marker stays absent.
     /// </summary>
     [Fact]
     public async Task OverrideKeyMatchingDistanceExcludedMarker_IsNotUnusedAndStaysExcluded()
@@ -279,7 +279,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// Markers sharing one resolved <c>FullId</c> are all styled by its override, while other identities keep their
-    /// authored fills (TR-19 matching: every matching marker in the render is styled).
+    /// authored fills.
     /// </summary>
     [Fact]
     public async Task SharedFullIdMarkers_AreAllStyled()
@@ -320,7 +320,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// A null key or a null override entry fails the render loudly with a settings diagnostic — no SVG, no image —
-    /// consistent with the other TR-9 settings validation (TR-16/TR-19).
+    /// consistent with the other settings validation.
     /// </summary>
     [Fact]
     public async Task NullOverrideKeyOrEntry_FailsLoudly()
@@ -375,7 +375,7 @@ public sealed class MiniMapOverrideIntegrationTests
     /// <summary>
     /// Overrides never alter geometry, footprint extent, inclusion, draw order, framing or the grid: the overridden
     /// render differs from the plain render only in the matching marker's fills, polygon for polygon in paint order
-    /// (TR-19 extent-and-ordering).
+    ///.
     /// </summary>
     [Fact]
     public async Task Overrides_NeverChangeExtentInclusionDrawOrderFramingOrGrid()
@@ -442,7 +442,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// Overrides apply to every render entry that accepts settings — the automatic centre-based, explicit-viewport
-    /// and coverage renders (TR-19 matching); the editor preview supplies none and is unchanged (TR-17).
+    /// and coverage renders; the editor preview supplies none and is unchanged.
     /// </summary>
     [Fact]
     public async Task Overrides_ApplyToEveryRenderEntryAcceptingSettings()
@@ -489,8 +489,9 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// Glyph diagnostics apply to the overridden text: an override replacing label text with glyphs no bundled
-    /// font covers — an emoji, since TR-15 now renders Hangul natively — reports <c>UnsupportedGlyph</c> naming
-    /// the marker and omits the glyphs while the render continues Ready (TR-15/TR-19).
+    /// font covers — an emoji, since the fallback chain now renders Hangul natively — reports <c>UnsupportedGlyph</c>
+    /// naming
+    /// the marker and omits the glyphs while the render continues Ready.
     /// </summary>
     [Fact]
     public async Task OverriddenLabelText_GlyphDiagnosticsApplyToTheOverriddenText()
@@ -525,7 +526,7 @@ public sealed class MiniMapOverrideIntegrationTests
 
     /// <summary>
     /// Settings-shaped dictionary carrying a null key — unbuildable with <see cref="Dictionary{TKey, TValue}" /> — so
-    /// the null-key validation contract (TR-16/TR-19) is exercisable end to end through the public settings record.
+    /// the null-key validation contract is exercisable end to end through the public settings record.
     /// </summary>
     private sealed class NullKeyOverrideDictionary : IReadOnlyDictionary<string, MiniMapMarkerOverride>
     {

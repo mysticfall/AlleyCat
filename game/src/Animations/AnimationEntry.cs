@@ -7,7 +7,7 @@ namespace AlleyCat.Animations;
 /// <param name="Category">The entry category; identity is the pair (<see cref="Category" />, <see cref="ID" />).</param>
 /// <param name="Tags">Non-empty lowercase tags for agents; never shown to observers.</param>
 /// <param name="Description">External, visible account of the motion shown to observers.</param>
-/// <param name="OwnerID">Identifier of the owning CORE-008 content.</param>
+/// <param name="OwnerID">Identifier of the owning content.</param>
 /// <param name="AuthoredPath">The content-root-relative <c>clip</c> or <c>set</c> path as authored.</param>
 /// <param name="ResourcePath">The authored path resolved against the descriptor owner's content root.</param>
 public sealed record AnimationEntry(

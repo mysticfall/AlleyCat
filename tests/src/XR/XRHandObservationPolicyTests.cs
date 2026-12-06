@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage for the per-side optical observation policy (XR-002 TR2-TR4), including the interaction-profile
+/// Unit coverage for the per-side optical observation policy, including the interaction-profile
 /// discriminator for runtimes that do not report a hand-tracking data source (WiVRn).
 /// </summary>
 public sealed class XRHandObservationPolicyTests

@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Models;
 
 /// <summary>
-/// CORE-011-TAC-008 (TR24): the end of a <see cref="Game" />'s lifetime stops its shared model registry and motion
+/// The end of a <see cref="Game" />'s lifetime stops its shared model registry and motion
 /// workers without blocking, even when the shutdown boundary was never called, and a stop after the shutdown boundary
 /// is a no-op. A fake backend stands in for a real model, so no inference system is loaded.
 /// </summary>

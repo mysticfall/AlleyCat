@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the classification engine and its per-contact state machines (INTR-005 TR5, TR6): all five
+/// Unit coverage of the classification engine and its per-contact state machines: all five
 /// classes arising from scripted raw-contact sequences, Impact/Hit classified at Begin, the single
 /// Touch→Caress/Stroke revision transition, transitions-only emission with steady-contact silence, silent
 /// contact End, per-contact isolation, and lifecycle misrouting guards.
@@ -245,7 +245,7 @@ public sealed class ContactClassificationEngineTests
         Assert.Equal([null, ContactClass.Touch, ContactClass.Press], transitions.Select(transition => transition.PreviousClass));
     }
 
-    /// <summary>Steady contact within the rest window emits nothing after its entry transition (TR6, AC-TR3).</summary>
+    /// <summary>Steady contact within the rest window emits nothing after its entry transition.</summary>
     [Fact]
     public void Update_SteadyTouchEmitsNothingAfterTheEntryTransition()
     {
@@ -345,7 +345,7 @@ public sealed class ContactClassificationEngineTests
     }
 
     /// <summary>The engine consumes the raw stream's real events: a scripted stroke through observed frames
-    /// produces the entry Touch and exactly one Caress revision (TR3 feeding TR6).</summary>
+    /// produces the entry Touch and exactly one Caress revision (raw measurement feeding classification).</summary>
     [Fact]
     public void Process_ClassifiesACompleteRawStreamPipeline()
     {

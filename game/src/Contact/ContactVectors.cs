@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The single Godot ↔ engine-core vector conversion seam (INTR-005): the engine core keeps pure
+/// The single Godot ↔ engine-core vector conversion seam: the engine core keeps pure
 /// <see cref="System.Numerics.Vector3" /> mathematics below the boundary, and every Godot-side contact component
 /// converts through this class so the two vector worlds meet in exactly one place.
 /// </summary>

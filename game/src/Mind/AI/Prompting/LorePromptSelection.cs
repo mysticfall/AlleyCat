@@ -8,14 +8,12 @@ namespace AlleyCat.Mind.AI.Prompting;
 /// <summary>
 /// Shared construction of the automatic lore selection behind the shared NPC stack: the essential-world query and
 /// the scene-character query. The catalogue section reuses these exact queries to exclude precisely the entries
-/// automatic injection selected — by entry ID, never through duplicated rules or whole-category removal
-/// (AI-004 requirement 44).
+/// automatic injection selected — by entry ID, never through duplicated rules or whole-category removal.
 /// </summary>
 internal static class LorePromptSelection
 {
     /// <summary>
-    /// Creates the essential world query for the owning character. Lore identity is validated only when used
-    /// (AI-004 requirement 17).
+    /// Creates the essential world query for the owning character. Lore identity is validated only when used.
     /// </summary>
     public static LoreQuery CreateEssentialQuery(PromptSectionBuildContext buildContext, string sectionName)
     {
@@ -36,8 +34,8 @@ internal static class LorePromptSelection
 
     /// <summary>
     /// Creates the scene-character query from the owning character's perspective: the owner first and every other
-    /// scene character by ordinal exact <c>FullId</c> (AI-004 requirement 32). Invalid or duplicate scene character
-    /// <c>FullId</c> values fail rather than silently merging lore (AI-004 requirement 33).
+    /// scene character by ordinal exact <c>FullId</c>. Invalid or duplicate scene character
+    /// <c>FullId</c> values fail rather than silently merging lore.
     /// </summary>
     public static LoreQuery CreateSceneCharacterQuery(PromptSectionBuildContext buildContext, string sectionName)
     {

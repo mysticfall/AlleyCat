@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Models;
 
 /// <summary>
-/// CORE-011-TAC-001 (TR1–4): source review that the base layer has no ONNX Runtime, execution-provider, file-path or
+/// Source review that the base layer has no ONNX Runtime, execution-provider, file-path or
 /// Godot dependency.
 /// </summary>
 public sealed partial class SharedModelLayeringTests

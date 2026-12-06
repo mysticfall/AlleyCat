@@ -15,7 +15,7 @@ using MindBase = AlleyCat.Mind.Mind;
 namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
-/// HEAD-3 feedback-sensitive evidence uses the real female skeleton, animation and CharacterIK pipeline.
+/// Feedback-sensitive evidence uses the real female skeleton, animation and CharacterIK pipeline.
 /// Unlike deliberately skeleton-less adapter tests, these rigs must never take the bootstrap-rest path.
 /// All observations are engine state, not screenshots; this class is headless-compatible.
 /// </summary>
@@ -184,7 +184,7 @@ public sealed class OrientingSkeletonLifecycleIntegrationTests
         WriteEvidence("histories", string.Join(Environment.NewLine, results));
     }
 
-    /// <summary>TR14–15: render callbacks cannot invent evaluations between installed Begin stages.</summary>
+    /// <summary>Render callbacks cannot invent evaluations between installed Begin stages.</summary>
     [Fact]
     public async Task BoundProvider_RenderCallbacksDoNotAdvanceSkeletonEvaluation()
     {
@@ -202,7 +202,7 @@ public sealed class OrientingSkeletonLifecycleIntegrationTests
         Assert.Equal("begin", rig.Controller.LastUpstreamSnapshot.EvaluationMode);
     }
 
-    /// <summary>TR14: final bones, not attachment callbacks, own the preceding evaluation packet.</summary>
+    /// <summary>Final bones, not attachment callbacks, own the preceding evaluation packet.</summary>
     [Fact]
     public async Task BeginFeedback_UsesFinalBonesAndCurrentRoot_AndInvalidatesOnRebind()
     {

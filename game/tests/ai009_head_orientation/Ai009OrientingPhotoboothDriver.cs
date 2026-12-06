@@ -11,12 +11,12 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// Test-only GDScript bridge for AI-009 orienting photobooth scenario control and non-visual runtime probes.
+/// Test-only GDScript bridge for orienting photobooth scenario control and non-visual runtime probes.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The driver simulates the AI-007 gaze-selector role: it assigns and clears the gaze anchor through the installed
-/// character's <see cref="IVision"/> exactly as the production selector would, while the template-composed AI-007
+/// The driver simulates the gaze-selector role: it assigns and clears the gaze anchor through the installed
+/// character's <see cref="IVision"/> exactly as the production selector would, while the template-composed gaze
 /// selector is disabled so it cannot override the authored scenario timeline.
 /// </para>
 /// <para>
@@ -47,7 +47,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
     private bool _presentationConfigured;
 
     /// <summary>
-    /// Commits character component projection for both photobooth NPCs, disables the template-composed AI-007
+    /// Commits character component projection for both photobooth NPCs, disables the template-composed gaze
     /// selector, and configures deterministic eye presentation (no blinks, saccades, or visual surveys).
     /// </summary>
     public void Activate()
@@ -142,19 +142,19 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
             AnimationNodeStateMachinePlayback playback =
                 tree.Get(StatesPlaybackParameter).As<AnimationNodeStateMachinePlayback>()
                     ?? throw new InvalidOperationException(
-                        $"AI-009 photobooth rig '{rig.Name}' has no States playback for the startup verification.");
+                        $"Photobooth rig '{rig.Name}' has no States playback for the startup verification.");
             using StringName currentState = playback.GetCurrentNode();
             if (currentState != "FixtureIdle")
             {
                 throw new InvalidOperationException(
-                    $"AI-009 photobooth rig '{rig.Name}' must run FixtureIdle (found '{currentState}').");
+                    $"Photobooth rig '{rig.Name}' must run FixtureIdle (found '{currentState}').");
             }
 
             double crouchClipPosition = tree.Get(CrouchClipPositionParameter).AsDouble();
             if (Mathf.Abs(crouchClipPosition) > 0d)
             {
                 throw new InvalidOperationException(
-                    $"AI-009 photobooth rig '{rig.Name}' must hold the StandingCrouching clip frozen at zero under "
+                    $"Photobooth rig '{rig.Name}' must hold the StandingCrouching clip frozen at zero under "
                     + $"fixture playback (found {crouchClipPosition:F4} s).");
             }
 
@@ -162,7 +162,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
             if (idleClipPosition <= 0d)
             {
                 throw new InvalidOperationException(
-                    $"AI-009 photobooth rig '{rig.Name}' must run the authored idle clip (idle clip at "
+                    $"Photobooth rig '{rig.Name}' must run the authored idle clip (idle clip at "
                     + $"{idleClipPosition:F4} s).");
             }
 
@@ -187,7 +187,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
     private static AnimationTree RequireAnimationTree(CharacterRig rig)
         => rig.Character.Eyes?.AnimationTree
             ?? throw new InvalidOperationException(
-                $"AI-009 photobooth eyes of '{rig.Name}' must bind an AnimationTree.");
+                $"Photobooth eyes of '{rig.Name}' must bind an AnimationTree.");
 
     /// <summary>
     /// Attaches one <see cref="BoneAttachment3D"/> per neck-spine chain bone so the chain probes read the
@@ -201,7 +201,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
             if (rig.Skeleton.FindBone(boneName) < 0)
             {
                 throw new InvalidOperationException(
-                    $"AI-009 photobooth skeleton '{rig.Skeleton.Name}' has no '{boneName}' bone required by the "
+                    $"Photobooth skeleton '{rig.Skeleton.Name}' has no '{boneName}' bone required by the "
                     + "chain-distribution probes.");
             }
 
@@ -244,11 +244,11 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
             eyeOriginRotation.Inverse() * rightEye.GlobalBasis.Orthonormalized().GetRotationQuaternion();
     }
 
-    /// <summary>Assigns the gaze anchor for the named character, simulating the AI-007 selector role.</summary>
+    /// <summary>Assigns the gaze anchor for the named character, simulating the selector role.</summary>
     public void AssignLookTarget(string characterId, VisualCue anchor)
         => Eyes(characterId).SetLookTarget(anchor);
 
-    /// <summary>Clears the gaze anchor for the named character, simulating the AI-007 selector role.</summary>
+    /// <summary>Clears the gaze anchor for the named character, simulating the selector role.</summary>
     public void ClearLookTarget(string characterId)
         => Eyes(characterId).ClearLookTarget();
 
@@ -446,7 +446,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
             - (Baseline(characterId).BonePitchDegrees.TryGetValue(boneName, out float baselinePitch)
                 ? baselinePitch
                 : throw new InvalidOperationException(
-                    $"AI-009 photobooth chain baseline has no '{boneName}' bone entry."));
+                    $"Photobooth chain baseline has no '{boneName}' bone entry."));
 
     /// <summary>
     /// Returns the solved viewpoint pitch delta in degrees relative to the captured no-gaze baseline; this is the
@@ -653,7 +653,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
         if (characterIk.HeadTargetIntentProvider is not OrientingController controller)
         {
             throw new InvalidOperationException(
-                $"AI-009 photobooth character '{nodeName}' must wire an {nameof(OrientingController)} into its "
+                $"Photobooth character '{nodeName}' must wire an {nameof(OrientingController)} into its "
                 + $"{nameof(CharacterIK.HeadTargetIntentProvider)} slot.");
         }
 
@@ -673,7 +673,7 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
     {
         return ((ICharacter)rig.Character).RequireVision() as EyesBehaviour
             ?? throw new InvalidOperationException(
-                $"AI-009 photobooth character '{rig.Name}' must expose {nameof(EyesBehaviour)} as its IVision.");
+                $"Photobooth character '{rig.Name}' must expose {nameof(EyesBehaviour)} as its IVision.");
     }
 
     private Vector3 HeadEuler(string characterId)
@@ -697,12 +697,12 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
         => rig.ChainAttachments.TryGetValue(boneName, out BoneAttachment3D? attachment)
             ? Mathf.RadToDeg(attachment.GlobalBasis.Orthonormalized().GetEuler(EulerOrder.Yxz).X)
             : throw new InvalidOperationException(
-                $"AI-009 photobooth chain probe has no '{boneName}' bone attachment.");
+                $"Photobooth chain probe has no '{boneName}' bone attachment.");
 
     private ChainBaseline Baseline(string characterId)
         => _chainBaselines.GetValueOrDefault(Rig(characterId).Name)
             ?? throw new InvalidOperationException(
-                $"AI-009 photobooth driver has no captured chain baseline for '{characterId}'. "
+                $"Photobooth driver has no captured chain baseline for '{characterId}'. "
                 + $"Call {nameof(CaptureChainBaseline)} first after neutral settle.");
 
     private float ReadEyeSeek(string characterId, string parameter)
@@ -711,11 +711,11 @@ public sealed partial class Ai009OrientingPhotoboothDriver : Node
     private CharacterRig Rig(string characterId)
         => _characters.GetValueOrDefault(characterId)
             ?? throw new InvalidOperationException(
-                $"AI-009 photobooth driver has no registered character '{characterId}'. Call Activate() first.");
+                $"Photobooth driver has no registered character '{characterId}'. Call Activate() first.");
 
     private EyesBehaviour Eyes(string characterId)
         => Rig(characterId).Eyes ?? throw new InvalidOperationException(
-            $"AI-009 photobooth character '{characterId}' has no resolved eyes capability. Call Activate() first.");
+            $"Photobooth character '{characterId}' has no resolved eyes capability. Call Activate() first.");
 
     private sealed class CharacterRig(
         string name,

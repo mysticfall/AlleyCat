@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch the RIG-002 Blender audit against both checked-in generated assets."""
+"""Launch the forearm-twist Blender audit against both checked-in generated assets."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def repository_root() -> Path:
 
 
 REPO_ROOT = repository_root()
-DEFAULT_OUTPUT = REPO_ROOT / "game" / "temp" / "RIG-002" / "phase-1" / "blender-evidence.json"
+DEFAULT_OUTPUT = REPO_ROOT / "game" / "temp" / "forearm_twist" / "phase-1" / "blender-evidence.json"
 
 
 def main() -> None:

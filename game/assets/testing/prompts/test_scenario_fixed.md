@@ -1,1 +1,1 @@
-File-backed fixed scenario description for AI-008.
+File-backed fixed scenario description.

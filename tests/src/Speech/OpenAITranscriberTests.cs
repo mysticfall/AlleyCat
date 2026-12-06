@@ -316,7 +316,7 @@ public sealed class OpenAITranscriberTests : IDisposable
     /// <summary>
     /// The shipped STT configuration must select the multilingual model — never an English-only variant such as
     /// <c>small.en</c> — so non-English packs transcribe in their own language while requests carry the configured
-    /// model unchanged (SPCH-003 TR-31, AC-20).
+    /// model unchanged.
     /// </summary>
     [Fact]
     public void ShippedConfig_SelectsMultilingualModel_NeverEnglishOnlyVariant()

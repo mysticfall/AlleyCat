@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.Speech;
 
 /// <summary>
-/// Unit coverage for the Supertonic execution-backend fallback chain (SPCH-007 TR 3).
+/// Unit coverage for the Supertonic execution-backend fallback chain.
 /// </summary>
 /// <remarks>
 /// CUDA provider appending and session creation are injected as stubs so the fallback behaviour is

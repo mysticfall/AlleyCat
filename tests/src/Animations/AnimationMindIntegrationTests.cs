@@ -12,8 +12,8 @@ using Xunit;
 namespace AlleyCat.Tests.Animations;
 
 /// <summary>
-/// ANIM-003 Mind Integration pure contracts: tool preference requests (MIND-AC-001), the static catalogue fragment
-/// (MIND-AC-002) and the observation trigger ledger, payload, rendering and lifetime policy (MIND-AC-003).
+/// Animation mind integration pure contracts: tool preference requests, the static catalogue fragment
+/// and the observation trigger ledger, payload, rendering and lifetime policy.
 /// </summary>
 public sealed class AnimationMindIntegrationTests
 {
@@ -26,7 +26,7 @@ public sealed class AnimationMindIntegrationTests
     private static readonly AnimationEntry _stroll = Entry("stroll", AnimationCategory.Locomotion, ["leisurely"],
         "strolls along at an unhurried pace");
 
-    /// <summary>MIND-AC-001: a valid id sets the preference of each tool's own category and is accepted.</summary>
+    /// <summary>A valid id sets the preference of each tool's own category and is accepted.</summary>
     [Fact]
     public void PreferenceRequest_ValidIds_SetEachCategoryPreference()
     {
@@ -44,7 +44,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-001: unknown, other-category (incompatible) and blank ids are refused in character and leave the
+    /// Unknown, other-category (incompatible) and blank ids are refused in character and leave the
     /// preference unchanged.
     /// </summary>
     [Theory]
@@ -73,7 +73,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-002: the fragment lists ids and tags per category under the supplied headings, locomotion by variant,
+    /// The fragment lists ids and tags per category under the supplied headings, locomotion by variant,
     /// without descriptions, paths or pack names, and omits empty categories.
     /// </summary>
     [Fact]
@@ -94,7 +94,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-003: the first event per subject and category is a change; afterwards only a target that differs from
+    /// The first event per subject and category is a change; afterwards only a target that differs from
     /// the last delivered entry is. Walking off in the same gait and stopping back into the same idle are not changes.
     /// </summary>
     [Fact]
@@ -118,7 +118,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-003: an interruption raises a new event only for a different target; it is observed only when it differs
+    /// An interruption raises a new event only for a different target; it is observed only when it differs
     /// from the last delivered entry, and the abandoned target leaves nothing behind.
     /// </summary>
     [Fact]
@@ -137,7 +137,7 @@ public sealed class AnimationMindIntegrationTests
         Assert.Equal("sad", ledger.GetLastObserved("char:b", AnimationCategory.Idle));
     }
 
-    /// <summary>MIND-AC-003: the observation renders the subject and description only, never the id or tags.</summary>
+    /// <summary>The observation renders the subject and description only, never the id or tags.</summary>
     [Fact]
     public void Observation_RendersDescriptionOnly()
     {
@@ -151,7 +151,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-003: the lifetime policy is event-eligible and keyed by subject and category; equal values suppress and
+    /// The lifetime policy is event-eligible and keyed by subject and category; equal values suppress and
     /// changed values supersede.
     /// </summary>
     [Fact]
@@ -175,7 +175,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-003 (first look): only the displayed category is described at focus. A standing subject shows its stance
+    /// Only the displayed category is described at focus. A standing subject shows its stance
     /// (native idle or a bridge into an idle), a moving subject its gait; nothing is described when neither is displayed.
     /// </summary>
     [Fact]
@@ -187,7 +187,7 @@ public sealed class AnimationMindIntegrationTests
     }
 
     /// <summary>
-    /// MIND-AC-003 (first look and re-focus, ledger semantics): a first-look delivery records the last observed entry, so
+    /// A first-look delivery records the last observed entry, so
     /// a later event with the same entry is silent; a re-focus on an unchanged subject is silent; a re-focus after a
     /// change missed out of focus delivers the new entry.
     /// </summary>

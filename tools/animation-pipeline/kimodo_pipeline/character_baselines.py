@@ -1,6 +1,6 @@
 """Per-character Gate 1 baseline approval for the Kimodo bootstrap inputs.
 
-Gate 1 baseline approval is per character (KIMODO-CHAR-002): onboarding a new
+Gate 1 baseline approval is per character: onboarding a new
 character adds that character's own baseline entry, and an existing
 character's entry is never edited to admit another character.  This module is
 deliberately free of ``bpy`` so the approval contract is unit-testable outside

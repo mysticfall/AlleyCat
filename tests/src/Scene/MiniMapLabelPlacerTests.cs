@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Scene;
 
 /// <summary>
-/// Unit coverage for the pure TR-20 placement engine: the fixed, bounded candidate list in order, base-first
+/// Unit coverage for the pure label placement engine: the fixed, bounded candidate list in order, base-first
 /// placement, the three placement checks — no intersection with already-placed label boxes, none with other
 /// included markers' shape boxes (own marker's shapes exempt), fully inside the image — priority
 /// (override-matched) labels placing first and never omitted, and last-resort omission with the informational
@@ -28,7 +28,8 @@ public sealed class MiniMapLabelPlacerTests
         int collectionIndex = 0) =>
         new(path, markerPath ?? path, priority, drawOrder, markerPath ?? path, collectionIndex, box);
 
-    /// <summary>The fixed, bounded, ordered candidate list: base, vertical stack above, then the k-major diagonal fan (TR-20).</summary>
+    /// <summary>The fixed, bounded, ordered candidate list: base, vertical stack above, then the k-major diagonal
+    /// fan.</summary>
     [Fact]
     public void CandidateOffsets_FollowTheFixedBoundedListOrder()
     {
@@ -65,7 +66,7 @@ public sealed class MiniMapLabelPlacerTests
         ], offsets);
     }
 
-    /// <summary>Labels clear of every other box and inside the image place at their base position first (TR-20).</summary>
+    /// <summary>Labels clear of every other box and inside the image place at their base position first.</summary>
     [Fact]
     public void Place_ClearLabelsStayAtBase()
     {
@@ -79,7 +80,8 @@ public sealed class MiniMapLabelPlacerTests
         Assert.Equal(new Vector2(0, 0), Assert.IsType<MiniMapLabelPlacement.Placed>(outcomes[Request("East/Caption", east)]).Offset);
     }
 
-    /// <summary>A colliding co-located pair displaces the later label one stack step up — the first step alone separates it (TR-20 defaults).</summary>
+    /// <summary>A colliding co-located pair displaces the later label one stack step up — the first step alone
+    /// separates it.</summary>
     [Fact]
     public void Place_CollidingPairDisplacesUpTheStack()
     {
@@ -108,7 +110,7 @@ public sealed class MiniMapLabelPlacerTests
     /// <summary>
     /// A base box intersecting another included marker's shape box is not placeable: the label walks the candidate
     /// list to the first position clear of the shape ink — the stack steps that still intersect are skipped, not
-    /// accepted (TR-20 shape clearance).
+    /// accepted.
     /// </summary>
     [Fact]
     public void Place_LabelUnderAnotherMarkersShapeDisplacesClearOfIt()
@@ -126,7 +128,7 @@ public sealed class MiniMapLabelPlacerTests
 
     /// <summary>
     /// The own-marker exemption: a label whose base box intersects only its own marker's shape box stays at its
-    /// authored anchor — the anchor is designed against the marker's own shapes (TR-20 shape clearance).
+    /// authored anchor — the anchor is designed against the marker's own shapes.
     /// </summary>
     [Fact]
     public void Place_OwnMarkerShapeBoxesAreExempt()
@@ -147,7 +149,7 @@ public sealed class MiniMapLabelPlacerTests
     /// <summary>
     /// Shape clearance is one of three checks, not a replacement for the label check: a candidate blocked by
     /// already-placed labels keeps walking even when later candidates clear the labels — the first candidate
-    /// clearing both sets wins (TR-20).
+    /// clearing both sets wins.
     /// </summary>
     [Fact]
     public void Place_CandidateMustClearBothLabelsAndOtherMarkersShapes()
@@ -175,7 +177,7 @@ public sealed class MiniMapLabelPlacerTests
     /// <summary>
     /// A priority label honours shape clearance like any other label — it places at its authored anchor only when
     /// that anchor is clear of other labels and of neighbouring shape ink alike, and otherwise displaces; it is
-    /// still never omitted, falling back to the base position when the list is exhausted (TR-20).
+    /// still never omitted, falling back to the base position when the list is exhausted.
     /// </summary>
     [Fact]
     public void Place_PriorityLabelDisplacesAroundShapeInkAndIsNeverOmitted()
@@ -238,7 +240,7 @@ public sealed class MiniMapLabelPlacerTests
     /// Last resort: a plain label exhausting the bounded candidate list against the label and shape clearance
     /// checks alike is omitted with the informational LabelOverlaps diagnostic naming its label and marker and
     /// describing both exhausted clearance sets, while a priority label under the same crowding still places at
-    /// its base position (TR-20).
+    /// its base position.
     /// </summary>
     [Fact]
     public void Place_ExhaustionOmitsPlainLabelsAndNeverOmitsPriorityLabels()
@@ -268,7 +270,7 @@ public sealed class MiniMapLabelPlacerTests
     /// <summary>
     /// The omission diagnostic fires only after displacement is exhausted against both clearance checks: a label
     /// whose every label-clear candidate also lands inside neighbouring shape ink — and vice versa — keeps
-    /// walking the whole bounded list before the omission is legitimate (TR-16/TR-20).
+    /// walking the whole bounded list before the omission is legitimate.
     /// </summary>
     [Fact]
     public void Place_OmissionFiresOnlyAfterBothClearanceSetsAreExhausted()
@@ -299,7 +301,7 @@ public sealed class MiniMapLabelPlacerTests
         Assert.Equal(new Vector2(0, 0), exemptOutcome.Offset);
     }
 
-    /// <summary>Placement is a pure function of its inputs: identical requests place identically (TR-20 determinism).</summary>
+    /// <summary>Placement is a pure function of its inputs: identical requests place identically.</summary>
     [Fact]
     public void Place_IsDeterministicAcrossRepeatedCalls()
     {

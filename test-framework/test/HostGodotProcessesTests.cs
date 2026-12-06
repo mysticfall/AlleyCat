@@ -3,7 +3,8 @@ using Xunit;
 namespace AlleyCat.TestFramework.Tests;
 
 /// <summary>
-/// Deterministic coverage of the TR-35 host check: which processes count as other Godot processes and how the found
+/// Deterministic coverage of the other-Godot-process host check: which processes count as other Godot processes and how
+/// the found
 /// processes are named in the skip reason.
 /// </summary>
 public sealed class HostGodotProcessesTests

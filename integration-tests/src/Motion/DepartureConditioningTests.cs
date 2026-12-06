@@ -11,7 +11,7 @@ namespace AlleyCat.IntegrationTests.Motion;
 public sealed class DepartureConditioningTests
 {
     private const double Horizon = 49.0 / 30;
-    // Approved left-turn metadata (ANIM-002 turn-angular-reference.json), not the result under test.
+    // Approved left-turn metadata (turn-angular-reference.json), not the result under test.
     private const double SourceTurnRate = 0.583303714883936;
 
     /// <summary>When the angular budget cannot face travel, shorten the first advance and suffix together.</summary>

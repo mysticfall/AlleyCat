@@ -18,8 +18,8 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Control;
 
 /// <summary>
-/// Integration coverage for the mode-aware optical grab input coordinator (CTRL-002; XR-002 TR46-TR54;
-/// INTR-002 R59): candidate-aware closure recognition, the pending/held lifecycle table, tracking-loss and
+/// Integration coverage for the mode-aware optical grab input coordinator: candidate-aware closure recognition, the
+/// pending/held lifecycle table, tracking-loss and
 /// mode-switch policies, pause suppression, per-hand independence, and controller grab edge mode independence.
 /// </summary>
 /// <remarks>
@@ -56,8 +56,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
 
     /// <summary>
-    /// Scenario 1: with no eligible candidate near the hand there is no grab recognition regardless of closure
-    /// (CTRL-002 TR10; XR-002 TR47).
+    /// Scenario 1: with no eligible candidate near the hand there is no grab recognition regardless of closure.
     /// </summary>
     [Headless]
     [Fact]
@@ -513,7 +512,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 3: a best-candidate change mid-ramp resets the stability accumulator without a premature grab;
-    /// the grab occurs only once the new candidate has stayed stable (CTRL-002 TR11; XR-002 TR47).
+    /// the grab occurs only once the new candidate has stayed stable.
     /// </summary>
     [Headless]
     [Fact]
@@ -554,7 +553,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 4: a stable aggregate opening while pending cancels the pending grab through the abandonment
-    /// path — provider override released, hand idle, no held object (INTR-002 R59; CTRL-002 TR14).
+    /// path — provider override released, hand idle, no held object.
     /// </summary>
     [Headless]
     [Fact]
@@ -586,7 +585,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     }
 
     /// <summary>
-    /// Scenario 5: tracking loss while pending cancels the pending grab (INTR-002 R59; XR-002 TR51).
+    /// Scenario 5: tracking loss while pending cancels the pending grab.
     /// </summary>
     [Headless]
     [Fact]
@@ -628,7 +627,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 6: an explicit committed mode switch to Controller cancels the pending optical grab without
-    /// transferring ownership, and a controller-originated grab works afterwards (INTR-002 R58-59).
+    /// transferring ownership, and a controller-originated grab works afterwards.
     /// </summary>
     [Headless]
     [Fact]
@@ -676,7 +675,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// <summary>
     /// Scenario 7: settling the pending grab at the candidate hand target commits it — held with optical
     /// provenance, the authored grab animation applied through the hand pose state, and the per-hand
-    /// arbitration publication set for phase 2b (INTR-002 R59-60; XR-002 TR31).
+    /// arbitration publication set for phase 2b.
     /// </summary>
     [Headless]
     [Fact]
@@ -719,7 +718,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 8: a stable aggregate opening while held releases through the ordinary Release restoration —
-    /// object freed and unparented, authored pose cleared, arbitration withdrawn (INTR-002 R59, R61).
+    /// object freed and unparented, authored pose cleared, arbitration withdrawn.
     /// </summary>
     [Headless]
     [Fact]
@@ -756,8 +755,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 9: tracking loss while held preserves the item and the authored pose with no synthetic
-    /// release; recovery while still closed keeps the grab, and a stable open after recovery releases
-    /// (INTR-002 R59; XR-002 TR51).
+    /// release; recovery while still closed keeps the grab, and a stable open after recovery releases.
     /// </summary>
     [Headless]
     [Fact]
@@ -817,7 +815,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// Scenario 9b: unresolved recognition dependencies — a freed finger modifier, or a lost XR runtime —
     /// cancel a pending optical grab before <see cref="HandPoseBehaviour._Process" /> can commit it, publish no
     /// synthetic evaluation, invalidate the stale measurement, and require fresh candidate recognition after
-    /// recovery (CTRL-002 TR15; XR-002 TR51; INTR-002 R59).
+    /// recovery.
     /// </summary>
     [Headless]
     [Fact]
@@ -904,7 +902,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// Scenario 9c: unresolved recognition dependencies preserve a held optical grab with no synthetic
     /// release and invalidate the stale measurement; after recovery, release recognition restarts from a
     /// fresh stability window, so a probe immediately after recovery cannot have retained accumulation and
-    /// only a sustained stable open releases (CTRL-002 TR15; XR-002 TR51; INTR-002 R59).
+    /// only a sustained stable open releases.
     /// </summary>
     [Headless]
     [Fact]
@@ -1051,8 +1049,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     }
 
     /// <summary>
-    /// Scenario 10: an explicit committed mode switch to Controller releases a held optical grab
-    /// (INTR-002 R58, R59).
+    /// Scenario 10: an explicit committed mode switch to Controller releases a held optical grab.
     /// </summary>
     [Headless]
     [Fact]
@@ -1085,7 +1082,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 11: over-clenching beyond the reference articulation while held never releases — only a stable
-    /// aggregate opening does (CTRL-002 UR4; XR-002 TR48).
+    /// aggregate opening does.
     /// </summary>
     [Headless]
     [Fact]
@@ -1114,7 +1111,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 12: a single finger extending while held does not release — the aggregate stays above the
-    /// release threshold (CTRL-002 UR4; XR-002 TR48).
+    /// release threshold.
     /// </summary>
     [Headless]
     [Fact]
@@ -1151,7 +1148,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// <summary>
     /// Scenario 14a: while paused, no optical edges are processed — a pending grab survives an injected opening
     /// through the pause — and after unpause the recognition resumes without a burst: the pending grab is
-    /// cancelled once the open pose holds its full stability interval (CTRL-002 TR18; XR-002 TR53).
+    /// cancelled once the open pose holds its full stability interval.
     /// </summary>
     [Headless]
     [Fact]
@@ -1228,7 +1225,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 15: the two hands operate independently — the left hand grabs a ball while the right stays
-    /// idle, then the right hand grabs a stick while the left holds (CTRL-002 UR5).
+    /// idle, then the right hand grabs a stick while the left holds.
     /// </summary>
     [Headless]
     [Fact]
@@ -1280,8 +1277,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 16: a cylindrical-pose candidate (the authored pipe grab animation) drives the same generic
-    /// recognition path end to end — grab, commit, release — with no grab-point-class branching
-    /// (XR-002 TR50; CTRL-002 TR22).
+    /// recognition path end to end — grab, commit, release — with no grab-point-class branching.
     /// </summary>
     [Headless]
     [Fact]
@@ -1321,7 +1317,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Scenario 18: articulation hovering between the release and grab thresholds without stability never
-    /// emits an edge (CTRL-002 TR12; XR-002 TR48).
+    /// emits an edge.
     /// </summary>
     [Headless]
     [Fact]
@@ -1356,8 +1352,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// <summary>
     /// Scenario 13: controller grab edges act in both committed hand-pose modes — a press begins a grab and a
     /// release ends it even while the committed mode is Optical — and the mode-change analogue-latch reset
-    /// keeps pressed state from leaking edges across a switch
-    /// (CTRL-002 TR6, TR8).
+    /// keeps pressed state from leaking edges across a switch.
     /// </summary>
     [Headless]
     [Fact]
@@ -1654,7 +1649,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
     /// Deterministic flex-ramp synthesis adapted from the modifier integration fixtures: each joint is injected
     /// as <c>wristRotation * cumulativeLocal</c> with a per-joint local flexion of
     /// <c>Rot(X, JointLocalFlexRadians · flexScale)</c>, so wrist rotation, metacarpal offsets, and chain state
-    /// all cancel in the parent-relative quotient that supplies <c>S</c> (XR-002 TR17, TR20).
+    /// all cancel in the parent-relative quotient that supplies <c>S</c>.
     /// </summary>
     private static void InjectTrackedHandPose(
         MockXRRuntimeNode runtime,
@@ -2409,7 +2404,7 @@ public sealed class HandGrabInputCoordinatorIntegrationTests
 
     /// <summary>
     /// Fake XR manager whose runtime's committed hand-pose mode is test-settable and raises the runtime and
-    /// manager mode-change notifications exactly like the real boundary (XR-001 TR6).
+    /// manager mode-change notifications exactly like the real boundary.
     /// </summary>
     private sealed partial class ModeSwitchingXRManager : XRManager
     {

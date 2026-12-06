@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Vision;
 
 /// <summary>
-/// Shared AnimationTree node and parameter paths for VISION-001 Eyes blend-shape control.
+/// Shared AnimationTree node and parameter paths for eye blend-shape control.
 /// </summary>
 public static class EyesAnimationTreePaths
 {

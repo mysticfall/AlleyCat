@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Independent expected-direction derivation for the VISION-001 direct-fixation contract (TR51/52),
+/// Independent expected-direction derivation for the direct-fixation contract,
 /// implementing the specification's Shared-Direction Geometry exactly: a shared solved eye origin,
 /// componentwise 35°/25° clamps on angles extracted from the original direction before either is
 /// clamped, pitch-then-yaw reconstruction, defined rear/vertical/coincident handling, and per-eye
@@ -236,7 +236,7 @@ internal static class DirectFixationReferences
     }
 }
 
-/// <summary>Frozen direct-fixation acceptance bounds (VISION-001 TR51/52 and AC70).</summary>
+/// <summary>Frozen direct-fixation acceptance bounds.</summary>
 internal static class DirectFixationAcceptance
 {
     /// <summary>Acquisition onset must occur within this many eligible presented frames.</summary>

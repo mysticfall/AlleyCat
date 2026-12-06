@@ -9,7 +9,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI.Prompting;
 
 /// <summary>
-/// Godot runtime coverage for AI-003 prompt stack source assembly and compiler delegation.
+/// Godot runtime coverage for prompt stack source assembly and compiler delegation.
 /// </summary>
 [Headless]
 public sealed partial class PromptStackIntegrationTests

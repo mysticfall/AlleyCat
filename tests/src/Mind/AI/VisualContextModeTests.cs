@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Verifies the AI-013 visual-context mode binding (TR-1): case-insensitive parsing after trimming, the
+/// Verifies the visual-context mode binding: case-insensitive parsing after trimming, the
 /// <c>tools</c> default for unset or blank values, merged YAML precedence through the real configuration builder,
 /// and the local rejection diagnostic naming the key and permitted values.
 /// </summary>
@@ -93,7 +93,7 @@ public sealed class VisualContextModeTests : IDisposable
     }
 
     /// <summary>
-    /// A user override takes CORE-006 merge precedence over the shipped base value, and blank clears back to the
+    /// A user override takes merge precedence over the shipped base value, and blank clears back to the
     /// default.
     /// </summary>
     [Fact]

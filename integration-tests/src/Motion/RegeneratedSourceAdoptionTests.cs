@@ -86,7 +86,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         }
     }
 
-    /// <summary>Runtime readers bind the committed approved ANIM-002 take, roles, cycles and angular metadata.</summary>
+    /// <summary>Runtime readers bind the committed approved take, roles, cycles and angular metadata.</summary>
     [Headless]
     [Fact]
     public void RegeneratedSource_CommittedSetAndAngularMetadataBindApprovedTake()

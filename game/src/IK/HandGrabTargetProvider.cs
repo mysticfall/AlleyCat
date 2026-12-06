@@ -5,12 +5,11 @@ namespace AlleyCat.IK;
 /// <summary>
 /// IK target provider that can temporarily override a default hand target while retaining smooth provider-driven motion.
 /// Interpolation advances once per authoritative simulation tick through <see cref="AdvanceSimulation" />; the
-/// wall clock is never read, so pauses and process-frame jitter cannot advance or jump the interpolation
-/// (IK-005 TR20). A Movable commit ends the override through the <see cref="BeginHeldCarry" /> anchor, which
+/// wall clock is never read, so pauses and process-frame jitter cannot advance or jump the interpolation.
+/// A Movable commit ends the override through the <see cref="BeginHeldCarry" /> anchor, which
 /// holds the authored grip across the commit boundary before the residual return resumes default tracking.
 /// The return carries the live source's bounded motion while decaying the source-relative residual to zero
-/// and then completes into true default passthrough, so held tracking carries no steady-state lag
-/// (INTR-002 R2/R4; IK-005 TR19-TR21).
+/// and then completes into true default passthrough, so held tracking carries no steady-state lag.
 /// </summary>
 [GlobalClass]
 public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIKSimulationAdvancable
@@ -43,9 +42,9 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// <summary>
     /// Approach transform interpolation responsiveness in reciprocal seconds. This bounds the provider's
     /// per-tick translation toward an assisted approach command to a fraction of the assisted approach
-    /// distance, keeping adjacent-frame hand and held-item motion within the INTR-002 R2/R4 continuity
+    /// distance, keeping adjacent-frame hand and held-item motion within the continuity
     /// budget from the first override tick (a typical 9 cm assisted offset steps under 9 mm per tick at
-    /// 60 Hz); the exponential remains composition-exact for catch-up deltas (IK-005 TR20). Held tracking
+    /// 60 Hz); the exponential remains composition-exact for catch-up deltas. Held tracking
     /// does not use this rate — see <see cref="ReturnResponsiveness" />.
     /// </summary>
     [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")]
@@ -57,7 +56,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// approach <see cref="Responsiveness" /> because the held item follows the hand while the residual
     /// decays — the per-tick decay stays additionally capped by
     /// <see cref="HeldCarryMaximumSpeedMetresPerSecond" /> — and because the return must converge to true
-    /// default passthrough so sustained held motion carries no steady-state lag (INTR-002 R2/R4).
+    /// default passthrough so sustained held motion carries no steady-state lag.
     /// </summary>
     [Export(PropertyHint.Range, "0.1,60,0.1,or_greater")]
     public float ReturnResponsiveness { get; set; } = 18.0f;
@@ -67,7 +66,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// translation beyond this rate is not carried in one tick; the un-carried displacement becomes decaying
     /// return residual instead of an output jump, so a stepped or reset source never teleports the held
     /// hand. The same bound caps the return residual's translation decay, keeping provider-attributable
-    /// adjacent-frame output motion within the INTR-002 R2/R4 continuity budget (0.6 m/s steps 10 mm per
+    /// adjacent-frame output motion within the continuity budget (0.6 m/s steps 10 mm per
     /// tick at 60 Hz).
     /// </summary>
     [Export(PropertyHint.Range, "0.01,10,0.01,or_greater")]
@@ -86,7 +85,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// Duration of the held-carry anchor window after a Movable commit, in simulation seconds. During this
     /// window the provider keeps commanding the last approach pose — settling the commit-gate residual while
     /// the authored grip presentation owns the hand and the held attachment keeps its commit-gate placement —
-    /// before the residual return resumes live default-source tracking (INTR-002 R2/R4; the hand must not be
+    /// before the residual return resumes live default-source tracking (the hand must not be
     /// yanked back toward a distant assisted source while the presentation takes over).
     /// </summary>
     [Export(PropertyHint.Range, "0,2,0.01,or_greater")]
@@ -116,7 +115,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// Independent source intent sampled at the canonical epoch — the most recent authoritative simulation tick
     /// — before any grab override, assistance, or physical actuation is applied. Grab eligibility, retained
     /// contact, and recognition queries must consume this snapshot rather than arbitrary-phase target reads;
-    /// provider output is never fed back into it (IK-005 TR19-TR20).
+    /// provider output is never fed back into it.
     /// </summary>
     public IKTargetIntent LastSourceIntent { get; private set; } = new(Transform3D.Identity, 0.0f);
 
@@ -187,7 +186,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// commit-gate residual while the authored grip presentation takes over, for
     /// <see cref="HeldCarryAnchorSeconds" /> of simulation time. The override flag clears immediately so
     /// held-state observers see the commit, while the hand never teleports from the authored grip to a
-    /// distant assisted source (INTR-002 R2/R4).
+    /// distant assisted source.
     /// </summary>
     public void BeginHeldCarry()
     {
@@ -202,7 +201,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// <summary>
     /// Advances interpolation by one authoritative simulation tick and captures the canonical source sample.
     /// Interpolation never advances outside this call, so wall-clock pauses and repeated observations cannot
-    /// move the provider (IK-005 TR20).
+    /// move the provider.
     /// </summary>
     /// <param name="deltaSeconds">Simulation delta for this tick in seconds.</param>
     public void AdvanceSimulation(double deltaSeconds)
@@ -212,7 +211,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
         {
             // Retain the latest usable canonical source sample. An unavailable or zero-influence source never
             // clobbers it, so transient loss cannot substitute assisted output for the independent source
-            // intent consumers query (IK-005 TR19-TR21).
+            // intent consumers query.
             LastSourceIntent = defaultIntent;
             HasSourceIntent = true;
         }
@@ -231,7 +230,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
 
         // The residual return carries the live source's motion — never pursuing the source through a low-pass
         // that would leave a permanent velocity-dependent lag — with the carried motion bounded per tick so a
-        // stepped or reset source cannot teleport the held hand (INTR-002 R2/R4; IK-005 TR20). The
+        // stepped or reset source cannot teleport the held hand. The
         // previous-source sample is established even when the interpolation baseline was seeded by an
         // override rather than by an advance, so the carry engages from the first return tick after any grab.
         Transform3D sourceMotion = ComputeSourceMotion(source, deltaSeconds);
@@ -251,11 +250,11 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
         {
             // The held-carry anchor keeps interpolating toward the last approach command — settling the
             // commit-gate residual while the authored grip presentation owns the hand and the held
-            // attachment keeps its commit-gate placement across the boundary (INTR-002 R2/R4: the hand must
+            // attachment keeps its commit-gate placement across the boundary (the hand must
             // not be yanked back toward a distant assisted source while the presentation takes over). The
             // window advances on the simulation clock only; when it elapses, the residual return carries the
             // live source's bounded motion while decaying the source-relative offset to zero, completing
-            // into exact default-source tracking with no steady-state held lag (IK-005 TR20).
+            // into exact default-source tracking with no steady-state held lag.
             _heldCarryElapsedSeconds += deltaSeconds;
             float settleAlpha = ComputeInterpolationAlpha(deltaSeconds);
             _currentTransform = Interpolate(_currentTransform, GrabTarget, settleAlpha);
@@ -308,7 +307,7 @@ public sealed partial class HandGrabTargetProvider : IKTargetIntentProvider, IIK
     /// and rotation decay toward identity at <see cref="ReturnResponsiveness" /> under the held-carry caps, and
     /// any un-carried source displacement — a stepped or reset source — is absorbed into the residual so it
     /// decays instead of jumping. Once the residual is within the snap tolerance the return completes into
-    /// true default passthrough, which is what removes steady-state held lag (INTR-002 R2/R4; IK-005 TR20).
+    /// true default passthrough, which is what removes steady-state held lag.
     /// </summary>
     private void AdvanceReturn(Transform3D source, Transform3D sourceMotion, double deltaSeconds)
     {

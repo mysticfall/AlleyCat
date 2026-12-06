@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI.Prompting;
 
 /// <summary>
-/// Godot runtime coverage for AI-003 file-backed prompt sections.
+/// Godot runtime coverage for file-backed prompt sections.
 /// </summary>
 [Headless]
 public sealed partial class FilePromptSectionIntegrationTests
@@ -26,7 +26,7 @@ public sealed partial class FilePromptSectionIntegrationTests
 
         string content = await section.GetContentAsync(CreateBuildContext());
 
-        Assert.Equal("File-backed prompt content for AI-003.\n", content);
+        Assert.Equal("File-backed prompt content for the file prompt section.\n", content);
     }
 
     /// <summary>

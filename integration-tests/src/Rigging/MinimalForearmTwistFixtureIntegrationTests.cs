@@ -6,7 +6,8 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Rigging;
 
 /// <summary>
-/// Validates RIG-002 at the smallest authored boundary: each imported reference render rig and its sole forearm
+/// Validates the forearm twist at the smallest authored boundary: each imported reference render rig and its sole
+/// forearm
 /// modifier. The fixture deliberately contains no player, IK target, XR, Game, or Mirror Room dependencies.
 /// </summary>
 public sealed class MinimalForearmTwistFixtureIntegrationTests
@@ -120,7 +121,7 @@ public sealed class MinimalForearmTwistFixtureIntegrationTests
             foreach (LimbSide side in new[] { LimbSide.Left, LimbSide.Right })
             {
                 RigSide rigSide = rig.ResolveSide(side);
-                // RIG-002 TR1 authored chain: LowerArm -> ForearmTwist -> Hand, with exactly one
+                // Authored chain: LowerArm -> ForearmTwist -> Hand, with exactly one
                 // helper bone per side; the twist helper's only child is the hand.
                 Assert.Equal(rigSide.LowerArm, rig.Skeleton.GetBoneParent(rigSide.Helper));
                 Assert.Equal(rigSide.Helper, rig.Skeleton.GetBoneParent(rigSide.Hand));
@@ -180,7 +181,7 @@ public sealed class MinimalForearmTwistFixtureIntegrationTests
             rig.Skeleton.GetBonePoseRotation(side.Helper).AngleTo(side.HelperRestRotation),
             0.0f,
             RotationToleranceRadians);
-        // Global rest-versus-pose comparison: on the RIG-002 helper chain the engine's float32
+        // Global rest-versus-pose comparison: on the helper chain the engine's float32
         // pose-path composition of the duplicated helper rest segments differs from its stored global
         // rest path by the same extraction noise the local bound above documents.
         AssertRotationApproximately(

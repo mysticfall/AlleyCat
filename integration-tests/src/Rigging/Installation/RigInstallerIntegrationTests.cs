@@ -19,7 +19,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Rigging.Installation;
 
 /// <summary>
-/// Integration coverage for rig-domain installers built on the CORE-005 scene installer framework.
+/// Integration coverage for rig-domain installers built on the scene installer framework.
 /// </summary>
 public sealed class RigInstallerIntegrationTests : IDisposable
 {
@@ -533,7 +533,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
 
     /// <summary>
     /// The player scene roots in the shared female blend, installs through its local per-character template, and
-    /// delegates player-specific runtime setup to that template chain (CHAR-002 TR 48-51).
+    /// delegates player-specific runtime setup to that template chain.
     /// </summary>
     [Headless]
     [Fact]
@@ -778,7 +778,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
 
     /// <summary>
     /// The optical finger retargeting modifier is player-template-only topology: exactly one instance under
-    /// the actual skeleton in the player template, none in the base or NPC templates (XR-002 TR16, AC21).
+    /// the actual skeleton in the player template, none in the base or NPC templates.
     /// </summary>
     [Headless]
     [Fact]
@@ -817,8 +817,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
 
     /// <summary>
     /// Runtime player installation installs exactly one optical finger modifier under the actual target
-    /// skeleton, ordered after both VRIK hand-copy modifiers and last overall, and stays idempotent
-    /// (XR-002 TR15, AC20).
+    /// skeleton, ordered after both VRIK hand-copy modifiers and last overall, and stays idempotent.
     /// </summary>
     [Headless]
     [Fact]
@@ -1417,7 +1416,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
     {
         AssertSharedRuntimeBindings(character);
         ICharacter characterContract = Assert.IsAssignableFrom<ICharacter>(character);
-        // NAV-001 TR5: the template-authored MotionBricksNavigation is the normal NPC navigation binding;
+        // The template-authored MotionBricksNavigation is the normal NPC navigation binding;
         // the retired pre-MotionBricks expectation of no navigation component no longer holds.
         NavigationBase navigation = Assert.IsType<MotionBricksNavigation>(
             Assert.Single(character.GetChildren().OfType<NavigationBase>()));
@@ -1935,7 +1934,7 @@ public sealed class RigInstallerIntegrationTests : IDisposable
         AddBone(skeleton, "Neck", new Vector3(0.0f, 1.45f, 0.0f));
         AddBone(skeleton, "Head", new Vector3(0.0f, 1.6f, 0.0f));
 
-        // RIG-002 TR1: one direct LowerArm -> ForearmTwist -> Hand chain per side.
+        // One direct LowerArm -> ForearmTwist -> Hand chain per side.
         // Parent-local rest offsets retain this fixture's original global wrist positions.
         foreach ((string prefix, float direction) in new[] { ("Left", -1.0f), ("Right", 1.0f) })
         {

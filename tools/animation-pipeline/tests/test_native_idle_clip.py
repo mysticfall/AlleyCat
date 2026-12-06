@@ -1,7 +1,6 @@
-"""ANIM-003 native idle clip export and variant validator commands.
+"""Native idle clip export and variant validator commands.
 
-Covers the authoring contract (authoring.md AUTH-AC-001–003) and the headless validator (variant-format.md
-ANIM-003-VAR-AC-001):
+Covers the authoring contract and the headless variant validator:
 
 - publication keeps the destination UID and a failed export leaves the published clip untouched;
 - the Kimodo path re-exports the real ``sad`` source through a verified setup copy, matching the Blender preview,
@@ -288,7 +287,7 @@ class ValidatorCommandTests(unittest.TestCase):
             "escaping_path": ("clip", "parent traversal"),
             "missing_file": ("clip", "does not exist"),
             "clip_not_animation": ("clip", "loadable native Animation resource, found Curve"),
-            "rejected-set/variant": ("set", "ANIM-002 reviewed-set loader rejects the set"),
+            "rejected-set/variant": ("set", "the reviewed-set loader rejects the set"),
         }
         prefix = f"{FIXTURES}fixture/invalid/"
         result = _validate(*(f"--variant={prefix}{name}.json" for name in expected))

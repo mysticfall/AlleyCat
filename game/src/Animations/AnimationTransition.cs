@@ -1,6 +1,6 @@
 namespace AlleyCat.Animations;
 
-/// <summary>The category pair a MotionBricks bridge connects (ANIM-003 TR15).</summary>
+/// <summary>The category pair a MotionBricks bridge connects.</summary>
 public enum AnimationTransitionKind
 {
     /// <summary>From one catalogue idle to another.</summary>
@@ -29,7 +29,7 @@ public sealed record AnimationTransition(
     AnimationTransitionKind Kind);
 
 /// <summary>
-/// Variant animation control for a character that plays catalogue idles and locomotion (ANIM-003 TR10, TR15–TR22).
+/// Variant animation control for a character that plays catalogue idles and locomotion.
 /// </summary>
 public interface IAnimationVariantControl
 {
@@ -46,7 +46,7 @@ public interface IAnimationVariantControl
     }
 
     /// <summary>
-    /// The category the body is currently displaying (TR15): <see cref="AnimationCategory.Idle" /> during a native idle or
+    /// The category the body is currently displaying: <see cref="AnimationCategory.Idle" /> during a native idle or
     /// a bridge into an idle, <see cref="AnimationCategory.Locomotion" /> while moving or in a bridge into locomotion, and
     /// <see langword="null" /> when neither applies (no catalogue, or a failed hold). The current entry of that category is
     /// <see cref="CurrentIdle" /> or <see cref="CurrentLocomotion" />.

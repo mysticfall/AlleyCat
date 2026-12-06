@@ -10,7 +10,7 @@ namespace AlleyCat.Tests.Mind.Observation;
 
 /// <summary>
 /// Unit coverage for the observer-relative speech-addressee policy: state derivation and the per-state
-/// importance, fresh-turn, attention, and rendering mapping (AI-001 TR-13..15).
+/// importance, fresh-turn, attention, and rendering mapping.
 /// </summary>
 public sealed class ObservedSpeechAddresseeTests
 {

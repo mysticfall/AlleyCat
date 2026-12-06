@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Navigation;
 
 /// <summary>
-/// Mutation coverage for the NAV-001 collision-realised raw-path ledger contract.
+/// Mutation coverage for the collision-realised raw-path ledger contract.
 /// </summary>
 public sealed class RoutePassageOracleTests
 {

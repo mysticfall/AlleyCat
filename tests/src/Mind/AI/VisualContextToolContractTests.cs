@@ -6,14 +6,14 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Unit coverage for the model-facing surface of the two AI-013 visual-context tools (TR-2/TR-6): stable
+/// Unit coverage for the model-facing surface of the two visual-context tools: stable
 /// production names, zero-model-input delegate shapes bound to the trusted session context, and shipped
 /// descriptions whose accuracy claims — zero-argument shape, self-binding, returned image, contained failure,
 /// ephemeral lifetime — match runtime behaviour, with no argument, persistence, or observation promises.
 /// </summary>
 public sealed class VisualContextToolContractTests
 {
-    /// <summary>The production visual tools keep their model-facing function names stable (AI-013 TR-2).</summary>
+    /// <summary>The production visual tools keep their model-facing function names stable.</summary>
     [Fact]
     public void ProductionToolNames_AreStable()
     {
@@ -22,7 +22,7 @@ public sealed class VisualContextToolContractTests
     }
 
     /// <summary>
-    /// Both delegates expose no model-facing inputs (AI-013 TR-2): the trusted session context binds through the
+    /// Both delegates expose no model-facing inputs: the trusted session context binds through the
     /// composition factory's excluded parameter, and the cancellation token binds automatically — so the
     /// model-visible schema of each tool is empty.
     /// </summary>
@@ -44,7 +44,7 @@ public sealed class VisualContextToolContractTests
     }
 
     /// <summary>
-    /// The minimap description obeys AI-002 TR-15–TR-16 accuracy under AI-013 TR-6: it states the zero-argument
+    /// The minimap description is accurate: it states the zero-argument
     /// shape, that the map is always centred on the calling NPC with its own marker highlighted, what it returns,
     /// that failures return an error result rather than an image, and that image content is ephemeral with a
     /// placeholder after the next scheduling turn. It claims no distance or framing argument and promises no
@@ -69,7 +69,7 @@ public sealed class VisualContextToolContractTests
     }
 
     /// <summary>
-    /// The view-capture description obeys the same accuracy rule (AI-013 TR-6): zero-argument shape, own-eyes
+    /// The view-capture description obeys the same accuracy rule: zero-argument shape, own-eyes
     /// binding, fresh capture per call, returned image, contained failure, and the ephemeral lifetime with
     /// re-capture guidance.
     /// </summary>

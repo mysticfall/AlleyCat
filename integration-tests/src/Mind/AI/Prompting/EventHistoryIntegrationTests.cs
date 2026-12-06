@@ -15,7 +15,7 @@ public sealed class EventHistoryIntegrationTests
     /// <summary>
     /// Tool descriptions remain the sole source of tool-specific mechanics and etiquette, and state the corrected
     /// context-delivery contract: automatic per-request delivery, payload-free wait results that promise no
-    /// observable feedback (AI-002 TR-15/16).
+    /// observable feedback.
     /// </summary>
     [Fact]
     public void ProductionToolDescriptions_CarryPerToolMechanicsAndEtiquette()
@@ -25,7 +25,7 @@ public sealed class EventHistoryIntegrationTests
 
         // wait: fresh context arrives automatically; the call is deliberate quiet time only — pausing after
         // actions is automatic — whose early end and persistent exchange the description states, with results
-        // that promise no observable feedback (AI-002 TR-15/16; §11).
+        // that promise no observable feedback.
         Assert.Contains("arrive automatically", waitTool.ToolDescription, StringComparison.Ordinal);
         Assert.Contains(
             "pausing after your own actions happens automatically and needs no call",
@@ -49,7 +49,7 @@ public sealed class EventHistoryIntegrationTests
         Assert.DoesNotContain("Returns only why the wait ended", waitTool.ToolDescription, StringComparison.Ordinal);
 
         Assert.Contains("optional and repeatable", speechTool.ToolDescription, StringComparison.Ordinal);
-        // speak: the call remains in context as the record of the speech (AI-002 TR-15/16).
+        // speak: the call remains in context as the record of the speech.
         Assert.Contains("remains in your context as the record of what you said", speechTool.ToolDescription, StringComparison.Ordinal);
     }
 
@@ -128,7 +128,7 @@ public sealed class EventHistoryIntegrationTests
     }
 
     /// <summary>
-    /// Model-facing newly-presented marking is retired (AI-002 TR-3, AI-003 TR-10): the canonical renderer always
+    /// Model-facing newly-presented marking is retired: the canonical renderer always
     /// emits observation-owned text with no watermark-derived prefix, and joined speech groups stay joined.
     /// </summary>
     [Fact]

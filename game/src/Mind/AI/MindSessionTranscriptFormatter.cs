@@ -9,17 +9,16 @@ using Microsoft.Extensions.AI;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Renders one captured mind session request cycle as a self-contained Markdown transcript document (AI-011
-/// TR-8–TR-11).
+/// Renders one captured mind session request cycle as a self-contained Markdown transcript document.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The formatter is presentational only: every rendered value comes from the live .NET objects the runner captured,
-/// never from reparsed JSON log text, so real newlines are preserved by construction (TR-8). It never alters the
-/// model-facing instruction text (TR-9).
+/// never from reparsed JSON log text, so real newlines are preserved by construction. It never alters the
+/// model-facing instruction text.
 /// </para>
 /// <para>
-/// Heading hierarchy (TR-10): document sections render at level two, and the instructions parser plus every message
+/// Heading hierarchy: document sections render at level two, and the instructions parser plus every message
 /// body demote their internal Markdown headings — ATX and setext alike, and never inside fenced code blocks — below
 /// their own heading, so nested content never collides with or outranks its section heading.
 /// </para>
@@ -34,7 +33,7 @@ internal static partial class MindSessionTranscriptFormatter
     private const string LineFeed = "\n";
 
     // Local debug output only: retain JSON/HTML-sensitive escaping while making Korean and other scripts readable.
-    // Provider serializers and the captured tool values never use these options (AI-011 TR-24–TR-25).
+    // Provider serializers and the captured tool values never use these options.
     private static readonly JsonSerializerOptions _prettyJsonOptions = new()
     {
         WriteIndented = true,
@@ -51,7 +50,7 @@ internal static partial class MindSessionTranscriptFormatter
     private static partial Regex WhitespaceRun();
 
     /// <summary>
-    /// Renders one cycle as a complete Markdown document in the TR-11 order: metadata header; rendered
+    /// Renders one cycle as a complete Markdown document in the fixed document order: metadata header; rendered
     /// instructions; request options; the role-labelled request transcript; the response contents with any anomaly
     /// annotations; and one block per tool invocation.
     /// </summary>
@@ -89,7 +88,7 @@ internal static partial class MindSessionTranscriptFormatter
     }
 
     /// <summary>
-    /// Renders a character folder's <c>index.md</c> (AI-011 TR-15–TR-17): every recorded cycle of the current game
+    /// Renders a character folder's <c>index.md</c>: every recorded cycle of the current game
     /// run in per-character turn-number order, each under a heading linked to its turn page by a relative Markdown
     /// link — so cycles without tool invocations stay discoverable — followed by that cycle's invocation blocks in
     /// recorded invocation order. Invocation blocks reuse the turn pages' shared block renderer, so index and turn
@@ -147,7 +146,7 @@ internal static partial class MindSessionTranscriptFormatter
     /// <summary>
     /// Parses the pseudo-XML section format produced by <c>PseudoXmlFormatter</c> —
     /// <c>&lt;SectionName&gt;\ncontent\n&lt;/SectionName&gt;</c> blocks — and renders each recognised section as a
-    /// level-three Markdown heading with its content nested beneath (AI-011 TR-9).
+    /// level-three Markdown heading with its content nested beneath.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -157,7 +156,7 @@ internal static partial class MindSessionTranscriptFormatter
     /// open tag without a matching close tag is not a recognised block.
     /// </para>
     /// <para>
-    /// Internal Markdown headings are demoted below the section heading (TR-10); the formatter never alters the
+    /// Internal Markdown headings are demoted below the section heading; the formatter never alters the
     /// model-facing instruction text itself.
     /// </para>
     /// </remarks>
@@ -195,7 +194,7 @@ internal static partial class MindSessionTranscriptFormatter
     /// <paramref name="minimumLevel" />, clamping at the six levels Markdown defines; setext headings are rewritten
     /// to their demoted ATX form. Headings inside fenced code blocks are left untouched: fences are tracked by
     /// delimiter character and length, so a longer fence may contain shorter runs of the same delimiter without
-    /// corrupting the demotion of following headings (AI-011 TR-10).
+    /// corrupting the demotion of following headings.
     /// </summary>
     internal static string DemoteHeadings(string content, int minimumLevel)
     {
@@ -458,7 +457,7 @@ internal static partial class MindSessionTranscriptFormatter
             .Append(" s")
             .Append(LineFeed);
 
-        // Absent optional metadata is omitted gracefully rather than rendered as a placeholder (TR-8).
+        // Absent optional metadata is omitted gracefully rather than rendered as a placeholder.
         string? model = cycle.Response?.ModelId ?? cycle.RequestOptions.ModelId;
         if (!string.IsNullOrWhiteSpace(model))
         {
@@ -512,13 +511,12 @@ internal static partial class MindSessionTranscriptFormatter
 
         for (int index = 0; index < messages.Count; index++)
         {
-            // Runtime-authored synthetic scene-update exchanges are visibly marked as such in the transcript
-            // (AI-011 TR-11, AI-002 TR-18).
+            // Runtime-authored synthetic scene-update exchanges are visibly marked as such in the transcript.
             string runtimeAuthoredMark = runtimeAuthoredMessageIndexes.Contains(index)
                 ? " *(runtime-authored scene update)*"
                 : string.Empty;
             // A fresh request-suffix message of this cycle carries its generated images' sibling-file links at its
-            // own position (AI-011 TR-27); retained replays of other cycles' messages render textual references.
+            // own position; retained replays of other cycles' messages render textual references.
             Queue<MindTranscriptImageFile> linkedImages =
                 new(messageImageFiles.Where(file => file.RequestMessageIndex == index));
             AppendMessage(
@@ -530,8 +528,8 @@ internal static partial class MindSessionTranscriptFormatter
     }
 
     /// <summary>
-    /// Renders the records of text content stripped from this cycle's retained exchange (AI-002 TR-12, AI-011
-    /// TR-11): each record shows what was removed, while the response section still carries the original parsed
+    /// Renders the records of text content stripped from this cycle's retained exchange: each record shows what was
+    /// removed, while the response section still carries the original parsed
     /// text.
     /// </summary>
     private static void AppendStrippedTexts(StringBuilder document, IReadOnlyList<string> strippedTexts)
@@ -551,7 +549,7 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Renders the response contents — text, distinctly marked reasoning, and function calls — with the cycle's
-    /// anomaly annotations, per the TR-11 document order.
+    /// anomaly annotations, per the fixed document order.
     /// </summary>
     private static void AppendResponse(StringBuilder document, MindSessionCycleTranscript cycle)
     {
@@ -580,7 +578,7 @@ internal static partial class MindSessionTranscriptFormatter
         }
 
         // The parsed response's finish reason surfaces when the provider supplied one and is omitted gracefully when
-        // not (AI-011 TR-22); the label describes the parsed response object, never a raw provider payload.
+        // not; the label describes the parsed response object, never a raw provider payload.
         if (response?.FinishReason is { Value: { Length: > 0 } finishReason })
         {
             _ = document.Append("**Finish Reason:** ").Append(finishReason).Append(LineFeed).Append(LineFeed);
@@ -648,7 +646,7 @@ internal static partial class MindSessionTranscriptFormatter
                 if (linkedImages is { Count: > 0 } queue && ReferenceEquals(queue.Peek().Image, image))
                 {
                     // This cycle's own request-suffix message carried the image: embed its sibling file's relative
-                    // link at this carrying position (AI-011 TR-27), exactly as an invocation-generating block does.
+                    // link at this carrying position, exactly as an invocation-generating block does.
                     MindTranscriptImageFile file = queue.Dequeue();
                     _ = document
                         .Append("![")
@@ -665,9 +663,9 @@ internal static partial class MindSessionTranscriptFormatter
                 }
                 else
                 {
-                    // A still-live AI-013 image replays inside its retained presentation message: rendered as a
-                    // textual reference only, because its sibling file belongs to the cycle that generated it
-                    // (AI-011 TR-26–TR-27); a disposed presentation renders as plain placeholder text instead.
+                    // A still-live image replays inside its retained presentation message: rendered as a
+                    // textual reference only, because its sibling file belongs to the cycle that generated it;
+                    // a disposed presentation renders as plain placeholder text instead.
                     _ = document
                         .Append("_(image content — ")
                         .Append(image.DescribeCapture())
@@ -711,7 +709,7 @@ internal static partial class MindSessionTranscriptFormatter
     }
 
     /// <summary>
-    /// Renders one transcript message body (AI-011 TR-8/TR-9): lax pseudo-XML sections become nested level-four
+    /// Renders one transcript message body: lax pseudo-XML sections become nested level-four
     /// headings with no raw tags visible, their content and any passthrough text are heading-demoted below the
     /// body's own heading, and consecutive non-blank lines carry explicit Markdown hard line breaks so
     /// single-newline structure stays visible in rendered Markdown. Fenced code content is never modified; the
@@ -729,7 +727,7 @@ internal static partial class MindSessionTranscriptFormatter
 
         string[] lines = normalised.Split(LineFeed);
         // Fence state is computed once over the whole body and preserved across every parsing boundary: section
-        // discovery must never read fenced content, even when a fence opens before a section tag (AI-011 TR-9).
+        // discovery must never read fenced content, even when a fence opens before a section tag.
         bool[] fenceInterior = ComputeFenceInteriorLines(lines);
         StringBuilder output = new();
         int index = 0;
@@ -784,7 +782,7 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Determines whether the line opens a recognised lax pseudo-XML section and finds its closing tag, ignoring
-    /// any tag candidate inside a fenced code region (AI-011 TR-9).
+    /// any tag candidate inside a fenced code region.
     /// </summary>
     private static bool TryFindSection(string[] lines, bool[] fenceInterior, int openIndex, out int closeIndex)
     {
@@ -822,7 +820,7 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Computes which lines sit inside fenced code regions over a complete line set, so consumers can keep fence
-    /// state across parsing boundaries; fence delimiter lines themselves are not interior (AI-011 TR-9).
+    /// state across parsing boundaries; fence delimiter lines themselves are not interior.
     /// </summary>
     private static bool[] ComputeFenceInteriorLines(string[] lines)
     {
@@ -855,7 +853,7 @@ internal static partial class MindSessionTranscriptFormatter
     /// <summary>
     /// Appends CommonMark's explicit hard-line-break marker — a trailing backslash, visible in plain text and
     /// robust in GitHub-style renderers, unlike trailing spaces that editors strip — but only between two plain
-    /// paragraph-continuation lines (AI-011 TR-8). The rule never corrupts rendered Markdown: a line ending in an
+    /// paragraph-continuation lines. The rule never corrupts rendered Markdown: a line ending in an
     /// odd-length backslash run already hard-breaks and stays untouched, an even-length run is an escaped literal
     /// that receives the marker so the next line stays visible without corrupting the literal, and heading,
     /// list-item, blockquote, fence, thematic break, and indented-code lines are block boundaries that neither
@@ -910,8 +908,8 @@ internal static partial class MindSessionTranscriptFormatter
         => line.TrimStart(' ', '\t').Length == 0;
 
     /// <summary>
-    /// Determines whether the line already ends in a hard-break escape by counting its trailing backslash run
-    /// (AI-011 TR-8): an odd-length run is CommonMark's hard line break — the line already breaks and is left
+    /// Determines whether the line already ends in a hard-break escape by counting its trailing backslash run:
+    /// an odd-length run is CommonMark's hard line break — the line already breaks and is left
     /// untouched — while an even-length run of two or more is an escaped literal backslash, which folds softly and
     /// still needs a marker appended; appending one backslash turns the run odd, preserving the literal and adding
     /// the break.
@@ -929,7 +927,7 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Determines whether the line starts a new Markdown block rather than continuing a paragraph, using the same
-    /// three-space indentation limit as every other block opener (AI-011 TR-8).
+    /// three-space indentation limit as every other block opener.
     /// </summary>
     private static bool IsBlockBoundaryLine(string line, ClassifiedHeading classification)
     {
@@ -992,7 +990,7 @@ internal static partial class MindSessionTranscriptFormatter
         return true;
     }
 
-    /// <summary>Renders reasoning content as a labelled blockquote so it stays visibly distinct from text (TR-11).</summary>
+    /// <summary>Renders reasoning content as a labelled blockquote so it stays visibly distinct from text.</summary>
     private static void AppendReasoningBlock(StringBuilder document, string? text)
     {
         _ = document.Append("> **Reasoning**").Append(LineFeed);
@@ -1022,7 +1020,7 @@ internal static partial class MindSessionTranscriptFormatter
         AppendCallIdentifier(document, callId);
         _ = document.Append(LineFeed).Append(LineFeed);
         // The parsed function-call content's own parsing-error detail surfaces when present and is omitted
-        // gracefully when not (AI-011 TR-22).
+        // gracefully when not.
         if (parseError is not null && !string.IsNullOrWhiteSpace(parseError.Message))
         {
             _ = document
@@ -1046,9 +1044,9 @@ internal static partial class MindSessionTranscriptFormatter
         _ = document.Append(LineFeed).Append(LineFeed);
         if (result is IEnumerable<AIContent> parts)
         {
-            // A multi-part tool result — the in-result image transport of a fabricated auto-mode exchange (AI-013
-            // TR-10) — renders like any other content: each part at this result's position, so a carried image
-            // embeds its sibling file's relative link exactly here (AI-011 TR-27).
+            // A multi-part tool result — the in-result image transport of a fabricated auto-mode exchange — renders
+            // like any other content: each part at this result's position, so a carried image
+            // embeds its sibling file's relative link exactly here.
             foreach (AIContent part in parts)
             {
                 AppendContent(document, part, linkedImages);
@@ -1065,7 +1063,7 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Renders a delivered tool result: textual results are transcript message bodies — lax pseudo-XML sections
-    /// become nested headings and single-newline lines stay visible (AI-011 TR-9) — while structured results keep
+    /// become nested headings and single-newline lines stay visible — while structured results keep
     /// their existing value rendering.
     /// </summary>
     private static string RenderResultText(object? result)
@@ -1110,7 +1108,7 @@ internal static partial class MindSessionTranscriptFormatter
     }
 
     /// <summary>
-    /// Lists the cycle's generated images per cycle with kind and relative link (AI-011 TR-27): each entry names
+    /// Lists the cycle's generated images per cycle with kind and relative link: each entry names
     /// the sibling file written beside this turn page. Cycles that generated no image — including placeholder-only
     /// replays of disposed images — list nothing.
     /// </summary>
@@ -1143,10 +1141,10 @@ internal static partial class MindSessionTranscriptFormatter
 
     /// <summary>
     /// Renders one tool invocation block — heading, pretty-printed JSON arguments, and the delivered result — as
-    /// the single shared rendering path of the turn pages and the invocation index (AI-011 TR-17). The index passes
-    /// a relative turn-page link so each invocation event links to its own turn (TR-16); the heading text itself is
+    /// the single shared rendering path of the turn pages and the invocation index. The index passes
+    /// a relative turn-page link so each invocation event links to its own turn; the heading text itself is
     /// identical in both documents. An image-generating invocation embeds its sibling image's relative link at this
-    /// carrying position on the turn page alone (AI-011 TR-27): the index carries no image links.
+    /// carrying position on the turn page alone: the index carries no image links.
     /// </summary>
     private static void AppendToolInvocationBlock(
         StringBuilder document,
@@ -1184,7 +1182,7 @@ internal static partial class MindSessionTranscriptFormatter
             _ = document.Append("**Generated Image**").Append(LineFeed).Append(LineFeed);
             if (imageFileName is null)
             {
-                // The index path carries no image links (AI-011 TR-27): the capture description alone renders.
+                // The index path carries no image links: the capture description alone renders.
                 _ = document
                     .Append("- ")
                     .Append(generatedImage.DescribeCapture())

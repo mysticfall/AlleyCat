@@ -14,7 +14,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Interaction.Hands;
 
 /// <summary>
-/// INTR-003 R8 on the production player: a player who has not moved since spawning still presents a requested
+/// Idle hand pose on the production player: a player who has not moved since spawning still presents a requested
 /// hand pose on the finger bones. The production player template (its own AnimationTree and MotionBricks
 /// wiring) is used unchanged; MotionBricks receives a native-free session before Ready and no stick input.
 /// </summary>

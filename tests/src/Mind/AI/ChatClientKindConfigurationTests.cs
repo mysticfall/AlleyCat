@@ -6,11 +6,11 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Verifies the <c>AI:ChatClientKind</c> binding (AI-002 TR-35–TR-36): trimmed case-insensitive parsing of both
+/// Verifies the <c>AI:ChatClientKind</c> binding: trimmed case-insensitive parsing of both
 /// values, unset or blank meaning no override, config-over-resource precedence with the provider property itself
 /// defaulting to Responses, merged YAML precedence through the real configuration builder, the local rejection
 /// diagnostic naming the key and permitted values, and the effective-kind resolution that selects the chat client
-/// adapter and the AI-013 visual-context transport path.
+/// adapter and the visual-context transport path.
 /// </summary>
 public sealed class ChatClientKindConfigurationTests : IDisposable
 {
@@ -63,7 +63,7 @@ public sealed class ChatClientKindConfigurationTests : IDisposable
     }
 
     /// <summary>
-    /// A user override takes CORE-006 merge precedence over the shipped value, and a blank override clears back
+    /// A user override takes merge precedence over the shipped value, and a blank override clears back
     /// to no override.
     /// </summary>
     [Fact]
@@ -147,7 +147,7 @@ public sealed class ChatClientKindConfigurationTests : IDisposable
     }
 
     /// <summary>
-    /// The effective kind follows config-over-resource precedence (AI-002 TR-36): a configured value overrides
+    /// The effective kind follows config-over-resource precedence: a configured value overrides
     /// the provider resource property, unset or blank falls back to it, and the provider resource property itself
     /// defaults to Responses — so existing provider resources behave unchanged unless the key is set.
     /// </summary>

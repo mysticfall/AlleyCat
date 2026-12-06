@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Builds an ANIM-003 native idle clip (a Godot `Animation` resource on the reference skeleton) from Blender-evaluated
+# Builds a native idle clip (a Godot `Animation` resource on the reference skeleton) from Blender-evaluated
 # armature samples. Invoked by `commands/export_idle_clip.py`; it writes only the requested staged output and report.
 #
 # Usage (user arguments after `--`):

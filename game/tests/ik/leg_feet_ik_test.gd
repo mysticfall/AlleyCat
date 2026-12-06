@@ -2,7 +2,7 @@ extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ik/leg_feet_ik_test.tscn"
 
-const OUTPUT_ROOT := "IK-003/leg_feet_ik"
+const OUTPUT_ROOT := "ik/leg_feet_ik"
 
 const REQUIRED_CAMERAS := [
 	"FrontCamera",
@@ -30,7 +30,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("IK-003 runner: failed to load test scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Leg-feet IK runner: failed to load test scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -39,7 +39,7 @@ func _run() -> void:
 	var foot_target_poses: Node3D = SceneUtils.require_node(photobooth, ^"Markers/FootTargetPoses") as Node3D
 	var hips_override_poses: Node3D = SceneUtils.require_node(photobooth, ^"Markers/HipsOverridePoses") as Node3D
 	if foot_target_poses == null or hips_override_poses == null:
-		SceneUtils.fatal_error_and_quit("IK-003 runner: required pose marker roots are missing")
+		SceneUtils.fatal_error_and_quit("Leg-feet IK runner: required pose marker roots are missing")
 		return
 
 	var left_foot_target: Marker3D = SceneUtils.require_node(photobooth, ^"Markers/LeftFootTarget") as Marker3D
@@ -51,17 +51,17 @@ func _run() -> void:
 		^"Subject/Female/Female_export/GeneralSkeleton/HipsOverrideHarness") as CopyTransformModifier3D
 
 	if left_foot_target == null or right_foot_target == null or hips_modifier == null:
-		SceneUtils.fatal_error_and_quit("IK-003 runner: required target/harness nodes are missing")
+		SceneUtils.fatal_error_and_quit("Leg-feet IK runner: required target/harness nodes are missing")
 		return
 
 	var foot_pose_markers: Dictionary = _resolve_foot_pose_markers(foot_target_poses)
 	if foot_pose_markers.is_empty():
-		SceneUtils.fatal_error_and_quit("IK-003 runner: failed to resolve required foot pose markers")
+		SceneUtils.fatal_error_and_quit("Leg-feet IK runner: failed to resolve required foot pose markers")
 		return
 
 	var hips_pose_markers: Dictionary = _resolve_hips_pose_markers(hips_override_poses)
 	if hips_pose_markers.is_empty():
-		SceneUtils.fatal_error_and_quit("IK-003 runner: failed to resolve required hips pose markers")
+		SceneUtils.fatal_error_and_quit("Leg-feet IK runner: failed to resolve required hips pose markers")
 		return
 
 	if _has_user_arg("--validate-only"):
@@ -71,7 +71,7 @@ func _run() -> void:
 			left_foot_target,
 			right_foot_target,
 			hips_modifier)
-		print("IK-003 runner: validate-only mode completed successfully")
+		print("Leg-feet IK runner: validate-only mode completed successfully")
 		quit(0)
 		return
 
@@ -147,7 +147,7 @@ func _capture_pose_scenarios(
 
 		if left_marker == null or right_marker == null or hips_marker == null:
 			SceneUtils.fatal_error_and_quit(
-				"IK-003 runner: required markers '%s' / '%s' / '%s' are missing"
+				"Leg-feet IK runner: required markers '%s' / '%s' / '%s' are missing"
 				% [left_marker_name, right_marker_name, hips_marker_name])
 			return
 
@@ -185,7 +185,7 @@ func _validate_pose_scenarios(
 
 		if left_marker == null or right_marker == null or hips_marker == null:
 			SceneUtils.fatal_error_and_quit(
-				"IK-003 runner: required validation markers '%s' / '%s' / '%s' are missing"
+				"Leg-feet IK runner: required validation markers '%s' / '%s' / '%s' are missing"
 				% [left_marker_name, right_marker_name, hips_marker_name])
 			return
 
@@ -203,14 +203,14 @@ func _resolve_foot_pose_markers(foot_target_poses: Node3D) -> Dictionary:
 		if not markers.has(left_name):
 			var left_marker: DebugMarker = foot_target_poses.get_node_or_null(NodePath(left_name)) as DebugMarker
 			if left_marker == null:
-				SceneUtils.fatal_error_and_quit("IK-003 runner: required marker '%s' not found" % left_name)
+				SceneUtils.fatal_error_and_quit("Leg-feet IK runner: required marker '%s' not found" % left_name)
 				return {}
 			markers[left_name] = left_marker
 
 		if not markers.has(right_name):
 			var right_marker: DebugMarker = foot_target_poses.get_node_or_null(NodePath(right_name)) as DebugMarker
 			if right_marker == null:
-				SceneUtils.fatal_error_and_quit("IK-003 runner: required marker '%s' not found" % right_name)
+				SceneUtils.fatal_error_and_quit("Leg-feet IK runner: required marker '%s' not found" % right_name)
 				return {}
 			markers[right_name] = right_marker
 
@@ -226,7 +226,7 @@ func _resolve_hips_pose_markers(hips_override_poses: Node3D) -> Dictionary:
 
 		var hips_marker: DebugMarker = hips_override_poses.get_node_or_null(NodePath(hips_name)) as DebugMarker
 		if hips_marker == null:
-			SceneUtils.fatal_error_and_quit("IK-003 runner: required hips marker '%s' not found" % hips_name)
+			SceneUtils.fatal_error_and_quit("Leg-feet IK runner: required hips marker '%s' not found" % hips_name)
 			return {}
 
 		markers[hips_name] = hips_marker

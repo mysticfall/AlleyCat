@@ -1,6 +1,6 @@
 """Pure setup-parity comparison binding compositions/bakes to approved calibration.
 
-KIMODO-SET-002 requires every bake to pass a setup-parity gate: the
+Every bake must pass a setup-parity gate: the
 character's approved setup baseline binds through byte digests, and the staged
 source's setup-derived rig content must fingerprint-match the approved
 setup's constraint/helper calibration — helper rest and fixed pose basis plus

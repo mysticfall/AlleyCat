@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Vision;
 
 /// <summary>
-/// Unit coverage for VISION-001 Eyes target-to-AnimationNodeTimeSeek time conversion.
+/// Unit coverage for eyes target-to-AnimationNodeTimeSeek time conversion.
 /// </summary>
 public sealed class EyesLookMathTests
 {

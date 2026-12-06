@@ -6,11 +6,11 @@ namespace AlleyCat.IK;
 
 /// <summary>
 /// Applies explicit capped hand interaction forces to overlapping dynamic rigid bodies, and delivers
-/// INTR-004 impact receipts to their receivers, from the hand actuation path. This is the actor-end
-/// initiation successor of the superseded hand-specific dynamic-interaction controller (INTR-005 TR15):
+/// Impact receipts to their receivers, from the hand actuation path. This is the actor-end
+/// initiation successor of the superseded hand-specific dynamic-interaction controller:
 /// receiver eligibility is the generic <see cref="ContactReceiverGroup" /> contract instead of the legacy
-/// collision-layer-plus-group arrangement, and receiver-end sensing belongs to the INTR-005
-/// <see cref="ContactSource" /> sweepers, which may expose the same source capability (INTR-005 TR14).
+/// collision-layer-plus-group arrangement, and receiver-end sensing belongs to the contact detection
+/// <see cref="ContactSource" /> sweepers, which may expose the same source capability.
 /// </summary>
 public sealed class HandPhysicalInteractionChannel(
     AnimatableBody3D handBody,
@@ -56,7 +56,7 @@ public sealed class HandPhysicalInteractionChannel(
     /// <summary>
     /// Scene-tree group marking dynamic rigid bodies that are the pending grab candidate of an approaching
     /// hand. While protected, the explicit interaction channel must not push them: the authorised approach
-    /// itself may not displace the item it is trying to acquire (INTR-002 pending approach protection).
+    /// itself may not displace the item it is trying to acquire (pending approach protection).
     /// </summary>
     public const string ApproachProtectedBodyGroupName = "hand_approach_protected_body";
 
@@ -81,7 +81,7 @@ public sealed class HandPhysicalInteractionChannel(
 
     /// <summary>
     /// Collision mask narrowing the interaction query; receiver eligibility itself rides the
-    /// <see cref="ContactReceiverGroup" /> group (INTR-005 TR10, TR15).
+    /// <see cref="ContactReceiverGroup" /> group.
     /// </summary>
     public uint CollisionMask
     {
@@ -369,7 +369,7 @@ public sealed class HandPhysicalInteractionChannel(
     {
         contact = default;
 
-        // Receiver eligibility is the generic contact-receiver group (INTR-005 TR10, TR15); the collision
+        // Receiver eligibility is the generic contact-receiver group; the collision
         // mask only narrows which layers the query sweeps and carries no eligibility meaning of its own.
         if (shapeCast.GetCollider(contactIndex) is not RigidBody3D rigidBody
             || !GodotObject.IsInstanceValid(rigidBody)

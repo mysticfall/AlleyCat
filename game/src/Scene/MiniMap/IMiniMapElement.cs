@@ -1,7 +1,7 @@
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// One minimap entity or primitive as a self-contained SVG fragment (SCN-002 TR-5). Implemented by live
+/// One minimap entity or primitive as a self-contained SVG fragment. Implemented by live
 /// <see cref="MiniMapMarker" />/<see cref="MiniMapPrimitive" /> nodes and by the immutable per-render snapshots the
 /// renderer composes from. Fragments contain only paths, groups and fills: no <c>&lt;text&gt;</c> element and no
 /// reference to external fonts, resources, scripts or network resources.

@@ -22,7 +22,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI.Lore;
 /// <c>Title(`target_entry_id`)</c> and <c>Slaves(`world:slaves`)</c> — exact label plus backtick ID annotation, no
 /// relative or vault path, no wiki-style pipe corruption — both in the automatic session-start lore injection and
 /// in the <c>read_lore</c> result replayed into the next provider request, which shares the same cleaned entries
-/// and formatter (AI-004 requirements 37–40 and 48). Fenced reference examples pass through verbatim.
+/// and formatter. Fenced reference examples pass through verbatim.
 /// </summary>
 [Headless]
 public sealed class LoreReferenceRenderingIntegrationTests
@@ -67,7 +67,7 @@ public sealed class LoreReferenceRenderingIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         mind.SetSceneContextLoaderForTesting(() => new SceneContext([owner, player], content));

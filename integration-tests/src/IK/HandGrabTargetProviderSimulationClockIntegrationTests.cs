@@ -9,7 +9,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// IK-005 TR20 and CTRL-002 pause regressions for the <see cref="HandGrabTargetProvider" /> simulation clock:
+/// Simulation-clock and pause regressions for the <see cref="HandGrabTargetProvider" /> simulation clock:
 /// interpolation advances once per supplied simulation tick and never on wall-clock reads or observational
 /// getters, physics catch-up deltas advance it proportionally, the canonical source-intent snapshot is captured
 /// only at the authoritative advance epoch, and the CharacterIK physics-actuation tick performs the advance.
@@ -281,7 +281,7 @@ public sealed class HandGrabTargetProviderSimulationClockIntegrationTests
     /// <summary>
     /// Held tracking must not low-pass the live source: after a Movable commit's anchor window the residual
     /// return completes into true default passthrough even while the source keeps moving, so sustained held
-    /// motion carries no steady-state output-versus-source offset (INTR-002 R2/R4 — the held hand follows the
+    /// motion carries no steady-state output-versus-source offset (the held hand follows the
     /// selected XR hand-pose source, without a permanent velocity-dependent lag).
     /// </summary>
     [Headless]
@@ -362,7 +362,7 @@ public sealed class HandGrabTargetProviderSimulationClockIntegrationTests
     /// <summary>
     /// Held-carry output motion stays within the bounded per-tick continuity budget while the source moves and
     /// the residual decays, and a stepped source — larger than the held-carry carry bound — is absorbed into
-    /// the decaying residual instead of teleporting the output (INTR-002 R2/R4; IK-005 TR20).
+    /// the decaying residual instead of teleporting the output.
     /// </summary>
     [Headless]
     [Fact]
@@ -541,7 +541,7 @@ public sealed class HandGrabTargetProviderSimulationClockIntegrationTests
     /// motion in the source's direction, and a direction reversal must never invert the output motion.
     /// This pins the frame of the carried source motion — applying the previous-sample-local motion
     /// (previous⁻¹ · current) as a world carry inverts output motion for flipped bases, which
-    /// identity-basis fixtures can never catch (INTR-002 R2/R4; IK-005 TR20).
+    /// identity-basis fixtures can never catch.
     /// </summary>
     [Headless]
     [Fact]

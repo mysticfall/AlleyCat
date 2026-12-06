@@ -47,8 +47,8 @@ public sealed class IdentityValidatorTests
     [Theory]
     [InlineData("char:ally")]
     [InlineData("loc:interrogation_room")]
-    [InlineData("char:강주영")]
-    [InlineData("voice:강주영")]
+    [InlineData("char:홍길동")]
+    [InlineData("voice:홍길동")]
     public void ValidateFullId_AcceptsCanonicalIdentity(string fullId)
         => IdentityValidator.ValidateFullId(fullId, "identity");
 
@@ -58,12 +58,12 @@ public sealed class IdentityValidatorTests
     [InlineData("char:Ally")]
     [InlineData("char:ally:other")]
     [InlineData("char:../ally")]
-    [InlineData("char:강주영\n")]
-    [InlineData("char\n:강주영")]
-    [InlineData("인물:강주영")]
-    [InlineData("char:강주영:다른이")]
+    [InlineData("char:홍길동\n")]
+    [InlineData("char\n:홍길동")]
+    [InlineData("인물:홍길동")]
+    [InlineData("char:홍길동:다른이")]
     [InlineData("char:")]
-    [InlineData(":강주영")]
+    [InlineData(":홍길동")]
     public void ValidateFullId_RejectsMalformedIdentity(string fullId)
         => _ = Assert.Throws<ArgumentException>(() => IdentityValidator.ValidateFullId(fullId, "identity"));
 
@@ -93,16 +93,16 @@ public sealed class IdentityValidatorTests
         Assert.Contains("char:other_character", exception.Message);
     }
 
-    /// <summary>CORE-009 TR-2: first letter, later digit segments, script/scalar and mark compatibility.</summary>
+    /// <summary>First letter, later digit segments, script/scalar and mark compatibility.</summary>
     [Theory]
-    [InlineData("강주영")]
+    [InlineData("홍길동")]
     [InlineData("東京_１")]
     [InlineData("жук")]
     [InlineData("élise")]
     [InlineData("e\u0301\u0327")]
     [InlineData("a_1")]
     [InlineData("npc_1")]
-    [InlineData("강주영_١2３")]
+    [InlineData("홍길동_١2３")]
     [InlineData("a_1\u0301")]
     [InlineData("किरण")]
     [InlineData("a\u20DD")]
@@ -117,13 +117,13 @@ public sealed class IdentityValidatorTests
         Assert.Equal($"char:{id}", identity.FullId);
     }
 
-    /// <summary>CORE-009 TR-13: reject cased capitals, unsafe characters and broken segment/base structure.</summary>
+    /// <summary>Reject cased capitals, unsafe characters and broken segment/base structure.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("1a")]
     [InlineData("１a")]
     [InlineData("Élise")]
-    [InlineData("강주영A")]
+    [InlineData("홍길동A")]
     [InlineData("\u01C5uro")]
     [InlineData("\u03D2")]
     [InlineData("\U00010400")]
@@ -160,7 +160,7 @@ public sealed class IdentityValidatorTests
 
     /// <summary>Technical types keep their ASCII grammar and reject trailing newlines.</summary>
     [Theory]
-    [InlineData("강주영")]
+    [InlineData("홍길동")]
     [InlineData("é")]
     [InlineData("char\n")]
     [InlineData("Char")]
@@ -170,7 +170,7 @@ public sealed class IdentityValidatorTests
     public void ValidateType_RejectsAnythingOutsideAsciiGrammar(string type)
         => _ = Assert.Throws<ArgumentException>(() => IdentityValidator.ValidateType(type, "identity"));
 
-    /// <summary>CORE-009 TR-13: canonical equivalence cannot replace exact Type:Id composition.</summary>
+    /// <summary>Canonical equivalence cannot replace exact Type:Id composition.</summary>
     [Fact]
     public void Validate_RejectsCanonicallyEquivalentButOrdinallyDifferentFullId()
     {

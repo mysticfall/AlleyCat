@@ -11,7 +11,7 @@ namespace AlleyCat.IntegrationTests.XR;
 /// <summary>
 /// Integration coverage for the production OpenXR optical hand-joint adapter, focusing on the two-tier sample
 /// acceptance policy: rotation-only finger joints accept orientation-tracked or orientation-valid samples while the
-/// wrist capture stays strictly actively tracked (XR-002 TR20).
+/// wrist capture stays strictly actively tracked.
 /// </summary>
 public sealed class OpenXROpticalHandTrackingIntegrationTests
 {
@@ -99,7 +99,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
 
     /// <summary>
     /// Finger joints reporting only valid (inferred) orientations — without either tracked bit — are accepted for
-    /// rotation-only retargeting when the joint and its required source parent are finite (XR-002 TR20).
+    /// rotation-only retargeting when the joint and its required source parent are finite.
     /// </summary>
     [Headless]
     [Fact]
@@ -146,7 +146,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
             Assert.True(tracking.TryGetJoint(LimbSide.Right, XRHandJoint.ThumbDistal, out XRHandJointSourceSample sample));
 
             // The fixture runtime node is at identity with unit world scale, so the world-space joint equals the raw
-            // tracker sample (XR-002 frame contract).
+            // tracker sample (frame contract).
             Assert.Equal(LimbSide.Right, sample.Side);
             Assert.Equal(XRHandJoint.ThumbDistal, sample.Joint);
             Assert.True(sample.OrientationValid);
@@ -191,7 +191,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
     }
 
     /// <summary>
-    /// An orientation-valid-only joint is still rejected when its transform is non-finite (XR-002 TR20).
+    /// An orientation-valid-only joint is still rejected when its transform is non-finite.
     /// </summary>
     [Headless]
     [Fact]
@@ -258,7 +258,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
 
     /// <summary>
     /// An orientation-valid-only joint is rejected when its required source parent fails the same orientation gate,
-    /// and a joint without any orientation flags is rejected on its own account (XR-002 TR20).
+    /// and a joint without any orientation flags is rejected on its own account.
     /// </summary>
     [Headless]
     [Fact]
@@ -330,7 +330,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
     /// <summary>
     /// The provider serves the source-only non-thumb metacarpals and gates non-thumb proximals on them: a
     /// valid finite index proximal is accepted only while its required metacarpal source parent is valid and
-    /// finite (XR-002 TR14, TR20).
+    /// finite.
     /// </summary>
     [Headless]
     [Fact]
@@ -408,8 +408,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
 
     /// <summary>
     /// The wrist capture keeps the strict actively-tracked tier: with both trackers committing optical mode, a palm
-    /// reporting only valid (inferred) flags prevents wrist capture until it reports actively tracked flags
-    /// (XR-002 TR20).
+    /// reporting only valid (inferred) flags prevents wrist capture until it reports actively tracked flags.
     /// </summary>
     [Headless]
     [Fact]
@@ -500,8 +499,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
     /// The WiVRn regression through the production adapter: pose-alive controller trackers (emulated grip poses) with
     /// unknown-source optical data stay in controller mode while the controller-device profile is bound, commit
     /// optical once the controller path switches to the hand-interaction profile, retain optical when the device
-    /// profile returns while optical data continues, and return to controller once optical data stops
-    /// (XR-002 TR2, TR4).
+    /// profile returns while optical data continues, and return to controller once optical data stops.
     /// </summary>
     [Headless(false)]
     [Fact]
@@ -627,7 +625,7 @@ public sealed class OpenXROpticalHandTrackingIntegrationTests
     /// emulated Khronos simple-controller profile, with unknown-source optical wrist and palm data. Iteration 2
     /// normalised <c>simple_controller</c> as a controller device, which stranded the committed mode in controller so
     /// the optical session never started; the corrected normalisation commits optical, starts the wrist capture, and
-    /// retains the optical mode with frozen wrists through optical data loss (XR-002 TR2, TR4, TR5).
+    /// retains the optical mode with frozen wrists through optical data loss.
     /// </summary>
     [Headless(false)]
     [Fact]

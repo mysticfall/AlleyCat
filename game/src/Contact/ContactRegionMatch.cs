@@ -1,8 +1,8 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One resolved sub-part region slot reported by a classified <see cref="ContactEvent" /> (INTR-005 TR8, TR16,
-/// TR18d). This record is payload data only: region resolution — authored priority with ties broken to the
+/// One resolved sub-part region slot reported by a classified <see cref="ContactEvent" />. This record is payload data
+/// only: region resolution — authored priority with ties broken to the
 /// smallest volume, all matching regions reported with the primary marked — happens in the monitor from
 /// bone-local contact points; contacts matching no region stay at body-part granularity and report an empty
 /// region list.
@@ -37,7 +37,7 @@ public sealed record ContactRegionMatch
 
     /// <summary>
     /// Whether this match is the primary reported region: the highest authored priority, ties broken to the
-    /// smallest volume (INTR-005 TR18d).
+    /// smallest volume.
     /// </summary>
     public bool IsPrimary
     {

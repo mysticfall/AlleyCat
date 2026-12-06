@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
-/// Godot-runtime coverage of the generic authored hand-pose reference sampler (XR-002 TR52; INTR-001 TR16):
+/// Godot-runtime coverage of the generic authored hand-pose reference sampler:
 /// both shipped grab references validate per side through the real resource API, sampling never mutates the
 /// resource, and every contract violation — missing, duplicate, disabled, or wrong-type track, wrong key count
 /// or key time, invalid quaternion, unusable path — fails closed with the violated rule identifiable.
@@ -215,7 +215,7 @@ public sealed class AuthoredHandPoseReferenceSamplerIntegrationTests
     private static void AssertFails(Animation animation, LimbSide side, string boneName, string expectedRule)
     {
         // The synthetic animation registers itself at a project path through the resource cache — no file is
-        // written and no live animation node is involved (XR-002 TR52 direct-load contract).
+        // written and no live animation node is involved (direct-load contract).
         const string registeredPath = "res://.test_hand_pose_reference_sampler.tres";
         animation.TakeOverPath(registeredPath);
 

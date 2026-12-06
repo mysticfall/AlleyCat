@@ -37,7 +37,7 @@ public partial class PlayerCharacter : Character, IPlayer
     {
         if (Eyes is { } eyes)
         {
-            // Player-role/runtime composition boundary (VISION-001 TR 61): the player's vision
+            // Player-role/runtime composition boundary: the player's vision
             // camera is exactly the active XR runtime camera, resolved lazily outside
             // AlleyCat.Vision so the vision component stays free of XR service lookups.
             eyes.SetRuntimeVisionCameraResolver(ResolveXRVisionCamera);

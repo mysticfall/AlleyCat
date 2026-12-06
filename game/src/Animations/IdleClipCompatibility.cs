@@ -1,12 +1,12 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Skeleton-binding compatibility for native idle clips (ANIM-003 TR11).
+/// Skeleton-binding compatibility for native idle clips.
 /// </summary>
 public static class IdleClipCompatibility
 {
     /// <summary>
-    /// The ANIM TR4 semantic body map: the native humanoid bones that the canonical SOMA source rig maps onto the
+    /// The semantic body map: the native humanoid bones that the canonical SOMA source rig maps onto the
     /// reference skeleton. Bones outside this set, such as <c>Root</c>, breasts or twist bones, are optional.
     /// </summary>
     public static IReadOnlySet<string> SomaMappedBones

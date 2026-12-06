@@ -11,9 +11,8 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// <summary>
 /// Deterministic fake-client smoke for the fail-closed opening gate of the Vadim interrogation path: the authored
 /// Vadim NPC scene drives the real production Mind, tool execution, speech-perception/Hearing delivery, synthetic
-/// scene updates, and AI-011 transcript recorder, and a non-question opening — the prior candidate trial's actual
-/// live opening — stops the scenario without ever publishing the player's full name. Zero network access
-/// (AI-002 TR-2/3/12/17/18).
+/// scene updates, and transcript recorder, and a non-question opening — the prior candidate trial's actual
+/// live opening — stops the scenario without ever publishing the player's full name. Zero network access.
 /// </summary>
 [Headless]
 public sealed class VadimInterrogationBaselineScenarioTests : IDisposable

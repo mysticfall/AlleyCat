@@ -4,7 +4,7 @@ using Microsoft.Extensions.AI;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Kind of generated visual context an agent tool can return (AI-013 TR-3/TR-4).
+/// Kind of generated visual context an agent tool can return.
 /// </summary>
 public enum VisualContextImageKind
 {
@@ -16,7 +16,7 @@ public enum VisualContextImageKind
 }
 
 /// <summary>
-/// Typed immutable image payload a tool result can carry (AI-013 TR-5/TR-9): the encoded image bytes with their
+/// Typed immutable image payload a tool result can carry: the encoded image bytes with their
 /// fixed per-kind media type, plus the capture metadata — area or centre where meaningful and the game time of
 /// capture — reused by the ephemeral-lifetime placeholder and the transcript image files.
 /// </summary>
@@ -24,12 +24,12 @@ public enum VisualContextImageKind
 /// <para>
 /// Deriving from <see cref="DataContent" /> makes the payload directly model-visible as an image part wherever a
 /// data image can travel: both shipped OpenAI protocol adapters map data image parts in user messages onto their
-/// wire image shapes, so the runtime attaches this content inside the tool exchange's presentation message
-/// (AI-013 TR-10). The transcript recorder and formatter consume the same instance, keeping the transcript free of
-/// Godot types (AI-011 TR-5).
+/// wire image shapes, so the runtime attaches this content inside the tool exchange's presentation message.
+/// The transcript recorder and formatter consume the same instance, keeping the transcript free of
+/// Godot types.
 /// </para>
 /// <para>
-/// The media type is fixed by the kind — minimap PNG, view JPEG (AI-011 TR-26) — and the payload is immutable
+/// The media type is fixed by the kind — minimap PNG, view JPEG — and the payload is immutable
 /// after construction.
 /// </para>
 /// <para>
@@ -83,7 +83,7 @@ public sealed class VisualContextImage(
 
     /// <summary>
     /// Creates a minimap capture payload: encoded PNG bytes plus the captured area's centre and inclusion radius
-    /// where meaningful, and the game time of capture (AI-013 TR-3).
+    /// where meaningful, and the game time of capture.
     /// </summary>
     public static VisualContextImage Minimap(
         byte[] png,
@@ -95,12 +95,12 @@ public sealed class VisualContextImage(
 
     /// <summary>
     /// Creates a view-capture payload: encoded JPEG bytes from the subject's own vision rig and the game time of
-    /// capture (AI-013 TR-4). A view has no meaningful area or centre.
+    /// capture. A view has no meaningful area or centre.
     /// </summary>
     public static VisualContextImage View(byte[] jpeg, double gameTimeSeconds = 0)
         => new(VisualContextImageKind.View, jpeg, gameTimeSeconds: gameTimeSeconds);
 
-    /// <summary>The media type fixed by the image kind: minimap PNG, view JPEG (AI-011 TR-26).</summary>
+    /// <summary>The media type fixed by the image kind: minimap PNG, view JPEG.</summary>
     public static string DescribeMediaType(VisualContextImageKind kind)
         => kind switch
         {
@@ -120,7 +120,7 @@ public sealed class VisualContextImage(
 
     /// <summary>
     /// Describes the capture for model-facing text: the image kind, its area or centre where meaningful, and the
-    /// game time of capture (AI-013 TR-9).
+    /// game time of capture.
     /// </summary>
     public string DescribeCapture()
     {
@@ -143,7 +143,7 @@ public sealed class VisualContextImage(
     }
 
     /// <summary>
-    /// The textual placeholder that replaces the pixels when the ephemeral image lifetime ends (AI-013 TR-9): it
+    /// The textual placeholder that replaces the pixels when the ephemeral image lifetime ends: it
     /// records the image kind, its area or centre, and the game time of capture, and nudges the model to request a
     /// fresh capture for current visuals.
     /// </summary>
@@ -156,7 +156,7 @@ public sealed class VisualContextImage(
 
 /// <summary>
 /// Internal delivery envelope returned by the runtime-bound agent tool wrapper when a tool result carries a
-/// generated image (AI-013 TR-5/TR-9): the model-facing textual result travels unchanged while the runner also
+/// generated image: the model-facing textual result travels unchanged while the runner also
 /// receives the image payload, which it presents within the tool exchange and disposes at the next fresh
 /// scheduling turn.
 /// </summary>

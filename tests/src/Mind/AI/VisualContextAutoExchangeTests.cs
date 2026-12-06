@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Verifies the composition of the AI-013 auto-mode fabricated visual-context exchange (TR-8/TR-10/TR-11): the
+/// Verifies the composition of the auto-mode fabricated visual-context exchange: the
 /// real tool names with zero-argument arguments, the endpoint-dependent result and carrier shapes, the verbatim
 /// instructional texts, and the distinct fabricated call-ID sub-namespace.
 /// </summary>
@@ -17,7 +17,7 @@ public sealed class VisualContextAutoExchangeTests
 
     private static readonly byte[] _viewBytes = [5, 6, 7, 8];
 
-    /// <summary>The normative instructional texts are exactly the TR-11 wording, one per kind.</summary>
+    /// <summary>The normative instructional texts are exactly the fixed wording, one per kind.</summary>
     [Fact]
     public void DescribeInstruction_RendersTheNormativeTextsVerbatim()
     {
@@ -38,7 +38,7 @@ public sealed class VisualContextAutoExchangeTests
     }
 
     /// <summary>
-    /// On a Responses-kind endpoint the fabricated exchange carries both images in-result (TR-8/TR-10): one
+    /// On a Responses-kind endpoint the fabricated exchange carries both images in-result: one
     /// assistant message with one zero-argument call per successful capture under its real tool name, one
     /// tool-result message whose results are instructional text plus the image part — and no adjacent user
     /// message anywhere.
@@ -81,9 +81,9 @@ public sealed class VisualContextAutoExchangeTests
     /// <summary>
     /// On a Chat-Completions-kind endpoint each fabricated result stays text-only with its full composed text
     /// plus the forward-looking delivery notice — inline for the minimap, parenthesised after a blank line for
-    /// the captured view (playtest R7) — and each image rides exactly one adjacent user message carrier after the
-    /// fabricated exchange and before the scene-status message (AI-013 TR-10). The carrier is image-only
-    /// transport — no text part at all (playtest R6): the result is the pointer, the carrier is the delivery.
+    /// the captured view — and each image rides exactly one adjacent user message carrier after the
+    /// fabricated exchange and before the scene-status message. The carrier is image-only
+    /// transport — no text part at all: the result is the pointer, the carrier is the delivery.
     /// </summary>
     [Fact]
     public void Compose_OnAChatCompletionsEndpoint_CarriesEachImageInAnImageOnlyUserCarrier()
@@ -120,7 +120,7 @@ public sealed class VisualContextAutoExchangeTests
 
     /// <summary>
     /// A single successful capture fabricates a single-call exchange with no trace of the failed kind, and an empty
-    /// capture list is rejected (TR-8: nothing captured presents no exchange).
+    /// capture list is rejected (nothing captured presents no exchange).
     /// </summary>
     [Fact]
     public void Compose_WithOneCapture_FabricatesASingleCallExchangeAndRejectsEmptyCaptures()
@@ -143,8 +143,8 @@ public sealed class VisualContextAutoExchangeTests
     }
 
     /// <summary>
-    /// Fabricated call IDs draw from their distinct sub-namespace of the synthetic call-ID namespace (AI-002
-    /// TR-18): one ID per capture in order, never colliding with the <c>scene_update</c> prefix.
+    /// Fabricated call IDs draw from their distinct sub-namespace of the synthetic call-ID namespace: one ID per
+    /// capture in order, never colliding with the <c>scene_update</c> prefix.
     /// </summary>
     [Fact]
     public void Compose_DrawsOneDistinctNamespaceCallIdPerCaptureInOrder()
@@ -164,7 +164,7 @@ public sealed class VisualContextAutoExchangeTests
     }
 
     /// <summary>
-    /// The subject's own head-direction line (playtest R5) appends to the captured view's instructional text
+    /// The subject's own head-direction line appends to the captured view's instructional text
     /// alone as a trailing inline sentence, in the in-result text and the Chat-Completions tool-result string
     /// alike; the Chat-Completions carriers are image-only and the minimap's normative text stays verbatim.
     /// </summary>
@@ -206,7 +206,7 @@ public sealed class VisualContextAutoExchangeTests
             $"{string.Join(" ", lines)}\n\n({VisualContextAutoExchange.ImageDeliveryNotice})",
             Assert.IsType<string>(chatResults[1].Result),
             StringComparison.Ordinal);
-        // The carriers are image-only transport with no text part at all (playtest R6).
+        // The carriers are image-only transport with no text part at all.
         Assert.All(
             chatCompletions.Skip(2),
             carrier =>

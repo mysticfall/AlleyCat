@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage for the per-side optical wrist freeze cache (XR-002 TR5, TR20, TR25, AC4).
+/// Unit coverage for the per-side optical wrist freeze cache.
 /// </summary>
 public sealed class XRWristFreezeCacheTests
 {
@@ -40,7 +40,7 @@ public sealed class XRWristFreezeCacheTests
     }
 
     /// <summary>
-    /// Tracking loss must retain the last valid world-space transform without mutating it (XR-002 TR25).
+    /// Tracking loss must retain the last valid world-space transform without mutating it.
     /// </summary>
     [Fact]
     public void MarkLost_AfterCapture_RetainsLastValidTransform()
@@ -94,8 +94,7 @@ public sealed class XRWristFreezeCacheTests
     }
 
     /// <summary>
-    /// Non-finite samples must be rejected and treated as loss, retaining the previous valid transform
-    /// (XR-002 TR20).
+    /// Non-finite samples must be rejected and treated as loss, retaining the previous valid transform.
     /// </summary>
     [Fact]
     public void Capture_NonFiniteTransform_IsRejectedAndRetainsPrevious()

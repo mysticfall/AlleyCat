@@ -7,7 +7,7 @@ using Xunit;
 
 namespace AlleyCat.IntegrationTests.Animations;
 
-/// <summary>Exercise shared ANIM-003 validation against real descriptors, clips, sets and template chains.</summary>
+/// <summary>Exercise shared validation against real descriptors, clips, sets and template chains.</summary>
 public sealed class AnimationVariantValidationIntegrationTests
 {
     private const string Invalid = "res://tests/animation/catalogue/fixture/invalid/";
@@ -98,7 +98,7 @@ public sealed class AnimationVariantValidationIntegrationTests
             ("not_adjacent", "clip", "must be adjacent"),
             ("wrong_owner", "clip", "outside the base owner"),
             ("clip_not_animation", "clip", "loadable native Animation resource, found Curve"),
-            ("rejected-set/variant", "set", "ANIM-002 reviewed-set loader rejects the set")
+            ("rejected-set/variant", "set", "the reviewed-set loader rejects the set")
         ];
         foreach ((string name, string field, string message) in cases)
         {

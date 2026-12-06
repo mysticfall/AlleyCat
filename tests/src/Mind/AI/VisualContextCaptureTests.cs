@@ -10,7 +10,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Unit coverage for the shared subject-bound AI-013 capture composition (TR-3–TR-5): the minimap render request
+/// Unit coverage for the shared subject-bound capture composition: the minimap render request
 /// carries the live subject centre, the renderer-default inclusion distance, the fixed 0.25 m margin, the fixed
 /// 512×1024 portrait output dimensions, and the gold <c>*You*</c> override keyed by the subject's resolved
 /// FullId; every capture failure is contained as an outcome, never a throw.
@@ -21,11 +21,11 @@ public sealed class VisualContextCaptureTests
 
     /// <summary>
     /// The minimap settings bind exactly the fixed 0.25 m margin, the fixed documented 512×1024 portrait output
-    /// dimensions, the fixed 40 px grid spacing override that resolves a 1 m step at the AI framing (AI-015 TR-17),
-    /// and the TR-19 subject override — the fixed documented gold colour and the literal
+    /// dimensions, the fixed 40 px grid spacing override that resolves a 1 m step at the AI framing,
+    /// and the marker style override for the subject — the fixed documented gold colour and the literal
     /// <c>*You*</c> label replacing both label flavours — keyed by the subject's resolved FullId; every other
     /// setting stays unset so the renderer's documented service defaults apply, and the inclusion distance is
-    /// never caller-settable (AI-013 TR-3).
+    /// never caller-settable.
     /// </summary>
     [Fact]
     public void ComposeMinimapSettings_BindsTheGoldSubjectOverrideTightMarginAndPortraitSize()
@@ -37,7 +37,7 @@ public sealed class VisualContextCaptureTests
         Assert.Equal(1024, settings.Height);
         Assert.Equal(0.25f, settings.MarginMetres);
         Assert.Null(settings.GridTextSizePixels);
-        // AI-015 TR-17: the fixed 1 m grid override.
+        // The fixed 1 m grid override.
         Assert.Equal(40f, settings.GridMinimumSpacingPixels);
         KeyValuePair<string, MiniMapMarkerOverride> entry = Assert.Single(settings.MarkerOverrides!);
         Assert.Equal(SubjectFullId, entry.Key);
@@ -45,7 +45,7 @@ public sealed class VisualContextCaptureTests
         Assert.Equal("*You*", entry.Value.LabelText);
     }
 
-    /// <summary>The minimap centre is the subject's live world position read at call time on the X/Z plane (TR-3).</summary>
+    /// <summary>The minimap centre is the subject's live world position read at call time on the X/Z plane.</summary>
     [Fact]
     public void ReadLiveCentre_ReadsTheLiveWorldXZPosition()
     {
@@ -63,7 +63,7 @@ public sealed class VisualContextCaptureTests
 
     /// <summary>
     /// The render call receives the subject's live centre and the gold-override settings, and the rendered payload
-    /// records the renderer's documented default inclusion radius as the captured area (AI-013 TR-3): the
+    /// records the renderer's documented default inclusion radius as the captured area: the
     /// recording fake fails the render so the contained failure path is exercised on the same call.
     /// </summary>
     [Fact]
@@ -103,7 +103,8 @@ public sealed class VisualContextCaptureTests
             seenSettings!.MarkerOverrides);
     }
 
-    /// <summary>A subject whose world position is not finite — for example a character not in the scene — fails contained (AI-013 TR-5).</summary>
+    /// <summary>A subject whose world position is not finite — for example a character not in the scene — fails
+    /// contained.</summary>
     [Fact]
     public void TryRenderMinimap_WithNonFiniteSubjectPosition_FailsContained()
     {
@@ -125,7 +126,7 @@ public sealed class VisualContextCaptureTests
         Assert.Contains("current world position is not available", outcome.Failure, StringComparison.Ordinal);
     }
 
-    /// <summary>A subject hosting no vision component fails contained with no rig (AI-013 TR-4/TR-5).</summary>
+    /// <summary>A subject hosting no vision component fails contained with no rig.</summary>
     [Fact]
     public async Task TryCaptureViewAsync_WithoutAVisionRig_FailsContained()
     {
@@ -137,7 +138,7 @@ public sealed class VisualContextCaptureTests
         Assert.Contains("no vision rig is configured", outcome.Failure, StringComparison.Ordinal);
     }
 
-    /// <summary>A rig whose camera is unconfigured fails contained (AI-013 TR-5: <c>IVision.Camera</c> null).</summary>
+    /// <summary>A rig whose camera is unconfigured fails contained (<c>IVision.Camera</c> null).</summary>
     [Fact]
     public async Task TryCaptureViewAsync_WithACameralessRig_FailsContained()
     {

@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI.Lore;
 
 /// <summary>
-/// Godot-runtime coverage for AI-004 discovery and canonical-ID retrieval: observer-scoped catalogues,
+/// Godot-runtime coverage for discovery and canonical-ID retrieval: observer-scoped catalogues,
 /// canonical-ID batch lookups through the type→directory map with hyphen/underscore equivalence, dot-handle
 /// hints, unsupported-type unavailability, per-observer resolution, scoped authoring-identity uniqueness,
 /// segment-collision validation, layered both-bases reads, and scope isolation for the Markdown lore backend.
@@ -37,7 +37,7 @@ public sealed class LoreDiscoveryIntegrationTests
     /// The catalogue lists every runtime-eligible entry across the world, character, and location collections —
     /// including nested subdirectory pages and title-bearing id-less pages — in World, Characters, Locations
     /// group order with priority-then-authoring-identity ordering inside each group, each row carrying its
-    /// canonical full ID (AI-004 requirements 44 and 45; prompt-side automatic-injection exclusion is not a
+    /// canonical full ID (prompt-side automatic-injection exclusion is not a
     /// backend concern).
     /// </summary>
     [Fact]
@@ -82,7 +82,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Optional descriptions map from single-line frontmatter metadata: populated values carry through while
-    /// absent and blank values stay <c>null</c>, with no body-excerpt fallback (AI-004 requirement 42).
+    /// absent and blank values stay <c>null</c>, with no body-excerpt fallback.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_MapsOptionalDescriptionsWithoutFallback()
@@ -106,8 +106,8 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Authoring-time pages stay out of the catalogue and canonical wiki pages never join it, so a canonical
-    /// page sharing a perspective entry's subject neither doubles the listing nor substitutes its body (AI-004
-    /// requirements 17 and 43). The canonical pages genuinely sit inside the lore root at
+    /// page sharing a perspective entry's subject neither doubles the listing nor substitutes its body. The canonical
+    /// pages genuinely sit inside the lore root at
     /// <c>lore/wiki/world/</c>, mirroring the production canonical wiki layout.
     /// </summary>
     [Fact]
@@ -129,8 +129,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Catalogue scope is one observer and one content root: another observer's entries and another root's
-    /// entries stay invisible, while reusing the same canonical ID across observers or roots stays valid
-    /// (AI-004 requirement 43).
+    /// entries stay invisible, while reusing the same canonical ID across observers or roots stays valid.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_IsolatesScopesAndPermitsCrossScopeIDReuse()
@@ -153,7 +152,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// An absent perspective is absent knowledge: the catalogue is empty and never falls back to canonical
-    /// pages inside the lore root (AI-004 requirement 17).
+    /// pages inside the lore root.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_WhenPerspectiveIsAbsent_ReturnsEmptyWithoutCanonicalFallback()
@@ -170,7 +169,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Duplicate authoring identities across collections within one lore-base scope fail the catalogue query
-    /// with diagnostics naming the conflicting sources, which are internal only (AI-004 requirement 43).
+    /// with diagnostics naming the conflicting sources, which are internal only.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_RejectsDuplicateScopedAuthoringIdentitiesWithInternalDiagnostics()
@@ -187,8 +186,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Two runtime-eligible files in one directory whose stems collide under the hyphen/underscore equivalence
-    /// fail load validation, keeping one canonical ID mapped to at most one file per base (AI-004 requirement
-    /// 43; acceptance 41).
+    /// fail load validation, keeping one canonical ID mapped to at most one file per base.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_RejectsCollidingHyphenUnderscoreStemsInOneDirectory()
@@ -207,8 +205,7 @@ public sealed class LoreDiscoveryIntegrationTests
     /// Canonical IDs resolve through the type→directory map and segment path with hyphen/underscore
     /// equivalence — <c>loc:interrogation-room</c> and <c>loc:interrogation_room</c> both address the same
     /// entry — while case-folded or padded variants never match, multi-segment <c>world:</c> paths resolve,
-    /// and results keep first-request order with one result per distinct ID (AI-004 requirements 43, 47, and
-    /// 48).
+    /// and results keep first-request order with one result per distinct ID.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_ResolvesThroughTypeMapAndSegmentEquivalence()
@@ -278,8 +275,7 @@ public sealed class LoreDiscoveryIntegrationTests
     /// <summary>
     /// Authoring dot-handle ids, unsupported <c>scenario:</c> types, wiki-only canonical IDs, and malformed
     /// strings are all unavailable without revealing whether another scope contains them; a request that equals
-    /// an in-scope entry's authored dot-handle id appends a hint naming the canonical form (AI-004 requirement
-    /// 48; acceptance 42).
+    /// an in-scope entry's authored dot-handle id appends a hint naming the canonical form.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_MarksUnsupportedAndDotHandleRequestsUnavailableWithCanonicalHint()
@@ -304,7 +300,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Canonical addressing resolves per observer: the same canonical ID retrieves an entry for one observer
-    /// and returns unavailable for another (AI-004 requirement 43; acceptance 42).
+    /// and returns unavailable for another.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_ResolvesCanonicalIDsPerObserver()
@@ -329,7 +325,7 @@ public sealed class LoreDiscoveryIntegrationTests
     }
 
     /// <summary>
-    /// The service layer reads both bases (AI-004 requirement 52; acceptance 43): the canonical wiki serves
+    /// The service layer reads both bases: the canonical wiki serves
     /// no-observer canonical reads — by full canonical ID and by short id with an explicit kind — while those
     /// same wiki pages never reach an observer-scoped LLM-facing lookup: <c>world:stable</c> resolves to the
     /// observer's perspective body, and <c>world:canonical-only</c> is unavailable outside the wiki base.
@@ -350,7 +346,7 @@ public sealed class LoreDiscoveryIntegrationTests
         Assert.True(canonical[1].Found);
         Assert.Contains("no perspective entry for any observer", canonical[1].Entry!.Body, StringComparison.Ordinal);
 
-        // Short id with an explicit kind addresses the same canonical entry (AI-004 requirement 52).
+        // Short id with an explicit kind addresses the same canonical entry.
         LoreEntryLookup shortID = (await service.QueryEntriesAsync(
             _mainFixture,
             LoreEntryIDQuery.FromShortID(LoreBase.Wiki, LoreSubjectKind.World, "stable")))[0];
@@ -376,7 +372,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// The shipped canonical wiki passes path-authoritative load validation and serves no-observer canonical
-    /// reads for every collection (AI-004 requirements 9 and 52): bare ids plus load-bearing types validate
+    /// reads for every collection: bare ids plus load-bearing types validate
     /// against their paths, hyphenated files resolve from snake_case canonical spellings, and the authoring-only
     /// <c>scenarios/</c> collection stays unread so <c>scenario:</c> IDs are unavailable even on the wiki base.
     /// </summary>
@@ -409,7 +405,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// A query that defers base selection fails clearly when the service's configured scope is the perspective
-    /// base and no observer was supplied (AI-004 requirement 52).
+    /// base and no observer was supplied.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_WithConfiguredPerspectiveBaseAndNoObserver_FailsClearly()
@@ -427,7 +423,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Duplicate scoped authoring identities fail the whole canonical-ID query rather than returning a partial
-    /// batch (AI-004 requirement 43).
+    /// batch.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_RejectsDuplicateScopedAuthoringIdentities()
@@ -441,8 +437,7 @@ public sealed class LoreDiscoveryIntegrationTests
     }
 
     /// <summary>
-    /// IDs valid in one scope stay unavailable in another without revealing the other scope's entry (AI-004
-    /// requirement 48).
+    /// IDs valid in one scope stay unavailable in another without revealing the other scope's entry.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_MarksScopeForeignIDsUnavailable()
@@ -461,8 +456,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Cancellation observed during the final location read — after earlier reads completed and before query
-    /// completion — cancels the whole catalogue query instead of returning a successful result (AI-004
-    /// requirement 49).
+    /// completion — cancels the whole catalogue query instead of returning a successful result.
     /// </summary>
     [Fact]
     public async Task QueryCatalogueAsync_WithCancellationDuringFinalRead_CancelsInsteadOfSucceeding()
@@ -474,8 +468,7 @@ public sealed class LoreDiscoveryIntegrationTests
 
     /// <summary>
     /// Cancellation observed during the final location read — after earlier reads completed and before query
-    /// completion — cancels the whole canonical-ID query instead of returning a successful lookup batch (AI-004
-    /// requirement 49).
+    /// completion — cancels the whole canonical-ID query instead of returning a successful lookup batch.
     /// </summary>
     [Fact]
     public async Task QueryEntriesAsync_WithCancellationDuringFinalRead_CancelsInsteadOfSucceeding()
@@ -486,7 +479,7 @@ public sealed class LoreDiscoveryIntegrationTests
                 cancellation.Token));
 
     /// <summary>
-    /// Shared red/green harness for AI-004 requirement 49: cancellation is triggered inside the final location
+    /// Shared red/green harness for cancellation: cancellation is triggered inside the final location
     /// read (locations are the last scope collection read) through the read-observer instrumentation seam, and
     /// the query must observe it before completing successfully.
     /// </summary>

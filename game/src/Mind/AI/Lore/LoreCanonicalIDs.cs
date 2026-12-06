@@ -1,7 +1,7 @@
 namespace AlleyCat.Mind.AI.Lore;
 
 /// <summary>
-/// The canonical lore-ID grammar shared by query construction and backend resolution (AI-004 requirement 43):
+/// The canonical lore-ID grammar shared by query construction and backend resolution:
 /// canonical IDs have the form <c>[type]:[wiki-relative path]</c> with the type→directory map
 /// <c>char</c>→<c>characters</c>, <c>loc</c>→<c>locations</c>, and <c>world</c>→<c>world</c>. Two canonical IDs
 /// match by exact ordinal equality of the type and each path segment, with hyphens and underscores equivalent
@@ -25,7 +25,7 @@ internal static class LoreCanonicalIDs
     /// <summary>
     /// Resolves the lore subject kind a canonical ID's type prefix addresses, or <c>null</c> for unsupported
     /// types such as <c>scenario:</c>, <c>item:</c>, and malformed strings — all of which are unavailable, never
-    /// errors (AI-004 requirement 48).
+    /// errors.
     /// </summary>
     internal static LoreSubjectKind? TryResolveKind(string canonicalID)
     {
@@ -87,8 +87,7 @@ internal static class LoreCanonicalIDs
 
     /// <summary>
     /// Normalises one path segment for load-time collision detection by collapsing the hyphen/underscore
-    /// equivalence: two files in one directory whose normalised stems match fail load validation (AI-004
-    /// requirement 43).
+    /// equivalence: two files in one directory whose normalised stems match fail load validation.
     /// </summary>
     internal static string NormaliseSegment(string segment) => segment.Replace('-', '_');
 }

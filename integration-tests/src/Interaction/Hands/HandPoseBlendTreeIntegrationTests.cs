@@ -9,7 +9,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction.Hands;
 
 /// <summary>
-/// Integration coverage for BODY-001 Hands reference tree resources and hand-pose controller behaviour.
+/// Integration coverage for hand-pose reference tree resources and hand-pose controller behaviour.
 /// </summary>
 public sealed class HandPoseBlendTreeIntegrationTests
 {

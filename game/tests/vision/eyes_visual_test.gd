@@ -4,7 +4,7 @@ const TEST_SCENE_PATH := "res://tests/vision/eyes_visual_test.tscn"
 const ANIMATION_TREE_SCENE_PATH := "res://assets/characters/templates/animation/animation_tree.tscn"
 const EYES_BEHAVIOUR_SCRIPT_PATH := "res://src/Vision/EyesBehaviour.cs"
 const STATIC_CUE_SCRIPT_PATH := "res://src/Vision/StaticVisualCue.cs"
-const OUTPUT_ROOT := "VISION-001/eyes_visual"
+const OUTPUT_ROOT := "vision/eyes_visual"
 
 const HORIZONTAL_BLEND_PARAM := "parameters/EyesHorizontalLookBlend/blend_amount"
 const VERTICAL_BLEND_PARAM := "parameters/EyesVerticalLookBlend/blend_amount"
@@ -37,12 +37,12 @@ func _init() -> void:
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner must not run headless because screenshots would be invalid")
+		SceneUtils.fatal_error_and_quit("Eyes runner must not run headless because screenshots would be invalid")
 		return
 
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: failed to load test scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Eyes runner: failed to load test scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -52,7 +52,7 @@ func _run() -> void:
 	var female: Node3D = SceneUtils.require_node(photobooth, ^"Subject/Female") as Node3D
 	var viewpoint: Node3D = SceneUtils.require_node(female, ^"Female/GeneralSkeleton/Head/Viewpoint") as Node3D
 	if female == null or viewpoint == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: failed to resolve female subject or viewpoint")
+		SceneUtils.fatal_error_and_quit("Eyes runner: failed to resolve female subject or viewpoint")
 		return
 
 	var animation_tree: AnimationTree = _attach_animation_tree(female)
@@ -104,11 +104,11 @@ func _run() -> void:
 func _validate_camera_rig(photobooth: Photobooth) -> void:
 	var camera_rig: CameraRig = photobooth.get_camera_rig("CameraRig")
 	if camera_rig == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: missing face CameraRig")
+		SceneUtils.fatal_error_and_quit("Eyes runner: missing face CameraRig")
 		return
 
 	if camera_rig.camera == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: face CameraRig has no camera")
+		SceneUtils.fatal_error_and_quit("Eyes runner: face CameraRig has no camera")
 		return
 
 	print("VISION001_EYES_CAMERA rig=CameraRig camera=%s projection=%s" % [camera_rig.camera.name, camera_rig.camera.projection])
@@ -117,7 +117,7 @@ func _validate_camera_rig(photobooth: Photobooth) -> void:
 func _validate_target_marker_orientation(viewpoint: Node3D, look_target: Node3D) -> void:
 	var local_target: Vector3 = viewpoint.global_transform.affine_inverse() * look_target.global_position
 	if local_target.z >= 0.0:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: neutral look target is not in front of the face")
+		SceneUtils.fatal_error_and_quit("Eyes runner: neutral look target is not in front of the face")
 		return
 
 	print("VISION001_EYES_MARKER neutral_local=(%.4f, %.4f, %.4f)" % [local_target.x, local_target.y, local_target.z])
@@ -130,10 +130,10 @@ func _assert_scenario_parameters(animation_tree: AnimationTree, scenario: Dictio
 	var expected_vertical: float = scenario["vertical_seek"] as float
 	var tolerance := SACCADE_SEEK_TOLERANCE if (scenario.get("default_saccade", false) as bool) else PARAMETER_TOLERANCE
 	if not (scenario["blink"] as bool) and absf(horizontal_seek - expected_horizontal) > tolerance:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: %s horizontal seek %.4f did not match %.4f" % [scenario["name"], horizontal_seek, expected_horizontal])
+		SceneUtils.fatal_error_and_quit("Eyes runner: %s horizontal seek %.4f did not match %.4f" % [scenario["name"], horizontal_seek, expected_horizontal])
 		return
 	if not (scenario["blink"] as bool) and absf(vertical_seek - expected_vertical) > tolerance:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: %s vertical seek %.4f did not match %.4f" % [scenario["name"], vertical_seek, expected_vertical])
+		SceneUtils.fatal_error_and_quit("Eyes runner: %s vertical seek %.4f did not match %.4f" % [scenario["name"], vertical_seek, expected_vertical])
 		return
 	print(
 		"VISION001_EYES_SCENARIO name=%s horizontal_seek=%.4f vertical_seek=%.4f" % [
@@ -151,7 +151,7 @@ func _attach_animation_tree(female: Node3D) -> AnimationTree:
 
 	var animation_tree: AnimationTree = tree_scene.instantiate() as AnimationTree
 	if animation_tree == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: AnimationTree scene root must be AnimationTree")
+		SceneUtils.fatal_error_and_quit("Eyes runner: AnimationTree scene root must be AnimationTree")
 		return null
 
 	female.add_child(animation_tree)
@@ -162,7 +162,7 @@ func _attach_animation_tree(female: Node3D) -> AnimationTree:
 func _attach_eyes_behaviour(animation_tree: AnimationTree, viewpoint: Node3D, look_target: Node3D) -> Node:
 	var eyes_script: Script = load(EYES_BEHAVIOUR_SCRIPT_PATH) as Script
 	if eyes_script == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: failed to load EyesBehaviour script")
+		SceneUtils.fatal_error_and_quit("Eyes runner: failed to load EyesBehaviour script")
 		return null
 
 	var eyes_behaviour := Node.new()
@@ -214,7 +214,7 @@ func _set_target_from_local(viewpoint: Node3D, look_target: Node3D, marker: Node
 func _get_default_property_value(instance: Object, property_name: StringName) -> Variant:
 	var script: Script = instance.get_script() as Script
 	if script == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 eyes runner: failed to resolve script defaults for %s" % property_name)
+		SceneUtils.fatal_error_and_quit("Eyes runner: failed to resolve script defaults for %s" % property_name)
 		return null
 
 	var default_instance: Object = script.new()

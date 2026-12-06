@@ -1,7 +1,7 @@
 namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
-/// The named walking paces of the coordinate navigation tools (AI-015 TR-6) and their NAV-001 UR4 normalised
+/// The named walking paces of the coordinate navigation tools and their normalised
 /// speeds. The model never chooses a raw speed: it names a pace, and an unknown name is refused.
 /// </summary>
 internal static class NavigationPace
@@ -15,7 +15,7 @@ internal static class NavigationPace
     /// <summary>Model-facing name of the fast pace.</summary>
     public const string Hurry = "hurry";
 
-    /// <summary>The pace applied when the model names none (AI-015 TR-6: fixed).</summary>
+    /// <summary>The pace applied when the model names none (fixed).</summary>
     public const string Default = Walk;
 
     /// <summary>Documented tuning constant: the normalised speed of <see cref="Stroll" />.</summary>

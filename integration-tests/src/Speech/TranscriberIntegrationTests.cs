@@ -965,7 +965,7 @@ public sealed partial class TranscriberIntegrationTests : IDisposable
     /// <summary>
     /// Verifies a manual capture dropped by disabling the node while its finalisation was still pending ends its
     /// session through exactly one terminal <c>RecordingAbandoned</c> signal — with no transcription dispatch and
-    /// no double emission from the later teardown (SPCH-003 TR-28).
+    /// no double emission from the later teardown.
     /// </summary>
     [Fact]
     public async Task Disabled_WhileFinalising_AbandonsManualSessionExactlyOnce()

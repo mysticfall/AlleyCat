@@ -9,10 +9,10 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Legacy migration coverage (INTR-005 TR15, AC-T9): the authored dynamic props that previously opted into
-/// the superseded hand-interaction eligibility keep their INTR-004 impact receipt and impulse behaviour
+/// Legacy migration coverage: the authored dynamic props that previously opted into
+/// the superseded hand-interaction eligibility keep their impact receipt and impulse behaviour
 /// under the generic <c>contact_receiver</c> group, on any collision layer, and are discovered by the
-/// INTR-005 <see cref="ContactSource" /> sweeper path through the same eligibility.
+/// contact detection <see cref="ContactSource" /> sweeper path through the same eligibility.
 /// </summary>
 public sealed class PropImpactMigrationIntegrationTests
 {
@@ -61,7 +61,7 @@ public sealed class PropImpactMigrationIntegrationTests
     }
 
     /// <summary>
-    /// Verifies a striking hand delivers the INTR-004 impact receipt and impulse to the authored test ball
+    /// Verifies a striking hand delivers the impact receipt and impulse to the authored test ball
     /// through the generic contact-receiver eligibility — on the authored collision layer and on an
     /// unrelated one — while a <see cref="ContactSource" /> sweeper discovers the same prop through the
     /// same eligibility.
@@ -78,7 +78,7 @@ public sealed class PropImpactMigrationIntegrationTests
             int authoredLayerReceipts = await fixture.StrikeOnceAsync();
             AssertImpactDelivered(fixture, authoredLayerReceipts, "authored collision layer");
 
-            // TR15: eligibility is the group, not any collision-layer arrangement — moving the ball to a
+            // Eligibility is the group, not any collision-layer arrangement — moving the ball to a
             // layer with no hand-interaction history must not change the delivered behaviour.
             fixture.Ball.CollisionLayer = 4;
             int unrelatedLayerReceipts = await fixture.StrikeOnceAsync();
@@ -86,7 +86,7 @@ public sealed class PropImpactMigrationIntegrationTests
 
             Assert.True(
                 fixture.HandSweeper.LastSweepReceiverCountForTesting == 1,
-                "The INTR-005 hand sweeper must discover the migrated prop through the same contact_receiver " +
+                "The hand sweeper must discover the migrated prop through the same contact_receiver " +
                 $"eligibility, observed {fixture.HandSweeper.LastSweepReceiverCountForTesting} receivers.");
         }
         finally
@@ -175,7 +175,7 @@ public sealed class PropImpactMigrationIntegrationTests
             parent.AddChild(root);
             await WaitForFramesAsync(sceneTree, 1);
 
-            // The INTR-005 player-hand sweeper rides the same hand body; it shares the contact_receiver
+            // The player-hand sweeper rides the same hand body; it shares the contact_receiver
             // eligibility with the channel.
             ContactSource handSweeper = new()
             {

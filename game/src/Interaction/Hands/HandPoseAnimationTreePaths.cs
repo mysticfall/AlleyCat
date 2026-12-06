@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Interaction.Hands;
 
 /// <summary>
-/// Shared AnimationTree node and parameter paths for BODY-001 Hands hand-pose blending.
+/// Shared AnimationTree node and parameter paths for hand-pose blending.
 /// </summary>
 public static class HandPoseAnimationTreePaths
 {

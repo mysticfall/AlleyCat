@@ -53,7 +53,7 @@ internal sealed class SpeechTurnContinuationCoordinator(AgenticMind mind)
                 runner?.RegisterSpeechContinuation(runnerKey);
                 if (mind.HasActiveObservationWait)
                 {
-                    // An active wait owns its normal completion (wait experiment §1/§4): a lifecycle start keeps
+                    // An active wait owns its normal completion: a lifecycle start keeps
                     // it parked — the wait decision poll's own nudge judges the event — exactly as a wait-owned
                     // fresh observation does, while the stale latch still rematerialises the next request after
                     // the wait's natural result.

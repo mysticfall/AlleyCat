@@ -75,7 +75,7 @@ public sealed partial class SharedModelLoadingTests
 
     /// <summary>
     /// Three NPCs entering the scene together each move, speak through their voice and lip-sync through the real
-    /// Wav2Arkit model, with every model, Wav2Arkit included, loaded exactly once (CORE-011-UAC-001, UAC-002).
+    /// Wav2Arkit model, with every model, Wav2Arkit included, loaded exactly once.
     /// </summary>
     /// <remarks>
     /// The shipped templates lip-sync through the remote A2F player; this fact swaps in the local

@@ -12,7 +12,7 @@ namespace AlleyCat.Speech.Generation;
 /// Fully offline speech generator backed by local Supertonic ONNX inference.
 /// </summary>
 /// <remarks>
-/// The inference pipeline is a shared backend under CORE-011 (SPCH-007 TR-16): generators with the same globalised
+/// The inference pipeline is a shared backend in the shared model registry: generators with the same globalised
 /// model directory and requested <see cref="ExecutionBackend" /> share one loaded pipeline through per-generator
 /// handles, while voice, language, speed and quality steps travel with each request.
 /// </remarks>
@@ -127,7 +127,7 @@ public partial class SupertonicSpeechGenerator : SpeechGenerator
     }
 
     /// <summary>
-    /// Supplies the spoken language resolved from the current content context (CORE-008) to this generator.
+    /// Supplies the spoken language resolved from the current content context to this generator.
     /// </summary>
     /// <remarks>
     /// The supplied language takes precedence over the exported <see cref="Language" /> property and stays fixed for
@@ -214,7 +214,7 @@ public partial class SupertonicSpeechGenerator : SpeechGenerator
 
     /// <summary>
     /// Supplies the shared model registry this generator resolves its pipeline from, instead of the
-    /// <see cref="Game" />-owned registry (CORE-011 TR5). Must be called before the first generation request; the
+    /// <see cref="Game" />-owned registry. Must be called before the first generation request; the
     /// caller owns the registry's lifetime.
     /// </summary>
     /// <param name="sharedModels">Registry to resolve the shared pipeline from.</param>
@@ -244,7 +244,7 @@ public partial class SupertonicSpeechGenerator : SpeechGenerator
         lock (_pipelineLock)
         {
             _disposed = true;
-            // Releasing the handle never unloads the shared pipeline (CORE-011 TR10, TR22).
+            // Releasing the handle never unloads the shared pipeline.
             _pipeline?.Dispose();
             _pipeline = null;
             ownedSharedModels = _ownedSharedModels;
@@ -258,7 +258,7 @@ public partial class SupertonicSpeechGenerator : SpeechGenerator
     /// <inheritdoc />
     protected override async Task<byte[]> GenerateCore(string text, string? instruction = null)
     {
-        // SPCH-004 permits backends to ignore instructions; Supertonic exposes no expression channel.
+        // Permits backends to ignore instructions; Supertonic exposes no expression channel.
         _ = instruction;
 
         string modelDirectory = _globalisedModelDirectory ??= ProjectSettings.GlobalizePath(ModelDirectoryPath);

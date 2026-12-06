@@ -7,7 +7,7 @@ namespace AlleyCat.Tests.Speech;
 
 /// <summary>
 /// Deterministic coverage for the Silero detector's framing, recurrent state, context, threshold, disposal, and
-/// the committed model pin (SPCH-008 TR-2, TR-3, AC-T4).
+/// the committed model pin.
 /// </summary>
 public sealed class SileroVoiceActivityDetectorTests
 {

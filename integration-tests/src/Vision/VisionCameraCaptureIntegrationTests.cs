@@ -12,7 +12,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Integration coverage for the VISION-001 vision image-capture feature (TR 53-62): camera
+/// Integration coverage for the vision image-capture feature: camera
 /// resolution, template rigs and defaults, one-shot freshness and idle cost, player live-viewport
 /// preservation, per-capture camera re-sync, and overlap/failure/lifetime behaviour.
 /// </summary>
@@ -30,7 +30,7 @@ public sealed class VisionCameraCaptureIntegrationTests
         "res://assets/characters/templates/reference_male/reference_male_npc.tscn";
 
     /// <summary>
-    /// AC71: an unconfigured vision component reads a null <c>Camera</c> and capture fails clearly
+    /// An unconfigured vision component reads a null <c>Camera</c> and capture fails clearly
     /// instead of yielding an empty or stale image.
     /// </summary>
     [Headless]
@@ -65,7 +65,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC71 (simulated XR evidence — a fake XR manager standing in for the OpenXR runtime): the
+    /// Simulated XR evidence (a fake XR manager standing in for the OpenXR runtime): the
     /// player template's <c>IVision.Camera</c> is the identical <c>Camera3D</c> behind
     /// <c>IXRRuntime.Camera.CameraNode</c>, never the inherited template rig camera, and capture
     /// before the runtime is available fails clearly.
@@ -115,7 +115,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC71: the NPC template's <c>IVision.Camera</c> resolves to the template-authored vision rig
+    /// The NPC template's <c>IVision.Camera</c> resolves to the template-authored vision rig
     /// camera.
     /// </summary>
     [Headless]
@@ -138,7 +138,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC72: reference female and male base and NPC templates load with the documented vision rig
+    /// Reference female and male base and NPC templates load with the documented vision rig
     /// under <c>Head/Viewpoint</c>, and <c>IVision.Camera</c> resolves to the authored
     /// <c>Camera3D</c> carrying the documented overridable defaults.
     /// </summary>
@@ -153,7 +153,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC74: with no capture in flight, advancing frames leaves the rig's texture hash unchanged,
+    /// With no capture in flight, advancing frames leaves the rig's texture hash unchanged,
     /// proving zero per-frame rendering while idle, and the rest update mode stays
     /// <c>Disabled</c>.
     /// </summary>
@@ -178,7 +178,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC73: a scene change made while idle appears in the next capture; the readback is never a
+    /// A scene change made while idle appears in the next capture; the readback is never a
     /// stale pre-change texture, completes within the bounded frame count, publishes no percepts,
     /// and restores the rest update mode.
     /// </summary>
@@ -216,7 +216,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC75 (simulated player path — a runtime-resolved camera in a continuously updating
+    /// Simulated player path (a runtime-resolved camera in a continuously updating
     /// viewport): capture preserves the live viewport's update mode and rendering settings, never
     /// moves the camera, and reads the frame back from the live viewport itself.
     /// </summary>
@@ -291,7 +291,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC76: per-capture re-sync holds at capture time — the rig camera's global transform equals
+    /// Per-capture re-sync holds at capture time — the rig camera's global transform equals
     /// <c>EyeOrigin.GlobalTransform * authoredLocalOffset</c> including under whole-body rotation
     /// (±30° yaw tracked exactly); an unsynced world-origin camera fails the assertion.
     /// </summary>
@@ -348,7 +348,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC77: concurrent captures serialise and each yields its own fresh frame — with the scene
+    /// Concurrent captures serialise and each yields its own fresh frame — with the scene
     /// colour flipped deterministically every frame while both are in flight, the two results must
     /// differ.
     /// </summary>
@@ -389,7 +389,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC77: an invalid or freed camera or viewport fails clearly by throwing, never by hanging or
+    /// An invalid or freed camera or viewport fails clearly by throwing, never by hanging or
     /// returning an empty image.
     /// </summary>
     [Fact]
@@ -426,7 +426,7 @@ public sealed class VisionCameraCaptureIntegrationTests
     }
 
     /// <summary>
-    /// AC77: teardown mid-capture invalidates in-flight captures without hangs or late writes —
+    /// Teardown mid-capture invalidates in-flight captures without hangs or late writes —
     /// the pending capture faults at its next checkpoint before the one-shot mode is ever armed,
     /// so the rig viewport keeps its rest update mode.
     /// </summary>

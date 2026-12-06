@@ -1,4 +1,4 @@
-"""Generator-run evidence for direct RIG-002 skinning ownership validation."""
+"""Generator-run evidence for direct skinning ownership validation."""
 
 from __future__ import annotations
 

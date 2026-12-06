@@ -5,8 +5,8 @@ using AlleyCat.Vision;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Composes the visible-cue description lines presented beside a captured view image (playtest R1's multi-cue
-/// work): one owner-anchored line per cue the vision layer's own visual survey currently reports visible — the
+/// Composes the visible-cue description lines presented beside a captured view image:
+/// one owner-anchored line per cue the vision layer's own visual survey currently reports visible — the
 /// cue's authored description through <see cref="VisualCue.Describe" /> — so the agent reading the image also
 /// learns what each visible feature is.
 /// </summary>

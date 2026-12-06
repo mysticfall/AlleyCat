@@ -5,7 +5,7 @@ namespace AlleyCat.Tests.Mind.AI.Lore;
 
 /// <summary>
 /// Unit coverage for the Markdown catalogue formatter: fixed group order, omitted empty groups, exact-ID rows with
-/// optional descriptions, and no bodies (AI-004 requirement 45).
+/// optional descriptions, and no bodies.
 /// </summary>
 public sealed class MarkdownLoreCataloguePromptFormatterTests
 {

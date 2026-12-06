@@ -1,6 +1,6 @@
 # Shared Feminine Source Set
 
-Normal CTRL/NAV source data; no activation switches are required.
+Normal player-control and navigation source data; no activation switches are required.
 
 `set.json` binds all eight roles to `landing-ablation-01.json`, a maintained Blender export of the complete
 1200-frame, 30 Hz `source_feminine_landing_ablation_01` action in slot `OBKimodo` on `Kimodo_Source`.

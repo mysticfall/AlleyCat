@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Tests the mind session transcript Markdown formatter (AI-011 TR-8–TR-11): the lax pseudo-XML section parser,
+/// Tests the mind session transcript Markdown formatter: the lax pseudo-XML section parser,
 /// heading demotion, role-labelled transcript rendering, distinct reasoning marking, and tool blocks with
 /// pretty-printed JSON arguments and results.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class MindSessionTranscriptFormatterTests
 {
     private const string LineFeed = "\n";
 
-    /// <summary>AI-011 TR-24: additional scripts stay literal without corrupting JSON structure or source values.</summary>
+    /// <summary>Additional scripts stay literal without corrupting JSON structure or source values.</summary>
     [Fact]
     public void Render_UnicodeArgumentsStayLiteralAndRoundTripStructuralEscapes()
     {
@@ -38,10 +38,10 @@ public sealed class MindSessionTranscriptFormatterTests
         Assert.Equal(text, arguments["text"]);
     }
 
-    /// <summary>AI-011 TR-25: neither malformed nor valid-looking JSON string results are reinterpreted.</summary>
+    /// <summary>Neither malformed nor valid-looking JSON string results are reinterpreted.</summary>
     [Theory]
-    [InlineData("ordinary 강주영 text")]
-    [InlineData("{malformed 강주영")]
+    [InlineData("ordinary 홍길동 text")]
+    [InlineData("{malformed 홍길동")]
     [InlineData(/*lang=json,strict*/ "{\"text\":\"\\uC548\\uB155\"}")]
     public void Render_StringResultsRemainUninterpreted(string text)
     {
@@ -71,8 +71,8 @@ public sealed class MindSessionTranscriptFormatterTests
             Result = unsupported,
         });
         string markdown = MindSessionTranscriptFormatter.Render(cycle, 1, "owner");
-        Assert.Contains("value: fallback 강주영", markdown);
-        Assert.Contains("**Result**\n\nfallback 강주영\n\n", markdown);
+        Assert.Contains("value: fallback 홍길동", markdown);
+        Assert.Contains("**Result**\n\nfallback 홍길동\n\n", markdown);
         Assert.Same(unsupported, arguments["value"]);
     }
 
@@ -80,7 +80,7 @@ public sealed class MindSessionTranscriptFormatterTests
     {
         public Action Unsupported { get; } = () => { };
 
-        public override string ToString() => "fallback 강주영";
+        public override string ToString() => "fallback 홍길동";
     }
 
     /// <summary>Lax section names — whitespace runs, tabs, mixed case, and sanitised characters — parse as sections.</summary>
@@ -138,7 +138,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Internal Markdown headings are demoted below the section heading, clamped at six levels, and fenced content
-    /// stays untouched (AI-011 TR-10).
+    /// stays untouched.
     /// </summary>
     [Fact]
     public void RenderPseudoXmlSections_DemotesInternalHeadingsBelowTheSectionHeading()
@@ -181,7 +181,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Setext headings are demoted like ATX headings: the text-plus-underline pair becomes one ATX heading at the
-    /// demoted level, never outranking its section heading (AI-011 TR-10).
+    /// demoted level, never outranking its section heading.
     /// </summary>
     [Fact]
     public void DemoteHeadings_DemotesSetextHeadingsToTheirDemotedAtxForm()
@@ -195,7 +195,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Trailing whitespace is legal on a setext underline, so such a line pair is still a real heading and must be
-    /// demoted rather than left able to outrank its section heading (AI-011 TR-10).
+    /// demoted rather than left able to outrank its section heading.
     /// </summary>
     [Fact]
     public void DemoteHeadings_AcceptsTrailingWhitespaceOnSetextUnderlines()
@@ -209,7 +209,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// A four-space-indented backtick line is indented code, not a fence opener, so it must not swallow the
-    /// demotion of a following real heading (AI-011 TR-10).
+    /// demotion of a following real heading.
     /// </summary>
     [Fact]
     public void DemoteHeadings_TreatsFourSpaceIndentedFenceLinesAsIndentedCode()
@@ -222,7 +222,7 @@ public sealed class MindSessionTranscriptFormatterTests
     }
 
     /// <summary>
-    /// Up to three spaces of indentation still open a real fence whose contents stay untouched (AI-011 TR-10).
+    /// Up to three spaces of indentation still open a real fence whose contents stay untouched.
     /// </summary>
     [Fact]
     public void DemoteHeadings_OpensFencesIndentedUpToThreeSpaces()
@@ -249,7 +249,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Fence tracking is delimiter- and length-correct: a four-backtick fence containing a three-backtick line stays
-    /// one code block, so the heading after the closing fence still demotes (AI-011 TR-10).
+    /// one code block, so the heading after the closing fence still demotes.
     /// </summary>
     [Fact]
     public void DemoteHeadings_TracksFenceCharacterAndLengthSoNestedRunsDoNotCorruptDemotion()
@@ -263,7 +263,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// A tilde fence does not close on a backtick fence line, and an opening backtick fence with an info string
-    /// containing backticks never opens a code block (AI-011 TR-10).
+    /// containing backticks never opens a code block.
     /// </summary>
     [Fact]
     public void DemoteHeadings_DistinguishesFenceDelimiterCharacters()
@@ -295,7 +295,7 @@ public sealed class MindSessionTranscriptFormatterTests
         Assert.Contains("### Message 2 of 3 — assistant" + LineFeed, markdown);
         Assert.Contains("### Message 3 of 3 — tool" + LineFeed, markdown);
         // Real newlines from the live message text stay visible: the body's section renders as a heading and its
-        // list entries render as clean list items — no break markers on block-boundary lines (AI-011 TR-8/TR-9).
+        // list entries render as clean list items — no break markers on block-boundary lines.
         Assert.Contains("#### Event History", markdown);
         Assert.Contains("- sunrise" + LineFeed + "- footsteps", markdown);
         string html = RenderHtml(markdown);
@@ -310,7 +310,7 @@ public sealed class MindSessionTranscriptFormatterTests
     /// <summary>
     /// The reported legibility defect: single-newline joins in a message body stay visible as explicit Markdown
     /// hard line breaks — verified through a CommonMark rendering — while blank-line paragraph breaks and fenced
-    /// code content stay untouched (AI-011 TR-8).
+    /// code content stay untouched.
     /// </summary>
     [Fact]
     public void Render_KeepsSingleNewlineMessageBodyLinesVisibleWithHardLineBreaks()
@@ -336,7 +336,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Message bodies parse their lax pseudo-XML sections into nested headings with no raw tags visible; list
-    /// entries render as their own list items with no visible break markers (AI-011 TR-9, TR-8).
+    /// entries render as their own list items with no visible break markers.
     /// </summary>
     [Fact]
     public void Render_ParsesMessageBodySectionsIntoNestedHeadingsWithoutRawTags()
@@ -367,7 +367,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Pseudo-XML tags inside a fenced code region of a message body pass through unmodified: no section heading,
-    /// no break markers (AI-011 TR-8/TR-9).
+    /// no break markers.
     /// </summary>
     [Fact]
     public void Render_LeavesPseudoXmlTagsInsideFencedMessageBodyContentUnmodified()
@@ -385,7 +385,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// A closing tag inside fenced section content does not terminate its enclosing section: the section match is
-    /// fence-aware and spans to its real closing tag, with fence state preserved across the parse (AI-011 TR-9).
+    /// fence-aware and spans to its real closing tag, with fence state preserved across the parse.
     /// </summary>
     [Fact]
     public void Render_IgnoresClosingTagsInsideFencedContentWhenMatchingBodySections()
@@ -410,7 +410,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// A pre-existing trailing-backslash hard break is preserved exactly: the renderer never doubles the marker,
-    /// which would escape it into a visible literal and remove the break (AI-011 TR-8).
+    /// which would escape it into a visible literal and remove the break.
     /// </summary>
     [Fact]
     public void Render_PreservesExistingTrailingBackslashHardBreaksAsOne()
@@ -432,7 +432,7 @@ public sealed class MindSessionTranscriptFormatterTests
     /// <summary>
     /// An even-length trailing backslash run is an escaped literal, not a hard break: the line keeps its literal
     /// backslash(es) and still receives a break marker so the following line stays visibly separate, while
-    /// odd-length runs keep their existing natural break untouched (AI-011 TR-8).
+    /// odd-length runs keep their existing natural break untouched.
     /// </summary>
     [Fact]
     public void Render_PreservesEscapedLiteralBackslashesWhileKeepingLinesVisible()
@@ -457,8 +457,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Break markers never land at Markdown block boundaries: headings, list items, and blockquote lines are never
-    /// marked, and no line before such a block start carries a marker that would render as visible punctuation
-    /// (AI-011 TR-8).
+    /// marked, and no line before such a block start carries a marker that would render as visible punctuation.
     /// </summary>
     [Fact]
     public void Render_NeverAddsBreakMarkersAtBlockBoundaries()
@@ -483,8 +482,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// Retained textual tool results render as message bodies — pseudo-XML sections become nested headings with no
-    /// raw tags, and single-newline lines stay visible — while structured results keep their existing rendering
-    /// (AI-011 TR-9).
+    /// raw tags, and single-newline lines stay visible — while structured results keep their existing rendering.
     /// </summary>
     [Fact]
     public void Render_RendersRetainedTextualToolResultsAsMessageBodies()
@@ -587,7 +585,7 @@ public sealed class MindSessionTranscriptFormatterTests
         Assert.Contains("_(interrupted before a result was delivered)_", markdown);
     }
 
-    /// <summary>Absent model and token-usage metadata is omitted gracefully; present metadata renders (TR-8).</summary>
+    /// <summary>Absent model and token-usage metadata is omitted gracefully; present metadata renders.</summary>
     [Fact]
     public void Render_OmitsAbsentOptionalMetadataAndRendersPresentMetadata()
     {
@@ -616,7 +614,7 @@ public sealed class MindSessionTranscriptFormatterTests
     }
 
     /// <summary>
-    /// The document follows the TR-11 order — metadata header, instructions, request options, request transcript,
+    /// The document follows the fixed order — metadata header, instructions, request options, request transcript,
     /// response contents with the anomaly annotations, then tool invocations — with annotations rendered inside the
     /// response section, never before the instructions.
     /// </summary>
@@ -652,7 +650,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// The response section surfaces the parsed response's finish reason when the provider supplied one and omits
-    /// it gracefully when absent (AI-011 TR-22).
+    /// it gracefully when absent.
     /// </summary>
     [Fact]
     public void Render_SurfacesParsedFinishReasonWhenSuppliedAndOmitsItWhenAbsent()
@@ -671,7 +669,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// A function call carrying a parsing exception surfaces its detail in the response section, and the detail is
-    /// omitted when no exception is present (AI-011 TR-22).
+    /// omitted when no exception is present.
     /// </summary>
     [Fact]
     public void Render_SurfacesFunctionCallParseErrorDetailWhenPresent()
@@ -696,8 +694,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// The index links every recorded cycle in per-character turn order with relative turn-page links — including
-    /// cycles without tool invocations — and each invocation event links to its associated turn page
-    /// (AI-011 TR-15/TR-16).
+    /// cycles without tool invocations — and each invocation event links to its associated turn page.
     /// </summary>
     [Fact]
     public void RenderIndex_LinksEveryCycleInTurnOrderIncludingNoToolCycles()
@@ -744,7 +741,7 @@ public sealed class MindSessionTranscriptFormatterTests
 
     /// <summary>
     /// The index's invocation blocks are byte-identical to the corresponding turn-page blocks below their headings,
-    /// proving the shared rendering path rather than a divergent index representation (AI-011 TR-17).
+    /// proving the shared rendering path rather than a divergent index representation.
     /// </summary>
     [Fact]
     public void RenderIndex_SharesTheTurnPageInvocationBlockRendering()
@@ -779,7 +776,7 @@ public sealed class MindSessionTranscriptFormatterTests
             characterId: "luna");
 
     /// <summary>Renders Markdown through a CommonMark renderer so assertions verify rendered outcomes, not just
-    /// marker characters (AI-011 TR-8).</summary>
+    /// marker characters.</summary>
     private static string RenderHtml(string markdown)
         => Markdig.Markdown.ToHtml(markdown);
 

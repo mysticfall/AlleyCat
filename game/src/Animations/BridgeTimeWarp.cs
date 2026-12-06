@@ -1,14 +1,14 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// ANIM-003 TR18 settle easing for MotionBricks bridges into and out of catalogue idles. Maps bridge playback time to
+/// Settle easing for MotionBricks bridges into and out of catalogue idles. Maps bridge playback time to
 /// generated source time: an optional quadratic ease-in from zero rate, a linear middle at the source rate, and an
 /// optional quadratic ease-out to zero rate at the seam. Each ease plays its source span at half the average rate, so
 /// it lasts twice as long as the span it covers, and the rate is continuous where it meets the linear middle.
 /// </summary>
 /// <remarks>
 /// This warp is scoped to catalogue-idle bridges. It must never be applied to locomotion source sampling or to the
-/// CTRL-001 player settle (ANIM TR2–TR3).
+/// Player settle.
 /// </remarks>
 public readonly record struct BridgeTimeWarp
 {

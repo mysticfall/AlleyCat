@@ -10,10 +10,10 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Mind.AI.Lore;
 
 /// <summary>
-/// Godot-runtime coverage for AI-004's grouped catalogue prompt section over the Markdown lore backend: every
+/// Godot-runtime coverage for grouped catalogue prompt section over the Markdown lore backend: every
 /// remaining eligible entry listed exactly once with exact ID, title, and optional description, in World,
 /// Characters, Locations group order with automatic-injection entries excluded by entry ID through the shared
-/// selection logic, and unchanged automatic bodies alongside it (AI-004 requirements 44 to 46; AI-003 TR-17).
+/// selection logic, and unchanged automatic bodies alongside it.
 /// </summary>
 [Headless]
 public sealed class LoreCataloguePromptSectionIntegrationTests
@@ -71,7 +71,7 @@ public sealed class LoreCataloguePromptSectionIntegrationTests
 
     /// <summary>
     /// The automatic essential-world and scene-character bodies stay unchanged on the same fixture: the catalogue
-    /// adds discovery without altering the automatically injected lore (AI-004 user requirement 4).
+    /// adds discovery without altering the automatically injected lore.
     /// </summary>
     [Fact]
     public async Task CatalogueSection_LeavesAutomaticEssentialAndSceneCharacterBodiesUnchanged()

@@ -32,7 +32,7 @@
     "anatomical_bend": {
       "minimum_reference_vertices_per_bin": 10,
       "radius_maximum_metres": 0.18,
-      "rationale": "Widens the measured region to the surrounding wrist and distal-forearm transition so pinch relocation cannot evade the bend gates (RIG-002 TR9); the pool covers the lower-arm, helper, and hand chain.",
+      "rationale": "Widens the measured region to the surrounding wrist and distal-forearm transition so pinch relocation cannot evade the bend gates; the pool covers the lower-arm, helper, and hand chain.",
       "source_forearm_chain_pool_minimum": 0.5,
       "t": [
         0.55,

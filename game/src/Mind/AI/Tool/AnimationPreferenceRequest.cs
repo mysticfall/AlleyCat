@@ -8,8 +8,8 @@ namespace AlleyCat.Mind.AI.Tool;
 internal readonly record struct AnimationPreferenceOutcome(bool Accepted, string Message);
 
 /// <summary>
-/// Applies a model-supplied catalogue id as the character's standing agent preference for one category
-/// (ANIM-003 Mind Integration, Agent Tools). The call returns as soon as the preference is accepted; it never waits for
+/// Applies a model-supplied catalogue id as the character's standing agent preference for one category.
+/// The call returns as soon as the preference is accepted; it never waits for
 /// a transition. Blank, unknown and incompatible ids are refused and leave the preference unchanged.
 /// </summary>
 internal static class AnimationPreferenceRequest

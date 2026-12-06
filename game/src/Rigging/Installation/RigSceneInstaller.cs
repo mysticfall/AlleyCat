@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Rigging.Installation;
 
 /// <summary>
-/// Base class for rig-specific installers that resolve shared character dependencies from CORE-005 context.
+/// Base class for rig-specific installers that resolve shared character dependencies from context.
 /// </summary>
 [GlobalClass]
 public abstract partial class RigSceneInstaller : SceneInstaller, ISceneInstaller<RigInstallationContext>

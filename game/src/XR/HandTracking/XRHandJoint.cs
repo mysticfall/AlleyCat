@@ -1,7 +1,7 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Tracked optical hand joints needed to retarget the 30 canonical finger bones (XR-002 TR12, TR14).
+/// Tracked optical hand joints needed to retarget the 30 canonical finger bones.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -13,7 +13,7 @@ namespace AlleyCat.XR.HandTracking;
 /// <para>
 /// The four non-thumb metacarpal joints are <see cref="XRHandJoints.TrackedJoints" /> source-only reference
 /// parents: they anchor the non-thumb proximal rotations to their real anatomical parent but have no
-/// destination bones on the character skeleton, which has no non-thumb metacarpal bones (XR-002 TR14).
+/// destination bones on the character skeleton, which has no non-thumb metacarpal bones.
 /// </para>
 /// </remarks>
 public enum XRHandJoint

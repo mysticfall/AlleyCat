@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, shape-based candidate audit for RIG-002's one-helper topology."""
+"""Read-only, shape-based candidate audit for one-helper topology."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from .forearm_twist_bridge import (
 
 ANGLES = (45.0, 90.0, 135.0, 180.0)
 # Declared axial candidate set (see /tmp/opencode/rig-002-twist-only-axial-candidates.md,
-# declared before execution per the RIG-002 candidate ledger): helper_fraction stays
+# declared before execution per the candidate ledger): helper_fraction stays
 # pinned to the shipped profile's documented 0.5 ownership setting; candidates vary the
 # axial transition boundaries (proximal_t, distal_t) and the connectivity smoothing
 # passes. The unchanged shipped profile stays in the set as the in-run control, and the
@@ -162,8 +162,7 @@ def bend_metrics(mesh, armature, side, source_weights, manifest_side):
 
     Evaluation happens at the shipped runtime twist weight only: candidates
     differ in mesh weight distribution, not in the runtime helper-rotation
-    weight, so the runtime weight is the single valid evaluation point
-    (RIG-002 TR10).
+    weight, so the runtime weight is the single valid evaluation point.
     """
 
     evaluation = _evaluate_anatomical_bend(mesh, armature, side, source_weights, manifest_side)
@@ -325,7 +324,7 @@ def main() -> int:
     result = {
         "schema_version": 4,
         "producer": "tools/rigging/optimise_forearm_twist.py",
-        "study": "RIG-002 twist-only axial candidate study: the declared candidate set varying axial transition boundaries and connectivity smoothing (RIG-002 TR4)",
+        "study": "Twist-only axial candidate study: the declared candidate set varying axial transition boundaries and connectivity smoothing",
         "declared_candidate_table": "/tmp/opencode/rig-002-twist-only-axial-candidates.md",
         "classification_rule": (
             "eligibility requires BOTH the unchanged axial material-improvement rule "

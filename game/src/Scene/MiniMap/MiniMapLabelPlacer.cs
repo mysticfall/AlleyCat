@@ -3,15 +3,15 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// One marker label's TR-20 placement request: the axis-aligned pixel bounding box of its rendered glyph paths
+/// One marker label's label placement request: the axis-aligned pixel bounding box of its rendered glyph paths
 /// at the authored base position, plus the ordering keys and priority class the placement rule needs.
 /// </summary>
-/// <param name="PrimitivePath">Label primitive node path, scope-relative (TR-16); unique within a render.</param>
-/// <param name="MarkerPath">Owning marker node path, scope-relative (TR-16).</param>
-/// <param name="Priority">True when the owning marker matched a TR-19 override: the label places first and is
+/// <param name="PrimitivePath">Label primitive node path, scope-relative; unique within a render.</param>
+/// <param name="MarkerPath">Owning marker node path, scope-relative.</param>
+/// <param name="Priority">True when the owning marker matched a marker style override: the label places first and is
 /// never omitted.</param>
-/// <param name="DrawOrder">Authored draw-order ordinal of the owning marker (TR-12).</param>
-/// <param name="MarkerNodePath">Owning marker node path used as the TR-12 ordinal tie-break key.</param>
+/// <param name="DrawOrder">Authored draw-order ordinal of the owning marker.</param>
+/// <param name="MarkerNodePath">Owning marker node path used as the draw-order tie-break key.</param>
 /// <param name="CollectionIndex">Index of the label's primitive in the marker's authored collection order.</param>
 /// <param name="BaseBox">The label's glyph-path bounding box at its authored anchor, in image pixels.</param>
 internal sealed record MiniMapLabelPlacementRequest(
@@ -24,7 +24,7 @@ internal sealed record MiniMapLabelPlacementRequest(
     Rect2 BaseBox);
 
 /// <summary>
-/// TR-20 placement outcome for one marker label: a displacement offset from the base position, or an omission
+/// label placement outcome for one marker label: a displacement offset from the base position, or an omission
 /// whose diagnostic the composition reports.
 /// </summary>
 internal abstract record MiniMapLabelPlacement
@@ -40,16 +40,16 @@ internal abstract record MiniMapLabelPlacement
 }
 
 /// <summary>
-/// One included marker's projected shape-ink boxes for TR-20 shape clearance: the axis-aligned pixel bounding
-/// box of each projected shape primitive's footprint — the same footprint boxes that feed TR-10's viewport
+/// One included marker's projected shape-ink boxes for label shape clearance: the axis-aligned pixel bounding
+/// box of each projected shape primitive's footprint — the same footprint boxes that feed the viewport
 /// extent — keyed by the owning marker's scope-relative path so a label can exempt its own marker's shapes.
 /// </summary>
-/// <param name="MarkerPath">Owning marker node path, scope-relative (TR-16).</param>
+/// <param name="MarkerPath">Owning marker node path, scope-relative.</param>
 /// <param name="Box">Axis-aligned pixel bounding box of one projected shape primitive.</param>
 internal sealed record MiniMapShapeInkBox(string MarkerPath, Rect2 Box);
 
 /// <summary>
-/// Deterministic single-pass TR-20 label placement (SCN-002 UR-9/TR-20): a pure function of the participant
+/// Deterministic single-pass label placement: a pure function of the participant
 /// requests, the shape-ink boxes, the image bounds and the service tuning constants — no scene access, no
 /// engine services — so identical inputs always produce identical placements. Labels place in the rule's order
 /// at the first candidate position whose box intersects no already-placed marker label's box, intersects no
@@ -60,7 +60,7 @@ internal sealed record MiniMapShapeInkBox(string MarkerPath, Rect2 Box);
 internal static class MiniMapLabelPlacer
 {
     /// <summary>
-    /// The fixed, bounded, ordered candidate list (TR-20): the base position; the vertical stack above it,
+    /// The fixed, bounded, ordered candidate list: the base position; the vertical stack above it,
     /// <c>(0, −k·S)</c> for k = 1…D; then the diagonal fan, for k = 1…D the four offsets <c>(±k·S, ±k·S)</c> in
     /// the fixed order up-right, up-left, down-right, down-left. Offsets are in image pixels: +x right, +y down.
     /// </summary>
@@ -86,7 +86,7 @@ internal static class MiniMapLabelPlacer
     }
 
     /// <summary>
-    /// Places every request in the TR-20 order: priority labels first, then ascending draw-order ordinal
+    /// Places every request in the label placement order: priority labels first, then ascending draw-order ordinal
     /// tie-broken by marker node path, then authored collection order among one marker's own labels. Within that
     /// order each label takes the first candidate that clears all three checks — no intersection with an
     /// already-placed marker label's box, none with another included marker's shape box (the label's own
@@ -96,7 +96,7 @@ internal static class MiniMapLabelPlacer
     /// </summary>
     /// <param name="requests">All participating label placement requests, in any order.</param>
     /// <param name="shapeInkBoxes">Projected shape-footprint pixel boxes of every included marker, keyed by the
-    /// owning marker path; grid lines and grid labels never participate (TR-14).</param>
+    /// owning marker path; grid lines and grid labels never participate.</param>
     /// <param name="imageSize">Output image size in pixels; a box must lie fully inside it.</param>
     /// <param name="step">Candidate step S in image pixels.</param>
     /// <param name="depth">Stack/fan depth D.</param>
@@ -155,7 +155,7 @@ internal static class MiniMapLabelPlacer
             {
                 if (request.Priority)
                 {
-                    // An overridden label is never omitted (TR-20): it places at its base position, where only
+                    // An overridden label is never omitted: it places at its base position, where only
                     // other overridden labels can already sit; later labels displace around it.
                     placedBoxes.Add(request.BaseBox);
                     outcome = new MiniMapLabelPlacement.Placed(Vector2.Zero);

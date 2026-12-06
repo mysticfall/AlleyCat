@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Builds an ANIM-003 native idle clip from Blender-evaluated armature samples
+# Builds a native idle clip from Blender-evaluated armature samples
 # (`anim003_native_clip_samples_v1`, written by `kimodo_pipeline/native_clip_sampling.py`).
 #
 # Blender samples are armature-space bone matrices of the evaluated reference rig (Z-up). The imported Godot
@@ -15,7 +15,7 @@ extends RefCounted
 # bone the rig lacks (such as a forearm twist bone) holds its rest pose, as it does during playback. Tracks bind to
 # `%<skeleton name>:<bone>`; rotations are always written, positions only for bones whose local translation leaves
 # its rest (so each character keeps its own bone lengths), and positions are divided by `Skeleton3D.motion_scale`,
-# because the engine multiplies position tracks by it during playback (ANIM-003 authoring item 4).
+# because the engine multiplies position tracks by it during playback.
 
 const SAMPLES_SCHEMA := "anim003_native_clip_samples_v1"
 # Local translations that differ from the bone's rest translation by less than this (metres) at every frame are

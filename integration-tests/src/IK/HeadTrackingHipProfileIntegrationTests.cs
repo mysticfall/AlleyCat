@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Non-visual regression coverage for IK-004 direction-weighted hip reconciliation.
+/// Non-visual regression coverage for direction-weighted hip reconciliation.
 /// </summary>
 public sealed class HeadTrackingHipProfileIntegrationTests
 {
@@ -129,7 +129,7 @@ public sealed class HeadTrackingHipProfileIntegrationTests
             $"Lean-back should place the head noticeably behind standing in the subject's local frame. " +
             $"standing.z_local={standingHeadLocal.Z:F4}, lean.z_local={leanHeadLocal.Z:F4}.");
 
-        // IK-004 regression: adding a forward lean to an existing crouch must NOT spring the
+        // Regression: adding a forward lean to an existing crouch must NOT spring the
         // hips back up to the standing height. The crouch-then-stoop hip drop must remain at
         // least as deep as the pure-vertical crouch drop (within a small residual tolerance for
         // alignment-driven damping), not shrink back towards zero.

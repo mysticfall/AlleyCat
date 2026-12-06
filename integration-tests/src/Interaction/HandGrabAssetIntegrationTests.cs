@@ -16,7 +16,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction;
 
 /// <summary>
-/// Runtime scene/resource checks for INTR-002 hand grab assets.
+/// Runtime scene/resource checks for hand grab assets.
 /// </summary>
 public sealed partial class HandGrabAssetIntegrationTests
 {
@@ -842,7 +842,7 @@ public sealed partial class HandGrabAssetIntegrationTests
         {
             // Neither control grabs or overrides a provider. Only the controller source changes; each control keeps
             // its own convergence gate and all 30 stable samples. The rig lives inside this fact, never across the
-            // TEST-001 baseline restore. Rest-chain oracles remain independent of the previous solved pose.
+            // Baseline restore. Rest-chain oracles remain independent of the previous solved pose.
             StaticTargetTrace ballInterior = await CaptureStaticTargetTraceAsync(
                 sceneTree, fixture, "ball-interior",
                 static rig => ConfigureBallExpectedAttachment(rig, new Vector3(0.419f, 1.049f, -0.037f)));

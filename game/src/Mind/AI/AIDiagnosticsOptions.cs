@@ -28,7 +28,7 @@ public sealed class AIDiagnosticsOptions
     } = true;
 
     /// <summary>
-    /// Enables per-cycle Markdown session transcript files under <c>user://logs/mind/</c> (AI-011). Disabled by
+    /// Enables per-cycle Markdown session transcript files under <c>user://logs/mind/</c>. Disabled by
     /// default and independent of <see cref="EnableRequestResponseLogging" />: enabling either never enables the
     /// other.
     /// </summary>
@@ -95,8 +95,7 @@ internal sealed record AIDiagnosticsSettings(
             // Sensitive diagnostics are optional development/debug plumbing. Isolated tests and non-Game runtime
             // contexts may not have the Game service provider. Request/response payload logging fails closed without
             // configuration, while reasoning logging remains default-enabled because it only fires at trace level.
-            // Session transcript logging also fails closed: no transcript files are written without configuration
-            // (AI-011 TR-1).
+            // Session transcript logging also fails closed: no transcript files are written without configuration.
             settings = new AIDiagnosticsSettings(
                 EnableRequestResponseLogging: false,
                 EnableReasoningLogging: true,
@@ -121,7 +120,7 @@ internal sealed record AIDiagnosticsSettings(
     }
 
     /// <summary>
-    /// Internal test-framework seam (AI-011 TR-5/TR-12): disables session transcript logging process-wide for the
+    /// Internal test-framework seam: disables session transcript logging process-wide for the
     /// integration-test runtime, so every <see cref="AgenticMind" /> inheriting the default loader records nothing
     /// regardless of any developer's user-configuration override. Installed once at the test-session bootstrap and
     /// never invoked by production. Not public API and not game configuration.

@@ -2,17 +2,14 @@
 
 This guide is for anyone adding idle stances or gaits to AlleyCat characters, including external content-pack
 authors. You can author clips in Blender and edit descriptors and template scenes in a text editor, without
-changing code or opening the Godot editor. See [Animation Variant Format][variant-format] and
-[Animation Clip Authoring][authoring] for the normative contracts.
+changing code or opening the Godot editor. See [Character Movement][layers] for the design this guide follows.
 
-[variant-format]: ../../../wiki/specs/animation/003-animation-catalogue/variant-format.md
-[authoring]: ../../../wiki/specs/animation/003-animation-catalogue/authoring.md
-[layers]: ../../../wiki/specs/animation/003-animation-catalogue/index.md#character-catalogue-and-layering
-[content-packs]: ../../../wiki/docs/content-packs.md
+[layers]: ../../../wiki/engineering/character-movement.md#animation-catalogue
+[content-packs]: ../../../wiki/game/content-packs.md
 [female-base]: ../characters/templates/reference_female/reference_female_base.tscn
-[reviewed-set]: ../../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md#source-production-contract
+[reviewed-set]: ../../../wiki/engineering/developer-tools/animation-pipeline.md#source-production
 
-1. Publish a native idle clip or an ANIM-002 reviewed gait and write its [descriptor](#variant-descriptors).
+1. Publish a native idle clip or a reviewed gait and write its [descriptor](#variant-descriptors).
 2. Add, remove or replace entries in your [character template](#selecting-variants-in-template-scenes).
 3. [Validate](#validating-variants) the descriptor and the composed template before playing or exporting.
 
@@ -27,7 +24,7 @@ The reference base templates select [`idle/sad`](idle/sad/variant.json) and
   `turn-angular-reference.json` together. The [gait guide](locomotion/feminine/README.md) traces the reviewed
   action and protected records in the adjacent `source/`.
 - `motionbricks/` is shared runtime rig data: canonical calibration, model frame offsets and source-rest scenes.
-- `player-pose/`, `hand-pose/` and `eyes/` are built-in assets, not ANIM-003 catalogue entries.
+- `player-pose/`, `hand-pose/` and `eyes/` are built-in assets, not animation catalogue entries.
 - Dedicated Blender inputs and review files sit in ignored `source/` children beside their variant or category.
   Shared rigs, setups, generator inputs and workspace templates stay in ignored `authoring/`. Runtime does not
   load either authoring location. AnimationTree templates and imported models stay with the character assets;
@@ -120,7 +117,7 @@ Do not use absolute paths, `res://`, `.` or `..` in payload paths. A symlink can
   and angular metadata under that owner. To reuse the built-in gait, inherit or select the **base descriptor**
   instead of pointing a pack-owned descriptor at the base payload.
 
-## Selecting Variants in Template Scenes
+## Selecting Variants In Template Scenes
 
 Put one `AnimationVariantLayer` node directly under `AnimationCatalogue` in each contributing template scene.
 Use a distinct child name; do not override an inherited layer's `Operations`. [Layers][layers] apply in template
@@ -164,7 +161,7 @@ For a shipped example of `Add`, see `BaseVariants` in the [female base scene][fe
 
 Install the pack under `game/content/<pack-id>/` with a valid start scene as described in the
 [content-pack guide][content-packs]. Put the local template beside your character scene and configure the
-character's installer to use it ([CHAR-002](../../../wiki/specs/character/002-character-root/index.md)). Publish the
+character's installer to use it ([Characters](../../../wiki/engineering/characters.md#composition)). Publish the
 variant and payload under the pack root, then explicitly select it in that template. Launch or validate with the
 pack active. Installing a pack does not change other characters' catalogues or select any of its files by itself.
 

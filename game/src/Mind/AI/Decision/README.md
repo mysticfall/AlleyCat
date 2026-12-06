@@ -1,11 +1,12 @@
 # Decision Client
 
-AI-014 owns the [contract](../../../../../wiki/specs/ai/014-decision-model-api/index.md). `Game` registers the provider;
-standalone consumers can call `services.AddDecisionClient()` after registering merged `IConfiguration` and logging.
-Registration/provider construction is inert; explicit `GetClient()` validates the separate `Decision` settings.
+Character Minds owns the
+[contract](../../../../../wiki/engineering/character-minds/models-and-decisions.md#decision-client). `Game` registers
+the provider; standalone consumers can call `services.AddDecisionClient()` after registering merged `IConfiguration` and
+logging. Registration/provider construction is inert; explicit `GetClient()` validates the separate `Decision` settings.
 The provider owns its reusable HTTP transport until DI disposal. Direct `DecisionClient` consumers own their supplied
-`HttpClient`, which must use infinite timeout and should disable redirects and automatic retries.
-`Decision:Timeout` is positive finite seconds, up to `4294967` (the managed cancellation timer's supported range).
+`HttpClient`, which must use infinite timeout and should disable redirects and automatic retries. `Decision:Timeout` is
+positive finite seconds, up to `4294967` (the managed cancellation timer's supported range).
 
 With no `Decision` configuration at all, the client defaults to the `SystemOne` dialect at
 `http://localhost:8081/v1/systemone` — the local Docker `kev-decision-api` service — with a 30-second timeout and no

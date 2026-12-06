@@ -30,7 +30,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Every request orders the retained transcript — bootstrap first, accepted exchanges in chronological
-    /// order — and renders the materialisation's fresh scene-status suffix last (AI-002 TR-2).
+    /// order — and renders the materialisation's fresh scene-status suffix last.
     /// </summary>
     [Fact]
     public async Task RunAsync_OrdersBootstrapAndAcceptedTranscriptBeforeTheSceneStatusSuffix()
@@ -49,10 +49,10 @@ public sealed class AgentSessionRunnerTests
 
         await runner.RunAsync(lifetime.Token);
 
-        // First request: the retained bootstrap followed by the fresh scene-status suffix (AI-002 TR-2).
+        // First request: the retained bootstrap followed by the fresh scene-status suffix.
         Assert.Equal(["Bootstrap", "scene:0"], client.Requests[0].Select(Text));
         // Later request: both accepted exchanges replay in chronological order between the bootstrap and the
-        // fresh current-scene suffix, which still renders last (AI-002 TR-2, TR-17).
+        // fresh current-scene suffix, which still renders last.
         Assert.Equal(
             [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant, ChatRole.Tool, ChatRole.User],
             client.Requests[2].Select(static message => message.Role));
@@ -63,7 +63,7 @@ public sealed class AgentSessionRunnerTests
     }
 
     /// <summary>
-    /// Delivery marking is irrevocable (AI-002 TR-19): a materialisation whose request was invalidated mid-generation
+    /// Delivery marking is irrevocable: a materialisation whose request was invalidated mid-generation
     /// keeps its synthetic exchange retained and its delivery marked, and the replacement materialisation delivers
     /// only its own fresh exchange instead of redelivering the first one.
     /// </summary>
@@ -108,8 +108,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Text content alongside valid tool calls is tolerated: the response stays valid, the text is stripped from
-    /// the retained exchange, and the stripped text is recorded in the transcript sink as a stripped-text record
-    /// (AI-002 TR-12, AI-011 TR-11).
+    /// the retained exchange, and the stripped text is recorded in the transcript sink as a stripped-text record.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithTextAlongsideCalls_StaysValidStripsTheTextAndRecordsIt()
@@ -134,7 +133,7 @@ public sealed class AgentSessionRunnerTests
 
         await runner.RunAsync(lifetime.Token);
 
-        // The cycle was accepted — text alongside calls keeps the response valid (AI-002 TR-12).
+        // The cycle was accepted — text alongside calls keeps the response valid.
         MindSessionCycleTranscript accepted = Assert.Single(sink.Records, static cycle =>
             cycle.Outcome == MindTranscriptCycleOutcome.Accepted);
         Assert.Equal(["Some preamble the model emitted"], accepted.StrippedTexts);
@@ -153,7 +152,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A response whose only content is text carries no tool call and is invalid: tolerance applies only alongside
-    /// calls (AI-002 TR-12).
+    /// calls.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithTextOnlyResponse_RejectsItThroughBoundedRecovery()
@@ -202,7 +201,7 @@ public sealed class AgentSessionRunnerTests
     }
 
     /// <summary>
-    /// The transcript sink observes each resolved cycle without changing runner behaviour (AI-011 TR-6/TR-7): a
+    /// The transcript sink observes each resolved cycle without changing runner behaviour: a
     /// transport retry stays inside one cycle record with its annotation and tool result, and a lifetime-interrupted
     /// cycle records its outcome.
     /// </summary>
@@ -248,7 +247,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A throwing transcript sink is fully contained: every later cycle still executes — provider requests and tool
-    /// invocations alike — and the session ends through its normal quiet cancellation (AI-011 TR-7).
+    /// invocations alike — and the session ends through its normal quiet cancellation.
     /// </summary>
     [Fact]
     public async Task RunAsync_ThrowingTranscriptSink_NeverPropagatesAndExecutionContinues()
@@ -273,7 +272,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Containment holds even when warning emission itself fails: a sink that throws and a logger that throws on the
-    /// transcript-containment warning neither break the session loop nor replace its outcome (AI-011 TR-7).
+    /// transcript-containment warning neither break the session loop nor replace its outcome.
     /// </summary>
     [Fact]
     public async Task RunAsync_ThrowingTranscriptSinkAndFailingWarningLogger_StayContained()
@@ -299,7 +298,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A completed response returned after a fresh-turn invalidation is retained on the transcript for diagnostics —
     /// captured response contents and a stale-discard outcome — while the runtime still discards it whole: the stale
-    /// call is never executed and its context is never confirmed (AI-002 TR-5; AI-011 TR-6).
+    /// call is never executed and its context is never confirmed.
     /// </summary>
     [Fact]
     public async Task RunAsync_LateInvalidatedResponse_IsRetainedForDiagnosticsAndDiscardedAtRuntime()
@@ -348,8 +347,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A completed response returned after node-lifetime cancellation is retained for diagnostics immediately —
     /// before the terminal cancellation check — while cancellation stays terminal: the outcome is interrupted, the
-    /// stale call never executes, its context is never confirmed, and no replacement request is issued (AI-011
-    /// TR-6; AI-002 TR-5/TR-14).
+    /// stale call never executes, its context is never confirmed, and no replacement request is issued.
     /// </summary>
     [Fact]
     public async Task RunAsync_LateResponseAfterNodeLifetimeCancellation_IsRetainedForDiagnostics()
@@ -393,7 +391,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A tool interrupted by node-lifetime cancellation still records its invocation — captured at start, terminal
     /// status interrupted, no invented delivered result — and the session ends quietly without further provider
-    /// requests (AI-011 TR-6; AI-002 TR-14).
+    /// requests.
     /// </summary>
     [Fact]
     public async Task RunAsync_NodeLifetimeDuringTool_RecordsInterruptedInvocationWithoutInventingResults()
@@ -425,7 +423,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A cycle cancelled after context materialisation but before the first provider call produces no transcript
-    /// record at all: TR-6 gates files on reaching provider interaction (AI-011 TR-6).
+    /// record at all: transcript files are gated on reaching provider interaction.
     /// </summary>
     [Fact]
     public async Task RunAsync_CancellationBeforeProviderInteraction_ProducesNoTranscriptRecord()
@@ -449,8 +447,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// An invalidated tool batch delivers runner-generated canonical cancellation results — captured as the completed
-    /// cancelled invocation's result and the skipped invocation's result — never hand-supplied strings (AI-002
-    /// TR-4/5, TR-19; AI-011 TR-6).
+    /// cancelled invocation's result and the skipped invocation's result — never hand-supplied strings.
     /// </summary>
     [Fact]
     public async Task RunAsync_InvalidatedToolBatch_DeliversRunnerGeneratedCanonicalCancellationResults()
@@ -708,10 +705,10 @@ public sealed class AgentSessionRunnerTests
             Assert.Equal(Instructions, options.Instructions);
             RequiredChatToolMode toolMode = Assert.IsType<RequiredChatToolMode>(options.ToolMode);
             Assert.Null(toolMode.RequiredFunctionName);
-            // Responses may always carry multiple tool calls (AI-002 TR-12).
+            // Responses may always carry multiple tool calls.
             Assert.True(options.AllowMultipleToolCalls);
             Assert.Null(options.ResponseFormat);
-            // No synthetic end-turn route exists in the session inventory (AI-002 TR-13).
+            // No synthetic end-turn route exists in the session inventory.
             Assert.Equal(
                 [SpeakToolName],
                 options.Tools!.Cast<AIFunction>().Select(tool => tool.Name));
@@ -729,8 +726,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A long session with many completed speak and wait batches keeps every accepted exchange visible in every
-    /// later request as the NPC's own action record — the whole exchange, with no partial removal (AI-002 TR-17,
-    /// TR-20).
+    /// later request as the NPC's own action record — the whole exchange, with no partial removal.
     /// </summary>
     [Fact]
     public async Task RunAsync_EveryAcceptedExchangeIsRetainedInLaterRequests()
@@ -758,7 +754,7 @@ public sealed class AgentSessionRunnerTests
         Assert.Equal(["One", "Two", "Three"], speech);
         Assert.Equal(6, client.Requests.Count);
         // The final request replays the bootstrap plus all five settled exchanges — three speak and two wait — as
-        // assistant/tool pairs in acceptance order, followed only by the fresh suffix (AI-002 TR-17).
+        // assistant/tool pairs in acceptance order, followed only by the fresh suffix.
         IReadOnlyList<ChatMessage> finalRequest = client.Requests[^1];
         Assert.Equal(
             [
@@ -783,7 +779,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A batch mixing a speak call with an ordinary tool call is retained whole: the assistant batch and every tool result
-    /// stay in the next request, with no partial removal and no orphaned call or result (AI-002 TR-17/20).
+    /// stay in the next request, with no partial removal and no orphaned call or result.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithSpeechAndOrdinaryToolBatch_RetainsTheWholeExchange()
@@ -825,7 +821,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Session-wide call-ID validation spans real and synthetic exchanges: a call ID consumed by a retained
-    /// exchange is rejected as a duplicate, with the invalid replay leaving no tool effect (AI-002 TR-18/21).
+    /// exchange is rejected as a duplicate, with the invalid replay leaving no tool effect.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithCallIDReplayedFromRetainedExchange_RejectsItAsDuplicate()
@@ -852,7 +848,7 @@ public sealed class AgentSessionRunnerTests
         Assert.Equal([0, 2], context.Confirmed);
         Assert.Equal([1, 3], context.Discarded);
         // Every accepted exchange stays retained: the final request replays the bootstrap, both accepted speak
-        // exchanges, the first materialisation's synthetic delivery, and the fresh suffix (AI-002 TR-17).
+        // exchanges, the first materialisation's synthetic delivery, and the fresh suffix.
         Assert.Equal(
             [
                 ChatRole.User,
@@ -865,7 +861,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A runtime-delivered synthetic ID is consumed session-wide: replaying it for an otherwise valid production
-    /// call rejects before effects and never becomes a retained model exchange (AI-002 Technical Acceptance 2).
+    /// call rejects before effects and never becomes a retained model exchange.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithReplayedSyntheticCallID_RejectsBeforeEffectsAndRetainsOnlyValidExchanges()
@@ -917,7 +913,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Exact transport retries keep reusing the frozen request byte-identically, and the settled exchange is
-    /// retained afterwards (AI-002 TR-4, TR-17).
+    /// retained afterwards.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithSettledTool_TransportRetryReusesFrozenRequestAndRetainsTheExchange()
@@ -950,8 +946,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A fresh-turn invalidation during a tool call skips the batch canonically, and the stale exchange stays
-    /// retained in the replacement request with its assistant call and canonical cancellation results (AI-002
-    /// TR-17/TR-20).
+    /// retained in the replacement request with its assistant call and canonical cancellation results.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringToolCall_RetainsTheSkippedExchangeInTheReplacement()
@@ -980,14 +975,14 @@ public sealed class AgentSessionRunnerTests
 
         Assert.Equal(2, client.Requests.Count);
         // The replacement request retains the stale exchange whole: the assistant call plus the canonical
-        // cancellation result composed for its skipped call (AI-002 TR-17).
+        // cancellation result composed for its skipped call.
         Assert.Equal(
             [ChatRole.Assistant, ChatRole.Tool],
             client.Requests[1].Select(static message => message.Role));
     }
 
     /// <summary>
-    /// A valid multi-call batch executes serially in provider order (AI-002 TR-12), and the request always allows
+    /// A valid multi-call batch executes serially in provider order, and the request always allows
     /// multiple tool calls.
     /// </summary>
     [Fact]
@@ -1024,8 +1019,7 @@ public sealed class AgentSessionRunnerTests
     }
 
     /// <summary>
-    /// The session is long-running: repeated valid batches never hit a model-request or action bound
-    /// (AI-002 TR-3).
+    /// The session is long-running: repeated valid batches never hit a model-request or action bound.
     /// </summary>
     /// <summary>Foreign and insufficient completions leave an expectation's gate held.</summary>
     [Fact]
@@ -1074,7 +1068,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Each invalid-response validation branch rejects with its own specific diagnostic reason instead of the
-    /// generic invalid-shape sentence (AI-011 TR-20): the reason reaches the rejected cycle's recovery annotation,
+    /// generic invalid-shape sentence: the reason reaches the rejected cycle's recovery annotation,
     /// names the parsed content that failed, and derives only from the parsed response.
     /// </summary>
     [Theory]
@@ -1111,7 +1105,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A call ID reused from an earlier accepted exchange rejects with its branch-specific reason on the later
-    /// cycle's recovery annotation (AI-011 TR-20).
+    /// cycle's recovery annotation.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithReusedCallID_AnnotatesTheRejectionWithTheReusedReason()
@@ -1137,7 +1131,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// The terminal exhaustion outcome carries both the exhaustion state and the branch-specific reason of the
-    /// final rejection (AI-011 TR-23).
+    /// final rejection.
     /// </summary>
     [Fact]
     public async Task RunAsync_ExhaustedRecovery_CarriesTheFinalBranchReasonInItsTerminalOutcome()
@@ -1164,7 +1158,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Argument-schema mismatch diagnostics identify the failing property path — including nested object and array
-    /// item paths — together with the expected constraint, without copying argument values (AI-011 TR-21).
+    /// item paths — together with the expected constraint, without copying argument values.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithSchemaMismatchedArguments_IdentifiesNestedPropertyPathsAndExpectedConstraints()
@@ -1362,7 +1356,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Reasoning content before a valid call is tolerated and skipped during validation, while remaining transient
-    /// session protocol rather than player-visible text (AI-002 TR-12).
+    /// session protocol rather than player-visible text.
     /// </summary>
     /// <summary>Abandonment releases only its lease and does not invent model-facing input.</summary>
     [Fact]
@@ -1455,7 +1449,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Model calls may omit optional tool arguments: a defaulted parameter stays optional for validation and
-    /// empty arguments execute the tool (AI-002 TR-12).
+    /// empty arguments execute the tool.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithOmittedOptionalArguments_ExecutesTheTool()
@@ -1483,7 +1477,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Call identifiers remain unique across the complete session: a repeated identifier on a later response is
-    /// rejected while earlier effects stay committed (AI-002 TR-12).
+    /// rejected while earlier effects stay committed.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithCallIDRepeatedOnLaterResponse_RejectsWithoutSecondEffect()
@@ -1517,7 +1511,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A throwing tool surfaces its error through the tool result so the agent decides whether and how to retry;
-    /// the session itself continues (AI-002 TR-12).
+    /// the session itself continues.
     /// </summary>
     [Fact]
     public async Task RunAsync_WhenToolThrows_SurfacesErrorThroughToolResultAndContinues()
@@ -1546,7 +1540,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A fresh observation during model generation cancels the in-flight request, discards partial assistant
     /// output and resumes with a fresh request replaying the complete
-    /// transcript (AI-002 TR-4/5).
+    /// transcript.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringGeneration_CancelsRequestDiscardsPartialsAndRematerialisesContext()
@@ -1585,7 +1579,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A non-cooperative provider that returns a valid-looking response after its generation was invalidated has
     /// that late response discarded whole: it is never validated or executed, and the fresh request carries only
-    /// rematerialised canonical context (AI-002 TR-4/5).
+    /// rematerialised canonical context.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringGeneration_DiscardsAResponseReturnedAfterCancellation()
@@ -1657,8 +1651,7 @@ public sealed class AgentSessionRunnerTests
     /// Fresh invalidation during the first call of a validated multi-call batch cancels that call co-operatively,
     /// never invokes the remaining calls, and appends the complete assistant exchange with exactly one
     /// protocol-valid result per call ID — every result without a natural outcome carries the canonical
-    /// cancellation wording — followed by one payload-free replacement request
-    /// (AI-002 TR-4/5).
+    /// cancellation wording — followed by one payload-free replacement request.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringFirstCallOfMultiCallBatch_CancelsCallSkipsRemainingAndSynthesisesOneResultPerCallID()
@@ -1702,7 +1695,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Fresh invalidation landing in the inter-call gap — after the active call completed but before the runner
-    /// started the next — never starts the remaining stale call (AI-002 TR-4/5).
+    /// started the next — never starts the remaining stale call.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_InTheInterCallGap_NeverStartsTheNextCall()
@@ -1755,7 +1748,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// Effects a non-cooperative tool committed before invalidation remain committed: its natural result is
     /// retained — never rolled back or misrepresented — while the remaining calls are still skipped with canonical
-    /// cancellation results (AI-002 TR-4/5).
+    /// cancellation results.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_AfterCommittedEffects_RetainsTheCommittedNaturalResult()
@@ -1798,7 +1791,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A tool completing at the same moment its batch is invalidated produces exactly one deterministic valid
     /// result for its call ID — its natural result — with no duplicate invocation, while every remaining call is
-    /// skipped (AI-002 TR-4/5).
+    /// skipped.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_RacingToolCompletion_ProducesExactlyOneResultWithoutDuplicateInvocation()
@@ -1849,7 +1842,7 @@ public sealed class AgentSessionRunnerTests
     /// A wait-owned fresh invalidation — signalled while the wait is the in-flight active phase — records the stale
     /// latch without cancelling that phase: the wait completes naturally with its delivery, the batch's remaining
     /// calls are skipped with canonical cancellation results, and the single replacement request carries the
-    /// wait's natural result without duplicated observation text (AI-002 TR-4/5 and TR-10).
+    /// wait's natural result without duplicated observation text.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_WithoutCancellingActivePhase_CompletesWaitNaturallyAndSkipsRemainingCalls()
@@ -1897,7 +1890,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Node-lifetime cancellation racing a fresh invalidation wins: the session
-    /// ends quietly, and no replacement request is issued (AI-002 TR-14 versus TR-4/5).
+    /// ends quietly, and no replacement request is issued.
     /// </summary>
     /// <remarks>
     /// The race is made deterministic with a barrier, not timing: the held request observes the fresh
@@ -2063,7 +2056,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Transient transport failures — network, I/O, timeout, and retryable provider statuses — are retried
-    /// transparently: never surfaced to the agent as a tool result or transcript entry (AI-002 TR-12).
+    /// transparently: never surfaced to the agent as a tool result or transcript entry.
     /// </summary>
     [Theory]
     [MemberData(nameof(TransientFailures))]
@@ -2104,7 +2097,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A provider timeout — a task cancellation on a linked token that is not the phase token — is classified as a
     /// transient transport failure, never as an expected interruption: the retry logs a transient warning, never
-    /// takes the interruption path, and adds no event text (AI-002 TR-12).
+    /// takes the interruption path, and adds no event text.
     /// </summary>
     [Fact]
     public async Task RunAsync_WhenProviderTimeoutRecovers_RetriesAsTransientFailureWithoutInterruptionSemantics()
@@ -2141,7 +2134,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Retry exhaustion ends the session through the contained failure path: one contained exception wrapping
-    /// the final transport failure, after exactly the configured number of retries (AI-002 TR-12).
+    /// the final transport failure, after exactly the configured number of retries.
     /// </summary>
     [Fact]
     public async Task RunAsync_WhenTransientFailuresExhaustRetries_EndsSessionThroughContainedFailure()
@@ -2169,7 +2162,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// Persistent provider timeouts — task cancellations on a linked token that is not the phase token — exhaust
     /// the bounded transport retries into the contained session end instead of looping on interruption fresh
-    /// requests (AI-002 TR-12).
+    /// requests.
     /// </summary>
     [Fact]
     public async Task RunAsync_WhenProviderTimeoutsPersist_ExhaustsRetriesIntoContainedSessionEnd()
@@ -2237,7 +2230,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Node-lifetime cancellation during an in-flight request ends the session quietly — the cancellation is
-    /// never a backend failure and is never retried (AI-002 TR-14).
+    /// never a backend failure and is never retried.
     /// </summary>
     [Fact]
     public async Task RunAsync_WhenLifetimeCancelsDuringGeneration_EndsQuietlyWithoutRetry()
@@ -2328,7 +2321,7 @@ public sealed class AgentSessionRunnerTests
     /// A fresh invalidation during invalid-response backoff supersedes recovery without consuming its budget: the
     /// streak from the superseded response is not carried forward, so the replacement request's own invalid
     /// response still receives a full backoff before any exhaustion, and the replacement request carries the fresh
-    /// replacement request instead of a recovery request (AI-002 TR-4/5 versus TR-12).
+    /// replacement request instead of a recovery request.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringInvalidResponseRecoveryBackoff_DoesNotConsumeRecoveryBudget()
@@ -2362,7 +2355,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// A fresh invalidation arriving during a transport-retry delay supersedes the pending retry: the stale
     /// request is never re-issued, the transport-retry budget is not consumed by the invalidation, and the fresh
-    /// request replaces it (AI-002 TR-4/5 versus TR-12).
+    /// request replaces it.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringTransportRetryDelay_SupersedesThePendingRetry()
@@ -2396,8 +2389,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// Freshness that linearises while a speak submission is still pending cancels it — speak-tool selection alone
     /// remains ordinary cancellable work — and the racing admission transaction is refused: its commit never runs,
-    /// while the assistant call ID still receives exactly one protocol-valid cancelled result (AI-002 TR-14,
-    /// SPCH-005 TR-37).
+    /// while the assistant call ID still receives exactly one protocol-valid cancelled result.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_FreshnessFirst_RefusesAdmissionAndCancelsPendingSpeak()
@@ -2475,7 +2467,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A speak-shaped tool that never reaches its admission transaction is still ordinary cancellable work: fresh
-    /// invalidation cancels it and its call ID receives the canonical cancelled result (SPCH-005 TR-37).
+    /// invalidation cancels it and its call ID receives the canonical cancelled result.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_SpeakSelectionAlone_RemainsCancellableByFreshness()
@@ -2503,7 +2495,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Admission registration follows the composition-registered per-function phase policy, never the function
-    /// name (AI-002 TR-14): an arbitrary-named function bound with the admission-arbitration policy registers its
+    /// name: an arbitrary-named function bound with the admission-arbitration policy registers its
     /// pending-admission phase and admits with no cue pending, while the literal speak function name without a
     /// bound policy stays ordinary work whose admission transaction is unavailable.
     /// </summary>
@@ -2549,7 +2541,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Runner-only speech-key registration does not protect an admitted speak: canonical request context owns
-    /// continuation admission, so direct freshness still cancels the runner phase (AI-002 TR-14, TR-4/5).
+    /// continuation admission, so direct freshness still cancels the runner phase.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_DirectFreshInvalidationCancelsTheAdmittedSpeak()
@@ -2578,8 +2570,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A fresh invalidation carrying an unrelated — or absent — speech key withdraws an admitted speak that has
-    /// not crossed playback hand-off: protection applies only to the matching player-speech lifecycle (AI-002
-    /// TR-14, TR-4/5).
+    /// not crossed playback hand-off: protection applies only to the matching player-speech lifecycle.
     /// </summary>
     /// <param name="unrelatedKeyMode">0: absent keys, 1: empty key set, 2: another speaker's key.</param>
     [Theory]
@@ -2625,7 +2616,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Node-lifetime cancellation remains terminal even against an admitted protected speak: the phase's
-    /// lifetime-linked token fires, the session ends quietly, and no replacement request is issued (AI-002 TR-14).
+    /// lifetime-linked token fires, the session ends quietly, and no replacement request is issued.
     /// </summary>
     [Fact]
     public async Task SpeechAdmission_WhenLifetimeCancels_EndsAdmittedSpeakQuietly()
@@ -2652,8 +2643,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Fresh invalidation during the transport-retry delay supersedes the pending retry without consuming its budget:
-    /// the stale request is never re-issued and the replacement request needs no observation payload (AI-002 TR-4/5
-    /// versus TR-12).
+    /// the stale request is never re-issued and the replacement request needs no observation payload.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringTransportRetryDelay_SupersedesRetryWithoutConsumingBudget()
@@ -2689,8 +2679,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Fresh invalidation during invalid-response recovery backoff supersedes recovery without consuming its budget:
-    /// the streak is not carried forward and the replacement request follows the settled hold (SPCH-005 TR-37 versus
-    /// AI-002 TR-12).
+    /// the streak is not carried forward and the replacement request follows the settled hold.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringInvalidResponseRecoveryBackoff_WithoutPayloadDoesNotConsumeRecoveryBudget()
@@ -2723,7 +2712,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// Fresh invalidation cancels an active wait-shaped tool co-operatively — Mind's accumulation ownership is
     /// Mind-level state the runner never touches — and the wait call ID still receives exactly one result before
-    /// the payload-free replacement request (AI-002 TR-4/5 and TR-9).
+    /// the payload-free replacement request.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringActiveWait_CancelsTheWaitToolWithOneResultPerCallID()
@@ -2754,7 +2743,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// A non-cooperative provider response returned after fresh invalidation is discarded whole: the replacement
-    /// request replays only accepted history and never the stale call (AI-002 TR-4/5).
+    /// request replays only accepted history and never the stale call.
     /// </summary>
     [Fact]
     public async Task InvalidateForFreshTurn_DuringGeneration_DiscardsTheLateResponse()
@@ -2805,7 +2794,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Gets representative malformed, call-free, duplicate-identifier, unknown-tool, and schema-invalid responses.
-    /// Text content alongside a valid call is tolerated (AI-002 TR-12) and therefore not listed here.
+    /// Text content alongside a valid call is tolerated and therefore not listed here.
     /// </summary>
     public static TheoryData<ChatResponse> InvalidResponses =>
     [
@@ -2841,8 +2830,7 @@ public sealed class AgentSessionRunnerTests
     ];
 
     /// <summary>
-    /// Gets one response per invalid-response validation branch with the reason fragment its rejection must carry
-    /// (AI-011 TR-20).
+    /// Gets one response per invalid-response validation branch with the reason fragment its rejection must carry.
     /// </summary>
     public static TheoryData<ChatResponse, string> BranchSpecificRejections
     {
@@ -3280,7 +3268,7 @@ public sealed class AgentSessionRunnerTests
     /// <summary>
     /// Wait-shaped in-flight tool modelling an observation wait as the active phase: it records whether its phase
     /// token fired — proving whether an invalidation cancelled it — and completes naturally with a delivered-window
-    /// result only when released without cancellation (AI-002 TR-9).
+    /// result only when released without cancellation.
     /// </summary>
     private sealed class WaitLikeTool
     {
@@ -3350,8 +3338,7 @@ public sealed class AgentSessionRunnerTests
     }
 
     /// <summary>
-    /// Speak-shaped in-flight tool driving the runner's admission transaction deterministically (AI-002 TR-14,
-    /// SPCH-005 TR-37):
+    /// Speak-shaped in-flight tool driving the runner's admission transaction deterministically:
     /// it can block before or after attempting admission, records whether the transaction's commit ran, whether
     /// admission was granted, and whether its phase token fired, and completes naturally only when released
     /// without cancellation.
@@ -3390,7 +3377,7 @@ public sealed class AgentSessionRunnerTests
         }
 
         public AIFunction Function
-            // Composition registers the speak function's admission-arbitration policy (AI-002 TR-14).
+            // Composition registers the speak function's admission-arbitration policy.
             => AgentSessionPhasePolicy.AdmissionArbitration.Bind(
                 AIFunctionFactory.Create(
                     (string speech, CancellationToken cancellationToken) => InvokeAsync(speech, cancellationToken),
@@ -3443,7 +3430,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Tool that attempts the runner's admission transaction exactly once while invoked, recording whether the
-    /// transaction was granted and whether its commit ran, for phase-policy registration coverage (AI-002 TR-14).
+    /// transaction was granted and whether its commit ran, for phase-policy registration coverage.
     /// </summary>
     private sealed class AdmissionProbingTool(Func<AgentSessionRunner> runnerResolver, string? toolName = null)
     {
@@ -3510,7 +3497,7 @@ public sealed class AgentSessionRunnerTests
         }
     }
 
-    /// <summary>Sink that always throws, proving recording containment (AI-011 TR-7).</summary>
+    /// <summary>Sink that always throws, proving recording containment.</summary>
     private sealed class ThrowingTranscriptSink : IAgentSessionTranscriptSink
     {
         public void Record(MindSessionCycleTranscript cycle)
@@ -3519,7 +3506,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Logger that fails exactly when the transcript-containment warning is emitted, proving containment survives
-    /// failing warning emission (AI-011 TR-7); every other log call is silently dropped.
+    /// failing warning emission; every other log call is silently dropped.
     /// </summary>
     private sealed class TranscriptWarningThrowingLogger : ILogger
     {
@@ -3543,7 +3530,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// Context source that cancels node lifetime while materialising, so the cycle is cancelled after
-    /// materialisation but before any provider call (AI-011 TR-6 provider-interaction gate).
+    /// materialisation but before any provider call (provider-interaction gate).
     /// </summary>
     private sealed class LifetimeCancellingContextSource(CancellationTokenSource lifetime) : IAgentRequestContextSource
     {
@@ -3568,7 +3555,7 @@ public sealed class AgentSessionRunnerTests
 
     /// <summary>
     /// The runner-scoped sink gate closes with the session: after <c>End</c>, a capture attempt from an abandoned
-    /// continuation is a contained no-op that never reaches the inner sink (AI-011 TR-6/TR-7).
+    /// continuation is a contained no-op that never reaches the inner sink.
     /// </summary>
     [Fact]
     public void SessionScopedTranscriptSink_AfterEnd_ContainsLaterCapturesAsNoOps()
@@ -3622,7 +3609,7 @@ public sealed class AgentSessionRunnerTests
             get;
         } = [];
 
-        /// <summary>Whether every materialisation also delivers a synthetic exchange (AI-002 TR-18).</summary>
+        /// <summary>Whether every materialisation also delivers a synthetic exchange.</summary>
         public bool DeliverSyntheticExchange
         {
             get;
@@ -3633,8 +3620,8 @@ public sealed class AgentSessionRunnerTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             int index = MaterialisationCount++;
-            // By default only the fresh scene-status suffix renders last (AI-002 TR-2); the opt-in flag adds one
-            // synthetic delivery exchange per materialisation in the distinct call-ID namespace (AI-002 TR-18).
+            // By default only the fresh scene-status suffix renders last; the opt-in flag adds one
+            // synthetic delivery exchange per materialisation in the distinct call-ID namespace.
             if (!DeliverSyntheticExchange)
             {
                 return ValueTask.FromResult(new AgentRequestContext(

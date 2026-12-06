@@ -3,7 +3,7 @@ using AlleyCat.Animations;
 namespace AlleyCat.Mind.Perception;
 
 /// <summary>
-/// One observer's last observed catalogue entry per subject and category (ANIM-003 Mind Integration, Observation Of
+/// One observer's last observed catalogue entry per subject and category (Observation Of
 /// Changes, items 2–4). A transition target counts as a change when it differs from the last observed entry, or when
 /// nothing has been observed yet for that subject and category. The ledger records an entry only when the caller
 /// delivers the observation, so undelivered events leave it unchanged.

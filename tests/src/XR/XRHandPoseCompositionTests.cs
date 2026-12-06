@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage for the calibrated world-space hand-pose composition math (XR-002 TR10).
+/// Unit coverage for the calibrated world-space hand-pose composition math.
 /// </summary>
 public sealed class XRHandPoseCompositionTests
 {

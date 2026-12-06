@@ -3,7 +3,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Models;
 
-/// <summary>CORE-011-TAC-004 (TR13): the v1 policy in isolation.</summary>
+/// <summary>The v1 policy in isolation.</summary>
 public sealed class RoundRobinSchedulingPolicyTests
 {
     /// <summary>Selections rotate across consumers and keep FIFO order within each consumer.</summary>

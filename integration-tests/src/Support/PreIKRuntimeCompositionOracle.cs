@@ -27,7 +27,7 @@ public enum PreIKContactTransition
     Release,
 }
 
-/// <summary>ANIM semantic role whose admitted package evidence authorises a pre-IK contact transition.</summary>
+/// <summary>Animation semantic role whose admitted package evidence authorises a pre-IK contact transition.</summary>
 public enum PreIKAnimationSemanticRole
 {
     ForwardWalk,
@@ -35,8 +35,8 @@ public enum PreIKAnimationSemanticRole
 }
 
 /// <summary>
-/// Independently observed role emitted by the evaluated runtime graph. This is deliberately distinct from ANIM
-/// admission evidence: an unavailable runtime observation blocks the sample rather than inferring a role from ANIM.
+/// Independently observed role emitted by the evaluated runtime graph. This is deliberately distinct from animation
+/// admission evidence: an unavailable runtime observation blocks the sample rather than inferring a role from it.
 /// </summary>
 public sealed class PreIKObservedAnimationRole
 {
@@ -97,13 +97,13 @@ public sealed record PreIKBodyPose(
     Vector3? LeftFootWorld,
     Vector3? RightFootWorld);
 
-/// <summary>One immutable role-foot permission supplied by admitted ANIM authoring/package evidence.</summary>
+/// <summary>One immutable role-foot permission supplied by admitted animation authoring/package evidence.</summary>
 public sealed record PreIKRoleFootPermission(
     PreIKAnatomicalFoot Foot,
     IReadOnlySet<PreIKContactTransition> PermittedTransitions);
 
 /// <summary>
-/// Test-only admitted ANIM authoring/package evidence. Its constructor is private so a contact observation cannot
+/// Test-only admitted animation authoring/package evidence. Its constructor is private so a contact observation cannot
 /// manufacture authority with a caller-selected flag or source string.
 /// </summary>
 public sealed class PreIKAdmittedAnimationEvidence
@@ -122,7 +122,7 @@ public sealed class PreIKAdmittedAnimationEvidence
         _permissions = permissions;
     }
 
-    /// <summary>Semantic role admitted by the ANIM package.</summary>
+    /// <summary>Semantic role admitted by the animation package.</summary>
     public PreIKAnimationSemanticRole SemanticRole
     {
         get;
@@ -153,7 +153,7 @@ public sealed class PreIKAdmittedAnimationEvidence
 }
 
 /// <summary>
-/// Test-only ANIM admission package keyed by semantic role and anatomical foot. It is the sole issuer of evidence
+/// Test-only animation admission package keyed by semantic role and anatomical foot. It is the sole issuer of evidence
 /// accepted by this diagnostic oracle.
 /// </summary>
 public sealed class PreIKAdmittedAnimationEvidencePackage
@@ -183,7 +183,7 @@ public sealed class PreIKAdmittedAnimationEvidencePackage
             {
                 if (!byFoot.TryAdd(permission.Foot, new HashSet<PreIKContactTransition>(permission.PermittedTransitions)))
                 {
-                    throw new ArgumentException($"Duplicate ANIM role-foot admission for '{role}:{permission.Foot}'.", nameof(roleFootPermissions));
+                    throw new ArgumentException($"Duplicate animation role-foot admission for '{role}:{permission.Foot}'.", nameof(roleFootPermissions));
                 }
             }
 
@@ -200,10 +200,10 @@ public sealed class PreIKAdmittedAnimationEvidencePackage
     public PreIKAdmittedAnimationEvidence Require(PreIKAnimationSemanticRole semanticRole)
         => _evidence.TryGetValue(semanticRole, out PreIKAdmittedAnimationEvidence? evidence)
             ? evidence
-            : throw new InvalidOperationException($"No admitted ANIM evidence exists for semantic role '{semanticRole}'.");
+            : throw new InvalidOperationException($"No admitted animation evidence exists for semantic role '{semanticRole}'.");
 }
 
-/// <summary>Contact transition observed before IK, bound to immutable admitted ANIM evidence.</summary>
+/// <summary>Contact transition observed before IK, bound to immutable admitted animation evidence.</summary>
 public sealed record PreIKContactTransitionEvidence(
     bool IsAvailable,
     PreIKContactTransition Transition,
@@ -281,7 +281,8 @@ public sealed record PreIKRuntimeCompositionResult(IReadOnlyList<PreIKRuntimeCom
 
 /// <summary>
 /// Pure, fail-closed Stage 2 oracle for runtime animation composition before IK modifiers. It validates
-/// supplied evidence only and has no dependency on ANIM package admission, final-output validation, NAV, or CTRL.
+/// supplied evidence only and has no dependency on animation package admission, final-output validation, navigation, or
+/// player control.
 /// </summary>
 public static class PreIKRuntimeCompositionOracle
 {
@@ -487,7 +488,7 @@ public static class PreIKRuntimeCompositionOracle
             string contactRole = contact.AdmittedEvidence?.SemanticRole.ToString() ?? "none";
             Reject(
                 index,
-                $"{foot.ToString().ToLowerInvariant()} contact admission evidence reference or immutable identity tuple does not match the sample's admitted ANIM evidence " +
+                $"{foot.ToString().ToLowerInvariant()} contact admission evidence reference or immutable identity tuple does not match the sample's admitted animation evidence " +
                 $"(sample role '{sampleRole}' admission '{sampleAdmission}' provenance '{sampleProvenance}'; " +
                 $"contact role '{contactRole}' admission '{contactAdmission}' provenance '{contactProvenance}')",
                 rejections);
@@ -500,7 +501,7 @@ public static class PreIKRuntimeCompositionOracle
             string observedRoleName = sample.ObservedAnimationRole?.SemanticRole.ToString() ?? "unavailable";
             Reject(
                 index,
-                $"observed runtime composition role '{observedRoleName}' does not match admitted ANIM evidence role " +
+                $"observed runtime composition role '{observedRoleName}' does not match admitted animation evidence role " +
                 $"'{sample.AdmittedAnimationEvidence.SemanticRole}' for {foot.ToString().ToLowerInvariant()} contact transition",
                 rejections);
             return;
@@ -508,7 +509,7 @@ public static class PreIKRuntimeCompositionOracle
 
         if (!contact.AdmittedEvidence.Permits(foot, contact.Transition))
         {
-            Reject(index, $"admitted ANIM role-foot permission does not permit {foot.ToString().ToLowerInvariant()} contact transition '{contact.Transition}'", rejections);
+            Reject(index, $"admitted animation role-foot permission does not permit {foot.ToString().ToLowerInvariant()} contact transition '{contact.Transition}'", rejections);
         }
     }
 

@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
-/// The <c>stop</c> coordinate navigation tool (AI-015 TR-1–TR-3, TR-9): cancels the current destination so the
+/// The <c>stop</c> coordinate navigation tool: cancels the current destination so the
 /// character stands still where it is. Composed by AgenticMind only for navigation-capable subjects, bound to the
 /// subject's navigation through the session's <see cref="CoordinateNavigationController" />.
 /// </summary>
@@ -11,10 +11,10 @@ namespace AlleyCat.Mind.AI.Tool;
 [GlobalClass]
 public sealed partial class StopTool : AgentTool
 {
-    /// <summary>Normative model-facing name (AI-015 TR-2).</summary>
+    /// <summary>Normative model-facing name.</summary>
     internal const string ProductionToolName = "stop";
 
-    /// <summary>Normative model-facing description (AI-015 TR-3).</summary>
+    /// <summary>Normative model-facing description.</summary>
     internal const string ProductionToolDescription =
         "Stop walking: cancels your current destination and you stand still where you are. Returns at once.";
 

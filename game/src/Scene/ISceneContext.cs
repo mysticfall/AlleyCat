@@ -36,7 +36,7 @@ public interface ISceneContext
     }
 
     /// <summary>
-    /// Gets the active content context sourced from CORE content resolution.
+    /// Gets the active content context sourced from content resolution.
     /// </summary>
     ContentContext Content
     {

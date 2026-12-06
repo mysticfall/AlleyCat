@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.Tests.Vision;
 
 /// <summary>
-/// Unit coverage for VISION-001 Eyes holder trait discovery.
+/// Unit coverage for eyes holder trait discovery.
 /// </summary>
 public sealed class EyesHolderTests
 {

@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// An authored sub-part contact region marker (INTR-005 TR16, TR18c): a named, tagged annotation volume placed
+/// An authored sub-part contact region marker: a named, tagged annotation volume placed
 /// in a body-collider source scene under the <see cref="BoneAttachment3D" /> naming its anchor bone — for
 /// example a "Right Cheek" box on the head attachment. The marker is annotation data only: it generates no
 /// physics body, no collision shape, and no collision layer or mask presence; <see cref="ContactRegionProfile" />
@@ -35,7 +35,7 @@ public partial class ContactRegion : Node3D
     [Export]
     public string[] Tags { get; set; } = [];
 
-    /// <summary>Authored priority; the highest-priority matching region is the primary (INTR-005 TR18d).</summary>
+    /// <summary>Authored priority; the highest-priority matching region is the primary.</summary>
     [ExportGroup("Volume")]
     [Export]
     public int Priority

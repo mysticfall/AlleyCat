@@ -3,7 +3,7 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The objective measurement set every raw contact event carries (INTR-005 TR3). The raw layer carries
+/// The objective measurement set every raw contact event carries. The raw layer carries
 /// measurements only — no classification logic lives below the raw/classified seam.
 /// </summary>
 /// <param name="ContactPoint">World-space contact point.</param>

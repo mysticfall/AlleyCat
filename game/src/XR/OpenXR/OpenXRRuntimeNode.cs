@@ -45,7 +45,7 @@ public partial class OpenXRRuntimeNode : XROrigin3D, IXRRuntime, IXROrigin
     /// <inheritdoc />
     /// <remarks>
     /// Controller before initialisation; after initialisation the mode is arbitrated between controller and optical
-    /// sources by the hand-tracking adapter when the runtime supports articulated hand tracking (XR-002 TR1, TR26).
+    /// sources by the hand-tracking adapter when the runtime supports articulated hand tracking.
     /// </remarks>
     public XRHandTrackingMode HandTrackingMode => _handTracking?.HandTrackingMode ?? XRHandTrackingMode.Controller;
 
@@ -57,7 +57,7 @@ public partial class OpenXRRuntimeNode : XROrigin3D, IXRRuntime, IXROrigin
     public Node3D OriginNode => this;
 
     /// <summary>
-    /// Gets the per-side hand-pose source selected by the committed global hand-pose mode (XR-002 TR27).
+    /// Gets the per-side hand-pose source selected by the committed global hand-pose mode.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     /// <returns>The hand-pose source for the requested side.</returns>
@@ -136,7 +136,7 @@ public partial class OpenXRRuntimeNode : XROrigin3D, IXRRuntime, IXROrigin
         _ = delta;
 
         // Physics tick: the earliest consistent point before IK consumers sample the hand-pose sources (see
-        // OpenXROpticalHandTracking remarks). Both sides are evaluated in one atomic step (XR-002 TR3).
+        // OpenXROpticalHandTracking remarks). Both sides are evaluated in one atomic step.
         if (_handTracking is null)
         {
             return;
@@ -187,7 +187,7 @@ public partial class OpenXRRuntimeNode : XROrigin3D, IXRRuntime, IXROrigin
         ILogger<OpenXRRuntimeNode> logger = GameLoggerResolver.ResolveRequired<OpenXRRuntimeNode>();
 
         // Capability gate: absence of articulated hand-tracking support leaves everything in controller mode with
-        // no errors (XR-002 TR26). The optical hand nodes stay wired in the scene for when support appears.
+        // no errors. The optical hand nodes stay wired in the scene for when support appears.
         if (_xr is null || !_xr.IsHandTrackingSupported())
         {
             logger.LogInformation(

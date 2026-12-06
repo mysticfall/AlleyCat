@@ -1,14 +1,14 @@
 namespace AlleyCat.Speech.Voice;
 
 /// <summary>
-/// Optional voice admission capability (SPCH-005 TR-37), implemented by voices whose submissions can host the
+/// Optional voice admission capability, implemented by voices whose submissions can host the
 /// caller-owned admission transaction — today the production <see cref="AIVoice" />.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Consumers discover this as an optional capability of the resolved <see cref="IVoice" /> projection — never
-/// through a cast to a concrete voice class (SPCH-005 TR-37). A voice without this capability keeps the ordinary
-/// cancellable submission path (SPCH-005 TR-38): its speech is never refused at a suppression cue and is not
+/// through a cast to a concrete voice class. A voice without this capability keeps the ordinary
+/// cancellable submission path: its speech is never refused at a suppression cue and is not
 /// arbitration-protected.
 /// </para>
 /// <para>
@@ -22,7 +22,7 @@ internal interface IAdmissionCapableVoice
 {
     /// <summary>
     /// Submits speech as an explicitly cancellable submission whose queue admission is arbitrated against
-    /// attended start/resume suppression holds (SPCH-005 TR-37; AI-002 TR-14).
+    /// attended start/resume suppression holds.
     /// </summary>
     /// <param name="speech">Speech text to submit.</param>
     /// <param name="recipients">

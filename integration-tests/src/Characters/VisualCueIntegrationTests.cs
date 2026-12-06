@@ -53,7 +53,7 @@ public sealed class VisualCueIntegrationTests
 
     /// <summary>
     /// Ally NPC roots in the shared female blend with identity and role groups valid before installation, and
-    /// installs through its local per-character template (CHAR-002 TR 48-51).
+    /// installs through its local per-character template.
     /// </summary>
     [Fact]
     public void AllyNpcScene_RootsInFemaleBlendWithPreInstallIdentityAndLocalTemplate()

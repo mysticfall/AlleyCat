@@ -57,7 +57,7 @@ public sealed class GameServiceRegistrationTests
     }
 
     /// <summary>
-    /// CORE-004 TR12 / CORE-011 TR5 and TR24: Game registers the exact registry instance it owns, before the provider
+    /// Game registers the exact registry instance it owns, before the provider
     /// is built, and stops it at the application-shutdown boundary.
     /// </summary>
     [Fact]

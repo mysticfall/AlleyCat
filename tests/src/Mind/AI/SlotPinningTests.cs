@@ -12,9 +12,9 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Derivation contract of the character-derived llama-server slot pin (AI-002 TR-38): deterministic, stable
+/// Derivation contract of the character-derived llama-server slot pin: deterministic, stable
 /// across sessions, process launches, and machines, non-negative, and based on a stable hash of the identity's
-/// UTF-8 bytes — never the per-process randomised <c>string.GetHashCode()</c> — plus the TR-37 switch
+/// UTF-8 bytes — never the per-process randomised <c>string.GetHashCode()</c> — plus the slot-pinning switch
 /// resolution that keeps the default provider injection-free.
 /// </summary>
 public sealed class SlotIdDerivationTests
@@ -26,7 +26,7 @@ public sealed class SlotIdDerivationTests
         "char:newcomer",
         "char:sophia",
         "npc:moss",
-        // Canonical identities are not restricted to Latin script (SCN identity text permits non-Latin ids).
+        // Canonical identities are not restricted to Latin script (scene identity text permits non-Latin ids).
         "char:안녕",
     ];
 
@@ -68,7 +68,7 @@ public sealed class SlotIdDerivationTests
     public void DeriveSlotId_DistinctCharactersProduceTheirOwnStableValues()
     {
         // This chosen pair is proven distinct; collisions between other characters remain permitted and
-        // harmless (llama-server wraps the id modulo its slot count — AI-002 TR-38).
+        // harmless (llama-server wraps the id modulo its slot count).
         Assert.NotEqual(
             OpenAIClientProvider.DeriveSlotId("char:owner"),
             OpenAIClientProvider.DeriveSlotId("char:newcomer"));
@@ -123,7 +123,7 @@ public sealed class SlotIdDerivationTests
 }
 
 /// <summary>
-/// Wire-level proof of the provider slot pin (AI-002 TR-37) on both shipped OpenAI protocol paths: an enabled
+/// Wire-level proof of the provider slot pin on both shipped OpenAI protocol paths: an enabled
 /// pin stamps every outgoing request body with a top-level <c>id_slot</c> field carrying the value derived for
 /// the constructed-for character — fixed for the client's lifetime, no per-call variation — while the default
 /// disabled provider sends bodies containing no <c>id_slot</c> anywhere.
@@ -195,7 +195,7 @@ public sealed class SlotPinningTransportTests
     }
 
     /// <summary>
-    /// The pin follows the subject character, not the provider resource (AI-002 TR-37): two clients sharing
+    /// The pin follows the subject character, not the provider resource: two clients sharing
     /// one provider's settings — two minds on one provider — each stamp their own character-derived value.
     /// </summary>
     [Fact]

@@ -50,7 +50,7 @@ internal sealed record NavigationTrialRecord(
     bool? MinimapCalledAfterArrival = null,
     bool? ArrivalMinimapAttached = null);
 
-/// <summary>Schema validation, scoring and failure-pattern classification for AI-015 TR-21 gate trials.</summary>
+/// <summary>Schema validation, scoring and failure-pattern classification for gate trials.</summary>
 internal static class CoordinateNavigationScoring
 {
     public const string OutcomeNavigated = "navigation-call";

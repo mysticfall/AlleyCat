@@ -45,7 +45,7 @@ public sealed class SurfaceMarkingsDiscoveryIntegrationTests
         };
         MeshInstance3D body = new()
         {
-            Name = "Ayana_Style_Body",
+            Name = "CrossTopologyBody",
             Mesh = new QuadMesh { Material = new StandardMaterial3D { AlbedoTexture = albedoBase } },
         };
         host.AddChild(body);
@@ -201,7 +201,7 @@ public sealed class SurfaceMarkingsDiscoveryIntegrationTests
         };
         MeshInstance3D body = new()
         {
-            Name = "Ayana_Style_Body",
+            Name = "CrossTopologyBody",
             Mesh = new QuadMesh
             {
                 Material = new StandardMaterial3D { AlbedoTexture = CreateSolidTexture(4, 1, 2, 3) },

@@ -8,7 +8,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Speech;
 
 /// <summary>
-/// Runtime coverage for the shared Wav2Arkit session (SPCH-001 TR9, AC5, AC9; CORE-011-TAC-002/007): players share
+/// Runtime coverage for the shared Wav2Arkit session: players share
 /// one loaded session, readiness never blocks on the load, initialisation settles asynchronously, and a load failure,
 /// including a cached one, surfaces through <see cref="LipSyncPlayer.InitialisationError" />.
 /// </summary>

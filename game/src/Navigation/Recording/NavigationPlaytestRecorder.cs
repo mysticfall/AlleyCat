@@ -5,7 +5,7 @@ using Godot;
 
 namespace AlleyCat.Navigation.Recording;
 
-/// <summary>Automatic observer, enabled only as a direct child of the existing desktop NAV playtest.</summary>
+/// <summary>Automatic observer, enabled only as a direct child of the existing desktop navigation playtest.</summary>
 [GlobalClass]
 public partial class NavigationPlaytestRecorder : Node
 {

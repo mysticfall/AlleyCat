@@ -7,9 +7,8 @@ namespace AlleyCat.Mind.AI.Prompting;
 
 /// <summary>
 /// Produces the model-facing view of immutable Mind observations. Grouped speech is coalesced here only; Mind's
-/// timeline remains the factual, append-only segment record. No model-facing newly-presented marking exists
-/// (AI-002 TR-3, AI-003 TR-10): delivery selection belongs entirely to the caller's delivered watermark
-/// (AI-002 TR-18/TR-19).
+/// timeline remains the factual, append-only segment record. No model-facing newly-presented marking exists:
+/// delivery selection belongs entirely to the caller's delivered watermark.
 /// </summary>
 internal static class ContinuationProjection
 {
@@ -22,7 +21,7 @@ internal static class ContinuationProjection
     /// <summary>
     /// Prompting-owned correlation identity for one projected grouped-speech event: the contributing group's
     /// source voice, speech-group identity, and contributing segment indexes. Correlation metadata only
-    /// (AI-003 TR-10) — never model-facing wording, never rendered, and never a runner session-protocol type;
+    /// — never model-facing wording, never rendered, and never a runner session-protocol type;
     /// the runtime consumption boundary translates it into opaque continuation identities.
     /// </summary>
     internal sealed record SpeechGroupCorrelation(

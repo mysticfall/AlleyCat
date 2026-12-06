@@ -5,19 +5,19 @@ namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
 /// Read-only zero-argument visual-context tool that captures one fresh still image of what the calling NPC
-/// currently sees through its own eyes (AI-013 TR-2/TR-4). The subject binds at AgenticMind composition through
+/// currently sees through its own eyes. The subject binds at AgenticMind composition through
 /// the trusted session context: the rig resolves through <see cref="Vision.IHasVision" /> from the
 /// subject's own components, and the single <see cref="Vision.IVision.CaptureImage" /> call honours
-/// VISION-001's bounded, side-effect-free one-shot contract. Failures are contained error results (AI-013 TR-5).
+/// Bounded, side-effect-free one-shot contract. Failures are contained error results.
 /// </summary>
 [Tool]
 [GlobalClass]
 public sealed partial class CaptureViewTool : AgentTool
 {
-    /// <summary>Model-facing name of the production view-capture tool (AI-013 TR-2).</summary>
+    /// <summary>Model-facing name of the production view-capture tool.</summary>
     internal const string ProductionToolName = "capture_view";
 
-    /// <summary>The shipped model-facing description (AI-013 TR-6): zero-argument, self-bound, read-only, ephemeral.</summary>
+    /// <summary>The shipped model-facing description: zero-argument, self-bound, read-only, ephemeral.</summary>
     internal const string ProductionToolDescription =
         "Capture one fresh still image of what you currently see through your own eyes, from your own current "
         + "position and gaze. Takes no arguments: the view always comes from your own vision rig, and every call "
@@ -39,7 +39,7 @@ public sealed partial class CaptureViewTool : AgentTool
     }
 
     /// <summary>
-    /// Creates a view-capture tool bound at the AgenticMind composition boundary (AI-013 TR-2/TR-4). The optional
+    /// Creates a view-capture tool bound at the AgenticMind composition boundary. The optional
     /// logger receives complete internal failure detail that must never reach the model.
     /// </summary>
     internal CaptureViewTool(ILogger<CaptureViewTool>? logger = null) : this()

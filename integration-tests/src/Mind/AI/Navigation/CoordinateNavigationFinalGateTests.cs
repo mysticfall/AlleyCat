@@ -27,12 +27,12 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Mind.AI.Navigation;
 
 /// <summary>
-/// AI-015 TR-21 live gate on the shipped contract: the five <see cref="CoordinateNavigationGate" /> tasks run against
+/// Live gate on the shipped contract: the five <see cref="CoordinateNavigationGate" /> tasks run against
 /// the model-facing
 /// request that production composes for the minimal reference-female subject — the instructions rendered by the
 /// subject's <see cref="AgenticMind" /> from the production NPC prompt stack, the session's own composed
 /// <c>speak</c>, <c>wait</c>, <c>minimap</c>, <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> functions (names,
-/// descriptions, schemas), live <c>minimap</c> renders through the production tool with the TR-17 1 m grid, production
+/// descriptions, schemas), live <c>minimap</c> renders through the production tool with the fixed 1 m grid, production
 /// <c>walk_to</c> result texts, and the production <c>arrived</c> outcome delivered through a production
 /// <c>scene_update</c> exchange with no image. Movement is simulated: navigation calls are recorded and scored, never
 /// walked. Scoring is exactly <see cref="CoordinateNavigationScoring" />, including the two-step heading path.
@@ -126,7 +126,7 @@ public sealed class CoordinateNavigationFinalGateTests
 
     /// <summary>
     /// Deterministic scene check (no network): the scene matches the declared ground truth and subject pose, and the
-    /// production AI minimap composition resolves a 1 m grid at the scene's 53.75 px/m framing (AI-015 TR-17). The
+    /// production AI minimap composition resolves a 1 m grid at the scene's 53.75 px/m framing. The
     /// capture is saved to this run's own scene-check folder.
     /// </summary>
     [Fact]
@@ -219,7 +219,7 @@ public sealed class CoordinateNavigationFinalGateTests
         await File.WriteAllBytesAsync(Path.Combine(runRoot, "minimap-start.png"), scene.StartMinimap.Data.ToArray());
         await File.WriteAllTextAsync(Path.Combine(runRoot, "run-metadata.json"), JsonSerializer.Serialize(new
         {
-            gate = "AI-015 TR-21 final gate",
+            gate = "Final gate",
             trialsPerTask = TrialsPerTask,
             model = configuration["AITest:Model"]?.Trim(),
             hostSHA256 = Sha(configuration["AITest:Host"] ?? string.Empty),
@@ -241,7 +241,7 @@ public sealed class CoordinateNavigationFinalGateTests
                 validity = "100% of navigation calls (terminal and follow-up) schema-valid; JSON null for an optional parameter counts as omitted",
                 position = $"≥ {RequiredPassRate:P0} of walk_to trials within {PositionToleranceMetres} m (+{StandOffAllowanceMetres} m stand-off)",
                 heading = $"≥ {RequiredPassRate:P0} of T3 + T4 heading trials within ±{HeadingToleranceDegrees}°",
-                notGated = "T5 heading (known limitation, AI-015 TR-18)",
+                notGated = "T5 heading (known limitation)",
             },
             inputTokens,
             outputTokens,
@@ -805,7 +805,7 @@ public sealed class CoordinateNavigationFinalGateTests
             AppendPresentation(history, images);
         }
 
-        /// <summary>The runner's exchange-adjacent image presentation (AI-013 TR-10) in its exact label format.</summary>
+        /// <summary>The runner's exchange-adjacent image presentation in its exact label format.</summary>
         private static void AppendPresentation(List<ChatMessage> history, List<VisualContextImage> images)
         {
             if (images.Count == 0)

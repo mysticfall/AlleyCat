@@ -4,9 +4,9 @@ using Godot;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// SCN-002 TR-18 demonstration driver. Resolves the production <see cref="MiniMapRenderer" /> through CORE-004
+/// Demonstration driver. Resolves the production <see cref="MiniMapRenderer" /> through game service
 /// dependency injection, renders the whole authored coverage, a distance-filtered close request, the same request
-/// after the demo character moves and rotates, and a TR-19 per-request override of that close-up restyling the
+/// after the demo character moves and rotates, and a per-request marker style override of that close-up restyling the
 /// character's marker gold with a "You" label, saves every SVG/PNG pair under
 /// <c>res://temp/minimap-redesign/</c>, and mirrors the latest image on the demo overlay. Prints a
 /// MINIMAP_DEMO_RENDER line per render and MINIMAP_DEMO_COMPLETE before quitting.
@@ -64,7 +64,7 @@ public partial class MiniMapDemoDriver : Node3D
         _ = await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Report(renderer.Render(new Vector2(character.GlobalPosition.X, character.GlobalPosition.Z), closeSettings), "demo_close_filtered_moved");
 
-        // TR-19 per-request override: the same moved close-up request with the subject character restyled — her
+        // Per-request marker style override: the same moved close-up request with the subject character restyled — her
         // whole marker recoloured gold and relabelled "You" — without touching the scene. Geometry, extent, framing,
         // draw order and grid are those of the plain request above; a later plain request shows the authored style.
         MiniMapRenderSettings overrideSettings = new(

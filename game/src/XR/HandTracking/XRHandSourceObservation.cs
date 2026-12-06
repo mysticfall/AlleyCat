@@ -1,7 +1,7 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Per-side observation of which hand-pose source a hand unambiguously proposes (XR-002 TR2).
+/// Per-side observation of which hand-pose source a hand unambiguously proposes.
 /// </summary>
 public enum XRHandSourceObservation
 {

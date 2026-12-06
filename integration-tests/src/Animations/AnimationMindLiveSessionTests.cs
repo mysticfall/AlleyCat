@@ -29,7 +29,7 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003-MIND-AC-004 live session (opt-in, <c>--live-llm</c>): NPC A, prompted in character by a fixed scenario
+/// Live session (opt-in, <c>--live-llm</c>): NPC A, prompted in character by a fixed scenario
 /// that names no tool, is expected to change its stance and gait through its own catalogue fragment, while NPC B,
 /// focused on A, receives the description-only observations. One fact runs one independent trial; the outcome
 /// criteria are fixed in <see cref="Evaluate" /> before any run, and every artefact is kept under
@@ -264,7 +264,7 @@ public sealed class AnimationMindLiveSessionTests
     private static string Describe(TrialEvidence e, Verdict v)
     {
         StringBuilder text = new();
-        _ = text.AppendLine($"# MIND-AC-004 Live Trial\n\nVerdict: {v}\n\nStance preference: {e.Stance ?? "-"}; gait preference: {e.Gait ?? "-"}; moved: {e.Moved}; B focus re-asserts: {e.FocusReasserts}\n");
+        _ = text.AppendLine($"# Animation Mind Live Trial\n\nVerdict: {v}\n\nStance preference: {e.Stance ?? "-"}; gait preference: {e.Gait ?? "-"}; moved: {e.Moved}; B focus re-asserts: {e.FocusReasserts}\n");
         _ = text.AppendLine("## A Tool Calls And Text\n");
         int index = 0;
         foreach (CapturedRequest request in e.Requests)

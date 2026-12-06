@@ -5,7 +5,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Non-visual integration coverage for IK-001 neck-spine CCDIK authoring.
+/// Non-visual integration coverage for neck-spine CCDIK authoring.
 /// </summary>
 public sealed class NeckSpineIKIntegrationTests
 {
@@ -15,8 +15,8 @@ public sealed class NeckSpineIKIntegrationTests
         "res://assets/characters/templates/reference_male/reference_male_base.tscn";
     private const string IkNodeName = "NeckSpineIK";
 
-    // The unified per-joint constraint set every supported base template serialises identically
-    // (IK-001 TR 5-6). The engine's ChainIK3D joint list is serialised ROOT-to-END, so the joint indices
+    // The unified per-joint constraint set every supported base template serialises identically.
+    // The engine's ChainIK3D joint list is serialised ROOT-to-END, so the joint indices
     // map to bones Spine, Chest, UpperChest, Neck, Head for this chain (asserted per joint below). The
     // shared limitation-frame convention uses right axis X with identity rotation offsets. JointLimitationCone3D
     // angle is the full cone aperture, so the enforced per-joint deviation cap is half the angle: with the
@@ -53,7 +53,7 @@ public sealed class NeckSpineIKIntegrationTests
         IReadOnlyList<SerialisedJointConstraint> maleConstraints =
             await AssertLocalNeckSpineIKConfigurationAsync(ReferenceMaleBaseScenePath, "Male/GeneralSkeleton");
 
-        // IK-001 TR 5 / AC 12: only the skeleton bindings may vary between templates; the serialised
+        // Only the skeleton bindings may vary between templates; the serialised
         // constraint sets — axes, cone angles, and limitation frames including right axes and rotation
         // offsets — must be identical across templates.
         Assert.Equal(femaleConstraints, maleConstraints);
@@ -179,7 +179,7 @@ public sealed class NeckSpineIKIntegrationTests
             if (!jointHasLimitation)
             {
                 // The Head end-bone joint keeps a null limitation; its config is inert because the chain does
-                // not extend the end bone (IK-001 TR 6 tuning set).
+                // not extend the end bone (tuning set).
                 Assert.Null(limitation);
                 captured.Add(new SerialisedJointConstraint(rotationAxis, HasLimitation: false, 0f, 0, Quaternion.Identity));
                 continue;
@@ -236,7 +236,7 @@ public sealed class NeckSpineIKIntegrationTests
             Assert.Equal("Neck", neckAttachment.BoneName.ToString());
             Assert.Equal(neckBoneIndex, neckAttachment.BoneIdx);
 
-            // IK-001 TR 7 / AC 13: the pivot marker hangs under the Neck bone attachment exactly the way
+            // The pivot marker hangs under the Neck bone attachment exactly the way
             // the Viewpoint marker hangs under the Head bone attachment, at the articulation origin.
             Marker3D viewpoint = Assert.IsType<Marker3D>(headAttachment.GetNodeOrNull("Viewpoint"), exactMatch: false);
             Marker3D neckPivot = Assert.IsType<Marker3D>(neckAttachment.GetNodeOrNull("NeckPivot"), exactMatch: false);

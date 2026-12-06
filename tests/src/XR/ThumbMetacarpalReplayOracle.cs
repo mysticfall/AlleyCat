@@ -2,7 +2,7 @@ using Godot;
 
 namespace AlleyCat.Tests.XR;
 
-/// <summary>One representative frame of the pinned metacarpal directional-envelope oracle (XR-002 TR28.7).</summary>
+/// <summary>One representative frame of the pinned metacarpal directional-envelope oracle.</summary>
 /// <param name="Marker">Pose window marker, e.g. <c>RESET_NEUTRAL</c>.</param>
 /// <param name="FrameIndex">Trace frame index of the selected settled-window median frame.</param>
 /// <param name="SourceRelation">Traced wrist→metacarpal relation S (float32-rounded).</param>
@@ -18,7 +18,7 @@ internal sealed record PinnedReplayFrame(
     float PostGainSwingDegrees);
 
 /// <summary>
-/// The per-side pinned oracle for the XR-002 TR28.7 anchored hand-frame correspondence and current directional
+/// The per-side pinned oracle for the anchored hand-frame correspondence and current directional
 /// envelope. Its 18 fixtures are the rotated bilateral pair for all nine captured pose families in source
 /// representative pose-family oracle. They carry the binding-frame values (metacarpal
 /// frame <c>(l, b, h)</c>, palm plane <c>(u, t, n_palm,H)</c>, Reset-key neutral, <c>Q0</c> anchor, and

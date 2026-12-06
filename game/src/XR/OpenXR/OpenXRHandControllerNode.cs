@@ -36,7 +36,7 @@ public partial class OpenXRHandControllerNode : XRController3D, IXRHandControlle
 
     /// <summary>
     /// Gets whether the controller tracker is currently registered, active, and receiving pose tracking data
-    /// (XR-002 per-side observation input).
+    /// (per-side observation input).
     /// </summary>
     public bool HasCurrentTrackingData => GetIsActive() && GetHasTrackingData();
 

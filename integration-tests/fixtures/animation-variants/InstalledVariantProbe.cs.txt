@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AlleyCat.Testing;
 
-/// <summary>Process-level proof run outside the normal integration host's CORE-008 bypass.</summary>
+/// <summary>Process-level proof run outside the normal integration host's bypass.</summary>
 public partial class InstalledVariantProbe : Node
 {
     private const string BaseFixture = "res://assets/testing/animation_variants/";
@@ -34,7 +34,7 @@ public partial class InstalledVariantProbe : Node
             ContentContext active = resolver.GetCurrentContentContext();
             string start = resolver.ResolveStartScenePath("res://not_the_active_pack.tscn");
             Check(active.ContentID == PackID && active.RootPath == Pack && start == Pack + "start.tscn",
-                $"CORE-008 did not select the real fixture pack: {active}, start='{start}'.");
+                $"Did not select the real fixture pack: {active}, start='{start}'.");
             logger.LogInformation("VARIANT_PROOF_ACTIVE {ContentID} {Root} {Start}", active.ContentID, active.RootPath, start);
 
             Character.Character baseActor = await InstallAsync(BaseFixture + "base_actor.tscn");

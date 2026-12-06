@@ -1,7 +1,7 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The classification engine the monitor hosts (INTR-005 TR5, TR6): one
+/// The classification engine the monitor hosts: one
 /// <see cref="ContactClassificationStateMachine" /> per active raw contact, routing raw lifecycle events to
 /// their machine and surfacing classification transitions only — never per-tick output, and never anything on
 /// contact End.

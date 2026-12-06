@@ -1,4 +1,4 @@
-"""Build a disposable control-rig authoring blend for the ANIM-003 rig-path export test.
+"""Build a disposable control-rig authoring blend for the rig-path export test.
 
 Run inside Blender: ``blender --background --factory-startup --python this.py -- <reference.blend> <output.blend>``.
 

@@ -6,7 +6,7 @@ using Godot.Collections;
 namespace AlleyCat.Vision;
 
 /// <summary>
-/// Godot node facade exposing VISION-001 Eyes look and blink control to scene consumers.
+/// Godot node facade exposing eye look and blink control to scene consumers.
 /// </summary>
 [GlobalClass]
 public partial class EyesBehaviour : Node, IVision, IVisibleCueSurveySource
@@ -501,7 +501,7 @@ public partial class EyesBehaviour : Node, IVision, IVisibleCueSurveySource
             // pose, which the skeleton modifiers solve after every regular process callback. The
             // composition is therefore deferred to the end-of-frame late pass — after the solve,
             // before presentation — so the eyes consume the same-frame solved head pose the
-            // renderer presents instead of a one-frame-stale one (VISION-001 TR 50). Blink keeps
+            // renderer presents instead of a one-frame-stale one. Blink keeps
             // its process-pass cadence in both backends.
             EnsureActiveController();
             if (_controller is null)
@@ -588,7 +588,7 @@ public partial class EyesBehaviour : Node, IVision, IVisibleCueSurveySource
     /// Composes the transform-backend gaze against the current solved head pose: resolves the
     /// eye-origin transform, advances the saccade and smoothing state by the supplied delta, and
     /// writes both eye-node transforms. Called in the post-skeleton-solve late pass so every read
-    /// and write uses the same-frame solved head pose the renderer presents (VISION-001 TR 50).
+    /// and write uses the same-frame solved head pose the renderer presents.
     /// </summary>
     private void ApplyLateGazeComposition(double deltaSeconds)
     {

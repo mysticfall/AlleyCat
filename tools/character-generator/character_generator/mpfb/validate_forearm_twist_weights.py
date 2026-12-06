@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate ordinary MPFB-generated RIG-002 forearm-twist ownership in Blender.
+"""Validate ordinary MPFB-generated forearm-twist ownership in Blender.
 
 This validator is read-only. It measures the generated blend directly and does
 not use historical manifest or imported-vertex evidence as a delivery gate.
@@ -96,12 +96,12 @@ def assert_helper_topology(
             for name, bone in zip((lower_arm, helper, hand), chain, strict=True)
             if bone is None
         ]
-        raise AssertionError(f"{context}: missing RIG-002 chain bone(s): {', '.join(missing)}")
+        raise AssertionError(f"{context}: missing chain bone(s): {', '.join(missing)}")
     lower_bone, helper_bone, hand_bone = chain
     if helper_bone.parent != lower_bone or hand_bone.parent != helper_bone:
         raise AssertionError(f"{context}: expected chain {lower_arm} -> {helper} -> {hand}")
     if not helper_bone.use_deform:
-        raise AssertionError(f"{context}: RIG-002 helper must be deform-only")
+        raise AssertionError(f"{context}: helper must be deform-only")
     if list(helper_bone.children) != [hand_bone]:
         raise AssertionError(f"{context}: the twist helper must have exactly one child bone, the hand")
 

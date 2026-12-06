@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.Attention;
 
 /// <summary>
-/// First-principles invariants of the non-recursive aimed-origin construction (AI-009 TR 21, HEAD-1):
+/// First-principles invariants of the non-recursive aimed-origin construction:
 /// D = U yields target = h; infinitesimal rotation approaches zero displacement; constant upstream
 /// geometry and command keep the target invariant; the no-pivot fallback publishes the upstream head
 /// origin. The superseded recursive formula — p + R·(solvedHead − p) — is reproduced evidence-only to
@@ -20,7 +20,7 @@ public sealed class OrientingAimGeometryTests
     private static readonly Basis _upstreamFaceBasis =
         Basis.LookingAt(new Vector3(0.2f, -0.1f, -1f).Normalized(), Vector3.Up);
 
-    /// <summary>D = U yields target = h for any pivot configuration (TR 21).</summary>
+    /// <summary>D = U yields target = h for any pivot configuration.</summary>
     [Fact]
     public void CommandEqualToUpstream_YieldsHeadOrigin()
     {
@@ -53,7 +53,7 @@ public sealed class OrientingAimGeometryTests
 
     /// <summary>
     /// An infinitesimal command rotation displaces the target by at most the infinitesimal rotation of
-    /// the head-about-pivot lever arm (first-order bound; TR 21).
+    /// the head-about-pivot lever arm (first-order bound).
     /// </summary>
     [Theory]
     [InlineData(0.001f)]
@@ -78,7 +78,7 @@ public sealed class OrientingAimGeometryTests
 
     /// <summary>
     /// Constant upstream geometry and command keep the target exactly invariant while the solved head
-    /// converges — the HEAD-1 non-recursion property. The superseded formula
+    /// converges — the non-recursion property. The superseded formula
     /// <c>p + R·(solvedHead − p)</c> is fed the same convergence to show it advances with the solve.
     /// </summary>
     [Fact]
@@ -127,7 +127,7 @@ public sealed class OrientingAimGeometryTests
             + $"(advance {worstLegacyAdvance:F4} m), or this discriminator is vacuous.");
     }
 
-    /// <summary>Without a valid pivot the snapshot construction publishes the upstream head origin (TR 22).</summary>
+    /// <summary>Without a valid pivot the snapshot construction publishes the upstream head origin.</summary>
     [Fact]
     public void NoPivot_FallsBackToUpstreamHeadOrigin()
     {
@@ -153,7 +153,7 @@ public sealed class OrientingAimGeometryTests
     }
 
     /// <summary>
-    /// The rest/stationary case (plan HEAD-1 closure): at an identity rest basis with a rest-relative
+    /// The rest/stationary case: at an identity rest basis with a rest-relative
     /// command, the construction reproduces the pivot swing analytically — the pure rotation of the
     /// rest lever arm. (A tilted upstream basis conjugates the aim through U; the invariance test
     /// covers tilted geometry, so the analytic oracle here uses the trivially analysable rest frame.)

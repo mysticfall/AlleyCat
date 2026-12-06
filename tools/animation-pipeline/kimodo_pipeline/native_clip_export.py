@@ -1,4 +1,4 @@
-"""Orchestrates the ANIM-003 native idle clip export (plain Python, outside Blender).
+"""Orchestrates the native idle clip export (plain Python, outside Blender).
 
 The export runs in three stages beneath a disposable ``game/temp`` staging directory:
 
@@ -121,7 +121,7 @@ def _run(command: list[str], log: Path) -> subprocess.CompletedProcess[str]:
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="export_idle_clip.py",
-        description="Export an ANIM-003 native idle clip from a Kimodo idle source or a control-rig action.",
+        description="Export a native idle clip from a Kimodo idle source or a control-rig action.",
     )
     paths = parser.add_subparsers(dest="path", required=True)
     kimodo = paths.add_parser("kimodo", help="Kimodo_Source action previewed through the calibrated setup.")

@@ -6,8 +6,8 @@ namespace AlleyCat.Mind.AI.Lore;
 
 /// <summary>
 /// Resolves one character's authored lore description (<see cref="LoreEntry.Description" />) from the observer's
-/// perspective, for character summaries that must come from lore rather than observed visual cues (playtest R1's
-/// multi-cue work: attended-character lines and gaze evidence candidate summaries).
+/// perspective, for character summaries that must come from lore rather than observed visual cues
+/// (attended-character lines and gaze evidence candidate summaries).
 /// </summary>
 /// <remarks>
 /// <para>

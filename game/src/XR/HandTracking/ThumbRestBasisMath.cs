@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Tolerant nearest-rotation extraction for imported thumb rest bases (XR-002 TR25).
+/// Tolerant nearest-rotation extraction for imported thumb rest bases.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,13 +36,13 @@ namespace AlleyCat.XR.HandTracking;
 /// </remarks>
 public static class ThumbRestBasisMath
 {
-    /// <summary>Minimum measurable column length; shorter axes are degenerate (XR-002 TR25).</summary>
+    /// <summary>Minimum measurable column length; shorter axes are degenerate.</summary>
     public const float MinimumAxisLength = 1e-4f;
 
-    /// <summary>Maximum ratio between the longest and shortest measured column scale (XR-002 TR25).</summary>
+    /// <summary>Maximum ratio between the longest and shortest measured column scale.</summary>
     public const float MaximumColumnScaleRatio = 1.5f;
 
-    /// <summary>Maximum per-axis deviation from the mean measured column scale (XR-002 TR25).</summary>
+    /// <summary>Maximum per-axis deviation from the mean measured column scale.</summary>
     public const float MaximumScaleDeviationFromMean = 0.25f;
 
     /// <summary>Fixed Higham-style polar refinement iteration count after the orthonormalised seed.</summary>
@@ -50,7 +50,7 @@ public static class ThumbRestBasisMath
 
     /// <summary>
     /// Extracts the closest proper rotation from a thumb rest basis, tolerating non-uniform import scale within
-    /// the documented bounds (XR-002 TR25).
+    /// the documented bounds.
     /// </summary>
     /// <param name="basis">Thumb rest basis (global or authored local).</param>
     /// <param name="label">Diagnostic label, for example "Left thumb metacarpal".</param>

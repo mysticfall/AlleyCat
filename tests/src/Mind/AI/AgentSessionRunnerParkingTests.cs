@@ -6,8 +6,8 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Default session parking judged on actual invocation outcomes (TQ-B3) and the fabricated park exchange's
-/// session-unique call ID (TQ-B5, AI-002 TR-18): a park-causing action skipped by fresh-turn invalidation before
+/// Default session parking judged on actual invocation outcomes and the fabricated park exchange's
+/// session-unique call ID: a park-causing action skipped by fresh-turn invalidation before
 /// invocation never invents a pause, an executed action that crossed its commit boundary still parks when a
 /// trailing explicit <c>wait</c> was skipped, an explicit <c>wait</c> that actually ran keeps suppressing the
 /// duplicate park, and the fabricated park ID never collides with a provider-consumed ID.
@@ -181,7 +181,7 @@ public sealed class AgentSessionRunnerParkingTests
     /// <summary>
     /// The provider already consumed <c>runtime-session-park-1</c> as an ordinary call ID: the fabricated park
     /// exchange reserves a different, session-unique ID, so every call in the next request pairs with exactly one
-    /// result under distinct IDs (AI-002 TR-18).
+    /// result under distinct IDs.
     /// </summary>
     [Fact]
     public async Task FabricatedParkID_SkipsAProviderConsumedID()

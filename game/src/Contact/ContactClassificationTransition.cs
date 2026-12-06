@@ -3,7 +3,7 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// One classification transition emitted by the classification engine (INTR-005 TR6): classified events fire
+/// One classification transition emitted by the classification engine: classified events fire
 /// on classification transitions only, never per physics tick, and steady contact emits nothing after its
 /// entry transition. The monitor combines a transition with region resolution, the bone-local direction
 /// transform, and any authored description to build the delivered <see cref="ContactEvent" />.

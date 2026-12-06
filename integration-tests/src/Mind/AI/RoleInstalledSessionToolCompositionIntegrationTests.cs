@@ -16,7 +16,8 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Regression coverage for AI-015 TR-1 on the production role-installation path: an <see cref="AgenticMind" />
+/// Regression coverage for coordinate navigation tool composition on the production role-installation path: an <see
+/// cref="AgenticMind" />
 /// installed from the reference NPC role template, whose character authors <see cref="MotionBricksNavigation" />,
 /// composes <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> into its session.
 /// </summary>
@@ -52,7 +53,7 @@ public sealed class RoleInstalledSessionToolCompositionIntegrationTests : IDispo
 
     /// <summary>
     /// The first request a role-installed reference NPC's session sends carries the coordinate navigation tools, as
-    /// its character exposes <see cref="INavigation" /> once installation completes (AI-015 TR-1).
+    /// its character exposes <see cref="INavigation" /> once installation completes.
     /// </summary>
     [Fact]
     public async Task RoleInstalledReferenceNpc_FirstSessionRequestCarriesNavigationTools()

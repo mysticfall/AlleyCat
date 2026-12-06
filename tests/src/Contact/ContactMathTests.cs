@@ -5,8 +5,8 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the pure measurement helpers behind the raw stream's derived quantities (INTR-005 TR3)
-/// and the coalesced contact breadth aggregation default (INTR-005 TR18b).
+/// Unit coverage of the pure measurement helpers behind the raw stream's derived quantities
+/// and the coalesced contact breadth aggregation default.
 /// </summary>
 public sealed class ContactMathTests
 {
@@ -35,7 +35,7 @@ public sealed class ContactMathTests
         Assert.Equal(1.0f, ContactMath.TangentialSpeed(new Vector3(0.6f, 0.8f, 0f), Vector3.UnitZ), 5);
     }
 
-    /// <summary>Coalesced breadth is the maximum pairwise contact-point distance — the extent diameter (TR18b).</summary>
+    /// <summary>Coalesced breadth is the maximum pairwise contact-point distance — the extent diameter.</summary>
     [Fact]
     public void AggregateContactBreadth_ReturnsTheMaximumPairwiseDistance()
     {

@@ -254,7 +254,7 @@ public sealed partial class GameStartupIntegrationTests
             _ = Assert.IsType<GodotMainThreadDispatcher>(resolvedDispatcher);
             Assert.False(Game.Instance is IMainThreadDispatcher);
             _ = Assert.IsType<SceneContextProvider>(sceneContextProvider);
-            // CORE-011 TR5: consumers resolving the registry through Game share the single Game-owned instance.
+            // Consumers resolving the registry through Game share the single Game-owned instance.
             Assert.Same(fixture.Game.SharedModels, Game.Instance.GetRequiredService<ISharedModelRegistry>());
         }
         finally

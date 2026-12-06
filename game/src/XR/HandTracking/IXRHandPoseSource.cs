@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Per-side hand-pose source selected by the committed global hand-pose mode (XR-002 TR27).
+/// Per-side hand-pose source selected by the committed global hand-pose mode.
 /// </summary>
 public interface IXRHandPoseSource
 {
@@ -41,8 +41,7 @@ public interface IXRHandPoseSource
     }
 
     /// <summary>
-    /// Gets whether the selected source currently serves its frozen last-valid wrist sample
-    /// (XR-002 TR38).
+    /// Gets whether the selected source currently serves its frozen last-valid wrist sample.
     /// </summary>
     bool IsWristFrozen
     {
@@ -53,9 +52,9 @@ public interface IXRHandPoseSource
     /// Tries to get the calibrated world-space wrist transform of the selected source for this side.
     /// </summary>
     /// <remarks>
-    /// In optical mode the transform freezes at its last valid world-space value while tracking is lost
-    /// (XR-002 TR5, TR31). In controller mode the live controller hand-position calibration anchor is returned
-    /// unchanged (XR-002 TR8).
+    /// In optical mode the transform freezes at its last valid world-space value while tracking is lost.
+    /// In controller mode the live controller hand-position calibration anchor is returned
+    /// unchanged.
     /// </remarks>
     /// <param name="transform">Calibrated world-space wrist transform.</param>
     /// <returns><see langword="true" /> when a transform is available for the selected source.</returns>

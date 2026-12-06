@@ -11,7 +11,7 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Minimal test-only subject of the agent-navigation scene (AI-015 TR-20, TR-22): the reference-female body driven by
+/// Minimal test-only subject of the agent-navigation scene: the reference-female body driven by
 /// real MotionBricks navigation, with a perception-free <see cref="AgenticMind" /> and the actor minimap marker — and
 /// nothing else, so unrelated character systems (voice, hearing, eyes, hands, IK, perceptions, gaze) cannot affect
 /// the navigation tests.
@@ -29,7 +29,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// tools drive.</item>
 /// <item>A collision sphere matching the base template's, so generated motion collides with the arena like the
 /// production NPC (<c>MoveAndCollide</c> obstruction checks).</item>
-/// <item>The NPC role's <c>AnimationCatalogue</c> with the default pack (ANIM-003 TR13, NAV-001 TR14): MotionBricks
+/// <item>The NPC role's <c>AnimationCatalogue</c> with the default pack: MotionBricks
 /// navigation resolves its locomotion set and idle through it.</item>
 /// <item>A perception-free <see cref="AgenticMind" /> named <c>Mind</c>: tool composition, outcome polling and the
 /// event timeline.</item>
@@ -38,7 +38,8 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// <item>The <c>Actors</c> group: production scene membership of a character.</item>
 /// </list>
 /// <para>
-/// The component projection exposes navigation only (<see cref="ComposeComponents" />), which is all the AI-015
+/// The component projection exposes navigation only (<see cref="ComposeComponents" />), which is all the coordinate
+/// navigation
 /// composition gate and the tools read; the production <c>Character</c> contract's eyes, voice and hands are therefore
 /// not needed, mocked or installed.
 /// </para>

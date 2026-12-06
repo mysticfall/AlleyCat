@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-off RIG-002 S2 refresh: rewrite stale cached bone indices in template scenes.
+"""One-off refresh: rewrite stale cached bone indices in template scenes.
 
 After helper-chain regeneration changed the imported skeleton bone order, the serialised
 ``<prefix>_bone`` caches and ``BoneAttachment3D.bone_idx`` values in the saved template

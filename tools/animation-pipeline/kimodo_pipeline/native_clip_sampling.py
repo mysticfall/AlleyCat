@@ -1,4 +1,4 @@
-"""Blender side of the ANIM-003 native idle clip export.
+"""Blender side of the native idle clip export.
 
 Runs inside Blender (``commands/sample_native_clip.py``). Both authoring paths end the same way: a reference
 character armature is evaluated frame by frame, exactly as the author previews it in Blender, and its armature-space
@@ -7,7 +7,7 @@ those samples into the native clip, so preview and export share one evaluation.
 
 - ``kimodo``: a verified copy of the character's calibrated setup is opened, the animated source action is appended
   and bound to ``Kimodo_Source`` (slotted actions included), and the constraint-driven, meshed reference rig is
-  sampled. The setup-parity gate (KIMODO-SET-002) runs before sampling.
+  sampled. The setup-parity gate runs before sampling.
 - ``rig``: a copy of an authoring blend is opened, the action is bound to the control rig (for example Rigify), and
   the deform bones of the reference armature that follows the control rig are sampled. The control rig itself is not
   exported.
@@ -117,7 +117,7 @@ def sample_armature(target: bpy.types.Object, bone_names: list[str], start: int,
 
 
 def _require_motion(frames: list[Any], action: str) -> None:
-    """Refuse a frozen sample set: keys spanning a duration do not prove retained motion (KIMODO-SET-004)."""
+    """Refuse a frozen sample set: keys spanning a duration do not prove retained motion."""
     first = frames[0]
     for frame in frames[1:]:
         for bone, matrix in enumerate(frame):

@@ -6,12 +6,12 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// Standalone minimap composition and rasterisation service (SCN-002 TR-9), resolved through CORE-004 dependency
+/// Standalone minimap composition and rasterisation service, resolved through dependency
 /// injection. Discovers <see cref="MiniMapMarker" />s by live scene-tree group query at render time — never through
-/// <c>ISceneContext</c> or character APIs — and gives characters no special handling (TR-4). Capture runs on the
-/// Godot main thread in a single pass into immutable snapshots (TR-11); composition then paints background, the
-/// adaptive world grid with metre labels, and the markers in ascending draw-order ordinal tie-broken by node path
-/// (TR-12), producing byte-identical SVG for identical state and settings (TR-13).
+/// <c>ISceneContext</c> or character APIs — and gives characters no special handling. Capture runs on the
+/// Godot main thread in a single pass into immutable snapshots; composition then paints background, the
+/// adaptive world grid with metre labels, and the markers in ascending draw-order ordinal tie-broken by node path,
+/// producing byte-identical SVG for identical state and settings.
 /// </summary>
 /// <param name="treeOwner">Node used to resolve the live scene tree.</param>
 /// <param name="discoveryScope">
@@ -21,7 +21,7 @@ namespace AlleyCat.Scene.MiniMap;
 public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 {
     /// <summary>
-    /// Fixed minimum world extent guard in metres (TR-9/TR-10): the spec pins this at exactly 2 metres — a
+    /// Fixed minimum world extent guard in metres: the spec pins this at exactly 2 metres — a
     /// degenerate-zoom floor for genuinely sparse scenes (a single or collinear marker set) so the map never
     /// extreme-zooms onto a lone marker, and the extent a zero-marker render frames around the requested
     /// centre. Separating included geometry from the image edge is the per-request margin's job, not the
@@ -30,14 +30,14 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
     public const float MinimumWorldExtentMetres = 2f;
 
     /// <summary>
-    /// TR-20 label displacement step in image pixels (documented tunable service constant — deliberately not a
-    /// per-request setting, TR-9 is unchanged): one typical label row (about 24 px) plus a gap, so the first stack
+    /// Label displacement step in image pixels (documented tunable service constant — deliberately not a
+    /// per-request setting): one typical label row (about 24 px) plus a gap, so the first stack
     /// step alone separates a co-located pair, and because offsets live in pixel space they hold at any zoom.
     /// </summary>
     public const float LabelDisplacementStepPixels = 32f;
 
     /// <summary>
-    /// TR-20 label displacement depth (documented tunable service constant — deliberately not a per-request
+    /// Label displacement depth (documented tunable service constant — deliberately not a per-request
     /// setting): up to five labels stacked or fanned from one anchor, beyond the co-located pairs and triples real
     /// scenes produce, bounding the pass at 21 candidate positions per label.
     /// </summary>
@@ -72,11 +72,11 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
     private static readonly float[] _gridStepMultipliers = [1f, 2f, 5f];
 
-    /// <summary>Documented service defaults; tuning values may change, their structure may not (TR-9).</summary>
+    /// <summary>Documented service defaults; tuning values may change, their structure may not.</summary>
     public MiniMapRendererDefaults Defaults { get; init; } = new();
 
     /// <summary>
-    /// Editor-tool-context discriminator (TR-7): decides whether an unresolved identity label reports the runtime
+    /// Editor-tool-context discriminator: decides whether an unresolved identity label reports the runtime
     /// <c>MissingIdentity</c> error or the informational <c>IdentityResolvesAtRuntime</c> preview notice. Defaults to
     /// <see cref="Engine.IsEditorHint()" />; the production editor preview needs no override because it runs under the
     /// editor. Internal seam overridable by the integration tests, which cannot launch the Godot editor.
@@ -84,13 +84,13 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
     internal Func<bool> EditorToolContextDetector { get; init; } = static () => Engine.IsEditorHint();
 
     /// <summary>
-    /// Renders the area around <paramref name="centre" /> with the automatic viewport (SCN-002 UR-3/TR-10): markers
+    /// Renders the area around <paramref name="centre" /> with the automatic viewport: markers
     /// within the inclusion distance of the centre are included, and the viewport is the bounding box of their
     /// projected footprints unioned with the centre, expanded by the margin, floored at the minimum world extent and
     /// widened along one axis to the image aspect ratio under one uniform scale.
     /// </summary>
     /// <param name="centre">Requested world X/Z centre in metres.</param>
-    /// <param name="settings">Optional per-request settings overriding the service defaults, including TR-19 marker
+    /// <param name="settings">Optional per-request settings overriding the service defaults, including marker
     /// style overrides.</param>
     /// <returns>Ready result with SVG and image, or a loud failure carrying diagnostics.</returns>
     public MiniMapRenderResult Render(Vector2 centre, MiniMapRenderSettings? settings = null) => Guarded(() =>
@@ -111,9 +111,9 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
     /// <summary>
     /// Renders an explicit world viewport through the same production composition — the editor preview's pan and zoom
-    /// driver (TR-17). The request's centre still drives distance filtering.
+    /// driver. The request's centre still drives distance filtering.
     /// </summary>
-    /// <param name="request">Explicit viewport request; its settings may carry TR-19 marker style overrides.</param>
+    /// <param name="request">Explicit viewport request; its settings may carry marker style overrides.</param>
     /// <returns>Ready result with SVG and image, or a loud failure carrying diagnostics.</returns>
     public MiniMapRenderResult Render(MiniMapViewportRequest request) => Guarded(() =>
     {
@@ -133,10 +133,11 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
     /// <summary>
     /// Renders the whole authored coverage: every discoverable marker with the inclusion distance effectively
-    /// unbounded, framed by the same margin, minimum-extent and aspect rules (TR-17's opening preview; also useful
+    /// unbounded, framed by the same margin, minimum-extent and aspect rules (the editor preview's opening view; also
+    /// useful
     /// for runtime overviews).
     /// </summary>
-    /// <param name="settings">Optional per-request settings overriding the service defaults, including TR-19 marker
+    /// <param name="settings">Optional per-request settings overriding the service defaults, including marker
     /// style overrides.</param>
     /// <returns>Ready result with SVG and image, or a loud failure carrying diagnostics.</returns>
     public MiniMapRenderResult RenderCoverage(MiniMapRenderSettings? settings = null) => Guarded(() =>
@@ -225,7 +226,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
     }
 
     /// <summary>
-    /// TR-19/TR-16 settings validation: a null key or a null override entry fails the render loudly. An empty
+    /// Settings validation: a null key or a null override entry fails the render loudly. An empty
     /// collection or <c>null</c> means no overrides and validates trivially.
     /// </summary>
     /// <param name="markerOverrides">Supplied overrides, if any.</param>
@@ -267,21 +268,21 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
             ?? throw new MiniMapRenderException("NoSceneTree", string.Empty,
                 $"The renderer's tree owner '{treeOwner.Name}' is not inside a scene tree.");
 
-        // Every diagnostic node path of this render is relative to one scope root (TR-16): the discovery scope when
+        // Every diagnostic node path of this render is relative to one scope root: the discovery scope when
         // set — the edited scene root for the editor preview — else the tree root, so paths never traverse host UI
-        // hierarchies. The single context also keeps the TR-12 tie-break on one consistent path form per render.
+        // hierarchies. The single context also keeps the draw-order tie-break on one consistent path form per render.
         MiniMapCaptureContext context = new(discoveryScope ?? tree.Root, EditorToolContextDetector(), settings.MarkerOverrides);
 
-        // TR-19: override keys are matched on group membership considered before the distance filter, so while
+        // Override keys are matched on group membership considered before the distance filter, so while
         // overrides are supplied every discovered marker's identity resolves — a distance-excluded match still
         // consumes its key. Without overrides the set stays null and this extra resolution pass is skipped entirely,
-        // keeping the no-override capture path byte-identical to the pre-feature render (TR-13).
+        // keeping the no-override capture path byte-identical to the pre-feature render.
         HashSet<string>? matchedOverrideKeys = settings.MarkerOverrides is { Count: > 0 } ? [] : null;
 
         var markers = new List<MiniMapMarkerSnapshot>();
         foreach (Node node in tree.GetNodesInGroup(MiniMapMarker.GroupName))
         {
-            // Live group query at render time (TR-4/TR-11): freed or queued-for-deletion markers are excluded.
+            // Live group query at render time: freed or queued-for-deletion markers are excluded.
             if (node is not MiniMapMarker marker || !GodotObject.IsInstanceValid(marker) || marker.IsQueuedForDeletion() || !marker.IsInsideTree())
             {
                 continue;
@@ -302,7 +303,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
                 }
             }
 
-            // Inclusion is measured on the X/Z plane from the requested centre to the marker's world origin (TR-10);
+            // Inclusion is measured on the X/Z plane from the requested centre to the marker's world origin;
             // overrides never change it.
             Vector2 origin = new(marker.GlobalPosition.X, marker.GlobalPosition.Z);
             if ((origin - filterCentre).Length() > settings.MaximumDistance)
@@ -315,7 +316,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
         if (matchedOverrideKeys is not null)
         {
-            // TR-16/TR-19: a key matching no discovered marker is an informational notice, never a failure.
+            // A key matching no discovered marker is an informational notice, never a failure.
             foreach (string unusedKey in settings.MarkerOverrides!.Keys
                          .Where(key => !matchedOverrideKeys.Contains(key))
                          .Order(StringComparer.Ordinal))
@@ -362,7 +363,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
                         break;
                     case MiniMapLabelSnapshot label:
-                        // Labels contribute their anchor point; markers with no geometry contribute no extent (TR-10).
+                        // Labels contribute their anchor point; markers with no geometry contribute no extent.
                         Include(label.Anchor);
                         break;
                     default:
@@ -382,7 +383,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
             MathF.Max(grown.Size.X, MinimumWorldExtentMetres),
             MathF.Max(grown.Size.Y, MinimumWorldExtentMetres));
 
-        // Widen exactly one axis to the plot area's aspect ratio; one uniform scale, never distortion (TR-10).
+        // Widen exactly one axis to the plot area's aspect ratio; one uniform scale, never distortion.
         float target = plotSize.X / plotSize.Y;
         float ratio = size.X / size.Y;
         size = ratio < target ? new Vector2(size.Y * target, size.Y) : new Vector2(size.X, size.X / target);
@@ -400,7 +401,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
     /// area inside them that the world viewport projects onto. The top gutter is one label row plus padding; the
     /// left gutter fits the widest Z label the layout draws, so it is fitted iteratively: each pass projects with
     /// the current width and widens it when a label needs more, never narrowing, for at most
-    /// <see cref="MaximumGutterPasses" /> passes. The adaptive step (TR-14) applies to the plot area's scale.
+    /// <see cref="MaximumGutterPasses" /> passes. The adaptive step applies to the plot area's scale.
     /// </summary>
     private static GridLayout ResolveLayout(Func<Vector2, Rect2> viewportFor, ResolvedSettings settings)
     {
@@ -475,15 +476,15 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
             + $"viewBox=\"0 0 {settings.Width} {settings.Height}\">");
         _ = svg.Append($"<rect x=\"0\" y=\"0\" width=\"{settings.Width}\" height=\"{settings.Height}\" fill=\"{BackgroundFill}\"/>");
         AppendGrid(svg, projection, layout, settings);
-        // Marker labels place through the deterministic TR-20 pass before composition; grid labels never
-        // participate — their spacing is TR-14's adaptive rule alone, and they live in the gutters, which the
+        // Marker labels place through the deterministic label placement pass before composition; grid labels never
+        // participate — their spacing is the adaptive grid-spacing rule alone, and they live in the gutters, which the
         // placement treats as outside its bounds.
         PlaceMarkerLabels(markers, projection);
-        // Markers paint in ascending draw order, tie-broken by node path; primitives in collection order (TR-12).
-        // Displacement moves only a label's rendered position — painting order is untouched (TR-20). All marker
+        // Markers paint in ascending draw order, tie-broken by node path; primitives in collection order.
+        // Displacement moves only a label's rendered position — painting order is untouched. All marker
         // ink is clipped to the plot area through the document's single internal clip path (nested SVG viewports
         // do not clip in the in-process rasteriser), so geometry beyond the world viewport never paints under a
-        // grid label. Marker fragments themselves stay reference-free (TR-5).
+        // grid label. Marker fragments themselves stay reference-free.
         _ = svg.Append($"<clipPath id=\"{PlotClipID}\"><rect x=\"{MiniMapGlyphs.Number(plot.Position.X)}\" "
             + $"y=\"{MiniMapGlyphs.Number(plot.Position.Y)}\" width=\"{MiniMapGlyphs.Number(plot.Size.X)}\" "
             + $"height=\"{MiniMapGlyphs.Number(plot.Size.Y)}\"/></clipPath><g clip-path=\"url(#{PlotClipID})\">");
@@ -506,18 +507,18 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
     }
 
     /// <summary>
-    /// The deterministic single-pass TR-20 label placement, run after the grid and before marker composition:
+    /// The deterministic single-pass label placement, run after the grid and before marker composition:
     /// gathers every marker label that still renders glyphs after identity resolution and glyph conversion — both
     /// flavours and <c>LabelText</c>-overridden text alike — and records each label's placement outcome on the
     /// projection. Labels omitted earlier (<c>MissingIdentity</c>, <c>IdentityResolvesAtRuntime</c>) and empty text
     /// own no box and stay absent; a label whose glyphs the fallback chain rejects is omitted here with the
     /// <c>UnsupportedGlyph</c> diagnostic its fragment later reports. Every included marker's projected shape
-    /// primitives feed the placement's shape-ink boxes — the same footprint boxes that computed TR-10's viewport
+    /// primitives feed the placement's shape-ink boxes — the same footprint boxes that computed the viewport
     /// extent — which a candidate label box must clear unless the shape belongs to the label's own marker. Grid
-    /// lines and grid labels never participate (TR-14). Placement never alters the viewport, extent, inclusion or
-    /// draw order: extent is still computed from authored anchors (TR-10).
+    /// lines and grid labels never participate. Placement never alters the viewport, extent, inclusion or
+    /// draw order: extent is still computed from authored anchors.
     /// </summary>
-    /// <param name="markers">Included marker snapshots in TR-12 paint order.</param>
+    /// <param name="markers">Included marker snapshots in paint order.</param>
     /// <param name="projection">Projection carrying the placement outcomes into composition.</param>
     private static void PlaceMarkerLabels(ImmutableArray<MiniMapMarkerSnapshot> markers, MiniMapProjection projection)
     {
@@ -530,8 +531,8 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
                 switch (marker.Primitives[index])
                 {
                     case MiniMapShapeSnapshot shape:
-                        // One ink box per projected shape primitive (TR-20 shape clearance): the axis-aligned
-                        // pixel bounding box of the same polygon points that fed TR-10's content extent.
+                        // One ink box per projected shape primitive: the axis-aligned
+                        // pixel bounding box of the same polygon points that fed the viewport's content extent.
                         shapeInkBoxes.Add(new MiniMapShapeInkBox(marker.NodePath, BoundsOf(shape.Polygon, projection)));
                         break;
                     case MiniMapLabelSnapshot label when label.Text is { } text && !string.IsNullOrWhiteSpace(text):
@@ -543,7 +544,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
                         }
                         catch (InvalidOperationException exception)
                         {
-                            // Glyph conversion failed (TR-15): the whole label is omitted and inert in placement.
+                            // Glyph conversion failed: the whole label is omitted and inert in placement.
                             projection.SetLabelPlacement(label.PrimitivePath, new MiniMapLabelPlacement.Omitted("UnsupportedGlyph", exception.Message));
                         }
 
@@ -577,7 +578,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
 
     private static float SelectGridStep(float scale, ResolvedSettings settings)
     {
-        // Smallest 1, 2, 5 × 10^n metre step whose on-image spacing meets the minimum (TR-14).
+        // Smallest 1, 2, 5 × 10^n metre step whose on-image spacing meets the minimum.
         double target = settings.GridMinimumSpacingPixels / scale;
         double power = Math.Pow(10, Math.Floor(Math.Log10(target)));
         for (int attempt = 0; attempt < 80 && double.IsFinite(power); attempt++, power *= 10)
@@ -600,7 +601,7 @@ public sealed class MiniMapRenderer(Node treeOwner, Node? discoveryScope = null)
         => ((long)Math.Ceiling(start / gridStep), (long)Math.Floor(end / gridStep));
 
     /// <summary>
-    /// Draws the world-zero-anchored grid (TR-14): lines span the plot area, and each line's number label sits in
+    /// Draws the world-zero-anchored grid: lines span the plot area, and each line's number label sits in
     /// its reserved gutter — X labels centred in the top band, Z labels centred in the left band.
     /// </summary>
     /// <remarks>

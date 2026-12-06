@@ -107,7 +107,7 @@ public sealed class AgentToolTests
     }
 
     /// <summary>
-    /// Result envelopes carry an optional generated image payload (AI-013 TR-5) without changing the message or
+    /// Result envelopes carry an optional generated image payload without changing the message or
     /// observation channels.
     /// </summary>
     [Fact]
@@ -130,7 +130,7 @@ public sealed class AgentToolTests
 
     /// <summary>
     /// The runtime-bound wrapper returns an image-carrying result as the delivery envelope — message plus image
-    /// (AI-013 TR-5/TR-9) — while a text-only result keeps its plain message value.
+    /// — while a text-only result keeps its plain message value.
     /// </summary>
     [Fact]
     public async Task InvokeAsync_ReturnsImageCarryingResultsAsDeliveryEnvelopes()

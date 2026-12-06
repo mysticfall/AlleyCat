@@ -8,8 +8,8 @@ using Godot;
 namespace AlleyCat.Mind.Perception;
 
 /// <summary>
-/// Observes the stance and gait of the NPC this observer is focused on (ANIM-003 Mind Integration, Observation Of
-/// Changes; AI-006 TR13): the displayed entry when focus is acquired (first look and re-focus), then every change. The
+/// Observes the stance and gait of the NPC this observer is focused on (Observation Of
+/// Changes): the displayed entry when focus is acquired (first look and re-focus), then every change. The
 /// faculty listens to the transition-started event of the active look subject only: it
 /// subscribes when a subject becomes the effective visual focus and releases the subscription when focus moves, when
 /// the subject leaves the tree, or when this node exits. A change made while unfocused is therefore never delivered and
@@ -83,7 +83,7 @@ public sealed partial class AnimationChangePerception : ActiveLookPerception
         RunFocusCheck(subscription, control);
     }
 
-    // First look and re-focus (ANIM-003 Mind Integration, Observation Of Changes item 4): on acquiring focus, describe
+    // First look and re-focus: on acquiring focus, describe
     // only the category the subject is displaying, when its entry differs from the last observed one.
     private void RunFocusCheck(Subscription subscription, IAnimationVariantControl control)
     {

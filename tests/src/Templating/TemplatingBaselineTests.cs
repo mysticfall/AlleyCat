@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 namespace AlleyCat.Tests.Templating;
 
 /// <summary>
-/// Golden-baseline harness for TMPL-001: proves that the migrated Fluid engine reproduces the committed
+/// Golden-baseline harness for templating: proves that the migrated Fluid engine reproduces the committed
 /// Handlebars-era snapshots and a test-owned synthetic expectation byte-for-byte, and can capture missing snapshots.
 /// </summary>
 /// <remarks>

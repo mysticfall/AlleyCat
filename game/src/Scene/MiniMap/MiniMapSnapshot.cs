@@ -5,13 +5,12 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// Immutable captured shape geometry for one render (SCN-002 TR-11): the primitive's local outline projected to
+/// Immutable captured shape geometry for one render: the primitive's local outline projected to
 /// world X/Z through its world transform. Composition maps it into image space; a footprint that collapsed to zero
-/// area from a live pose — for example a pitched marker — is skipped with a diagnostic and the render continues
-/// (TR-16).
+/// area from a live pose — for example a pitched marker — is skipped with a diagnostic and the render continues.
 /// </summary>
-/// <param name="MarkerPath">Owning marker node path, scope-relative (TR-16).</param>
-/// <param name="PrimitivePath">Primitive node path, scope-relative (TR-16).</param>
+/// <param name="MarkerPath">Owning marker node path, scope-relative.</param>
+/// <param name="PrimitivePath">Primitive node path, scope-relative.</param>
 /// <param name="Fill">Opaque <c>#RRGGBB</c> fill.</param>
 /// <param name="Polygon">World X/Z polygon points in metres.</param>
 public sealed record MiniMapShapeSnapshot(
@@ -38,12 +37,12 @@ public sealed record MiniMapShapeSnapshot(
 }
 
 /// <summary>
-/// Nearest ancestor node of a marker bearing an attached script (SCN-002 TR-7): where an identity label's text will
+/// Nearest ancestor node of a marker bearing an attached script: where an identity label's text will
 /// resolve at runtime. Captured only for the informational editor-preview notice — the ancestor's script does not run
 /// in the editor, and its authored identity properties are never read to simulate identity.
 /// </summary>
 /// <param name="Name">Ancestor node name.</param>
-/// <param name="Path">Scope-relative ancestor node path (TR-16).</param>
+/// <param name="Path">Scope-relative ancestor node path.</param>
 public sealed record MiniMapScriptedAncestor(string Name, string Path)
 {
     /// <summary>Author-facing description: the quoted name, plus its scope-relative path when the two differ.</summary>
@@ -55,16 +54,16 @@ public sealed record MiniMapScriptedAncestor(string Name, string Path)
 /// Immutable captured label for one render: the anchor resolved through the primitive's world transform and the text
 /// resolved at capture time (configured text, or the marker ancestry's <c>FullId</c>). An identity flavour that found
 /// no identifiable ancestor is omitted for that render with a diagnostic naming the marker by scope-relative node
-/// path; the render continues (TR-16). Outside editor-tool contexts the diagnostic is the runtime
-/// <c>MissingIdentity</c> error; in an editor-tool context (TR-7) it is the informational
+/// path; the render continues. Outside editor-tool contexts the diagnostic is the runtime
+/// <c>MissingIdentity</c> error; in an editor-tool context it is the informational
 /// <c>IdentityResolvesAtRuntime</c> notice explaining that the ancestor's script does not run in the editor, so the
 /// label will show its identity in play mode. Empty or whitespace-only text legitimately renders no glyphs. Text
-/// that renders glyphs is placed by the renderer's TR-20 pass before composition: the fragment renders at the
+/// that renders glyphs is placed by the renderer's label placement pass before composition: the fragment renders at the
 /// recorded placement — its base position plus any displacement offset — or reports the placement pass's carried
 /// omission diagnostic (<c>LabelOverlaps</c>, or <c>UnsupportedGlyph</c> for text the fallback chain rejects).
 /// </summary>
-/// <param name="MarkerPath">Owning marker node path, scope-relative (TR-16).</param>
-/// <param name="PrimitivePath">Primitive node path, scope-relative (TR-16).</param>
+/// <param name="MarkerPath">Owning marker node path, scope-relative.</param>
+/// <param name="PrimitivePath">Primitive node path, scope-relative.</param>
 /// <param name="Fill">Opaque <c>#RRGGBB</c> fill.</param>
 /// <param name="Anchor">World X/Z anchor position in metres.</param>
 /// <param name="Text">Resolved text; <c>null</c> when an identity flavour found no ancestor.</param>
@@ -96,7 +95,7 @@ public sealed record MiniMapLabelSnapshot(
             return string.Empty;
         }
 
-        // TR-20: the placement pass decided this label's position (or omission) before composition. No recorded
+        // The placement pass decided this label's position (or omission) before composition. No recorded
         // outcome — the live authoring convenience path, which runs no placement pass — renders at the authored
         // anchor, where WriteText itself reports any unsupported-glyph diagnostic.
         MiniMapLabelPlacement? placement = projection.LabelPlacement(PrimitivePath);
@@ -125,17 +124,18 @@ public sealed record MiniMapLabelSnapshot(
 }
 
 /// <summary>
-/// Immutable captured marker for one render (SCN-002 TR-11): scene node path, authored draw-order ordinal, world
+/// Immutable captured marker for one render: scene node path, authored draw-order ordinal, world
 /// origin and the ordered primitive element snapshots. Its fragment composes its primitives' fragments in authored
-/// collection order (TR-5); painting order between markers is decided by the renderer (TR-12).
+/// collection order; painting order between markers is decided by the renderer.
 /// </summary>
-/// <param name="NodePath">Marker node path, scope-relative to the renderer's scope root (TR-16); also the TR-12
-/// ordinal tie-break key, preserved consistent per render because every marker of one render shares the scope.</param>
+/// <param name="NodePath">Marker node path, scope-relative to the renderer's scope root; also the draw-order
+/// tie-break key, preserved consistent per render because every marker of one render shares the scope.</param>
 /// <param name="DrawOrder">Authored draw-order ordinal.</param>
 /// <param name="Origin">World X/Z origin in metres.</param>
 /// <param name="Primitives">Primitive snapshots in authored collection order.</param>
-/// <param name="MatchedOverride">True when a TR-19 override matched this marker — colour-only included: its labels
-/// place first and are never omitted under the TR-20 collision rule.</param>
+/// <param name="MatchedOverride">True when a marker style override matched this marker — colour-only included: its
+/// labels
+/// place first and are never omitted under the label-collision rule.</param>
 public sealed record MiniMapMarkerSnapshot(
     string NodePath,
     int DrawOrder,

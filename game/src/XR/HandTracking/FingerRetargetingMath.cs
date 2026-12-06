@@ -19,10 +19,10 @@ namespace AlleyCat.XR.HandTracking;
 /// </para>
 /// <para>
 /// <strong>Removed general full-quaternion fit.</strong> The previous normative non-thumb formula
-/// <c>D = N × (K⁻¹ × (S0⁻¹ × S) × K)</c> has been removed from the production path per XR-002 TR14/TR17-TR23:
+/// <c>D = N × (K⁻¹ × (S0⁻¹ × S) × K)</c> has been removed from the production path:
 /// non-thumb destinations are mapped through <see cref="FingerAnatomicalMath" />'s constrained anatomical model
 /// instead — signed hinge flexion at the intermediate and distal joints and a roll-free directional swing at the
-/// proximals — with <c>K</c> reduced to identity-only deprecated compatibility metadata (XR-002 TR44). There is
+/// proximals — with <c>K</c> reduced to identity-only deprecated compatibility metadata. There is
 /// deliberately no runtime basis-correspondence use.
 /// </para>
 /// <para>
@@ -44,7 +44,7 @@ public static class FingerRetargetingMath
 {
     /// <summary>
     /// Derives the orientation of a tracked joint relative to its anatomical parent joint from their
-    /// world-space bases: <c>parentWorld⁻¹ · childWorld</c> (XR-002 TR20).
+    /// world-space bases: <c>parentWorld⁻¹ · childWorld</c>.
     /// </summary>
     /// <remarks>
     /// Both operands are orthonormalised first, so a uniform provider world scale — shared or not — cannot
@@ -66,14 +66,13 @@ public static class FingerRetargetingMath
 
     /// <summary>
     /// Derives the neutral child-frame delta <c>S0⁻¹ × S</c> from the tracked parent-relative source relation,
-    /// normalised and hemisphere-aligned to identity so the anatomical mapping's half-angles stay unambiguous
-    /// (XR-002 TR20).
+    /// normalised and hemisphere-aligned to identity so the anatomical mapping's half-angles stay unambiguous.
     /// </summary>
     /// <remarks>
     /// The delta is the only quantity the constrained anatomical mapping consumes: PIP/DIP destinations extract a
-    /// signed twist about the shared source hinge from it (XR-002 TR21) and proximal destinations transfer its
-    /// tracked longitudinal direction (XR-002 TR22). A delta of identity must reproduce the effective neutral
-    /// exactly (XR-002 TR23).
+    /// signed twist about the shared source hinge from it and proximal destinations transfer its
+    /// tracked longitudinal direction. A delta of identity must reproduce the effective neutral
+    /// exactly.
     /// </remarks>
     public static Quaternion DeriveNeutralDelta(Quaternion sourceRelation, Quaternion sourceNeutral)
     {
@@ -84,7 +83,7 @@ public static class FingerRetargetingMath
     }
 
     /// <summary>
-    /// Aligns a candidate rotation's quaternion hemisphere with a reference rotation (XR-002 TR14).
+    /// Aligns a candidate rotation's quaternion hemisphere with a reference rotation.
     /// </summary>
     /// <remarks>
     /// <para>

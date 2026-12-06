@@ -3,7 +3,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Animations;
 
-/// <summary>ANIM-003 TR11: SOMA-mapped tracks must resolve; other tracks are optional.</summary>
+/// <summary>SOMA-mapped tracks must resolve; other tracks are optional.</summary>
 public sealed class IdleClipCompatibilityTests
 {
     private static readonly HashSet<string> _maleLikeBones = ["Root", "Hips", "Spine", "Chest", "LeftFoot"];

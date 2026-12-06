@@ -1,4 +1,4 @@
-"""Exhaustively guard automated ANIM-002 tests from volatile authored content."""
+"""Exhaustively guard automated tests from volatile authored content."""
 from __future__ import annotations
 
 import ast
@@ -63,7 +63,7 @@ ALLOWED_PYTHON_OCCURRENCES = {
         "game/assets/animations/authoring/locomotion/locomotion_template.blend",
     ): "structural/immutability smoke",
     # The two exact 'sad' allowance tuples below are the selected-variant identity of the read-only
-    # source-contract smoke, not motion-behaviour oracles (KIMODO-TAC-001, KIMODO-SRC-005): the
+    # source-contract smoke, not motion-behaviour oracles: the
     # module-level literals derive the repository-fixed canonical-source / neutral-template paths and
     # the character's idle-source path, and the bootstrap_manifest fixture passes the variant to a
     # preflight that asserts the monolith's SHA-256 is identical before and after. Only these (path, symbol, exact literal) tuples are exempt; every other

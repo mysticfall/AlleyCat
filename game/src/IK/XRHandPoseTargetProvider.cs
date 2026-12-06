@@ -6,13 +6,13 @@ using Godot;
 namespace AlleyCat.IK;
 
 /// <summary>
-/// IK target provider that follows the committed per-side XR hand-pose source wrist (XR-002 TR7, TR13).
+/// IK target provider that follows the committed per-side XR hand-pose source wrist.
 /// </summary>
 /// <remarks>
 /// Replaces the controller-only provider at the VRIK fallback-source seam: in controller mode the live calibrated
-/// controller hand-position anchor drives the intent (XR-002 TR8); while the committed mode is optical the
+/// controller hand-position anchor drives the intent; while the committed mode is optical the
 /// calibrated world-space optical wrist drives it, retaining its frozen last valid world transform while tracking
-/// is lost (XR-002 TR5, TR25). The intent never degrades to identity or zero influence merely because optical
+/// is lost. The intent never degrades to identity or zero influence merely because optical
 /// tracking was temporarily lost after a valid pose exists; zero influence is only returned before any valid pose
 /// exists and no safe controller default is available.
 /// </remarks>

@@ -862,7 +862,7 @@ public abstract partial class Transcriber : Node
             {
                 // A manual capture dropped before worker dispatch — here because the node was disabled while its
                 // finalisation was still pending — ends its session through the terminal abandonment signal exactly
-                // once (SPCH-003 TR-28), so downstream holders of the synthetic manual token settle textlessly.
+                // once, so downstream holders of the synthetic manual token settle textlessly.
                 // The node-lifetime-inactive branch never emits: teardown owns that abandonment through
                 // StopRecordingInternal, and no lifecycle work may follow it.
                 _ = EmitSignal(SignalName.RecordingAbandoned);

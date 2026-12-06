@@ -8,18 +8,18 @@ namespace AlleyCat.Contact;
 
 /// <summary>
 /// Production wiring that hosts one <see cref="ContactSource" /> sweeper on each of a character's arm-IK
-/// hand targets (INTR-005 TR13): the player XR hand sweepers and the NPC hand sweepers, resolved per TR18e
+/// hand targets: the player XR hand sweepers and the NPC hand sweepers, resolved
 /// as profile-backed query shapes on the IK hand targets, swept each physics tick. The controller resolves
 /// the hand bone's authored collider shapes from the rig's <see cref="BodyColliderProfile" /> into pure
 /// query geometry, so sensing the hand registers no collider of its own; the tracked hand target's authored
 /// collision shapes — the player hand actuator's movement and mirrored finger shapes — join the sweep
 /// through <see cref="ContactSource" />'s default child-shape queries, so each role senses the hand it
-/// actually has. The arm IK system (IK-002) keeps each target's frame on the hand it drives, so the profile
+/// actually has. The arm IK system keeps each target's frame on the hand it drives, so the profile
 /// hand shapes track the hand through the sweep.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>TR18e resolution — hand sweeper collider mechanics.</strong> The shipped choice is the
+/// <strong>Hand sweeper collider mechanics.</strong> The shipped choice is the
 /// approved default: query shapes sourced from the <see cref="BodyColliderProfile" /> hand-bone descriptors,
 /// carried on the IK hand target as <see cref="ContactSource.QueryShapes" /> (query-only resources), and
 /// swept each physics tick by a <see cref="ContactSource" /> whose sweep geometry rides the tracked hand
@@ -36,15 +36,15 @@ namespace AlleyCat.Contact;
 /// while the sweep geometry still rides the tracked target.
 /// </para>
 /// <para>
-/// <strong>Role parity (INTR-005 TR12).</strong> The player and NPC templates host this same controller:
+/// <strong>Role parity.</strong> The player and NPC templates host this same controller:
 /// both roles' hand targets come from the shared character base scene, both roles' hands are driven by arm
-/// IK (IK-002), and <c>PlayerVRIK</c> applies the same RIG-001 hand-target exception topology the NPC rig
+/// IK, and <c>PlayerVRIK</c> applies the same hand-target exception topology the NPC rig
 /// applies — so one hosting contract serves both roles, and parity is the wiring, not a copy.
 /// </para>
 /// <para>
 /// <strong>Self-pair exclusions.</strong> Each sweeper's <see cref="ContactSource.ExcludedReceivers" /> is
-/// wired with the RIG-001 hand-target exception topology of its limb — the tracked hand's own proxy, its
-/// lower-arm proxies, and the same-side finger proxies (RIG-001 TR12 adjacent-bone, TR13 same-side, TR15
+/// wired with the hand-target exception topology of its limb — the tracked hand's own proxy, its
+/// lower-arm proxies, and the same-side finger proxies (adjacent-bone, same-side and
 /// hand-target exceptions) — mirroring how <c>PlayerVRIK</c> and the NPC rig apply physics collision
 /// exceptions to the hand targets. The set is resolved and assigned before the sweeper enters the tree,
 /// honouring the sweeper's wiring-order contract (no pre-wiring tick can deliver an excluded pair), and
@@ -80,7 +80,7 @@ public partial class HandContactSweeperController : Node
         set;
     }
 
-    /// <summary>Right-hand arm-IK target body the right-hand sweeper rides (IK-002).</summary>
+    /// <summary>Right-hand arm-IK target body the right-hand sweeper rides.</summary>
     [Export]
     public AnimatableBody3D? RightHandIKTarget
     {
@@ -88,7 +88,7 @@ public partial class HandContactSweeperController : Node
         set;
     }
 
-    /// <summary>Left-hand arm-IK target body the left-hand sweeper rides (IK-002).</summary>
+    /// <summary>Left-hand arm-IK target body the left-hand sweeper rides.</summary>
     [Export]
     public AnimatableBody3D? LeftHandIKTarget
     {
@@ -305,7 +305,7 @@ public partial class HandContactSweeperController : Node
             TrackedBody = handTarget,
             QueryShapes = BuildProfileQueryShapes(colliderProfile, handBoneName),
             // Assigned in the initialiser's order, before the sweeper enters the tree below: the sweeper's
-            // first sweep already honours the RIG-001 self-pair topology (wiring-order contract).
+            // first sweep already honours the self-pair topology (wiring-order contract).
             ExcludedReceivers = CollectExcludedReceivers(rig, handBoneName, lowerArmBoneName),
         };
 
@@ -381,7 +381,7 @@ public partial class HandContactSweeperController : Node
     }
 
     /// <summary>
-    /// One hosted hand sweeper with its RIG-001 exception topology: re-supplies
+    /// One hosted hand sweeper with its exception topology: re-supplies
     /// <see cref="ContactSource.ExcludedReceivers" /> whenever rig regeneration replaces the limb's proxies,
     /// comparing proxy instance ids so a rebuild is caught even at an unchanged proxy count. The per-tick
     /// comparison is allocation-free; only a detected change re-collects and re-supplies.

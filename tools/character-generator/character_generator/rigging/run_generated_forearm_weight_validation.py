@@ -29,7 +29,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=REPO_ROOT / "game/temp/RIG-002/phase-2/generated-weight-validation.json",
+        default=REPO_ROOT / "game/temp/forearm_twist/phase-2/generated-weight-validation.json",
     )
     values = parser.parse_args()
     if not values.blender:

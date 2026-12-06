@@ -100,7 +100,7 @@ public sealed class PerceptionCompositionIntegrationTests
                     typeof(AnimationChangePerception),
                 ],
                 mind.GetChildren().OfType<IPerception>().Select(faculty => faculty.GetType()));
-            // The current NPC template authors MotionBricksNavigation (NAV-001 TR5); component order
+            // The current NPC template authors MotionBricksNavigation; component order
             // follows ComposeComponents: eyes, navigation, voice, hearing, hands.
             Assert.Equal(
                 ["EyesBehaviour", "MotionBricksNavigation", "AIVoice", "Hearing", "HandPoseBehaviour", "HandPoseBehaviour"],
@@ -154,9 +154,9 @@ public sealed class PerceptionCompositionIntegrationTests
             Assert.DoesNotContain(maleNpc.Components, component => ReferenceEquals(maleSelector, component));
 
             CharacterHub vadim = Assert.IsType<CharacterHub>(vadimNode, exactMatch: false);
-            // The vadim character scene is born blend-only (CHAR-002 TR 48): its capability references and the
+            // The vadim character scene is born blend-only: its capability references and the
             // character-owned voice identity arrive from installation, which assigns the voice local Id from
-            // the final root Id (CHAR-002 TR 30/53).
+            // the final root Id.
             Assert.Equal("vadim", vadim.Id);
             EnsureCharacterRuntimeInstalled(vadimNode);
             Assert.Equal("vadim", vadim.Voice!.Id);

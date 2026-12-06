@@ -17,8 +17,8 @@ namespace AlleyCat.IntegrationTests.Interaction;
 /// <summary>
 /// Free-body regression coverage for the pending-grab approach against a REAL unfrozen
 /// <c>test_ball.tscn</c> resting on an authored static table — the resting-item condition every existing
-/// grab fixture freezes. Verifies the pending-candidate collision protection contract (INTR-002
-/// pending approach protection): while a movable grab is pending, the authorised approach must not push the
+/// grab fixture freezes. Verifies the pending-candidate collision protection contract
+/// (pending approach protection): while a movable grab is pending, the authorised approach must not push the
 /// candidate (rig proxies exempted, hand IK target exempted, explicit interaction channel suppressed), the
 /// protection must fully revert on abandon, commit→release, and candidate switch, open hands must still push
 /// non-candidate items, and a persistently moving candidate must abandon with the distinct

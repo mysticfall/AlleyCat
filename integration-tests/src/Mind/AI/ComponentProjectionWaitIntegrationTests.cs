@@ -15,7 +15,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Coverage of the session-start wait for the owning character's component projection (AI-002 TR-1, Technical
+/// Coverage of the session-start wait for the owning character's component projection (Technical
 /// Acceptance 28): node-lifetime cancellation while preparation is parked in that wait ends the session quietly.
 /// </summary>
 /// <remarks>

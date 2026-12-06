@@ -18,7 +18,7 @@ using AgentObservation = AlleyCat.Mind.Observation.Observation;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Godot-runtime coverage for the production-AI boundary of integration-test sessions (TEST-001 UR-7): an
+/// Godot-runtime coverage for the production-AI boundary of integration-test sessions: an
 /// ordinary integration session must never construct a production chat client or issue a provider request;
 /// only explicitly opted-in live tests may contact real providers, exclusively through the separate
 /// <c>AITest</c> configuration boundary.
@@ -121,10 +121,10 @@ public sealed class ProductionAIProviderBoundaryIntegrationTests
     }
 
     /// <summary>
-    /// The provider's effective chat client kind falls back to its resource property before any construction
-    /// (AI-002 TR-36): the resource property defaults to Responses, an exported override is honoured, and a
-    /// provider that declares no kind reports none — the Responses default the session composition then applies
-    /// (AI-013 TR-10). The slot-pinning switch is a resource property too and defaults to off (AI-002 TR-37):
+    /// The provider's effective chat client kind falls back to its resource property before any construction:
+    /// the resource property defaults to Responses, an exported override is honoured, and a
+    /// provider that declares no kind reports none — the Responses default the session composition then applies.
+    /// The slot-pinning switch is a resource property too and defaults to off:
     /// a fresh provider injects nothing.
     /// </summary>
     [Fact]
@@ -164,7 +164,7 @@ public sealed class ProductionAIProviderBoundaryIntegrationTests
     /// guard message, the absence of any settings-stage diagnostic, and the published-but-unconsumed render
     /// context together prove the rejection fired at the client-construction boundary, before production
     /// settings loading or transport construction and before any request could materialise. Containment
-    /// follows the AI-002 TR-1 contract: the scene never crashes, perception keeps ingesting, the failure
+    /// follows the contract: the scene never crashes, perception keeps ingesting, the failure
     /// logs exactly once, and the session stays ended through node exit.
     /// </para>
     /// <para>

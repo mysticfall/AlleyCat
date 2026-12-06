@@ -185,7 +185,7 @@ public sealed class AgenticMindTests
     }
 
     /// <summary>
-    /// Enabling request/response payload logging never enables session transcript logging (AI-011 TR-1).
+    /// Enabling request/response payload logging never enables session transcript logging.
     /// </summary>
     [Fact]
     public void AIDiagnosticsSettings_Load_WhenOnlyRequestResponseLoggingEnabled_KeepsSessionTranscriptsDisabled()
@@ -205,7 +205,7 @@ public sealed class AgenticMindTests
 
     /// <summary>
     /// Without game configuration — for example in isolated tests — <c>LoadOrDefault</c> fails closed: session
-    /// transcript logging stays disabled (AI-011 TR-1).
+    /// transcript logging stays disabled.
     /// </summary>
     [Fact]
     public void AIDiagnosticsSettings_LoadOrDefault_WithoutGameConfiguration_FailsClosedToDisabledTranscripts()
@@ -218,7 +218,7 @@ public sealed class AgenticMindTests
     }
 
     /// <summary>
-    /// A disabled toggle injects the null-object sink, which performs no file input or output (AI-011 TR-5).
+    /// A disabled toggle injects the null-object sink, which performs no file input or output.
     /// </summary>
     [Fact]
     public void CreateTranscriptSink_WhenDisabled_ReturnsTheNullObjectSink()
@@ -236,7 +236,7 @@ public sealed class AgenticMindTests
     }
 
     /// <summary>
-    /// An enabled toggle injects the filesystem recorder for the owning character (AI-011 TR-5).
+    /// An enabled toggle injects the filesystem recorder for the owning character.
     /// </summary>
     [Fact]
     public void CreateTranscriptSink_WhenEnabled_ReturnsTheFilesystemRecorder()
@@ -266,7 +266,7 @@ public sealed class AgenticMindTests
         };
 
     /// <summary>
-    /// AgenticMind must pass the AI-003 render context directly to system-instruction template rendering.
+    /// AgenticMind must pass the render context directly to system-instruction template rendering.
     /// </summary>
     [Fact]
     public async Task RenderSystemInstruction_PassesContextDictionaryToTemplate()
@@ -284,7 +284,7 @@ public sealed class AgenticMindTests
     }
 
     /// <summary>
-    /// AgenticMind exposes the raw owning and eligible characters in ordinal exact-ID order (AI-003 TR-5); their
+    /// AgenticMind exposes the raw owning and eligible characters in ordinal exact-ID order; their
     /// template surface is curated to <c>FullId</c> by the engine's member-access policy.
     /// </summary>
     [Fact]
@@ -325,8 +325,8 @@ public sealed class AgenticMindTests
         // The owner appears in both locations as the exact same character instance.
         Assert.Same(result["character"], characters["char:owner"]);
         Assert.All(characters.Values, value => _ = Assert.IsAssignableFrom<ICharacter>(value));
-        // Observations never enter the render dictionary (AI-002 TR-10): they reach the model exclusively through
-        // AI-002 tool results and per-request event-timeline context.
+        // Observations never enter the render dictionary: they reach the model exclusively through
+        // Tool results and per-request event-timeline context.
         Assert.False(result.ContainsKey("observations"));
         // The player is not attention-eligible here, so 'characters' omits it while the unconditional 'player' key
         // carries the raw player character.
@@ -355,7 +355,7 @@ public sealed class AgenticMindTests
         Assert.Contains("absent", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Arbitrary scene contexts cannot bypass AI-001 render-context identity validation.</summary>
+    /// <summary>Arbitrary scene contexts cannot bypass render-context identity validation.</summary>
     [Theory]
     [InlineData("invalid-type", "subject", null)]
     [InlineData("char", "invalid-id", null)]
@@ -387,7 +387,7 @@ public sealed class AgenticMindTests
     }
 
     /// <summary>
-    /// Valid identities from arbitrary scene-context implementations retain AI-003 render-context semantics.
+    /// Valid identities from arbitrary scene-context implementations retain render-context semantics.
     /// </summary>
     [Fact]
     public void CreateRenderContext_WithCustomSceneAndValidCharacterIdentities_BuildsContext()
@@ -473,7 +473,7 @@ public sealed class AgenticMindTests
         Assert.Same(result["player"], characters[alpha.FullId]);
         Assert.Equal(new[] { "char:zulu", "char:missing", "object:prop", "char:alpha" }, eligibleIDs);
         // Exactly one scene lookup per identity (one presence check plus four eligible IDs): no second visual
-        // survey and no hidden subject cache sit behind assembly (AI-006 TR-9, AI-003 TR-5).
+        // survey and no hidden subject cache sit behind assembly.
         Assert.Equal(5, scene.FindCallCount);
     }
 

@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI.Prompting;
 
 /// <summary>
-/// Unit coverage for AI-003 prompt resource authoring contracts that can be verified without Godot runtime execution.
+/// Unit coverage for prompt resource authoring contracts that can be verified without Godot runtime execution.
 /// </summary>
 public sealed class PromptResourceContractTests
 {

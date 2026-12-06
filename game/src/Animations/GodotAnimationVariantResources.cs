@@ -5,7 +5,7 @@ using FileAccess = Godot.FileAccess;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Production resource checks for animation variants, backed by the Godot resource system and the existing ANIM-002
+/// Production resource checks for animation variants, backed by the Godot resource system and the existing
 /// reviewed-set loader.
 /// </summary>
 public sealed class GodotAnimationVariantResources : IAnimationVariantResources
@@ -65,7 +65,7 @@ public sealed class GodotAnimationVariantResources : IAnimationVariantResources
                                               or KeyNotFoundException or InvalidOperationException or FormatException
                                               or ArgumentException)
             {
-                result = $"the ANIM-002 reviewed-set loader rejects the set: {error.Message}";
+                result = $"the reviewed-set loader rejects the set: {error.Message}";
             }
 
             _reviewedSetResults[resourcePath] = result;

@@ -3,13 +3,14 @@ using Xunit;
 namespace AlleyCat.Tests.Scene;
 
 /// <summary>
-/// Unit coverage for the fixed TR-15 bundled-font contract: the fallback-chain head and the OFL-licensed
+/// Unit coverage for the fixed bundled-font contract: the fallback-chain head and the OFL-licensed
 /// Hangul-capable fallback font plus its licence file live under <c>game/assets/fonts/</c>. The Inter-first
 /// behavioural order (Latin metrics unchanged, Hangul from the fallback) is covered by the integration suites.
 /// </summary>
 public sealed class MiniMapFontChainTests
 {
-    /// <summary>The fallback-chain head Inter and the bundled Hangul fallback with its OFL licence exist under game/assets/fonts (TR-15).</summary>
+    /// <summary>The fallback-chain head Inter and the bundled Hangul fallback with its OFL licence exist under
+    /// game/assets/fonts.</summary>
     [Fact]
     public void BundledFallbackChain_FontsAndLicenceExistUnderAssetsFonts()
     {

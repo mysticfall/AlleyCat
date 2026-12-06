@@ -1,6 +1,6 @@
 extends SceneTree
 
-## VISION-001 transform-driven eye-gaze visual verification runner.
+## Transform-driven eye-gaze visual verification runner.
 ## Loads res://tests/vision/eyes_transform_visual_test.tscn, verifies camera and
 ## marker framing, runs the Scene-Setup directional sanity gate (marker semantics vs
 ## EyesLookMath sign conventions), then captures each AC 38 scenario and asserts the

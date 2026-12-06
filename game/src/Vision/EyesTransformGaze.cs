@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Vision;
 
 /// <summary>
-/// Applies the shared VISION-001 gaze rotation to transform-driven eye nodes. Each eye's authored
+/// Applies the shared gaze rotation to transform-driven eye nodes. Each eye's authored
 /// neutral local transform is captured on construction and every frame's rotation is rebuilt from
 /// that neutral, so consecutive gaze updates never accumulate drift.
 /// </summary>

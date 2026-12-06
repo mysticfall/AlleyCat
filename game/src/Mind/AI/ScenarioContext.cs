@@ -5,7 +5,7 @@ namespace AlleyCat.Mind.AI;
 
 /// <summary>
 /// Trusted, immutable session binding captured once at session start and retained unchanged for the complete
-/// session (AI-008 TR-5/7/8).
+/// session.
 /// </summary>
 public sealed class ScenarioContext(ICharacter character, ISceneContext sceneContext, Scenario? scenario = null)
 {

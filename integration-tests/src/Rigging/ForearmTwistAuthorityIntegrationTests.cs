@@ -53,7 +53,7 @@ public sealed class ForearmTwistAuthorityIntegrationTests
             AssertHelperAngle(skeleton, LimbSide.Right, 0.0f);
 
             // One sample drives the single helper write: the twist helper tracks weight x twist about the
-            // longitudinal axis, and the opposite side's helper stays at rest (RIG-002 TR6 side isolation).
+            // longitudinal axis, and the opposite side's helper stays at rest (side isolation).
             ProcessSample(modifier, skeleton, LimbSide.Left, 0.8f, 0.6f, ForearmTwistAuthorityKind.IKProvider, 10, 1);
             AssertHelperAngle(skeleton, LimbSide.Left, 0.8f * ForearmTwistModifier.DefaultTwistWeight);
             AssertHelperAngle(skeleton, LimbSide.Right, 0.0f);
@@ -77,7 +77,7 @@ public sealed class ForearmTwistAuthorityIntegrationTests
             AssertHelperAngle(skeleton, LimbSide.Left, 0.9f * ForearmTwistModifier.DefaultTwistWeight);
 
             // A token issued by an earlier adapter execution in this engine frame fails closed and rests the
-            // side's helper while the hand is still re-asserted (RIG-002 TR7/TR17).
+            // side's helper while the hand is still re-asserted.
             ulong staleToken = ForearmTwistModificationPass.Begin(skeleton);
             _ = ForearmTwistModificationPass.Begin(skeleton);
             SubmitSample(modifier, skeleton, LimbSide.Left, 0.9f, 0.65f, ForearmTwistAuthorityKind.Grab, 20, 7, 1.0f,
@@ -512,7 +512,7 @@ public sealed class ForearmTwistAuthorityIntegrationTests
         foreach (LimbSide side in new[] { LimbSide.Left, LimbSide.Right })
         {
             string prefix = side.ToString();
-            // RIG-002 TR1 authored chain: LowerArm -> ForearmTwist -> Hand with exactly one helper bone.
+            // Authored chain: LowerArm -> ForearmTwist -> Hand with exactly one helper bone.
             int lowerArm = AddBone(skeleton, $"{prefix}LowerArm", -1, Transform3D.Identity);
             int helper = AddBone(skeleton, $"{prefix}ForearmTwist", lowerArm, new Transform3D(Basis.Identity, Vector3.Forward * 0.5f));
             _ = AddBone(skeleton, $"{prefix}Hand", helper, new Transform3D(Basis.Identity, Vector3.Forward * 0.5f));
@@ -558,7 +558,7 @@ public sealed class ForearmTwistAuthorityIntegrationTests
 
     /// <summary>
     /// Runs the writer pass and asserts the canonical hand global pose established before it is preserved
-    /// across the helper write and the same-pass re-assertion (RIG-002 TR6), including fail-closed
+    /// across the helper write and the same-pass re-assertion, including fail-closed
     /// passes that rest the helper.
     /// </summary>
     private static void AssertHandGlobalPoseStableAcrossWriterPass(ForearmTwistModifier modifier, Skeleton3D skeleton, LimbSide side)

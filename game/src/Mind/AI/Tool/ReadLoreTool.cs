@@ -7,16 +7,16 @@ namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
 /// Read-only tool that retrieves lore entries by their exact entry IDs from the observer/content scope bound at
-/// AgenticMind composition (AI-002 TR-23). Only entry IDs are model inputs: the observer perspective and content
+/// AgenticMind composition. Only entry IDs are model inputs: the observer perspective and content
 /// root are trusted composition state the model cannot supply. Retrieval emits no Mind observations and its settled
 /// exchange follows default retention, so results reach the next provider request before a subsequent action
-/// decision (AI-002 TR-24).
+/// decision.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class ReadLoreTool : AgentTool
 {
-    /// <summary>Model-facing name of the production read-only lore tool (AI-002 TR-13).</summary>
+    /// <summary>Model-facing name of the production read-only lore tool.</summary>
     internal const string ProductionToolName = "read_lore";
 
     private const string MissingDependenciesMessage =
@@ -43,13 +43,13 @@ public partial class ReadLoreTool : AgentTool
             + "facts. Results are retained, so they reach your next request: retrieve first, then reason and act "
             + "in a later response — a tool call later in the same response cannot use a result it has not "
             + "received. Retrieval is encouraged when relevant, never required before every action.";
-        // Default retention keeps the settled exchange model-visible (AI-002 TR-20/24): the next provider request
+        // Default retention keeps the settled exchange model-visible: the next provider request
         // replays it so its results inform the subsequent action decision.
     }
 
     /// <summary>
     /// Creates a read-only lore tool with its typed lore dependencies bound at the AgenticMind composition
-    /// boundary (AI-002 TR-23). The optional logger receives complete internal failure detail that must never
+    /// boundary. The optional logger receives complete internal failure detail that must never
     /// reach the model.
     /// </summary>
     internal ReadLoreTool(
@@ -83,7 +83,7 @@ public partial class ReadLoreTool : AgentTool
             ?? throw new InvalidOperationException(MissingDependenciesMessage);
 
         // Whole-batch input validation happens in the query constructor before any read: blank or empty ID lists
-        // are rejected with a model-safe message and no partial lore (AI-004 requirement 47). Argument-shape
+        // are rejected with a model-safe message and no partial lore. Argument-shape
         // failures for non-list or non-string values are rejected by binding before this delegate runs.
         LoreEntryIDQuery query = new(context.Character.FullId, entry_ids);
 
@@ -97,13 +97,13 @@ public partial class ReadLoreTool : AgentTool
         }
         catch (OperationCanceledException)
         {
-            // Cancellation cancels the whole operation without a partial batch (AI-004 requirement 49); the runner
+            // Cancellation cancels the whole operation without a partial batch; the runner
             // owns the canonical cancelled result.
             throw;
         }
         catch (Exception exception)
         {
-            // Source validation failures stay errors, never missing knowledge (AI-004 requirement 49): log the
+            // Source validation failures stay errors, never missing knowledge: log the
             // complete internal detail — including any source paths — and return a fixed, path-free failure so no
             // source path or arbitrary exception text reaches the model.
             _logger?.LogError(
@@ -120,7 +120,7 @@ public partial class ReadLoreTool : AgentTool
 
         // Cancellation after the read window but before completion still cancels the whole operation: the
         // dispatcher accepts a successful invocation whose token is cancelled, so the tool enforces its own
-        // completion contract (AI-004 requirement 49).
+        // completion contract.
         cancellationToken.ThrowIfCancellationRequested();
         string message = ComposeResultMessage(lookups, formatter);
         // Cancellation can also land inside formatting itself; observe it before any successful return.
@@ -130,8 +130,8 @@ public partial class ReadLoreTool : AgentTool
 
     /// <summary>
     /// Associates every requested canonical ID — in first-request order — with either its formatted lore body or
-    /// an explicit unavailable status, enclosing the requested ID and any canonical hint in backticks
-    /// (AI-004 requirements 48 and 51). Body formatting reuses the shared lore formatter unchanged; the envelope
+    /// an explicit unavailable status, enclosing the requested ID and any canonical hint in backticks.
+    /// Body formatting reuses the shared lore formatter unchanged; the envelope
     /// adds only the ID association. When a miss matched an in-scope authored dot-handle id, the unavailable
     /// result appends a hint pointing at that entry's canonical form.
     /// </summary>

@@ -5,7 +5,7 @@ using AlleyCat.Core;
 namespace AlleyCat.Mind.Observation;
 
 /// <summary>
-/// A focused NPC was seen changing its stance or gait (ANIM-003 Mind Integration, Observation Of Changes). It
+/// A focused NPC was seen changing its stance or gait. It
 /// carries the subject's canonical identity and the new entry's visible description only, never the entry id or
 /// tags.
 /// </summary>

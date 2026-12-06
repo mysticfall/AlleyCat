@@ -31,7 +31,7 @@ public partial class XRManager : Node, IServiceRegistrar
     public delegate void PoseRecenteredEventHandler();
 
     /// <summary>
-    /// Emitted when the committed global hand-pose mode changes (XR-002 TR27).
+    /// Emitted when the committed global hand-pose mode changes.
     /// </summary>
     [Signal]
     public delegate void HandTrackingModeChangedEventHandler();
@@ -60,14 +60,13 @@ public partial class XRManager : Node, IServiceRegistrar
     public IXRRuntime Runtime { get; protected internal set; } = null!;
 
     /// <summary>
-    /// Committed global hand-pose mode forwarded from the active runtime; controller before initialisation
-    /// (XR-002 TR1, TR27).
+    /// Committed global hand-pose mode forwarded from the active runtime; controller before initialisation.
     /// </summary>
     public XRHandTrackingMode HandTrackingMode
         => Runtime is { } runtime ? runtime.HandTrackingMode : XRHandTrackingMode.Controller;
 
     /// <summary>
-    /// Optical hand-joint provider forwarded from the active runtime (XR-002 TR28).
+    /// Optical hand-joint provider forwarded from the active runtime.
     /// </summary>
     public IXRHandJointProvider OpticalHandJoints
         => Runtime is { } runtime
@@ -75,14 +74,14 @@ public partial class XRManager : Node, IServiceRegistrar
             : throw new InvalidOperationException("XR runtime is not initialised.");
 
     /// <summary>
-    /// Per-hand optical grab presentation arbitration state (XR-002 TR30-TR31; INTR-003 TR19): written
+    /// Per-hand optical grab presentation arbitration state: written
     /// authoritatively by the hand grab lifecycle at commit/release and queried by the finger modifier before
     /// each hand's writes. Independent of runtime initialisation so the seam exists as soon as the manager does.
     /// </summary>
     public IOpticalGrabPresentationArbiter OpticalGrabArbiter { get; } = new OpticalGrabPresentationArbiter();
 
     /// <summary>
-    /// Gets the per-side hand-pose source forwarded from the active runtime (XR-002 TR27).
+    /// Gets the per-side hand-pose source forwarded from the active runtime.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     /// <returns>The hand-pose source for the requested side.</returns>

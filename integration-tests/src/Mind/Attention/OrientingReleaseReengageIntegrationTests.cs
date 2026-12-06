@@ -13,7 +13,7 @@ using MindBase = AlleyCat.Mind.Mind;
 namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
-/// HEAD-3 (a)+(d): release/re-engage semantics and history independence for the orienting controller,
+/// Release/re-engage semantics and history independence for the orienting controller,
 /// asserted at test level on the node-authored bootstrap-rest path (the skeleton-backed pipeline's
 /// native roll restoration is covered by OrientingSkeletonLifecycleIntegrationTests). Release eases
 /// toward the upstream (bootstrap rest) pose as influence decays; re-engagement starts from explicit
@@ -150,7 +150,7 @@ public sealed class OrientingReleaseReengageIntegrationTests
     }
 
     /// <summary>
-    /// History independence (HEAD-3 d): the same target under four histories — fresh engagement, after a
+    /// History independence: the same target under four histories — fresh engagement, after a
     /// full release, after a glance at a different target, and after a saturation park (centring delay
     /// elapsed on the same anchor) — converges to identical commands once transient easing completes.
     /// </summary>

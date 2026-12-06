@@ -6,7 +6,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Integration coverage for IK-003 knee pole and knee positioning behaviour.
+/// Integration coverage for knee pole and knee positioning behaviour.
 /// </summary>
 public sealed class LegFeetIKIntegrationTests
 {

@@ -7,18 +7,18 @@ namespace AlleyCat.Mind.AI.Tool;
 /// <summary>
 /// Read-only zero-argument visual-context tool that renders a top-down minimap of the calling NPC's surroundings,
 /// always centred on the subject's live world position with the subject's own marker highlighted in gold and
-/// labelled <c>*You*</c> (AI-013 TR-2/TR-3). The subject binds at AgenticMind composition through the trusted
+/// labelled <c>*You*</c>. The subject binds at AgenticMind composition through the trusted
 /// session context; the model supplies no identity, position, distance, or framing input, and the renderer stays
-/// character-agnostic (SCN-002 TR-4). Failures are contained error results (AI-013 TR-5).
+/// character-agnostic. Failures are contained error results.
 /// </summary>
 [Tool]
 [GlobalClass]
 public sealed partial class MinimapTool : AgentTool
 {
-    /// <summary>Model-facing name of the production minimap tool (AI-013 TR-2).</summary>
+    /// <summary>Model-facing name of the production minimap tool.</summary>
     internal const string ProductionToolName = "minimap";
 
-    /// <summary>The shipped model-facing description (AI-013 TR-6): zero-argument, self-bound, read-only, ephemeral.</summary>
+    /// <summary>The shipped model-facing description: zero-argument, self-bound, read-only, ephemeral.</summary>
     internal const string ProductionToolDescription =
         "Render a top-down minimap of the area around you, always centred on your own current position, with your "
         + "own marker highlighted in gold and labelled `*You*`. Takes no arguments: the map always centres on you, "
@@ -44,9 +44,9 @@ public sealed partial class MinimapTool : AgentTool
     }
 
     /// <summary>
-    /// Creates a minimap tool with the SCN-002 renderer service bound at the AgenticMind composition boundary
-    /// (AI-013 TR-2/TR-3). A null renderer — the service unavailable — keeps the tool invocable and turns every
-    /// call into a contained error result (AI-013 TR-5). The optional logger receives complete internal failure
+    /// Creates a minimap tool with the renderer service bound at the AgenticMind composition boundary.
+    /// A null renderer — the service unavailable — keeps the tool invocable and turns every
+    /// call into a contained error result. The optional logger receives complete internal failure
     /// detail that must never reach the model.
     /// </summary>
     internal MinimapTool(MiniMapRenderer? renderer, ILogger<MinimapTool>? logger = null) : this()

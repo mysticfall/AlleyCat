@@ -104,7 +104,8 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         }
     }
 
-    /// <summary>Existing NAV scene, Godot route and destination replacement use shared reviewed sources, not a new planner.</summary>
+    /// <summary>Existing navigation scene, Godot route and destination replacement use shared reviewed sources, not a
+    /// new planner.</summary>
     [Headless]
     [Fact]
     public async Task ReviewedSet_ExistingNavigationSceneSubmitsAndCancelsReviewedRole()

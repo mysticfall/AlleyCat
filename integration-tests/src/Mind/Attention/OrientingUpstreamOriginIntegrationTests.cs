@@ -14,7 +14,7 @@ namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
 /// Runtime proof of the non-recursive upstream aimed-origin construction on the real female fixture
-/// skeleton (AI-009 TR 21–22, HEAD-1): while the solved head has turned away from rest, the controller's
+/// skeleton: while the solved head has turned away from rest, the controller's
 /// requested target must equal the first-principles construction from BONE RESTS and authored offsets —
 /// the superseded recursive construction rode the solved head and would sit a lever-arm rotation away
 /// from that rest construction. Also asserts the snapshot is skeleton-backed with a valid pivot, the

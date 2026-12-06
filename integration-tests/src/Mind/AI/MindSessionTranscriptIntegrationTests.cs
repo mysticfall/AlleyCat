@@ -20,12 +20,11 @@ using AgentObservation = AlleyCat.Mind.Observation.Observation;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Godot-runtime coverage for AI-011 mind session transcripts: one self-contained file per provider request cycle
+/// Godot-runtime coverage for mind session transcripts: one self-contained file per provider request cycle
 /// under the documented layout, visible anomaly annotations for transport retry, invalid-response recovery, and
 /// fresh-turn invalidation discards, the exchange-disposal decision, write-failure containment, the disabled
 /// null-object path, runner-generated canonical cancellation results, turn numbering that survives mind
-/// re-creation (TR-14), and the synthetic invalid-response diagnostics and invocation-index contract scenario
-/// (TR-15–TR-23).
+/// re-creation, and the synthetic invalid-response diagnostics and invocation-index contract scenario.
 /// </summary>
 /// <remarks>
 /// Every fact owns one recorder-seam lifetime: the seams are installed inside the protected region before any
@@ -33,7 +32,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// write — before the override is released, quiescence failures are loud rather than silent timeouts, and seam
 /// restoration runs in a nested <c>finally</c> that no cleanup exception can bypass and deactivates every live
 /// recorder, so no session — not even one abandoned mid-flight by a failed cleanup — can ever record outside its
-/// temporary root (TR-12 seam safety).
+/// temporary root (seam safety).
 /// </remarks>
 [Headless]
 public sealed partial class MindSessionTranscriptIntegrationTests
@@ -48,7 +47,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// An enabled scripted session writes one self-contained Markdown file per provider request cycle under
     /// <c>&lt;root&gt;/&lt;run-timestamp&gt;/&lt;character&gt;/turn-NNNN.md</c>: metadata header, rendered instructions, the
     /// role-labelled request transcript including the prefix timeline and scene-status messages, response contents,
-    /// and one block per tool invocation (AI-011 UR-1/UR-2, TR-2, TR-11, TR-14).
+    /// and one block per tool invocation.
     /// </summary>
     [Fact]
     public async Task EnabledSession_WritesOneSelfContainedFilePerRequestCycle()
@@ -75,7 +74,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
             await firstRequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             // Observing while the first generation holds guarantees the event precedes the second request's context
-            // materialisation, so the second cycle's transcript deterministically renders it (AI-011 TR-6).
+            // materialisation, so the second cycle's transcript deterministically renders it.
             mind.ObserveForTest(new TestObservation(1f, "distinctive-timeline-event"));
             _ = releaseFirstGeneration.TrySetResult();
             await WaitUntilAsync(sceneTree, () => tool.CapturedContexts.Count == 2);
@@ -95,7 +94,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             Assert.Contains("### Static", firstCycle);
             Assert.DoesNotContain("<Static>", firstCycle);
             // The role-labelled request transcript leads with the bootstrap input and ends with the fresh
-            // scene-status message (AI-002 TR-2): no event-history message exists.
+            // scene-status message: no event-history message exists.
             Assert.Contains("## Request Transcript", firstCycle);
             Assert.Contains("### Message 1 of 2 — user", firstCycle);
             Assert.Contains("### Message 2 of 2 — user", firstCycle);
@@ -113,7 +112,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             Assert.Contains("**Result**", firstCycle);
 
             // The second cycle's transcript captures the distinctive timeline event observed between requests and
-            // the distinctive current-scene-status content (AI-011 TR-6, technical acceptance criterion 5).
+            // the distinctive current-scene-status content.
             string secondCycle = File.ReadAllText(Path.Combine(characterDirectory, "turn-0002.md"));
             Assert.Contains("- distinctive-timeline-event", secondCycle);
             Assert.Contains(SceneStatusText, secondCycle);
@@ -139,7 +138,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// Anomalous cycles stay first-class files with visible annotations: a transient transport failure retries
     /// within one recorded cycle, an invalid response shape records its recovery with budget state, and every cycle
-    /// that reached the provider is present (AI-011 UR-2, TR-6, TR-14).
+    /// that reached the provider is present.
     /// </summary>
     [Fact]
     public async Task AnomalousCycles_ReceiveVisibleAnnotationsWithoutMissingCycles()
@@ -208,11 +207,11 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// Synthetic diagnostics scenario for AI-011 UR-6/UR-7 and TR-15–TR-23: one scripted session rejects invalid
+    /// Synthetic diagnostics scenario: one scripted session rejects invalid
     /// parsed prose carrying a supplied finish reason, recovers through a valid tool response, then rejects an
     /// unparseable function call and a reused call ID until the recovery budget exhausts and the session ends on
     /// its own. The harness assertions pin unchanged validation, recovery, exhaustion, and offending-response
-    /// retention (AI-002); the aggregated group pins the approved diagnostics-and-index contract, which the
+    /// retention; the aggregated group pins the approved diagnostics-and-index contract, which the
     /// generic implementation does not satisfy yet, so this fact fails before the change and must pass unchanged
     /// on the final candidate.
     /// </summary>
@@ -265,7 +264,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             string parseErrorCycle = File.ReadAllText(Path.Combine(characterDirectory, "turn-0003.md"));
             string exhaustedCycle = File.ReadAllText(Path.Combine(characterDirectory, "turn-0004.md"));
 
-            // Unchanged harness behaviour (AI-002): recovery and exhaustion outcomes with their budget state,
+            // Unchanged harness behaviour: recovery and exhaustion outcomes with their budget state,
             // and each offending response retained on its rejected cycle.
             Assert.Contains("- **Outcome:** Invalid Response — Recovery Scheduled", proseCycle);
             Assert.Contains("1/2", proseCycle);
@@ -278,7 +277,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             Assert.Contains("2/2", exhaustedCycle);
             Assert.Contains("**Function Call:** capture_context — call `call-2`", exhaustedCycle);
 
-            // Approved diagnostics and invocation-index contract (AI-011 UR-6/UR-7, TR-15–TR-23): specific
+            // Approved diagnostics and invocation-index contract: specific
             // branch reasons instead of the generic description, the supplied finish reason and parsing-error
             // detail surfaced from the parsed response, and a chronological per-character index linking every
             // cycle — including no-tool cycles — with full invocation parity. Expected red before
@@ -289,7 +288,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             Assert.Multiple(
                 () => Assert.True(
                     File.Exists(indexPath),
-                    "TR-15: the character folder must expose index.md alongside its turn pages."),
+                    "The character folder must expose index.md alongside its turn pages."),
                 () => Assert.DoesNotContain(
                     "received an invalid response shape at request",
                     proseCycle),
@@ -337,7 +336,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
                     int fourth = index.IndexOf("(turn-0004.md)", StringComparison.Ordinal);
                     Assert.True(
                         first >= 0 && second > first && third > second && fourth > third,
-                        "TR-16: the index must list cycles in ascending per-character turn-number order.");
+                        "The index must list cycles in ascending per-character turn-number order.");
                 },
                 () => Assert.Contains(
                     "capture_context — call `call-2`",
@@ -357,8 +356,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// A request discarded by fresh-turn invalidation produces its own visibly annotated file: the superseded
-    /// cycle records the invalidation, and the replacement request continues the numbering (AI-011 UR-2, TR-6,
-    /// TR-14; AI-002 TR-4/5).
+    /// cycle records the invalidation, and the replacement request continues the numbering.
     /// </summary>
     [Fact]
     public async Task FreshInvalidationDiscard_ProducesAVisiblyAnnotatedFile()
@@ -409,8 +407,8 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// Every accepted exchange is retained for the whole session (AI-002 TR-17): a settled batch stays visible in
-    /// the turn page and the following request, with no disposal decision recorded (AI-011 TR-6, TR-14).
+    /// Every accepted exchange is retained for the whole session: a settled batch stays visible in
+    /// the turn page and the following request, with no disposal decision recorded.
     /// </summary>
     [Fact]
     public async Task AcceptedToolBatch_IsRetainedWithNoDisposalDecision()
@@ -453,7 +451,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// An invalidated tool batch delivers the runner-generated canonical cancellation results — recorded verbatim in
     /// the cycle's tool invocation blocks — for both the co-operatively cancelled invocation and the skipped
-    /// remaining call (AI-002 TR-4/5, TR-19; AI-011 TR-6, TR-14).
+    /// remaining call.
     /// </summary>
     [Fact]
     public async Task InvalidatedToolBatch_RecordsRunnerGeneratedCanonicalCancellationResults()
@@ -504,7 +502,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// A failing transcript write is contained: the session continues normally — later requests and tool work
-    /// still happen — and the failure surfaces only as a warning (AI-011 UR-5, TR-7, TR-14).
+    /// still happen — and the failure surfaces only as a warning.
     /// </summary>
     [Fact]
     public async Task TranscriptWriteFailure_IsContainedAsAWarningWhileTheSessionContinues()
@@ -560,8 +558,8 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// With the toggle disabled, a full scripted session performs no transcript file input or output at all
-    /// (AI-011 UR-1/UR-4, TR-5, TR-14). The disabled settings are injected hermetically: a developer machine's
+    /// With the toggle disabled, a full scripted session performs no transcript file input or output at all.
+    /// The disabled settings are injected hermetically: a developer machine's
     /// user override may legitimately enable the toggle, so the production default loader is not a stable
     /// disabled-state source for this fact.
     /// </summary>
@@ -608,8 +606,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// Turn numbering is flat per character across mind re-creation within one game run: the re-created mind's
-    /// first cycle continues from the previous counter value under the same run directory (AI-011 UR-3, TR-4,
-    /// TR-14).
+    /// first cycle continues from the previous counter value under the same run directory.
     /// </summary>
     [Fact]
     public async Task MindReCreation_ContinuesTurnNumberingWithinOneRun()
@@ -661,7 +658,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
                 // The index update follows its turn write, so quiescence waits for the index entry itself. The
                 // index retains every entry across the mind re-creation, in ascending turn order and with relative
-                // turn-page links, including the first mind's no-tool interrupted cycle (AI-011 TR-16/TR-18).
+                // turn-page links, including the first mind's no-tool interrupted cycle.
                 await WaitUntilIndexLinksTurnAsync(sceneTree, characterDirectory, "turn-0003.md");
                 string index = File.ReadAllText(Path.Combine(characterDirectory, "index.md"));
                 Assert.Contains("## [Turn 0001](turn-0001.md)", index);
@@ -704,7 +701,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// A test failing mid-session exercises the cleanup-protected region: the outer <c>finally</c> terminates and
     /// awaits the session while the temporary root override is still installed, so no outstanding recorder activity
     /// survives cleanup, nothing can reach the production <c>user://</c> tree, and subsequent sessions in the same
-    /// process run normally (AI-011 TR-12, TR-14).
+    /// process run normally.
     /// </summary>
     [Fact]
     public async Task EarlyFailureCleanup_ReleasesRecorderActivityAndSubsequentSessionsRun()
@@ -745,8 +742,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// Cleanup waits out a non-cooperative provider that keeps its request open past node-lifetime cancellation:
     /// quiescence is achieved only after the provider settles, the interrupted cycle — including its retained
-    /// response contents — is flushed before the seams are released, and the production root is never touched
-    /// (AI-011 TR-6, TR-12).
+    /// response contents — is flushed before the seams are released, and the production root is never touched.
     /// </summary>
     [Fact]
     public async Task Cleanup_WaitsForNonCooperativeProviderCompletion_BeforeRestoringSeams()
@@ -784,7 +780,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
         Assert.Equal(["turn-0001.md"], ListTranscriptFiles(characterDirectory));
         string interruptedCycle = File.ReadAllText(Path.Combine(characterDirectory, "turn-0001.md"));
         Assert.Contains("- **Outcome:** Interrupted", interruptedCycle);
-        // The response returned after cancellation is retained for diagnostics (AI-011 TR-6) and was flushed
+        // The response returned after cancellation is retained for diagnostics and was flushed
         // before seam restoration.
         Assert.Contains("**Function Call:** capture_context", interruptedCycle);
         Assert.Equal(realTreeExistedBefore, RealTranscriptTreeExists());
@@ -801,7 +797,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// When quiescence is impossible — a provider that never settles — cleanup fails loudly instead of silently
     /// restoring the production root, seam restoration still runs despite the cleanup failure, a setup failure
-    /// mid-protected-region leaves no tainted state, and subsequent sessions run normally (AI-011 TR-12).
+    /// mid-protected-region leaves no tainted state, and subsequent sessions run normally.
     /// </summary>
     [Fact]
     public async Task Cleanup_WhenQuiescenceIsImpossible_FailsLoudlyRestoresSeamsAndSubsequentSessionsRun()
@@ -826,7 +822,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// A late non-cooperative provider completion arriving after session end and seam restoration is a contained
     /// no-op: the zombie continuation records nowhere — neither the sentinel root that would catch a stray write
-    /// nor the production root — and the session ends inertly (AI-011 TR-7, TR-12).
+    /// nor the production root — and the session ends inertly.
     /// </summary>
     [Fact]
     public async Task LateProviderCompletionAfterSeamRestoration_PerformsNoWriteAnywhere()
@@ -929,15 +925,14 @@ public sealed partial class MindSessionTranscriptIntegrationTests
         finally
         {
             // Terminate and await the session while the temporary root remains installed; restore the seams only
-            // after the mind is freed. The tree itself is left in place for the caller's post-cleanup assertions
-            // (AI-011 TR-12).
+            // after the mind is freed. The tree itself is left in place for the caller's post-cleanup assertions.
             await CleanupSessionScopeAsync(sceneTree, mind, fixtures, root, deleteTree: false);
         }
     }
 
     /// <summary>
     /// Runs a protected scope whose body fails during setup — after the seams are installed but before any session
-    /// starts — proving the null-fixture cleanup path still restores the seams (AI-011 TR-12).
+    /// starts — proving the null-fixture cleanup path still restores the seams.
     /// </summary>
     private static async Task RunFailingSetupScopeAsync(SceneTree sceneTree, string root)
     {
@@ -958,7 +953,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// Runs a protected scope whose provider never settles — ignoring every cancellation — so session quiescence is
-    /// impossible and cleanup must fail loudly rather than silently release the production root (AI-011 TR-12).
+    /// impossible and cleanup must fail loudly rather than silently release the production root.
     /// The recorder's deactivation gate keeps the parked session's eventual activity silent after restoration.
     /// </summary>
     private static async Task RunUnendingSessionScopeAsync(SceneTree sceneTree, string root)
@@ -988,7 +983,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// Runs one ordinary successful transcript session — the standing proof that a prior scope's failures left the
-    /// recorder seams and the session runtime fully usable (AI-011 TR-12).
+    /// recorder seams and the session runtime fully usable.
     /// </summary>
     private static async Task RunSuccessfulSubsequentSessionAsync(SceneTree sceneTree)
     {
@@ -1032,7 +1027,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
         => Directory.Exists(ProjectSettings.GlobalizePath(MindSessionTranscriptRecorder.UserRootPath));
 
     /// <summary>
-    /// Ends one protected transcript scope (AI-011 TR-12 seam safety): terminates and awaits the session, frees the
+    /// Ends one protected transcript scope (seam safety): terminates and awaits the session, frees the
     /// mind and fixtures, and restores the recorder seams in a nested <c>finally</c> that no earlier cleanup
     /// exception can bypass.
     /// </summary>
@@ -1072,8 +1067,8 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// Creates the mind fixture wired to the scripted provider with hermetically injected diagnostics settings
-    /// (AI-011 TR-5): a developer machine's user override may legitimately enable the transcript toggle, so tests
+    /// Creates the mind fixture wired to the scripted provider with hermetically injected diagnostics settings:
+    /// a developer machine's user override may legitimately enable the transcript toggle, so tests
     /// never depend on the merged production configuration.
     /// </summary>
     private static TestAgenticMind CreateTranscriptMind(
@@ -1123,7 +1118,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// Lists the character folder's turn pages. The folder's <c>index.md</c> (AI-011 TR-15) is intentionally not a
+    /// Lists the character folder's turn pages. The folder's <c>index.md</c> is intentionally not a
     /// turn page, so cycle-presence assertions scope to the <c>turn-*.md</c> pages it accompanies.
     /// </summary>
     private static string[] ListTranscriptFiles(string characterDirectory)
@@ -1134,7 +1129,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     /// <summary>
     /// Terminates the session and awaits its completion — including every flushed transcript write — while the
     /// temporary root override is still installed. Quiescence is required, not assumed: failing to reach it fails
-    /// loudly rather than letting cleanup silently release the production root (AI-011 TR-12 seam safety).
+    /// loudly rather than letting cleanup silently release the production root (seam safety).
     /// </summary>
     private static async Task EndSessionForCleanupAsync(SceneTree sceneTree, TestAgenticMind mind)
     {
@@ -1165,7 +1160,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
     /// <summary>
     /// Waits until the character folder's index links the given turn page: an index update follows its turn write,
-    /// so observing the turn file alone does not imply the index entry has settled (AI-011 TR-19).
+    /// so observing the turn file alone does not imply the index entry has settled.
     /// </summary>
     private static async Task WaitUntilIndexLinksTurnAsync(
         SceneTree sceneTree,
@@ -1247,7 +1242,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
     }
 
     /// <summary>
-    /// Ordinary capture tool whose settled exchanges stay retained (AI-002 TR-17).
+    /// Ordinary capture tool whose settled exchanges stay retained.
     /// </summary>
     private sealed partial class DisposingCapturingTool : CapturingTool
     {
@@ -1380,7 +1375,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
         /// <summary>
         /// Enqueues an invalid parsed-prose assistant response carrying the supplied finish reason, so diagnostics
-        /// scenarios can require the parsed finish reason to surface in the transcript (AI-011 TR-22).
+        /// scenarios can require the parsed finish reason to surface in the transcript.
         /// </summary>
         public void EnqueueInvalidTextResponse(string text, string finishReason)
             => _steps.Enqueue(cancellationToken => Task.FromResult(new ChatResponse(
@@ -1391,7 +1386,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
 
         /// <summary>
         /// Enqueues a response whose single function call carries a parsing exception and the supplied finish
-        /// reason, modelling a provider that failed to parse its own function-call payload (AI-011 TR-20/TR-22).
+        /// reason, modelling a provider that failed to parse its own function-call payload.
         /// </summary>
         public void EnqueueUnparseableCallResponse(
             string callId,

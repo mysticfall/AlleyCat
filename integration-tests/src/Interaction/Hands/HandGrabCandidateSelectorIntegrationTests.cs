@@ -9,7 +9,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction.Hands;
 
 /// <summary>
-/// Godot-running coverage for deterministic BODY-001/INTR-002 hand grab selection over real validated
+/// Godot-running coverage for deterministic hand grab selection over real validated
 /// candidate content. The shared selection boundary validates an instance-exact authored reference for every
 /// candidate (<see cref="GrabPointCandidate.TryGetValidatedReference" />), which requires a real
 /// <see cref="Animation" /> resource the plain dotnet unit host cannot construct, so nearest-candidate ranking,
@@ -125,7 +125,7 @@ public sealed class HandGrabCandidateSelectorIntegrationTests
 
     /// <summary>
     /// Verifies a nearer held grabbable neither wins nor obscures a farther available candidate
-    /// (INTR-001 TR18; INTR-002 TR3) once candidate content has passed shared validation.
+    /// once candidate content has passed shared validation.
     /// </summary>
     [Headless]
     [Fact]

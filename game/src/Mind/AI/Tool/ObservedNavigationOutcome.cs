@@ -5,7 +5,7 @@ using AgentObservation = AlleyCat.Mind.Observation.Observation;
 
 namespace AlleyCat.Mind.AI.Tool;
 
-/// <summary>The coordinate navigation tool that started a tracked move (AI-015 TR-13).</summary>
+/// <summary>The coordinate navigation tool that started a tracked move.</summary>
 internal enum CoordinateMoveKind
 {
     /// <summary>A <c>walk_to</c> move.</summary>
@@ -15,7 +15,7 @@ internal enum CoordinateMoveKind
     Turn,
 }
 
-/// <summary>The model-facing kind of one navigation outcome (AI-015 TR-13).</summary>
+/// <summary>The model-facing kind of one navigation outcome.</summary>
 internal enum NavigationOutcomeKind
 {
     /// <summary>The move completed.</summary>
@@ -32,8 +32,8 @@ internal enum NavigationOutcomeKind
 }
 
 /// <summary>
-/// The single outcome of one move started by <c>walk_to</c> or <c>turn_to</c> (AI-015 TR-13–TR-15): an
-/// event-timeline observation sent through Mind's queue and delivered in the AI-002 <c>scene_update</c> exchange.
+/// The single outcome of one move started by <c>walk_to</c> or <c>turn_to</c>: an
+/// event-timeline observation sent through Mind's queue and delivered in the <c>scene_update</c> exchange.
 /// Its text names the outcome kind — and the reason for a failure — and ends with the character's final own
 /// position and heading from the shared <see cref="SelfPositionText" /> formatter. It never carries an image.
 /// </summary>
@@ -118,7 +118,7 @@ internal sealed record ObservedNavigationOutcome : AgentObservation
     public override string TypeKey => TypeKeyValue;
 
     /// <summary>
-    /// Maps one NAV-001 terminal record of a tracked move to its outcome (AI-015 TR-13): completed → arrived,
+    /// Maps one terminal record of a tracked move to its outcome: completed → arrived,
     /// superseded → replaced, a cancellation requested by <c>stop</c> → stopped, and every other terminal — failed,
     /// blocked, or any cancellation not caused by <c>stop</c> — → failed with a reason. The final pose is the
     /// record's realised terminal transform.
@@ -167,7 +167,7 @@ internal sealed record ObservedNavigationOutcome : AgentObservation
 
     /// <summary>
     /// An <c>arrived</c> or <c>failed</c> outcome wakes a parked agent so it reacts at once, as to a late tool result;
-    /// <c>stopped</c> and <c>replaced</c> outcomes follow the NPC's own call and never wake (AI-015 TR-14).
+    /// <c>stopped</c> and <c>replaced</c> outcomes follow the NPC's own call and never wake.
     /// </summary>
     public override bool WakesWaitingAgent(ObservationContext context)
     {

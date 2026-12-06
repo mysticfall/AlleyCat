@@ -10,33 +10,33 @@ namespace AlleyCat.Contact;
 
 /// <summary>
 /// A contact sweeper: the engine-mechanics component that discovers receiver-eligible bodies for one
-/// contacting counterpart, such as a player XR hand or an NPC hand (INTR-005 TR2, TR13). Each physics tick
+/// contacting counterpart, such as a player XR hand or an NPC hand. Each physics tick
 /// the sweeper moves its query shapes — the tracked body's collision shapes plus any explicit
 /// <see cref="QueryShapes" /> — through the physics space, coalesces every hit against one receiver into a
-/// single observation (TR18b), and delivers it to the receiver itself: generated character body parts
+/// single observation, and delivers it to the receiver itself: generated character body parts
 /// receive the observation directly and forward it to their character's classifier hub, and world
-/// receivers feed the monitor they host on their own body (TR11). The sweeper owns no delivery or payload
+/// receivers feed the monitor they host on their own body. The sweeper owns no delivery or payload
 /// semantics: it measures contact geometry and the counterpart's velocity only; receiver-side velocity
-/// sampling belongs to the monitor (TR18f).
+/// sampling belongs to the monitor.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <strong>Query shapes.</strong> The tracked body's own <see cref="CollisionShape3D" /> children and shape
 /// owners are swept by default; <see cref="QueryShapes" /> adds explicit query-only geometry for tracked
-/// bodies that carry no physical shapes of their own — the resolved NPC hand sweeper mechanics (TR18e):
+/// bodies that carry no physical shapes of their own — the resolved NPC hand sweeper mechanics:
 /// profile-backed query shapes on the NPC IK hand target, swept each physics tick without registering any
 /// collider on that target.
 /// </para>
 /// <para>
 /// <strong>Receiver eligibility.</strong> A body is receiver-eligible when it is in the
-/// <see cref="ContactReceiverGroup" /> group (TR10); the collision mask only narrows the physics query and is
+/// <see cref="ContactReceiverGroup" /> group; the collision mask only narrows the physics query and is
 /// an implementation detail, so it defaults to every layer.
 /// </para>
 /// <para>
-/// <strong>Self-pair handling (INTR-005 TR12).</strong> The sweeper never reports a receiver excluded via
-/// <see cref="ExcludedReceivers" /> — the RIG-001 self-collision exception set of the tracked limb. Every
+/// <strong>Self-pair handling.</strong> The sweeper never reports a receiver excluded via
+/// <see cref="ExcludedReceivers" /> — the self-collision exception set of the tracked limb. Every
 /// other receiver on the same character reports through the same path as external contact, so self-contact
-/// is sensed wherever the RIG-001 topology lets the pair physically co-exist.
+/// is sensed wherever the topology lets the pair physically co-exist.
 /// </para>
 /// <para>
 /// <strong>Penetration depth.</strong> Because kinematic receivers report no contacts, the sweeper measures
@@ -46,13 +46,13 @@ namespace AlleyCat.Contact;
 /// the probe length.
 /// </para>
 /// <para>
-/// <strong>INTR-004 source capability (INTR-005 TR14).</strong> The sweeper exposes
+/// <strong>Interaction source capability.</strong> The sweeper exposes
 /// <see cref="IPhysicalInteractionSource" /> and
 /// <see cref="IImpactPhysicalInteractionSource" /> as read-only capability:
 /// <see cref="Tags" /> attribute the contacting counterpart and <see cref="Velocity" /> reports the
 /// counterpart velocity measured on the last completed sweep. Actor-end interaction initiation stays with
-/// INTR-004-owned components, which may pass the sweeper as the interaction source; this sweeper itself
-/// performs no INTR-004 delivery.
+/// components owned by the physical interaction layer, which may pass the sweeper as the interaction source;
+/// this sweeper itself performs no interaction delivery.
 /// </para>
 /// </remarks>
 [GlobalClass]
@@ -80,14 +80,14 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
         get; set;
     }
 
-    /// <summary>Collision mask narrowing the sweep query; eligibility itself rides the receiver group (TR10).</summary>
+    /// <summary>Collision mask narrowing the sweep query; eligibility itself rides the receiver group.</summary>
     [Export(PropertyHint.Layers3DPhysics)]
     public uint CollisionMask { get; set; } = uint.MaxValue;
 
     /// <summary>
-    /// Explicit sweep query shapes swept in addition to the tracked body's own collision shapes (INTR-005
-    /// TR13, TR18b): pure query geometry that registers no collider on the tracked body. Profile-backed NPC
-    /// hand sweepers carry their hand bone's authored collider shapes here (TR18e — the resolved NPC hand
+    /// Explicit sweep query shapes swept in addition to the tracked body's own collision shapes: pure query geometry
+    /// that registers no collider on the tracked body. Profile-backed NPC
+    /// hand sweepers carry their hand bone's authored collider shapes here (the resolved NPC hand
     /// sweeper mechanics), so sensing the hand never changes what it physically collides with. Shape
     /// resources resolve live each sweep; array membership changes rebuild the query set.
     /// </summary>
@@ -95,10 +95,10 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
     public ContactQueryShape[] QueryShapes { get; set; } = [];
 
     /// <summary>
-    /// Bodies this sweeper must never deliver as receivers: the RIG-001 self-collision exception set of its
-    /// tracked limb (INTR-005 TR12). A hand sweeper carries its own hand, lower-arm, and same-side finger
-    /// proxies — exactly the bodies the rig's adjacent-bone and same-side exceptions (RIG-001 TR12, TR13) and
-    /// the hand actuator's own exceptions (RIG-001 TR15) keep out of physical contact — so self pairs that
+    /// Bodies this sweeper must never deliver as receivers: the self-collision exception set of its
+    /// tracked limb. A hand sweeper carries its own hand, lower-arm, and same-side finger
+    /// proxies — exactly the bodies the rig's adjacent-bone and same-side exceptions and
+    /// the hand actuator's own exceptions keep out of physical contact — so self pairs that
     /// cannot physically co-exist in contact never report, while co-existing self pairs such as the hand
     /// against its own chest still deliver as self-contact. Shape queries do not consult physics collision
     /// exceptions, so the set is supplied explicitly by the wiring that resolves the limb's proxies. Freed
@@ -155,14 +155,14 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
     }
 
     /// <summary>
-    /// Source tags attributing the contacting counterpart for INTR-004 actor-end interaction (INTR-005
-    /// TR14): the impact-source marker plus the sweeper's authored party display name.
+    /// Source tags attributing the contacting counterpart for actor-end interaction: the impact-source marker plus the
+    /// sweeper's authored party display name.
     /// </summary>
     public IReadOnlySet<string> Tags => ResolveSourceTags();
 
     /// <summary>
     /// The counterpart velocity measured on the last completed sweep — the finite difference of the tracked
-    /// body's world origin (INTR-005 TR14). Zero before the first sweep and on the first sweep after a gap
+    /// body's world origin. Zero before the first sweep and on the first sweep after a gap
     /// in physics processing, where the stale origin sample is re-based instead of differenced.
     /// </summary>
     public Vector3 Velocity => _counterpartVelocity;
@@ -339,7 +339,7 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
         {
             if (receiver.Body is IContactObservationReceiver part)
             {
-                // Character body parts are the raw-event origin (INTR-005 TR10, TR11): the observation goes
+                // Character body parts are the raw-event origin: the observation goes
                 // to the receiver part itself, which forwards it to its character's classifier hub — the
                 // sweeper never searches for a monitor.
                 ContactSweepObservation observation = BuildObservation(sweepBody, receiver, counterpartVelocity);
@@ -347,7 +347,7 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
                 continue;
             }
 
-            // World receivers host their own monitor on the opted-in body (TR10, TR11): the body is its own
+            // World receivers host their own monitor on the opted-in body: the body is its own
             // raw-event origin feeding the monitor it hosts. Receiver-eligible bodies that neither forward
             // through the part seam nor host a monitor — for example the migrated mirror-room props — are
             // not contact-delivered this tick.
@@ -364,7 +364,7 @@ public partial class ContactSource : Node3D, IImpactPhysicalInteractionSource
 
     /// <summary>
     /// Finds the monitor a world receiver hosts on its own body: a direct <see cref="ContactMonitor" />
-    /// child of the opted-in receiver body (INTR-005 TR10, TR11). Character body parts never reach this
+    /// child of the opted-in receiver body. Character body parts never reach this
     /// path — they forward through <see cref="IContactObservationReceiver" />.
     /// </summary>
     private static ContactMonitor? FindSelfHostedMonitor(PhysicsBody3D receiverBody)

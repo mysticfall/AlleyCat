@@ -26,12 +26,12 @@ func _init() -> void:
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate must not run headless")
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate must not run headless")
 		return
 
 	var mirror_room: Node3D = SceneUtils.instantiate_scene(MIRROR_ROOM_SCENE_PATH) as Node3D
 	if mirror_room == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate failed to load %s" % MIRROR_ROOM_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate failed to load %s" % MIRROR_ROOM_SCENE_PATH)
 		return
 
 	root.add_child(mirror_room)
@@ -40,7 +40,7 @@ func _run() -> void:
 
 	var eye_subjects: Array[Dictionary] = _find_eye_subjects(mirror_room)
 	if eye_subjects.is_empty():
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate failed to discover any generated-character eye subjects")
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate failed to discover any generated-character eye subjects")
 		return
 
 	for subject_index: int in eye_subjects.size():
@@ -105,7 +105,7 @@ func _capture_subject(mirror_room: Node3D, subject: Dictionary) -> void:
 	var animation_tree: AnimationTree = subject["animation_tree"] as AnimationTree
 	var eye_origin: Node3D = subject["eye_origin"] as Node3D
 	if eyes_behaviour == null or animation_tree == null or eye_origin == null:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate found incomplete subject '%s'" % label)
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate found incomplete subject '%s'" % label)
 		return
 
 	var look_target := Marker3D.new()
@@ -159,7 +159,7 @@ func _create_face_camera(parent: Node, eye_origin: Node3D, label: String) -> Cam
 func _validate_camera(camera: Camera3D, eye_origin: Node3D) -> void:
 	var eye_to_camera_local: Vector3 = eye_origin.global_transform.affine_inverse() * camera.global_position
 	if eye_to_camera_local.z >= 0.0:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate camera is not in front of the female face")
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate camera is not in front of the female face")
 		return
 
 	print(
@@ -176,7 +176,7 @@ func _apply_scenario(look_target: Node3D, eye_origin: Node3D, eyes_behaviour: No
 	var local_target: Vector3 = scenario["local_target"] as Vector3
 	look_target.global_position = eye_origin.global_transform * local_target
 	if local_target.z >= 0.0:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate scenario %s target is not in front of the face" % scenario["name"])
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate scenario %s target is not in front of the face" % scenario["name"])
 		return
 
 	animation_tree.set(HORIZONTAL_BLEND_PARAM, 1.0)
@@ -201,13 +201,13 @@ func _assert_scenario_parameters(animation_tree: AnimationTree, scenario: Dictio
 	var vertical_seek: float = animation_tree.get(VERTICAL_SEEK_PARAM)
 
 	if absf(horizontal_blend - 1.0) > PARAMETER_TOLERANCE or absf(vertical_blend - 1.0) > PARAMETER_TOLERANCE:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate %s look blends disabled h=%.4f v=%.4f" % [scenario["name"], horizontal_blend, vertical_blend])
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate %s look blends disabled h=%.4f v=%.4f" % [scenario["name"], horizontal_blend, vertical_blend])
 		return
 	if not (scenario["blink"] as bool) and absf(horizontal_seek - (scenario["horizontal_seek"] as float)) > PARAMETER_TOLERANCE:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate %s horizontal seek %.4f did not match %.4f" % [scenario["name"], horizontal_seek, scenario["horizontal_seek"]])
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate %s horizontal seek %.4f did not match %.4f" % [scenario["name"], horizontal_seek, scenario["horizontal_seek"]])
 		return
 	if not (scenario["blink"] as bool) and absf(vertical_seek - (scenario["vertical_seek"] as float)) > PARAMETER_TOLERANCE:
-		SceneUtils.fatal_error_and_quit("VISION-001 mirror-room eye-follow visual gate %s vertical seek %.4f did not match %.4f" % [scenario["name"], vertical_seek, scenario["vertical_seek"]])
+		SceneUtils.fatal_error_and_quit("Mirror-room eye-follow visual gate %s vertical seek %.4f did not match %.4f" % [scenario["name"], vertical_seek, scenario["vertical_seek"]])
 		return
 
 	print(

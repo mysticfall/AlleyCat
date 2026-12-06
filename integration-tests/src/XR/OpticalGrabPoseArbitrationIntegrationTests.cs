@@ -14,8 +14,8 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
-/// Integration coverage of per-hand optical-grab pose arbitration inside <see cref="OpticalFingerTrackingModifier" />
-/// (XR-002 UR16, TR30-TR32, OG11-OG12; INTR-003 TR19-TR21; INTR-002 R60-61): the commit blend-in window, zero
+/// Integration coverage of per-hand optical-grab pose arbitration inside <see cref="OpticalFingerTrackingModifier" />:
+/// the commit blend-in window, zero
 /// writes while held, the release blend-out, whole-hand-loss freeze mid-blend, and opposite-hand isolation.
 /// </summary>
 /// <remarks>
@@ -103,7 +103,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
     /// <summary>
     /// Scenario 1: after the commit blend window completes, the committed hand's finger bones stay byte-stable
     /// at the authored sampled values regardless of injected tracked articulation — proving zero modifier writes
-    /// and that the hidden raw samples never move the fingers (XR-002 TR31; OG11).
+    /// and that the hidden raw samples never move the fingers.
     /// </summary>
     [Headless]
     [Fact]
@@ -166,7 +166,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
 
     /// <summary>
     /// Scenario 2: the opposite hand keeps following injected tracked articulation throughout — during the
-    /// committed hand's blend window and after its suppression began (XR-002 TR30; INTR-003 TR19).
+    /// committed hand's blend window and after its suppression began.
     /// </summary>
     [Headless]
     [Fact]
@@ -225,8 +225,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
 
     /// <summary>
     /// Scenario 3: after release, the released hand resumes following tracked input once the release blend
-    /// window completes — the bones match the shared projection of the injected pose (XR-002 UR16; INTR-002
-    /// R61).
+    /// window completes — the bones match the shared projection of the injected pose.
     /// </summary>
     [Headless]
     [Fact]
@@ -285,8 +284,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
     /// <summary>
     /// Scenario 4: objective transition bounds. During both blend windows the per-frame finger-bone movement
     /// stays well under the tracked→authored (and authored→tracked) snap distances measured in this test — a
-    /// single-frame snap would exceed the bound, so the assertion proves the transitions are gradual (XR-002
-    /// UR16; OG3).
+    /// single-frame snap would exceed the bound, so the assertion proves the transitions are gradual.
     /// </summary>
     /// <remarks>
     /// The bound is <c>snap × 0.35</c>: with the stretched 1.0 s observation window any frame whose delta is
@@ -375,7 +373,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
     /// <summary>
     /// Scenario 5: with arbitration held, invalidating the optical samples changes nothing — the authored pose
     /// and the write-suppression state are preserved, there is no synthetic release, and recovery keeps the
-    /// hold until an explicit release blends back out (XR-002 TR31, TR36; INTR-002 R59 held-loss row).
+    /// hold until an explicit release blends back out (held-loss row).
     /// </summary>
     [Headless]
     [Fact]
@@ -443,7 +441,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
     /// <summary>
     /// Scenario 6: tracking loss mid-blend-out freezes the release blend at its current value and pauses the
     /// blend clock — the window cannot complete while the whole hand is invalid — and blending resumes to
-    /// completion once samples recover (XR-002 UR16, TR36 mirrored; INTR-002 R61).
+    /// completion once samples recover (mirrored).
     /// </summary>
     [Headless]
     [Fact]
@@ -515,7 +513,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
 
     /// <summary>
     /// The modifier's default blend window matches the documented 0.2 s coordination value for
-    /// <c>HandPoseController.TransitionDuration</c> (XR-002 UR16).
+    /// <c>HandPoseController.TransitionDuration</c>.
     /// </summary>
     [Headless]
     [Fact]
@@ -651,7 +649,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
     /// <summary>
     /// Deterministic flex-ramp synthesis identical to the coordinator fixtures: each joint is injected as
     /// <c>wristRotation * cumulativeLocal</c> so wrist rotation, metacarpal offsets, and chain state all cancel
-    /// in the parent-relative quotient that supplies <c>S</c> (XR-002 TR17, TR20).
+    /// in the parent-relative quotient that supplies <c>S</c>.
     /// </summary>
     private static void InjectTrackedHandPose(MockXRRuntimeNode runtime, LimbSide side, float flexScale)
     {
@@ -822,7 +820,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
 
         /// <summary>
         /// Projects the currently injected samples through the modifier's shared binding — the independent
-        /// oracle for where normal tracking writes should land (XR-002 TR49).
+        /// oracle for where normal tracking writes should land.
         /// </summary>
         public Quaternion[] ProjectCurrentPose(LimbSide side, float flexScale)
         {
@@ -959,7 +957,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
 
             // The upstream animation is deliberately trackless, mirroring production where the locomotion
             // state machine never animates finger bones: the tree writes a finger bone only while a hand pose
-            // is blended in, so the modifier is unopposed whenever it writes (INTR-003 TR6-TR7; XR-002 TR30).
+            // is blended in, so the modifier is unopposed whenever it writes.
             AnimationLibrary library = new();
             _ = library.AddAnimation(
                 new StringName(HandPoseAnimationTreePaths.ResetAnimationName),
@@ -1085,7 +1083,7 @@ public sealed class OpticalGrabPoseArbitrationIntegrationTests
         /// <summary>
         /// Production hand-pose blend topology in miniature: the Reset upstream node feeds the filtered left
         /// blend stage, which feeds the filtered right blend stage, with the per-side pose animation nodes on
-        /// the blend inputs (INTR-003; HandPoseAnimationTreePaths).
+        /// the blend inputs (HandPoseAnimationTreePaths).
         /// </summary>
         private static AnimationNodeBlendTree CreateHandPoseBlendTree()
         {

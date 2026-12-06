@@ -5,7 +5,7 @@ namespace AlleyCat.Templating;
 /// members resolve as top-level template properties, while named values join the render scope alongside it.
 /// </summary>
 /// <remarks>
-/// This is the mechanism behind AI-003's direct record rendering contract: concrete observation records pass to the
+/// This is the mechanism behind direct record rendering contract: concrete observation records pass to the
 /// compiler untouched and their fragment-visible properties resolve without any renderer-side projection.
 /// </remarks>
 public interface IRootedTemplate : ITemplate

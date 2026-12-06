@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Mind.Attention;
 /// <summary>
-/// Independent vector-fixture coverage for the bounded geometric saturation helper (AI-009 spec gate 25). Oracles
+/// Independent vector-fixture coverage for the bounded geometric saturation helper (spec gate 25). Oracles
 /// are built from first principles with Godot quaternion/vector math on the test side; they never call into the
 /// helper's internal math.
 /// </summary>
@@ -15,7 +15,8 @@ public sealed class GeometricGazeSaturationTests
     private static readonly Vector3 _eyeOrigin = new(0f, 1.5f, 0f);
 
     /// <summary>
-    /// HEAD-2 mandatory counterexample: with the head commanded to −40° pitch, a target whose true solved-face-local
+    /// Mandatory scalar-subtraction counterexample: with the head commanded to −40° pitch, a target whose true
+    /// solved-face-local
     /// direction is yaw 14° / pitch 0° must classify geometrically as inside a 17° cone. The scalar frame-subtraction
     /// mechanism misclassifies it as (18.029°, 1.414°) crossing the threshold.
     /// </summary>
@@ -25,7 +26,7 @@ public sealed class GeometricGazeSaturationTests
         Basis reference = RollFreeBasis(yawRadians: 0d, pitchRadians: Degrees(-40d));
         Vector3 anchor = _eyeOrigin + (reference * DirectionFromAngles(Degrees(14d), 0d) * AnchorDistance);
 
-        // Scalar reproduction of the HEAD-2 mechanism, from first principles: extract the anchor direction in the
+        // Scalar reproduction of the defective mechanism, from first principles: extract the anchor direction in the
         // neutral (envelope) frame, then subtract the applied command angles per axis.
         Vector3 neutralLocal = anchor - _eyeOrigin;
         double scalarYaw = Math.Atan2(-neutralLocal.X, -neutralLocal.Z);
@@ -418,7 +419,7 @@ public sealed class GeometricGazeSaturationTests
     /// <summary>
     /// Non-regression: for commands on the orbit regime (zero-pitch lateral targets), supplying the
     /// fold frame leaves the search equivalent to the frameless request — every candidate's predicted
-    /// head origin reproduces the TR 21 orbit (within the frame's double/float composition rounding),
+    /// head origin reproduces the aimed-origin orbit (within the frame's double/float composition rounding),
     /// so the converged commands and predictions agree to composition precision.
     /// </summary>
     [Fact]
@@ -625,14 +626,14 @@ public sealed class GeometricGazeSaturationTests
     private static Basis RollFreeBasis(double yawRadians, double pitchRadians)
         => new(new Quaternion(Vector3.Up, (float)yawRadians) * new Quaternion(Vector3.Right, (float)pitchRadians));
 
-    /// <summary>The unit direction of a yaw/pitch pair under the AI-009 signed forward convention.</summary>
+    /// <summary>The unit direction of a yaw/pitch pair under the signed forward convention.</summary>
     private static Vector3 DirectionFromAngles(double yawRadians, double pitchRadians)
         => new(
             (float)(-Math.Cos(pitchRadians) * Math.Sin(yawRadians)),
             (float)Math.Sin(pitchRadians),
             (float)(-Math.Cos(pitchRadians) * Math.Cos(yawRadians)));
 
-    /// <summary>Extracts face-local yaw/pitch with the AI-009 signed forward convention from Godot basis math.</summary>
+    /// <summary>Extracts face-local yaw/pitch with the signed forward convention from Godot basis math.</summary>
     private static (double YawRadians, double PitchRadians) FaceLocalAngles(Basis face, Vector3 direction)
     {
         Vector3 local = face.Transposed() * direction;

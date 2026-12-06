@@ -1,12 +1,13 @@
 # Animation Pipeline
 
-This tool hosts the Kimodo commands, the Rigify (non-Kimodo) idle bake and the ANIM-003 variant validator.
+This tool hosts the Kimodo commands, the Rigify (non-Kimodo) idle bake and the animation variant validator.
 
-This tool owns Kimodo bootstrap, idle-source staging, and validation. Its normative contract is
-[Kimodo Motion Sources](../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md).
+This tool owns Kimodo bootstrap, idle-source staging, and validation. Its design is
+[Animation Pipeline](../../wiki/engineering/developer-tools/animation-pipeline.md).
 
-MotionBricks runtime requirements are defined by the [shared animation contract](../../wiki/specs/animation/index.md).
-Its minimal read-only exports are documented below; source-preservation and calibration safeguards remain in force.
+MotionBricks runtime requirements are defined by the
+[shared motion runtime](../../wiki/engineering/player-movement.md#shared-motion-runtime). Its minimal read-only exports
+are documented below; source-preservation and calibration safeguards remain in force.
 
 ## MotionBricks Exports
 
@@ -34,10 +35,10 @@ Moving and turn roles use the shared reviewed source set published below; NPC id
 
 ## Native Idle Clips
 
-`commands/export_idle_clip.py` produces [ANIM-003](../../wiki/specs/animation/003-animation-catalogue/authoring.md) native
-idle clips: Godot `Animation` resources on the reference skeleton, with tracks bound to `%GeneralSkeleton:<bone>`. It
-writes the clip only; pack metadata is authored by hand and checked by the
-[validator](#animation-variant-validation). The author guide is
+`commands/export_idle_clip.py` produces
+[catalogue idle clips](../../game/assets/animations/README.md#authoring-idle-clips): Godot `Animation` resources on the
+reference skeleton, with tracks bound to `%GeneralSkeleton:<bone>`. It writes the clip only; pack metadata is authored
+by hand and checked by the [validator](#animation-variant-validation). The author guide is
 [`game/assets/animations/README.md`](../../game/assets/animations/README.md). Prerequisites: `blender` (tested 5.3) and
 `godot-mono` with the imported game cache; override the executables with `BLENDER` and `GODOT_PATH`.
 
@@ -74,18 +75,18 @@ The export has three stages beneath a fresh staging directory:
 
 1. **Sample.** Blender (`commands/sample_native_clip.py`, `kimodo_pipeline/native_clip_sampling.py`) opens a
    byte-verified copy of the protected input and samples the evaluated reference armature's deform bones at every
-   frame, which is exactly what the author previews. The Kimodo path first passes the setup-parity gate (KIMODO-SET-002)
+   frame, which is exactly what the author previews. The Kimodo path first passes the setup-parity gate
    on the setup copy, appends the source action, refuses an action that animates the `_RET` calibration helpers, and
    binds it to `Kimodo_Source`, including slotted actions. The rig path binds the action to `--control-rig` and
    samples `--target`, which must follow the control rig through bone constraints and carry no action of its own. Both
-   refuse a frozen result (KIMODO-SET-004). Inputs are hashed before and after and are never saved.
-2. **Build.** Godot (`godot/commands/build_native_clip.gd`, `godot/lib/native_clip_builder.gd`) converts the samples
-   to local bone poses on the imported skeleton. It recovers the importer's per-bone axis changes from the skin bind
-   poses, fits and verifies a uniform rig scale (the reference female setup is a ×0.892 build of the imported
-   character), holds bones the rig lacks (forearm twists) at rest, writes rotations for every sampled bone and
-   positions only where a bone leaves its rest translation, and divides positions by `Skeleton3D.motion_scale`. It
-   reloads the staged clip, checks that every SOMA-mapped track binds on each skeleton scene, and records preview parity:
-   the largest distance between the clip's joints and the Blender-evaluated joints.
+   refuse a frozen result. Inputs are hashed before and after and are never saved.
+2. **Build.** Godot (`godot/commands/build_native_clip.gd`, `godot/lib/native_clip_builder.gd`) converts the samples to
+   local bone poses on the imported skeleton. It recovers the importer's per-bone axis changes from the skin bind poses,
+   fits and verifies a uniform rig scale (the reference female setup is a ×0.892 build of the imported character), holds
+   bones the rig lacks (forearm twists) at rest, writes rotations for every sampled bone and positions only where a bone
+   leaves its rest translation, and divides positions by `Skeleton3D.motion_scale`. It reloads the staged clip, checks
+   that every SOMA-mapped track binds on each skeleton scene, and records preview parity: the largest distance between
+   the clip's joints and the Blender-evaluated joints.
 3. **Publish.** Only after both stages succeed is the output replaced atomically. An existing clip keeps its resource
    UID. Any failure leaves the previous clip untouched.
 
@@ -115,7 +116,7 @@ godot-mono --headless --xr-mode off --path game \
 Pass at least one repeatable `--variant=` or `--template=`. Descriptor checks do not alter template selection.
 Template checks compose the existing layers and check skeleton bindings and defaults without starting a character
 scene. Add `--content-pack=<id>` before `--` to validate optional installed content under normal
-[CORE-008 selection rules](../../wiki/docs/content-packs.md#selecting-a-pack-at-startup).
+[content-pack selection rules](../../wiki/game/content-packs.md#choosing-what-starts).
 
 Exit `0` means valid, with findings allowed unless `--require-compatible` is set. Exit `1` means invalid content,
 invalid composition or strict-mode incompatibility or invalid defaults. Exit `2` means bad usage or command
@@ -137,7 +138,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/animation-pipeli
 ## Reviewed Source Ingestion
 
 `ingest_reviewed_source.py` is the maintained **Blender action → full ordered source → runtime-reader** path for
-ANIM-002. It does not wire player/NPC clocks. Prerequisites:
+Character Movement. It does not wire player/NPC clocks. Prerequisites:
 Blender (tested 5.2.3), an existing calibrated SOMA77 `Kimodo_Source` saved with correct action rotation modes,
 and the prototype `poses.json` calibration provisioned above. No Kimodo service, model inference, generation receipt,
 MakeHuman bake/round-trip or Python environment change is required.
@@ -148,7 +149,8 @@ Create a UTF-8 descriptor with schema `anim002_reviewed_descriptor_v1`:
   `rig`, inclusive original `frames`, `fps: 30`. All frames in the action are retained. Identity-object/metre/30 Hz
   source and calibrated rest/joint order are required; unsupported inputs fail rather than implicitly retime/retarget.
 - `variants`: one or more `{id, posture, stages}`; stages are `{id, coverage, roles}`. IDs cannot contain `/`.
-  `coverage` is `partial` or `complete`; complete requires all eight ANIM-002 roles. Missing roles have no fallback.
+  `coverage` is `partial` or `complete`; complete requires all eight Character Movement roles. Missing roles have no
+  fallback.
 - Each role declares `role`, inclusive `usable` and `representative` frame pairs, `travel_direction` in canonical
   XYZ, `loopability: non_cyclic`, and `phase: {intended, observed_support, transfer_compatibility: unverified}`.
   Observed support is `unknown`, `supported` or `mismatched`; intended phase is authored information, never inferred
@@ -242,8 +244,8 @@ bundle in a live set: publish a new named bundle, then switch its set atomically
 Repetition metadata remains explicitly experimental, independent of human source approval. No source poses/ranges
 are changed or admitted as seamless loops. A turn episode may include holds and is not a constant-rate stepping
 cycle. The shared runtime `ReviewedRoleSampler` uses measured raw repetition/elapsed phase, with role changes
-invalidating old phase and per-sample SE2 accumulation across wrapped windows. Normal CTRL stationary turns use
-source-bound lift/recovery landmarks; normal NAV uses source-rate native-path targets and finite terminal turns.
+invalidating old phase and per-sample SE2 accumulation across wrapped windows. Normal player stationary turns use
+source-bound lift/recovery landmarks; normal navigation uses source-rate native-path targets and finite terminal turns.
 See [the shipped feminine set][feminine-set] for selections,
 controls and known quality limits. No activation flags or new generation command are involved. Coordinate the
 fixed set/angular sidecar switch with consumers stopped; the publishers do not provide a multi-file transaction.
@@ -291,7 +293,7 @@ Godot ignores `authoring/` and those `source/` children, not the runtime asset d
 Generated workspaces, staged copies, published reviewed sources and sets, exported MotionBricks data,
 native idle clips, metadata and reports are derivatives and cannot replace a source merely because they contain
 similar data. Locomotion sources reach runtime only through [reviewed-source ingestion](#reviewed-source-ingestion)
-and set publication. The [authoritative specification][spec] owns their preservation and retirement requirements.
+and set publication. The [design page][spec] owns their preservation and retirement requirements.
 
 ### Canonical Clean Rig
 
@@ -319,7 +321,7 @@ approved replacement.
 
 ### Per-Character Authored Inputs
 
-KIMODO-SRC-006 protects the calibrated `kimodo_retarget_setup.blend` and the animated idle sources.
+The pipeline protects the calibrated `kimodo_retarget_setup.blend` and the animated idle sources.
 `--character-root` selects the character's setup directory, not the model directory or the idle output root.
 The checked-in male generator input is not a calibrated male setup.
 [`bootstrap_paths.py`][bootstrap-paths] derives the staging destination independently:
@@ -336,8 +338,8 @@ checks. Exact digest values remain in the owning implementation rather than this
 ## Environment
 
 Run commands from the repository root. Blender-hosted commands require `blender`. External GDScript runs with
-`godot-mono --path game --script "$PWD/tools/animation-pipeline/godot/commands/<script>.gd"`; this preserves game `res://`.
-External tooling has no `.gd.uid` sidecars.
+`godot-mono --path game --script "$PWD/tools/animation-pipeline/godot/commands/<script>.gd"`; this preserves game
+`res://`. External tooling has no `.gd.uid` sidecars.
 
 For Blender's project-local Python dependencies, run:
 
@@ -371,7 +373,7 @@ is a protected authoring input: the command refuses to overwrite one, and it nev
 the donor blend. It prints a `KIMODO_IDLE_SOURCE_JSON=` summary and writes its self-validated `kimodo-idle-source/1`
 report beneath `--temp-root` (default `game/temp/kimodo-idle-source/`).
 
-[`calibrated_setup.py`](kimodo_pipeline/calibrated_setup.py) owns the setup-parity gate (KIMODO-SET-002) shared by
+[`calibrated_setup.py`](kimodo_pipeline/calibrated_setup.py) owns the setup-parity gate shared by
 idle-source staging, workspace composition, and idle clip export: the three bootstrap inputs must match one approved
 character baseline, the opened setup's constraint and `_RET` helper calibration must match the approved setup, and
 the character target rig is resolved from its Root binding onto `Kimodo_Source` (or named with `--target-rig`).
@@ -410,7 +412,7 @@ Use the tool-owned focused checks appropriate to the changed command or contract
 synthetic fixtures; production motion data are structural, provenance, and immutability inputs, not behavioural
 oracles.
 
-[spec]: ../../wiki/specs/tooling/kimodo-pipeline/locomotive-animation-set.md
+[spec]: ../../wiki/engineering/developer-tools/animation-pipeline.md#sources-and-derivatives
 [canonical-source]: ../../game/assets/animations/authoring/kimodo_source.blend
 [locomotion-template]: ../../game/assets/animations/authoring/locomotion/locomotion_template.blend
 [locomotion-source]: ../../game/assets/animations/authoring/locomotion/locomotion.blend

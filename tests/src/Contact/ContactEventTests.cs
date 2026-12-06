@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the classified <see cref="ContactEvent" /> contract (INTR-005 TR8, TR9): payload mapping,
+/// Unit coverage of the classified <see cref="ContactEvent" /> contract: payload mapping,
 /// immutability, region-slot invariants, the nullable description contract, owner attribution, and validation.
 /// </summary>
 public sealed class ContactEventTests
@@ -47,7 +47,7 @@ public sealed class ContactEventTests
         Assert.Equal(TimeSpan.FromSeconds(1.25d), contactEvent.Duration);
     }
 
-    /// <summary>The description is null unless authored — never synthesised (User Requirement 7).</summary>
+    /// <summary>The description is null unless authored — never synthesised.</summary>
     [Fact]
     public void Description_IsNullUnlessAuthored()
     {
@@ -84,7 +84,7 @@ public sealed class ContactEventTests
         Assert.True(contactEvent.Regions[0].IsPrimary);
     }
 
-    /// <summary>A non-empty region list must mark exactly one primary region (TR18d).</summary>
+    /// <summary>A non-empty region list must mark exactly one primary region.</summary>
     [Fact]
     public void Regions_RequireExactlyOnePrimaryWhenNonEmpty()
     {
@@ -157,7 +157,7 @@ public sealed class ContactEventTests
         Assert.NotEqual(Build(0.03f), Build(0.04f));
     }
 
-    /// <summary>The counterpart descriptor attributes whose hand, foot, or object caused the contact (UR4).</summary>
+    /// <summary>The counterpart descriptor attributes whose hand, foot, or object caused the contact.</summary>
     [Fact]
     public void ContactParty_FormatsOwnershipAttribution()
     {

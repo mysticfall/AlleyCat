@@ -1,4 +1,4 @@
-"""Per-character Gate 1 baseline approval contract (KIMODO-CHAR-002)."""
+"""Per-character Gate 1 baseline approval contract."""
 from __future__ import annotations
 
 import pytest

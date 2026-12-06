@@ -3,7 +3,7 @@ using System.Numerics;
 namespace AlleyCat.Tests.Navigation;
 
 /// <summary>
-/// Test-only oracle for the NAV-001 raw-path passage contract. It deliberately does not share any implementation
+/// Test-only oracle for the raw-path passage contract. It deliberately does not share any implementation
 /// with <c>NavigationTravelProgress</c>, because path-distance progress is not evidence that a waypoint was passed.
 /// </summary>
 internal sealed class RoutePassageOracle(float planarToleranceMetres = 0.10f)

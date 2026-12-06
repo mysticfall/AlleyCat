@@ -65,7 +65,7 @@ public sealed class NativeSomaRig
     /// <summary>
     /// Converts a native local pose (one entry per target bone) to canonical SOMA channels exactly as
     /// <see cref="Observe" /> converts the live target, but for an explicit target-skeleton world placement.
-    /// ANIM-003 TR14 uses this only to convert idle clip start frames into MotionBricks target windows; the result is
+    /// Uses this only to convert idle clip start frames into MotionBricks target windows; the result is
     /// a target, never a realised observation.
     /// </summary>
     public void ConvertNative(ReadOnlySpan<Transform3D> nativeLocal, Transform3D skeletonGlobal, Span<Transform3D> local)
@@ -95,7 +95,7 @@ public sealed class NativeSomaRig
     public void Apply(ReadOnlySpan<Transform3D> local) => Apply(local, Vector3.Zero);
 
     /// <summary>
-    /// ANIM-003 TR19 hips carry: presents the hips displaced from the pinned position by a planar offset in canonical
+    /// Hips carry: presents the hips displaced from the pinned position by a planar offset in canonical
     /// model coordinates, instead of pinning them above the actor.
     /// </summary>
     public void ApplyWithHipsOffset(ReadOnlySpan<Transform3D> local, Vector3 modelOffset)

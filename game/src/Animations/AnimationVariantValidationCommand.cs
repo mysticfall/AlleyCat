@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AlleyCat.Animations;
 
-/// <summary>Read-only ANIM-003 descriptor and template validation, exposed to the pipeline command.</summary>
+/// <summary>Read-only descriptor and template validation, exposed to the pipeline command.</summary>
 [GlobalClass]
 public partial class AnimationVariantValidationCommand : RefCounted
 {

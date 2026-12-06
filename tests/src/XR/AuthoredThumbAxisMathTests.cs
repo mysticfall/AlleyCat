@@ -6,7 +6,7 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Pure authored-animation thumb maths tests (XR-002 TR26, TR28): authored-axis derivation against the pinned
+/// Pure authored-animation thumb maths tests: authored-axis derivation against the pinned
 /// reference-female oracle, hemisphere handling and multiplication order, the Reset palm plane with its
 /// cross-order and sigma contract, the metacarpal frame with every reachable fail-closed gate, the bilateral
 /// mirror contract, and the runtime anchored hand-frame metacarpal correspondence transfer with its pinned
@@ -22,7 +22,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// The pinned reference-female Reset/Grab keys derive exactly the six-value oracle: authored axes within
-    /// 0.1 degrees and reference angles within 0.1 degrees, with no hemisphere flip (XR-002 TR26, A10).
+    /// 0.1 degrees and reference angles within 0.1 degrees, with no hemisphere flip.
     /// </summary>
     [Fact]
     public void TryDeriveAuthoredAxis_RealAssetKeys_ProducePinnedOracle()
@@ -62,14 +62,14 @@ public sealed class AuthoredThumbAxisMathTests
             distal.ReferenceAngleDegrees,
             AngularEpsilonDegrees);
 
-        // The real asset keys need no hemisphere flip (XR-002 TR25 pinned asset facts).
+        // The real asset keys need no hemisphere flip (pinned asset facts).
         Assert.False(metacarpal.HemisphereFlipped);
         Assert.False(proximal.HemisphereFlipped);
         Assert.False(distal.HemisphereFlipped);
     }
 
     /// <summary>
-    /// The right-side asset keys mirror the left axes through J = diag(+1, -1, -1) (XR-002 TR26, A10).
+    /// The right-side asset keys mirror the left axes through J = diag(+1, -1, -1).
     /// </summary>
     [Fact]
     public void TryDeriveAuthoredAxis_RightAssetKeys_MirrorLeftThroughJ()
@@ -93,7 +93,7 @@ public sealed class AuthoredThumbAxisMathTests
             out AuthoredThumbAxis distal,
             out _));
 
-        // a_left_expected = J · a_right with J = diag(+1, -1, -1) (XR-002 TR26, TR28.6).
+        // a_left_expected = J · a_right with J = diag(+1, -1, -1).
         AssertAxisApproximately(
             AuthoredThumbReferenceOracles.MetacarpalLeftAxis,
             AuthoredThumbAxisMath.MirrorLocal(metacarpal.Axis));
@@ -106,8 +106,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// A negated flexion key hemisphere-aligns to the identical axis and angle while recording the flip
-    /// (XR-002 TR26).
+    /// A negated flexion key hemisphere-aligns to the identical axis and angle while recording the flip.
     /// </summary>
     [Fact]
     public void TryDeriveAuthoredAxis_NegatedFlexion_HemisphereAlignsToIdenticalAxis()
@@ -134,7 +133,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// The reversed product F' × inverse(R) does not reproduce the pinned axis: the normative order is
-    /// A = inverse(R) × F' (XR-002 TR26, A10).
+    /// A = inverse(R) × F'.
     /// </summary>
     [Fact]
     public void TryDeriveAuthoredAxis_ReversedMultiplicationOrder_ProducesDifferentAxis()
@@ -143,7 +142,7 @@ public sealed class AuthoredThumbAxisMathTests
         Quaternion flexion = AuthoredReferenceKeys.LeftThumbMetacarpalFlexion.Normalized();
 
         // The reversed product F' × inverse(R) is a different rotation whose axis is NOT the pinned oracle:
-        // the normative order is A = inverse(R) × F' (XR-002 TR26).
+        // the normative order is A = inverse(R) × F'.
         Quaternion reversed = (flexion * reset.Inverse()).Normalized();
         Vector3 reversedAxis = new Vector3(reversed.X, reversed.Y, reversed.Z).Normalized();
 
@@ -153,7 +152,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// An authored angle below the required 2 degrees fails closed with the exact reason (XR-002 TR26).
+    /// An authored angle below the required 2 degrees fails closed with the exact reason.
     /// </summary>
     [Fact]
     public void TryDeriveAuthoredAxis_TooSmallReferenceAngle_FailsClosed()
@@ -177,7 +176,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Non-unit, non-finite, and near-zero quaternions fail closed with the joint named (XR-002 TR25.5).
+    /// Non-unit, non-finite, and near-zero quaternions fail closed with the joint named.
     /// </summary>
     [Theory]
     [InlineData("non-unit")]
@@ -203,7 +202,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// The palm plane follows the normative t × u cross order with the sigma side constant and the metacarpal
-    /// local round-trip (XR-002 TR28.3). The fixture pins the real rig's hand-local chirality — the wrist
+    /// local round-trip. The fixture pins the real rig's hand-local chirality — the wrist
     /// anchor at −Y against the +Y proximal roots — so the normative sigma pair is the only one that yields
     /// the asserted palmward normal; inverting it flips the normal and fails here.
     /// </summary>
@@ -217,7 +216,7 @@ public sealed class AuthoredThumbAxisMathTests
             out AuthoredThumbPalmPlane palm,
             out string error), error);
 
-        // Independent recomputation in the hand-local frame (XR-002 TR28.3): the centroid is the mean of
+        // Independent recomputation in the hand-local frame: the centroid is the mean of
         // all four non-thumb proximal roots.
         Basis inverseHand = new(geometry.HandResetGlobal.Inverse());
         Vector3 wrist = inverseHand * (geometry.SkeletonWristPosition - geometry.SkeletonHandPosition);
@@ -236,7 +235,7 @@ public sealed class AuthoredThumbAxisMathTests
         Assert.True(wrist.Y < -0.1f, $"Expected the wrist anchor below the hand origin in H, got {wrist}.");
         Assert.True(centroid.Y > 0.05f, $"Expected the proximal roots above the hand origin in H, got {centroid}.");
 
-        // Normative cross order t × u with sigma_Left = -1 (XR-002 TR28.3).
+        // Normative cross order t × u with sigma_Left = -1.
         AssertAxisApproximately(-t.Cross(u), palm.PalmNormalInHand);
         AssertAxisApproximately(u, palm.Longitudinal);
         AssertAxisApproximately(t, palm.SpanAxis);
@@ -248,7 +247,7 @@ public sealed class AuthoredThumbAxisMathTests
             (new Basis(geometry.MetacarpalResetLocal) * palm.PalmNormalInMetacarpalLocal).Normalized());
 
         // sigma is the only side constant: flipping the side label on mirrored geometry flips the normal,
-        // never the cross order (XR-002 TR28.3, sigma_Right = -sigma_Left = +1).
+        // never the cross order (sigma_Right = -sigma_Left = +1).
         Assert.True(AuthoredThumbAxisMath.TryDeriveResetPalmPlane(
             CreatePalmGeometry(mirrored: false),
             LimbSide.Right,
@@ -268,7 +267,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// A root span collapsed below the required ratio fails the span gate with the exact reason (XR-002 TR28.5).
+    /// A root span collapsed below the required ratio fails the span gate with the exact reason.
     /// </summary>
     [Fact]
     public void TryDeriveResetPalmPlane_CollapsedRootSpan_FailsSpanGate()
@@ -283,7 +282,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Non-finite FK positions fail the palm derivation closed (XR-002 TR28.5).
+    /// Non-finite FK positions fail the palm derivation closed.
     /// </summary>
     [Fact]
     public void TryDeriveResetPalmPlane_NonFiniteGeometry_FailsClosed()
@@ -301,8 +300,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Valid authored inputs produce the right-handed (l, b, h) frame with b = h × l and every gate margin
-    /// (XR-002 TR28.4-28.5).
+    /// Valid authored inputs produce the right-handed (l, b, h) frame with b = h × l and every gate margin.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_ValidAuthoredInputs_ProduceRightHandedGatePassingFrame()
@@ -329,13 +327,13 @@ public sealed class AuthoredThumbAxisMathTests
 
         Vector3 l = geometry.ThumbProximalRestOrigin.Normalized();
 
-        // b = h × l with no per-side flip; the frame is right-handed (XR-002 TR28.4).
+        // b = h × l with no per-side flip; the frame is right-handed.
         AssertAxisApproximately(l, frame.Longitudinal);
         AssertAxisApproximately(frame.Splay.Cross(frame.Longitudinal), frame.Bend);
         AssertAxisApproximately(frame.Longitudinal.Cross(frame.Bend), frame.Splay);
         AssertAxisApproximately(frame.Bend.Cross(frame.Splay), frame.Longitudinal);
 
-        // Gate margins on the real-rig-chirality fixture (XR-002 TR28.5). The movement-alignment and
+        // Gate margins on the real-rig-chirality fixture. The movement-alignment and
         // basis gates are construction invariants — b = (a × l)/|a × l| forces d_flex's perpendicular
         // projection onto +b — so they are asserted as holding rather than as separately reachable gates.
         Assert.True(frame.Rho >= AuthoredThumbAxisMath.MinimumRho);
@@ -348,7 +346,7 @@ public sealed class AuthoredThumbAxisMathTests
         // The fixture's thumb is ≈42° out of the palm plane like the real rig, so the normalised gate
         // passes near unity while the raw dot(b, n_palm,meta) is anatomy-capped at sin theta below the
         // 0.8 gate value: the fixture discriminates the normalised contract — a raw-dot gate, or an
-        // inverted sigma pair negating both dots, fails this exact geometry (XR-002 TR28.5, A16).
+        // inverted sigma pair negating both dots, fails this exact geometry.
         Assert.True(frame.PalmAlignmentDot > 0.99f,
             $"Expected the normalised palm dot near unity, got {frame.PalmAlignmentDot}.");
         Assert.True(
@@ -364,8 +362,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Mirrored sides produce mirror frames with no per-side flip: l and b mirror through M and h through -M
-    /// (XR-002 TR28.4, TR28.6).
+    /// Mirrored sides produce mirror frames with no per-side flip: l and b mirror through M and h through -M.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_MirroredSides_ProduceMirrorFramesWithNoPerSideFlip()
@@ -408,7 +405,7 @@ public sealed class AuthoredThumbAxisMathTests
             out _));
 
         // The local polar vectors mirror through M = diag(-1,+1,+1) — including b, because there is no
-        // per-side flip anywhere in the construction (XR-002 TR28.4, TR28.6).
+        // per-side flip anywhere in the construction.
         AssertAxisApproximately(AuthoredThumbAxisMath.MirrorPolar(rightFrame.Longitudinal), leftFrame.Longitudinal);
         AssertAxisApproximately(AuthoredThumbAxisMath.MirrorPolar(rightFrame.Bend), leftFrame.Bend);
         AssertAxisApproximately(-AuthoredThumbAxisMath.MirrorPolar(rightFrame.Splay), leftFrame.Splay);
@@ -417,7 +414,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// An authored axis too close to the longitudinal fails the rho gate (XR-002 TR28.5).
+    /// An authored axis too close to the longitudinal fails the rho gate.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_AxisNearlyParallelToLongitudinal_FailsRhoGate()
@@ -447,7 +444,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// A tiny authored swing whose longitudinal movement stays under 2 degrees fails the beta gate while rho
-    /// passes (XR-002 TR28.5).
+    /// passes.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_TinySwingRotation_FailsBetaGate()
@@ -480,7 +477,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// An inverted palm normal fails the palm gate with no per-side sign rescue (XR-002 TR28.5).
+    /// An inverted palm normal fails the palm gate with no per-side sign rescue.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_InvertedPalmNormal_FailsPalmGateWithoutSignRescue()
@@ -510,7 +507,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// The retained real-rig regression (XR-002 TR28.2-28.5, A16): the exact forensic inputs — the real
+    /// The retained real-rig regression: the exact forensic inputs — the real
     /// Reset/Grab keys, the retained imported rest origins, <c>o_hand = (0, 0.2050707, 0)</c> in the
     /// lower-arm frame, and <c>q_hand^R = (0, 0.7071067, 0, 0.7071067)</c> — derive the forensic metacarpal
     /// frame: normalised palm dot ≈ +0.99958 with <c>theta(l, n_palm,meta) ≈ 47.8°</c> and the raw dot on its
@@ -528,7 +525,7 @@ public sealed class AuthoredThumbAxisMathTests
             AuthoredThumbResetGeometry geometry = CreatePalmGeometry(mirrored);
 
             // The pinned hand Reset key composes wrist_H = -inverse(q_hand^R) × o_hand, so the retained
-            // real-rig FK constants must reproduce the measured wrist anchor exactly (XR-002 TR28.2-28.3).
+            // real-rig FK constants must reproduce the measured wrist anchor exactly.
             Vector3 wristInHand = new Basis(geometry.HandResetGlobal.Inverse())
                 * (geometry.SkeletonWristPosition - geometry.SkeletonHandPosition);
             Assert.True(
@@ -550,7 +547,7 @@ public sealed class AuthoredThumbAxisMathTests
             Assert.True(AuthoredThumbAxisMath.TryDeriveMetacarpalFrame(
                 geometry, axis, palm, side, out AuthoredThumbMetacarpalFrame frame, out string frameError), frameError);
 
-            // Forensic oracles (XR-002 TR28.5), identical on both sides through the exact mirror.
+            // Forensic oracles, identical on both sides through the exact mirror.
             AssertAngleWithin(
                 AuthoredThumbReferenceOracles.RealRigNormalisedPalmDot, frame.PalmAlignmentDot, 0.001f);
             AssertAngleWithin(
@@ -565,7 +562,7 @@ public sealed class AuthoredThumbAxisMathTests
     /// <summary>
     /// The sin 20° degeneracy floor fails closed when the thumb longitudinal sits nearly along the palm
     /// normal — <c>|n_perp| &lt; sin 20°</c> — with the measured |n_perp| in the reason, while rho and the
-    /// soft-fist direction stay valid so the failure self-attributes to the floor (XR-002 TR28.5, A16).
+    /// soft-fist direction stay valid so the failure self-attributes to the floor.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_LongitudinalNearPalmNormal_FailsPerpendicularFloor()
@@ -612,7 +609,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Sign regression for the normative sigma pair (XR-002 TR28.3): on the real-rig-chirality fixture the
+    /// Sign regression for the normative sigma pair: on the real-rig-chirality fixture the
     /// derived palm normal is palmward — near-unity normalised dot and a positive raw dot against the
     /// authored bend — while the inverted pair's normal (the negation) fails the gate with
     /// no per-side sign rescue, on both hands.
@@ -664,7 +661,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// A degenerate thumb-proximal rest origin fails the frame derivation closed (XR-002 TR28.5).
+    /// A degenerate thumb-proximal rest origin fails the frame derivation closed.
     /// </summary>
     [Fact]
     public void TryDeriveMetacarpalFrame_DegenerateRestOrigin_FailsClosed()
@@ -693,13 +690,13 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// The two forms of l agree: normalise(o_thumb_proximal) equals the inverse Reset-frame expression of the
-    /// FK position difference (XR-002 TR28.2, TR28.4).
+    /// FK position difference.
     /// </summary>
     [Fact]
     public void ExpressInResetFrame_MatchesForwardKinematicEquivalenceOfL()
     {
         // l = normalise(o_thumb_proximal) is equivalently normalise(inverse(Q_meta^R) × (p_prox^R − p_meta^R))
-        // because the Reset forward kinematics composes p_prox = p_meta + Q_meta × o_prox (XR-002 TR28.2/28.4).
+        // because the Reset forward kinematics composes p_prox = p_meta + Q_meta × o_prox.
         Quaternion metacarpalGlobal = Quaternion.Identity
             * new Quaternion(Vector3.Up, 0.6f)
             * new Quaternion(Vector3.Right, 1.1f);
@@ -715,7 +712,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Exactly mirrored geometry passes the bilateral mirror contract with zero residuals (XR-002 TR28.6).
+    /// Exactly mirrored geometry passes the bilateral mirror contract with zero residuals.
     /// </summary>
     [Fact]
     public void TryValidateBilateralMirror_MirroredGeometry_PassesWithZeroResidual()
@@ -751,8 +748,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// Angular, component-norm, and reference-angle mirror breaches each fail with the exact reason
-    /// (XR-002 TR28.6).
+    /// Angular, component-norm, and reference-angle mirror breaches each fail with the exact reason.
     /// </summary>
     [Fact]
     public void TryValidateBilateralMirror_BrokenMirror_FailsOnEveryResidualClass()
@@ -838,7 +834,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// A non-unit metacarpal-global Reset rotation fails closed with the side-attributed unit-rotation reason
-    /// before any residual is measured (XR-002 TR28.6).
+    /// before any residual is measured.
     /// </summary>
     [Fact]
     public void TryValidateBilateralMirror_NonUnitMetacarpalResetGlobal_FailsClosedWithSideLabel()
@@ -880,7 +876,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// An anchored aim on <c>l</c> — the calibrated neutral — returns the neutral verbatim through the
-    /// deterministic parallel branch (XR-002 TR28.7, Requirement 29 identity contract). The anchor is
+    /// deterministic parallel branch (identity contract). The anchor is
     /// derived exactly as the offline replay calibrates Q0: the rotation landing the transported neutral
     /// direction on <c>l</c>.
     /// </summary>
@@ -914,7 +910,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// A right-composed source +Y roll leaves the metacarpal output unchanged — the transfer reads only
-    /// <c>d_w = S × (+Y)</c> and roll maps <c>+Y</c> onto itself (XR-002 TR28.7, A16).
+    /// <c>d_w = S × (+Y)</c> and roll maps <c>+Y</c> onto itself.
     /// </summary>
     [Fact]
     public void TryMapThumbMetacarpalSwing_RightComposedSourceRoll_IsInvariant()
@@ -952,7 +948,7 @@ public sealed class AuthoredThumbAxisMathTests
     /// <summary>
     /// The written metacarpal is exactly <c>D = N × R'</c> with
     /// <c>R' = rotation(axis(R), k_eff · angle(R))</c> and <c>R = shortest_arc(l, d_0)</c>, and differs
-    /// materially from <c>R' × N</c>, <c>N × Delta</c>, and <c>Delta × N</c> (XR-002 TR28.7, A16).
+    /// materially from <c>R' × N</c>, <c>N × Delta</c>, and <c>Delta × N</c>.
     /// </summary>
     [Fact]
     public void TryMapThumbMetacarpalSwing_CompositionOrder_IsNormativeLeftNeutral()
@@ -980,8 +976,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// An antiparallel anchored aim fails the metacarpal destination without inventing a roll axis
-    /// (XR-002 TR28.7).
+    /// An antiparallel anchored aim fails the metacarpal destination without inventing a roll axis.
     /// </summary>
     [Fact]
     public void TryMapThumbMetacarpalSwing_AntiparallelAim_FailsWithoutInventedAxis()
@@ -1008,7 +1003,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// Signed source hinge angles map through the independent authored proximal/distal axes with the sign
-    /// preserved and no shared hinge (XR-002 TR27, A10).
+    /// preserved and no shared hinge.
     /// </summary>
     [Fact]
     public void ThumbHingeMapping_SignedAngles_TravelThroughIndependentAuthoredAxes()
@@ -1091,7 +1086,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// A representative authored metacarpal frame whose vectors live in the Reset metacarpal right-local
-    /// factor, matching the synthetic reference geometry (XR-002 TR28.4, TR28.7).
+    /// factor, matching the synthetic reference geometry.
     /// </summary>
     private static FingerAnatomicalFrame CreateRuntimeFrame()
     {
@@ -1102,7 +1097,7 @@ public sealed class AuthoredThumbAxisMathTests
     }
 
     /// <summary>
-    /// An identity-shaped correspondence frame (XR-002 TR28.7): the palm plane axes pair with the source
+    /// An identity-shaped correspondence frame: the palm plane axes pair with the source
     /// wrist axes as <c>u = +Y</c>, <c>t = +X</c>, <c>n_palm,H = +Z</c> — right-handed because
     /// <c>t × u = +Z = n</c> before the side-dependent pairing signs apply.
     /// </summary>
@@ -1111,7 +1106,7 @@ public sealed class AuthoredThumbAxisMathTests
 
     /// <summary>
     /// Synthetic Reset forward-kinematics geometry from the pinned reference keys and the retained real-rig
-    /// FK constants (XR-002 TR28.2-28.3), so the fixture's hand-local chirality matches the real rig: the
+    /// FK constants, so the fixture's hand-local chirality matches the real rig: the
     /// wrist/hand-parent FK origin lands at −Y in the hand-local frame (because
     /// <c>wrist_H = −inverse(q_hand^R) × o_hand</c> with <c>o_hand = +Y·0.2050707</c>), the four proximal
     /// roots extend +Y from the hand origin, and the thumb-proximal rest origin keeps the imported radial
@@ -1138,7 +1133,7 @@ public sealed class AuthoredThumbAxisMathTests
         Vector3 wristPosition = new Vector3(0.2f * side, 1.4f, 0.0f)
             + (new Basis(upperArm) * new Vector3(0.0f, -0.25f, 0.0f));
 
-        // Real-rig FK (XR-002 TR28.2): p_hand = p_wrist + Q_wrist × o_hand with o_hand = +Y·0.2050707 in the
+        // Real-rig FK: p_hand = p_wrist + Q_wrist × o_hand with o_hand = +Y·0.2050707 in the
         // hand-parent frame, which places the wrist anchor at −Y in the hand-local frame like the real rig.
         Vector3 handPosition = wristPosition
             + (new Basis(wristGlobal) * AuthoredReferenceKeys.HandRestOriginInLowerArm);
@@ -1190,7 +1185,7 @@ public sealed class AuthoredThumbAxisMathTests
 }
 
 /// <summary>
-/// Pinned reference-female authored reference keys (XR-002 TR25-TR26): the exact Reset and Grab-pipe-10
+/// Pinned reference-female authored reference keys: the exact Reset and Grab-pipe-10
 /// single-key values, left side; the right side mirrors as (x, -y, -z, w) modulo the thumb-metacarpal
 /// double-cover storage sign.
 /// </summary>
@@ -1221,7 +1216,7 @@ internal static class AuthoredReferenceKeys
         new(0.23050137f, 0.14565916f, 0.12815726f, 0.9535346f);
 
     // The right-side values are the stored (x, -y, -z, w) mirrors of the left side, except the
-    // metacarpal Reset key, which carries the quaternion double-cover storage negation (XR-002 TR25).
+    // metacarpal Reset key, which carries the quaternion double-cover storage negation.
     public static readonly Quaternion RightUpperArmReset = new(-0.013452828f, 0.91521406f, -0.40274343f, 0.0f);
 
     public static readonly Quaternion RightLowerArmReset = new(0.23109855f, 0.6676575f, -0.23464988f, 0.6676575f);
@@ -1246,7 +1241,7 @@ internal static class AuthoredReferenceKeys
     public static readonly Quaternion RightThumbDistalFlexion =
         new(0.23050137f, -0.14565916f, -0.12815726f, 0.9535346f);
 
-    // Retained real-rig Reset FK geometry (XR-002 TR28.2-28.3): the hand rest origin in the LeftLowerArm
+    // Retained real-rig Reset FK geometry: the hand rest origin in the LeftLowerArm
     // frame, the four non-thumb proximal roots' imported hand-local rest origins, and the thumb-proximal
     // imported rest origin in metacarpal-local space. Left side; the right side mirrors through
     // M = diag(-1,+1,+1). The real rig's hand-local chirality places the wrist/hand-parent FK origin at -Y
@@ -1266,7 +1261,7 @@ internal static class AuthoredReferenceKeys
 
 
 /// <summary>
-/// The pinned reference-female authored-axis oracle (XR-002 TR26): exact axes and reference angles measured
+/// The pinned reference-female authored-axis oracle: exact axes and reference angles measured
 /// from the immutable Reset/Grab-pipe-10 single-frame keys, so asset drift stays diagnosable.
 /// </summary>
 internal static class AuthoredThumbReferenceOracles
@@ -1292,7 +1287,7 @@ internal static class AuthoredThumbReferenceOracles
     public static Vector3 DistalAxis(bool mirrored)
         => mirrored ? DistalLeftAxis : new Vector3(0.7651f, -0.4835f, -0.4254f);
 
-    // Forensic real-rig palm-gate oracles (XR-002 TR28.5): measured on the retained reference values with
+    // Forensic real-rig palm-gate oracles: measured on the retained reference values with
     // the normative sigma pair and normalised gate. The raw dot sits on its sin(theta) anatomy cap (0.7407)
     // below the 0.8 gate value — only the normalised gate passes.
     public const float RealRigNormalisedPalmDot = 0.99958f;

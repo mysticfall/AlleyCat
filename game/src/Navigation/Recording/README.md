@@ -11,8 +11,9 @@ godot-mono --path game --xr-mode off res://assets/testing/navigation/navigation_
 Every launch creates a unique `game/temp/motionbricks/navigation-playtests/<UTC-and-GUID>/` folder. The overlay shows
 the session folder's final eight characters (match this suffix in the folder above), numbered destination attempt,
 acceptance/refusal, current request number, saved-through sequence and recording health. No absolute project path is
-shown on screen. Passive overlay text does not block scene clicks; only the buttons and speed slider do. Attempt numbers include rejected destinations; inference tickets and
-accepted navigation request IDs are separate identities in the data.
+shown on screen. Passive overlay text does not block scene clicks; only the buttons and speed slider do. Attempt numbers
+include rejected destinations; inference tickets and accepted navigation request IDs are separate identities in the
+data.
 
 1. Play normally. Click **Mark issue** to bookmark the current attempt/time, including after a visually bad Completed
    request. Tell us, for example, “attempt3, second bookmark: the feet moved strangely”.

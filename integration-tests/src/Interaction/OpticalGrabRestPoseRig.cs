@@ -6,8 +6,8 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction;
 
 /// <summary>
-/// Isolates the optical-grab fixtures to the INTR-002 grab rig: the reference female holds her imported rest pose
-/// (the authored <c>Reset</c> animation) and only the production INTR-003 hand-pose layers, the arm IK chains and the
+/// Isolates the optical-grab fixtures to the grab rig: the reference female holds her imported rest pose
+/// (the authored <c>Reset</c> animation) and only the production hand-pose layers, the arm IK chains and the
 /// grab/hand-tracking inputs these facts exercise move the upper body. Idle, locomotion, MotionBricks, the head/neck
 /// and leg/foot IK chains, hip reconciliation, the pose-state machine, voice and transcription are detached before
 /// Ready.

@@ -16,11 +16,11 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Tests the AI-013 image payload pipeline at the runner level (TR-9/TR-10): an image-carrying tool result is
+/// Tests the image payload pipeline at the runner level: an image-carrying tool result is
 /// model-visible as an image part within its tool exchange through the real runtime-bound tool wrapper, stays
 /// visible through continuations of its action chain — transport retries and invalid-response recovery — and is
 /// disposed to a textual placeholder at the next fresh scheduling turn while the exchange, its tool call, and its
-/// arguments remain retained (AI-002 TR-17 as amended, TR-20).
+/// arguments remain retained.
 /// </summary>
 public sealed class AgentSessionRunnerVisualContextTests
 {
@@ -35,7 +35,7 @@ public sealed class AgentSessionRunnerVisualContextTests
     private static readonly byte[] _viewBytes = [5, 6, 7, 8];
 
     /// <summary>
-    /// A tool result carrying an image is presented as an image part within its tool exchange (AI-013 TR-10): the
+    /// A tool result carrying an image is presented as an image part within its tool exchange: the
     /// unchanged textual result stays the function result content, and an adjacent presentation message inside the
     /// same exchange carries a label plus the image bytes at the exchange's position.
     /// </summary>
@@ -57,12 +57,12 @@ public sealed class AgentSessionRunnerVisualContextTests
         Assert.Equal(
             [ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.User, ChatRole.User],
             replay.Select(static message => message.Role));
-        // The textual result channel is unchanged (AI-013 TR-5): the function result content carries the message.
+        // The textual result channel is unchanged: the function result content carries the message.
         FunctionResultContent result = Assert.IsType<FunctionResultContent>(Assert.Single(replay[2].Contents));
         Assert.Equal("map-call", result.CallId);
         Assert.Equal("Map ready.", result.Result?.ToString());
         // The image part sits inside the same exchange, immediately after its tool-result message, in a message
-        // whose label identifies the capture (AI-013 TR-10).
+        // whose label identifies the capture.
         ChatMessage presentation = replay[3];
         Assert.Equal(ChatRole.User, presentation.Role);
         Assert.Contains(
@@ -80,7 +80,7 @@ public sealed class AgentSessionRunnerVisualContextTests
     }
 
     /// <summary>
-    /// The disposal boundary is exactly the next fresh scheduling turn (AI-013 TR-9): the replacement request
+    /// The disposal boundary is exactly the next fresh scheduling turn: the replacement request
     /// carries no image content anywhere, the presentation is replaced in place by the placeholder recording kind,
     /// area, and capture game time, and the exchange — tool call, arguments, and result — remains retained
     /// forever. A new image of the new chain stays visible, and the already-issued request of the old chain keeps
@@ -117,7 +117,7 @@ public sealed class AgentSessionRunnerVisualContextTests
         Assert.Contains(client.Requests[1].SelectMany(static message => message.Contents), static content =>
             content is DataContent data && data.HasTopLevelMediaType("image"));
 
-        // The replacement request never carries the stale image (AI-013 TR-9).
+        // The replacement request never carries the stale image.
         IReadOnlyList<ChatMessage> replacement = client.Requests[2];
         Assert.DoesNotContain(
             replacement.SelectMany(static message => message.Contents),
@@ -140,13 +140,13 @@ public sealed class AgentSessionRunnerVisualContextTests
             StringComparison.Ordinal);
         Assert.DoesNotContain(disposed.Contents, static content => content is DataContent);
 
-        // The new chain's image is present and the stale one never reappears (AI-013 TR-9).
+        // The new chain's image is present and the stale one never reappears.
         DataContent newImage = Assert.Single(ImageParts(client.Requests[3]));
         Assert.Equal(new byte[] { 0xAB, 0xCD }, newImage.Data.ToArray());
     }
 
     /// <summary>
-    /// A continuation of the action chain does not dispose (AI-013 TR-9): the invalid-response recovery request is
+    /// A continuation of the action chain does not dispose: the invalid-response recovery request is
     /// a rematerialisation of the same chain, so its replay still carries the image.
     /// </summary>
     [Fact]
@@ -178,8 +178,8 @@ public sealed class AgentSessionRunnerVisualContextTests
     }
 
     /// <summary>
-    /// An exact transport retry reuses the frozen image-carrying request byte-identically (AI-013 TR-9, AI-002
-    /// TR-4): the retry replays the same image part at the same exchange position.
+    /// An exact transport retry reuses the frozen image-carrying request byte-identically: the retry replays the same
+    /// image part at the same exchange position.
     /// </summary>
     [Fact]
     public async Task RunAsync_TransportRetryWithinTheChain_ReusesTheFrozenImageCarryingRequest()
@@ -207,7 +207,7 @@ public sealed class AgentSessionRunnerVisualContextTests
 
     /// <summary>
     /// A batch generating several images presents them together in one message within the same exchange: each
-    /// image keeps its own per-kind media type and the label identifies every capture (AI-013 TR-10).
+    /// image keeps its own per-kind media type and the label identifies every capture.
     /// </summary>
     [Fact]
     public async Task RunAsync_TwoImageCallsInOneBatch_PresentTogetherInOneExchangeMessage()
@@ -249,10 +249,10 @@ public sealed class AgentSessionRunnerVisualContextTests
 
     /// <summary>
     /// The fabricated auto-mode exchange arrives through the request-context suffix exactly once per request,
-    /// immediately before the fresh scene-status message (AI-013 TR-8): it is never appended to the retained
+    /// immediately before the fresh scene-status message: it is never appended to the retained
     /// transcript — a later request carries no earlier cycle's fabricated call IDs — its images flow through the
     /// cycle-image capture at their carrying message position, including an image nested inside a fabricated
-    /// tool-result's content (AI-011 TR-26–TR-27), and a plain scene-status-only suffix is unaffected.
+    /// tool-result's content, and a plain scene-status-only suffix is unaffected.
     /// </summary>
     [Fact]
     public async Task RunAsync_WithAFabricatedAutoExchangeSuffix_PresentsItOncePerRequestAndNeverRetainsIt()
@@ -296,7 +296,7 @@ public sealed class AgentSessionRunnerVisualContextTests
             call => firstCallIds.Contains(call.CallId));
 
         // Each cycle's transcript captured both fabricated images at the fabricated tool-result message's
-        // position — the in-result Responses transport — and nothing else claims an image (AI-011 TR-26–TR-27).
+        // position — the in-result Responses transport — and nothing else claims an image.
         int[] fabricatedToolMessageIndexes = [2, 4];
         Assert.Equal(2, sink.Cycles.Count);
         for (int cycleIndex = 0; cycleIndex < sink.Cycles.Count; cycleIndex++)
@@ -402,8 +402,8 @@ public sealed class AgentSessionRunnerVisualContextTests
             requestContextSource: new SceneStatusContextSource());
 
     /// <summary>
-    /// Request-context source fabricating the auto-mode visual-context exchange through the production composer
-    /// (AI-013 TR-8): each materialisation rebuilds the exchange from fresh captures — distinct bytes and fresh
+    /// Request-context source fabricating the auto-mode visual-context exchange through the production composer:
+    /// each materialisation rebuilds the exchange from fresh captures — distinct bytes and fresh
     /// fabricated call IDs — and renders the fresh scene-status message last.
     /// </summary>
     private sealed class FabricatedExchangeContextSource(OpenAIChatClientKind chatClientKind)

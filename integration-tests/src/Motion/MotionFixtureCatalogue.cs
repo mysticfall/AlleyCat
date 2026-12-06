@@ -4,7 +4,7 @@ using AlleyCat.IntegrationTests.Animations;
 namespace AlleyCat.IntegrationTests.Motion;
 
 /// <summary>
-/// Builds the animation catalogue a hand-assembled MotionBricks fixture character needs (ANIM-003 TR6–TR10): locomotion
+/// Builds the animation catalogue a hand-assembled MotionBricks fixture character needs: locomotion
 /// and idles resolve through the character's catalogue, mirroring the reference templates' selected variants and defaults.
 /// </summary>
 internal static class MotionFixtureCatalogue

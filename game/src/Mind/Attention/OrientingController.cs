@@ -10,21 +10,21 @@ namespace AlleyCat.Mind.Attention;
 
 /// <summary>
 /// Mind-owned head-orientation controller that adapts the owner character's attention gaze anchor into world-space
-/// head IK intent (AI-009).
+/// head IK intent.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The controller is a pure consumer of its owner character's <see cref="IVision"/>: it reads
 /// <see cref="IVision.LookTarget"/> each frame — the assigned anchor's world position only, never saccade offsets —
 /// and never calls <see cref="IVision.SetLookTarget"/> or <see cref="IVision.ClearLookTarget"/>. Gaze selection
-/// semantics stay wholly with the AI-007 selector; this controller owns only when and how far the head follows.
+/// semantics stay wholly with the selector; this controller owns only when and how far the head follows.
 /// It is composed as a direct child of its owner <see cref="Mind"/> in NPC role templates and wired by the NPC
-/// installer into <see cref="CharacterIK.HeadTargetIntentProvider"/>, driving Neck-Spine CCDIK (IK-001).
+/// installer into <see cref="CharacterIK.HeadTargetIntentProvider"/>, driving Neck-Spine CCDIK.
 /// </para>
 /// <para>
 /// Decision logic — engagement modes, glance classification, hysteresis, reaction delay, rate-limited smoothing,
 /// and the influence ramp — lives in the Godot-free <see cref="OrientingPolicy"/> seam. This adapter owns every
-/// world-transform ↔ angle conversion and forms the closed-loop servo required by AI-009 TR 14: the aim is an
+/// world-transform ↔ angle conversion and forms the required closed-loop servo: the aim is an
 /// absolute head-orientation offset applied to a tracked <em>neutral reference frame</em>, recomputed from the
 /// current solved head each frame. The neutral reference lives in the avatar's <em>face frame</em> — the solved
 /// head frame with the viewpoint marker's local rotation applied — because that is the frame where the eye-neutral
@@ -40,7 +40,7 @@ namespace AlleyCat.Mind.Attention;
 /// </para>
 /// <para>
 /// The published face intent is roll-free by construction and its origin is constructed
-/// non-recursively from an independent upstream snapshot (AI-009 TR 19–22, HEAD-1): each evaluation
+/// non-recursively from an independent upstream snapshot: each evaluation
 /// captures the native skeleton Head and Neck bone poses with the authored face/Viewpoint and pivot
 /// offsets — the animation-owned upstream values the engine restores between skeleton updates, never
 /// solved attachment globals — and with upstream head origin <c>h</c>, pivot position <c>p</c>, upstream
@@ -49,10 +49,10 @@ namespace AlleyCat.Mind.Attention;
 /// cannot advance its own target; the solved reads the servo still consumes (angular errors, neutral
 /// re-anchoring) are explicitly k−1 feedback from the previous completed evaluation, bootstrapped with
 /// marked upstream samples until the first solve completes. Without a valid pivot the origin is the
-/// upstream head origin (TR 22). On rigs inside the fold family's supported authoring domain, one
+/// upstream head origin. On rigs inside the fold family's supported authoring domain, one
 /// shared per-evaluation frame — anchored to the animation-owned upstream pose — resolves BOTH the
 /// coupled gaze prediction and the published intent origin for EVERY command: the frame's continuous
-/// engagement blend reproduces the TR 21 orbit exactly on the neutral/upward regime and the
+/// engagement blend reproduces the aimed-origin orbit exactly on the neutral/upward regime and the
 /// yaw-composed fold family on the downward regime, with no command gate. Node-authored rigs without a
 /// skeleton keep the legacy solved-frame pivot construction, which production templates never author.
 /// </para>
@@ -124,7 +124,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// The requested aimed-origin target of the most recent evaluation (AI-009 TR 21: "record requested
+    /// The requested aimed-origin target of the most recent evaluation ("record requested
     /// and mediated targets"). The mediated target — what the head pipeline actually applies after its
     /// own mediation — is observable at the head solve-target node, which this controller does not own.
     /// </summary>
@@ -158,7 +158,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     /// <summary>
     /// Machine-readable status of the downward fold construction for the most recent evaluation:
     /// <c>fold_governed</c> (downward regime, fold family fully engaged), <c>engagement_blend</c>
-    /// (continuous pitch entry band), <c>orbit_path</c> (neutral/upward regime keeps the exact TR 21
+    /// (continuous pitch entry band), <c>orbit_path</c> (neutral/upward regime keeps the exact aimed-origin
     /// construction), <c>degenerate_orbit_direction</c>, <c>not_bound:&lt;reason&gt;</c>,
     /// <c>no_skeleton_snapshot</c>, or the frame-build's outside-domain reason. Diagnostic only.
     /// </summary>
@@ -206,7 +206,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// Binding to the authored upstream geometry (AI-009 TR 14): the skeleton, the Head bone feeding the
+    /// Binding to the authored upstream geometry: the skeleton, the Head bone feeding the
     /// face/Viewpoint, the pivot bone feeding NeckPivot, and the authored marker-to-bone offsets. Owned
     /// by one binding generation; rebinding or teardown invalidates it. The fold-family chain authoring
     /// (or its unsupported reason) is cached per generation and never re-discovered per evaluation.
@@ -236,7 +236,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         ulong Generation);
 
     /// <summary>
-    /// Solved feedback sample (AI-009 TR 14): at evaluation k this is the completed evaluation k−1's
+    /// Solved feedback sample: at evaluation k this is the completed evaluation k−1's
     /// solved output, read directly from final bones and transported through the current root — never
     /// the current solve. Before a matching completion this is an upstream bootstrap sample, which
     /// <paramref name="FromCompletedSolve"/> marks explicitly.
@@ -261,8 +261,8 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// Optional neck articulation marker the published intent origin pivots about (AI-009 TR 21), authored under
-    /// the IK-001 template contract. While a valid pivot is assigned, the intent origin swings about it by the
+    /// Optional neck articulation marker the published intent origin pivots about, authored under
+    /// the template contract. While a valid pivot is assigned, the intent origin swings about it by the
     /// commanded aim rotation, driving the Neck-Spine CCDIK chain to distribute the look across the neck and upper
     /// spine. While unset or invalid, the controller publishes the intent origin at the current solved head origin.
     /// </summary>
@@ -479,7 +479,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         UpstreamCaptureStatus upstreamStatus = CaptureUpstreamSnapshot(delta, out OrientingUpstreamSnapshot? upstreamSnapshot);
         if (upstreamStatus == UpstreamCaptureStatus.InvalidAuthoring)
         {
-            // Missing required upstream input makes the provider inactive (AI-009 TR 17); it must never
+            // Missing required upstream input makes the provider inactive; it must never
             // reconstruct a neutral reference from solved output.
             ResetServoState();
             ProvideIdleIntentForInvalidUpstreamAuthoring();
@@ -495,7 +495,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
             _pendingEvaluation = upstreamSnapshot.EvaluationSequence;
         }
 
-        // The character envelope frame: the stable anatomical frame the command lives in (HEAD-2). Its up axis
+        // The character envelope frame: the stable anatomical frame the command lives in. Its up axis
         // is the roll reference, and root motion transports commands without changing their meaning.
         Basis envelope = ResolveEnvelopeBasis();
         Vector3 characterOrigin = _character?.GlobalTransform.Origin ?? Vector3.Zero;
@@ -503,7 +503,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
 
         // The shared fold-family frame (one geometry for prediction AND publication) is built once per
         // evaluation from the same snapshot and envelope the feedback uses; outside its supported domain
-        // the frame is null and every construction keeps the unchanged TR 21 orbit path.
+        // the frame is null and every construction keeps the unchanged aimed-origin orbit path.
         DownwardFoldPredictionFrame? foldFrame = BuildFoldFrameIfSupported(
             upstreamSnapshot, envelope, characterOrigin, out string foldStatus);
         LastFoldFrame = foldFrame;
@@ -529,7 +529,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         _hasBeginAim = true;
 
         // The command is an orientation in the envelope frame; composing it through the envelope basis yields
-        // the roll-free world face intent (HEAD-2 stable-frame command — no solved-fed neutral re-anchor).
+        // the roll-free world face intent (stable-frame command — no solved-fed neutral re-anchor).
         Basis aimWorld = envelope * GeometricGazeSaturation.ComposeCommandBasis(aim.HorizontalRadians, aim.VerticalRadians);
         Basis faceIntentBasis = BuildRollFreeBasis(aimWorld.Orthonormalized(), referenceUp, envelope.Y);
         // Convert the commanded face orientation back into the solved head-bone frame through the marker's inverse
@@ -565,7 +565,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         LastRequestedAimTargetGlobal = Vector3.Zero;
         LastPublishedAim = default;
 
-        // Teardown stops providing intent so CharacterIK falls back to its safe idle (AI-009 TR 17).
+        // Teardown stops providing intent so CharacterIK falls back to its safe idle.
         _currentIntent = new IKTargetIntent(Transform3D.Identity, 0f);
         LastFoldFrame = null;
         LastFoldEvaluation = null;
@@ -630,7 +630,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     private void ResetServoState()
     {
         _lastAnchor = null;
-        // Upstream and feedback snapshots invalidate with the servo state (AI-009 TR 17): rebinding
+        // Upstream and feedback snapshots invalidate with the servo state: rebinding
         // re-resolves the binding with a fresh generation and re-enters the bootstrap marking.
         DisposeBootstrapHook();
         _upstreamBinding = null;
@@ -681,7 +681,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// The character envelope frame (HEAD-2): the owning character's orthonormalised global basis — the stable
+    /// The character envelope frame: the owning character's orthonormalised global basis — the stable
     /// anatomical frame whose up axis is the roll reference and whose coordinates the command lives in. Falls
     /// back to the world frame when the character cannot be resolved.
     /// </summary>
@@ -689,7 +689,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         => (_character?.GlobalTransform.Basis ?? Basis.Identity).Orthonormalized();
 
     /// <summary>
-    /// Builds the geometric feedback snapshot (AI-009 TR 14) in the character envelope frame: the anchor and
+    /// Builds the geometric feedback snapshot in the character envelope frame: the anchor and
     /// the k−1 solved face/eye geometry, plus the upstream snapshot geometry and this evaluation's shared
     /// fold-family frame. Node-authored rigs — which production never authors — approximate the upstream
     /// pose with the node head frame, since no engine solve exists there.
@@ -754,7 +754,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     /// Builds this evaluation's shared fold-family prediction frame when the binding's cached chain
     /// authoring and the captured upstream snapshot satisfy the fold domain (neutral upstream, rigid
     /// skeleton basis, valid pivot, reconstruction within tolerance). Outside the domain the returned
-    /// status names the exact reason and the caller keeps the unchanged TR 21 orbit construction — an
+    /// status names the exact reason and the caller keeps the unchanged aimed-origin orbit construction — an
     /// explicit outside-domain fallback, never a claim that the orbit is anatomically safe.
     /// </summary>
     private DownwardFoldPredictionFrame? BuildFoldFrameIfSupported(
@@ -803,7 +803,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// Resolves the character-stable roll reference up (AI-009 TR 19): the owning character's global basis up,
+    /// Resolves the character-stable roll reference up: the owning character's global basis up,
     /// falling back to world up when the character — or its up axis — cannot be resolved.
     /// </summary>
     private Vector3 ResolveReferenceUp()
@@ -816,7 +816,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
 
     /// <summary>
     /// Rebuilds <paramref name="faceBasis"/> with its forward axis preserved and its roll stripped against
-    /// <paramref name="referenceUp"/>, so the result is roll-free by construction (AI-009 TR 19). The construction
+    /// <paramref name="referenceUp"/>, so the result is roll-free by construction. The construction
     /// mirrors <see cref="Basis.LookingAt(Vector3, Vector3)" />: the basis Z axis is the negative forward, the
     /// right axis is the reference up crossed with Z, and the up axis is Z crossed with right. When the reference
     /// up is near-parallel to the forward axis — which the orientation envelope caps prevent — the fallback up is
@@ -850,11 +850,11 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
 
     /// <summary>
     /// Resolves the published intent origin. Skeleton-backed rigs use the non-recursive upstream
-    /// construction (AI-009 TR 21, HEAD-1): with upstream head origin h, upstream pivot position p and
+    /// construction: with upstream head origin h, upstream pivot position p and
     /// upstream face rotation U from ONE captured snapshot and the commanded face rotation D,
     /// <c>R = D * inverse(U)</c> and <c>target = p + R * (h − p)</c> — solved output is not an input, so
     /// for constant upstream geometry and command the solve cannot advance the target. Without a valid
-    /// pivot the published origin is the upstream head origin (TR 22). Node-authored rigs — no skeleton
+    /// pivot the published origin is the upstream head origin. Node-authored rigs — no skeleton
     /// in the viewpoint's chain, which production templates never author — keep the legacy solved-frame
     /// pivot construction: such rigs have no engine solve for the solved operands to recurse against.
     /// When this evaluation's fold frame resolves the published command, the published origin is the
@@ -959,10 +959,10 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
     }
 
     /// <summary>
-    /// Captures the immutable upstream snapshot for this evaluation (AI-009 TR 14): native skeleton
+    /// Captures the immutable upstream snapshot for this evaluation: native skeleton
     /// Head/Neck bone poses composed with the authored face/Viewpoint and pivot offsets — never solved
     /// attachment globals. Outside the engine's modifier pass these bone poses hold the animation-owned
-    /// upstream values the engine restores after every skeleton update (runtime-proven by the AI-009
+    /// upstream values the engine restores after every skeleton update (runtime-proven by the head-orientation
     /// seam probe), so the snapshot can never absorb solved output through this channel.
     /// </summary>
     private UpstreamCaptureStatus CaptureUpstreamSnapshot(double delta, out OrientingUpstreamSnapshot? snapshot)
@@ -990,7 +990,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
         Node3D? pivot = NeckPivot;
         if (pivot is not null && IsInstanceValid(pivot))
         {
-            // An invalid pivot chain is the TR 22 fallback (upstream head origin), never inactive.
+            // An invalid pivot chain is the no-pivot fallback (upstream head origin), never inactive.
             if (ResolveBoneChain(pivot, out Skeleton3D? pivotSkeleton, out int pivotBoneIndex, out Transform3D markerOffset)
                 == BoneChainResult.Resolved
                 && pivotSkeleton == skeleton)
@@ -1086,7 +1086,7 @@ public partial class OrientingController : IKTargetIntentProvider, IIKBeginEvalu
 
     /// <summary>
     /// One-time per-binding diagnostic when a rig's authoring is outside the fold family's supported
-    /// domain: the controller keeps its unchanged TR 21 orbit construction for that rig. This states a
+    /// domain: the controller keeps its unchanged aimed-origin orbit construction for that rig. This states a
     /// domain limit; it does not claim the orbit construction is anatomically safe.
     /// </summary>
     private void LogFoldChainUnsupported(Skeleton3D skeleton, string? reason)

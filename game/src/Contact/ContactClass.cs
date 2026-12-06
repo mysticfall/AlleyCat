@@ -1,9 +1,9 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// The five contact classes emitted by the classification stage (INTR-005 TR6). Grab is deliberately absent:
+/// The five contact classes emitted by the classification stage. Grab is deliberately absent:
 /// grab is intentional by definition, expressed through the grab systems, and is never inferred by physics
-/// heuristics (INTR-005 TR7).
+/// heuristics.
 /// </summary>
 public enum ContactClass
 {

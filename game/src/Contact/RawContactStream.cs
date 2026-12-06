@@ -3,23 +3,23 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Maintains the raw contact lifecycle stream for one monitor host (INTR-005 TR3): a stable contact id and a
+/// Maintains the raw contact lifecycle stream for one monitor host: a stable contact id and a
 /// Begin/Update/End lifecycle per contact pair — one sweeper's coalesced query shapes against one receiver
-/// body (TR18b) — with the objective measurement set derived from successive frames. The stream is purely
+/// body — with the objective measurement set derived from successive frames. The stream is purely
 /// objective; no classification logic lives here, below the raw/classified seam.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <strong>Tick contract.</strong> Each physics tick, the caller observes every detected pair via
 /// <see cref="ObservePair" /> and then calls <see cref="CompleteTick" />, which ends pairs not seen during the
-/// tick. Observing the same pair twice within one tick is a caller error — sweeper-side coalescing (TR18b)
+/// tick. Observing the same pair twice within one tick is a caller error — sweeper-side coalescing
 /// must already have merged the query shapes — and the stream fails fast instead of emitting duplicate
 /// updates.
 /// </para>
 /// <para>
 /// <strong>Validation instrumentation.</strong> Emitted events and the <see cref="ActiveContacts" />
 /// snapshots expose the full raw state — identity stability, lifecycle ordering, and every carried
-/// measurement (TR4). The stream is monitor-internal by default and not publicly subscribable (TR18a default).
+/// measurement. The stream is monitor-internal by default and not publicly subscribable.
 /// </para>
 /// <para>
 /// <strong>Measurement derivation.</strong> The contact normal is normalised; penetration depth and breadth
@@ -76,7 +76,7 @@ public sealed class RawContactStream
 
     /// <summary>
     /// Gets the current raw state of every active contact, keyed by stable contact id — the raw layer's
-    /// validation instrumentation surface (INTR-005 TR4). Enumerating allocates one snapshot per active
+    /// validation instrumentation surface. Enumerating allocates one snapshot per active
     /// contact; it is a diagnostics surface, not a per-frame hot path.
     /// </summary>
     public IEnumerable<RawContactSnapshot> ActiveContacts
@@ -96,8 +96,8 @@ public sealed class RawContactStream
 
     /// <summary>
     /// Records one physics tick's observation of a contact pair, appending the pair's Begin event on first
-    /// sight or its Update event when the contact persists (INTR-005 TR3). All query shapes of the sweeper
-    /// against this receiver must already be coalesced into <paramref name="frame" /> (TR18b).
+    /// sight or its Update event when the contact persists. All query shapes of the sweeper
+    /// against this receiver must already be coalesced into <paramref name="frame" />.
     /// </summary>
     /// <param name="source">The contacting counterpart party.</param>
     /// <param name="receiver">The receiving body-part or surface party.</param>
@@ -144,7 +144,7 @@ public sealed class RawContactStream
         {
             throw new InvalidOperationException(
                 $"The pair '{source.Key}' → '{receiver.Key}' was observed twice within one physics tick; " +
-                "one sweeper's query shapes against one receiver must coalesce into a single frame (INTR-005 TR18b).");
+                "one sweeper's query shapes against one receiver must coalesce into a single frame.");
         }
 
         var duration = TimeSpan.FromSeconds(Math.Max(0d, timestampSeconds - tracked.BeginTimestampSeconds));
@@ -161,7 +161,7 @@ public sealed class RawContactStream
 
     /// <summary>
     /// Completes the physics tick: every pair not observed during the tick ends, appending its End event with
-    /// the final measurement set (INTR-005 TR3). A pair observed again later is a new contact with a new id.
+    /// the final measurement set. A pair observed again later is a new contact with a new id.
     /// </summary>
     /// <param name="events">Caller-owned list the End events are appended to; reused across ticks.</param>
     public void CompleteTick(List<RawContactEvent> events)

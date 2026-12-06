@@ -7,22 +7,21 @@ using AgentObservation = AlleyCat.Mind.Observation.Observation;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Builds the runtime-authored synthetic scene-update exchange for pending scene observations (AI-002 TR-18): one
+/// Builds the runtime-authored synthetic scene-update exchange for pending scene observations: one
 /// assistant message carrying a single call to the delivery tool plus its tool-result message rendering the
-/// observations in observation-owned canonical text, in timeline order, joined with exactly one newline (AI-003
-/// TR-8).
+/// observations in observation-owned canonical text, in timeline order, joined with exactly one newline.
 /// </summary>
 /// <remarks>
 /// The delivery tool is runtime-authored only: it is never offered to the model, and a model attempt to call it is
-/// rejected as an unknown tool under existing validation (AI-002 TR-13). Synthetic call IDs use a distinct
-/// namespace, and session-wide duplicate-call-ID validation spans real and synthetic exchanges (AI-002 TR-18).
+/// rejected as an unknown tool under existing validation. Synthetic call IDs use a distinct
+/// namespace, and session-wide duplicate-call-ID validation spans real and synthetic exchanges.
 /// </remarks>
 internal static class SyntheticSceneUpdateExchange
 {
     /// <summary>Working name of the runtime-authored delivery tool; never part of the model-facing inventory.</summary>
     internal const string DeliveryToolName = "scene_update";
 
-    /// <summary>Distinct namespace prefix of synthetic call IDs (AI-002 TR-18).</summary>
+    /// <summary>Distinct namespace prefix of synthetic call IDs.</summary>
     internal const string SyntheticCallIDPrefix = "runtime-scene-update-";
 
     /// <summary>Formats one synthetic call ID from its session-scoped monotonic sequence number.</summary>
@@ -31,7 +30,7 @@ internal static class SyntheticSceneUpdateExchange
     /// <summary>
     /// Selects the event-timeline observations pending delivery beyond the delivered watermark, excluding the
     /// owning character's persisted self-speech observation, which reaches the model through its own retained
-    /// <c>speak</c> call and is never delivered as a scene update (AI-002 TR-21).
+    /// <c>speak</c> call and is never delivered as a scene update.
     /// </summary>
     internal static IReadOnlyList<AcceptedObservationEntry> SelectPending(
         IReadOnlyList<AcceptedObservationEntry> timeline,
@@ -50,9 +49,9 @@ internal static class SyntheticSceneUpdateExchange
     /// <summary>
     /// Builds the consolidated synthetic exchange for the pending observations selected from
     /// <paramref name="timeline" /> beyond <paramref name="deliveredSequenceID" />, or an empty list when nothing is
-    /// pending — no synthetic exchange is created then (AI-002 TR-18). Grouped speech keeps its continuation
+    /// pending — no synthetic exchange is created then. Grouped speech keeps its continuation
     /// projection over the complete timeline, so a partially delivered group joins into one line at its latest
-    /// position (AI-003 TR-10).
+    /// position.
     /// </summary>
     internal static async Task<IReadOnlyList<ChatMessage>> BuildAsync(
         IReadOnlyList<AcceptedObservationEntry> timeline,

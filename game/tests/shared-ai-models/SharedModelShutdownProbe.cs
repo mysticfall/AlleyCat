@@ -13,7 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AlleyCat.Tests.SharedModels;
 
 /// <summary>
-/// Shutdown evidence probe for CORE-011-UAC-004: three real NPCs run MotionBricks generation and Supertonic synthesis
+/// Shutdown evidence probe for the shared model registry: three real NPCs run MotionBricks generation and Supertonic
+/// synthesis
 /// on the real shared models, then the process quits through the production menu-exit or root-window-close path while
 /// that work is in flight. Launched as its own Godot process by <c>SharedModelShutdownTests</c>; the real
 /// <see cref="Game" /> autoload owns the shutdown and quits the process itself.

@@ -3,7 +3,7 @@ using Godot;
 
 namespace AlleyCat.XR.HandTracking;
 
-/// <summary>Authorable neutral-normalisation values for one finger destination, thumb or non-thumb (XR-002 TR44).</summary>
+/// <summary>Authorable neutral-normalisation values for one finger destination, thumb or non-thumb.</summary>
 [Tool]
 [GlobalClass]
 public partial class OpticalFingerTrackingCalibrationEntry : Resource
@@ -25,9 +25,9 @@ public partial class OpticalFingerTrackingCalibrationEntry : Resource
 
     /// <summary>
     /// Destination-neutral provenance metadata; never applied at runtime. Production derives the effective
-    /// non-thumb N from the bound skeleton's rest geometry and the thumb N from the sampled Reset key
-    /// (XR-002 TR29), preventing profile and rig neutral correction being composed twice. Thumb records mirror
-    /// the Reset-sampled thumb neutrals here as provenance (XR-002 TR44, TR29).
+    /// non-thumb N from the bound skeleton's rest geometry and the thumb N from the sampled Reset key,
+    /// preventing profile and rig neutral correction being composed twice. Thumb records mirror
+    /// the Reset-sampled thumb neutrals here as provenance.
     /// </summary>
     [Export]
     public Quaternion DestinationNeutral { get; set; } = Quaternion.Identity;

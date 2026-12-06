@@ -5,7 +5,7 @@ using Microsoft.ML.OnnxRuntime.Tensors;
 namespace AlleyCat.Speech.LipSync;
 
 /// <summary>
-/// Shared-backend key for a Wav2Arkit inference session (SPCH-001 TR9): players with the same globalised model path
+/// Shared-backend key for a Wav2Arkit inference session: players with the same globalised model path
 /// and execution provider share one loaded session.
 /// </summary>
 /// <param name="ModelPath">Normalised absolute ONNX model path.</param>
@@ -139,7 +139,7 @@ internal sealed class Wav2ArkitModelDefinition(
 }
 
 /// <summary>
-/// Per-player handle over a shared Wav2Arkit session (CORE-011 TR19–22). The player keeps its config, channel
+/// Per-player handle over a shared Wav2Arkit session. The player keeps its config, channel
 /// mapping and playback state; only the waveform and tensor names travel with each call.
 /// </summary>
 internal sealed class Wav2ArkitSessionHandle(ISharedModel<IWav2ArkitInferenceSession> model, string consumerName)

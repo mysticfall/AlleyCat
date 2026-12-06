@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ik/vrik_lateral_crouch_regression_test.tscn"
-const OUTPUT_ROOT := "IK-004/vrik_lateral_crouch_regression"
+const OUTPUT_ROOT := "ik/vrik_lateral_crouch_regression"
 const DRIVER_PATH := ^"PoseStateMachineDriver"
 const HIP_MODIFIER_PATH := ^"Subject/Female/Female_export/GeneralSkeleton/HipReconciliationModifier"
 const SKELETON_PATH := ^"Subject/Female/Female_export/GeneralSkeleton"
@@ -35,12 +35,12 @@ func _init() -> void:
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner must not run headless because screenshots would be invalid")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner must not run headless because screenshots would be invalid")
 		return
 
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: failed to instantiate test scene")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: failed to instantiate test scene")
 		return
 
 	root.add_child(photobooth)
@@ -69,7 +69,7 @@ func _run() -> void:
 		or right_foot_target == null
 		or head_ik_target == null
 	):
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: required nodes are missing")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: required nodes are missing")
 		return
 
 	hip_modifier.set("StateMachine", driver.call("GetDrivenStateMachine"))
@@ -146,7 +146,7 @@ func _validate_camera_rigs(photobooth: Photobooth) -> void:
 	for camera_name: String in REQUIRED_CAMERAS:
 		var camera_rig: CameraRig = photobooth.get_camera_rig(camera_name)
 		if camera_rig == null:
-			SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: missing camera %s" % camera_name)
+			SceneUtils.fatal_error_and_quit("VRIK regression runner: missing camera %s" % camera_name)
 			return
 
 
@@ -154,7 +154,7 @@ func _validate_marker_orientation(scenarios_root: Node3D) -> void:
 	var standing_marker := _require_scenario_marker(scenarios_root, "Standing")
 	var vertical_crouch := _require_scenario_marker(scenarios_root, "VerticalCrouchStrong")
 	if vertical_crouch.global_position.y >= standing_marker.global_position.y:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: crouch marker is not below standing marker")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: crouch marker is not below standing marker")
 		return
 	print(
 		"IK004_VRIK_MARKERS standing_y=%.4f crouch_y=%.4f lateral_right_x=%.4f lateral_left_x=%.4f" % [
@@ -220,11 +220,11 @@ func _apply_and_measure(
 
 	var hips_index := skeleton.find_bone("Hips")
 	if hips_index < 0:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: Hips bone not found")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: Hips bone not found")
 		return {}
 
 	if not bool(driver.call("HasLatestHipLocalPosition")):
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: pose state machine did not emit a hip target")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: pose state machine did not emit a hip target")
 		return {}
 
 	var hip_local_position: Vector3 = driver.call("GetLatestHipLocalPosition")
@@ -281,19 +281,19 @@ func _assert_gate_metrics(standing: Dictionary, lateral_right: Dictionary, later
 	)
 
 	if right_delta <= MINIMUM_LATERAL_HIP_RESPONSE_METRES:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: rightward head offset did not produce positive hip response")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: rightward head offset did not produce positive hip response")
 		return false
 	if left_delta >= -MINIMUM_LATERAL_HIP_RESPONSE_METRES:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: leftward head offset did not produce negative hip response")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: leftward head offset did not produce negative hip response")
 		return false
 	if left_foot_lift > MAXIMUM_FOOT_LIFT_METRES or right_foot_lift > MAXIMUM_FOOT_LIFT_METRES:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: crouch unexpectedly lifted one or more foot targets")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: crouch unexpectedly lifted one or more foot targets")
 		return false
 	if crouch_hip_drop < MINIMUM_CROUCH_HIP_DROP_METRES:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: crouch did not lower the hip from standing baseline")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: crouch did not lower the hip from standing baseline")
 		return false
 	if crouch["hip_y"] - lowest_foot_y < MINIMUM_HIP_ABOVE_FEET_METRES:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: hip collapsed too close to the feet")
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: hip collapsed too close to the feet")
 		return false
 
 	return true
@@ -302,7 +302,7 @@ func _assert_gate_metrics(standing: Dictionary, lateral_right: Dictionary, later
 func _require_scenario_marker(scenarios_root: Node3D, marker_name: String) -> Node3D:
 	var marker: Node3D = scenarios_root.get_node_or_null(NodePath(marker_name)) as Node3D
 	if marker == null:
-		SceneUtils.fatal_error_and_quit("IK-004 VRIK regression runner: missing scenario marker %s" % marker_name)
+		SceneUtils.fatal_error_and_quit("VRIK regression runner: missing scenario marker %s" % marker_name)
 	return marker
 
 

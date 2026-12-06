@@ -5,7 +5,7 @@ using Godot;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Composes the subject's own head-direction line of the AI-013 vision-capture presentation (playtest R5): when
+/// Composes the subject's own head-direction line of the vision-capture presentation: when
 /// the subject character's active gaze turns their head away from their body facing, one second-person line
 /// states the direction of that turn, so an agent reading body-facing imagery alongside the captured view knows
 /// the frame comes from a turned head.

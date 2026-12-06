@@ -4,8 +4,8 @@ using Godot;
 namespace AlleyCat.Control.Hands;
 
 /// <summary>
-/// Pure, deterministic evaluation of the animation-derived power-grip aggregate (XR-002 TR48; CTRL-002
-/// TR12-TR13): given the derived profile and the live destination-local projected pose of one side, produces
+/// Pure, deterministic evaluation of the animation-derived power-grip aggregate: given the derived profile and the live
+/// destination-local projected pose of one side, produces
 /// per-destination directional progress, per-chain progress, the weighted aggregate score, and the validity
 /// verdict.
 /// </summary>
@@ -107,7 +107,7 @@ public static class PowerGripRecognition
                         out float progress))
                 {
                     // Invalid destination or degenerate twist: exclude it and renormalise the remaining
-                    // intra-chain weights (XR-002 TR48).
+                    // intra-chain weights.
                     continue;
                 }
 

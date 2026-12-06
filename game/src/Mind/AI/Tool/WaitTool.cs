@@ -49,7 +49,7 @@ public partial class WaitTool : AgentTool
             ?? throw new InvalidOperationException("The wait tool requires a session game clock.");
 
         double startedAtSeconds = clock.NowSeconds;
-        // Only actual gate entry marks this invocation as the session's pause (AI-002 TR-14): a rejected duration or
+        // Only actual gate entry marks this invocation as the session's pause: a rejected duration or
         // a failure before entry never suppresses the default park.
         MindBase.WaitOutcome outcome = await session.Mind.WaitForNextTurnAsync(
             cancellationToken,

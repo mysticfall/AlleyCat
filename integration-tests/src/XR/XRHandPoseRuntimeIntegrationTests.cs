@@ -12,7 +12,7 @@ namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
 /// Integration coverage for the runtime hand-pose mode, optical wrist sources, and the VRIK hand-pose
-/// target provider using the deterministic mock runtime (XR-002).
+/// target provider using the deterministic mock runtime.
 /// </summary>
 public sealed class XRHandPoseRuntimeIntegrationTests
 {
@@ -23,7 +23,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// Both runtime scenes expose separate controller and optical anchors with correct tracker paths, and the
-    /// controller calibration anchors remain unchanged (XR-002 TR8, TR9, AC11).
+    /// controller calibration anchors remain unchanged.
     /// </summary>
     [Headless]
     [Fact]
@@ -65,7 +65,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
             await WaitForNextFrameAsync(sceneTree);
         }
 
-        // Controller calibrations are byte-for-byte the originally authored values (XR-002 TR8).
+        // Controller calibrations are byte-for-byte the originally authored values.
         string openXRSceneText = Godot.FileAccess.GetFileAsString(OpenXRRuntimeScenePath);
 
         Assert.Contains(
@@ -101,7 +101,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// The committed mode starts as controller and switches only on same-tick bilateral agreement, retaining the
-    /// prior mode on disagreement or ambiguity (XR-002 TR1, TR3, TR4, AC10).
+    /// prior mode on disagreement or ambiguity.
     /// </summary>
     [Headless]
     [Fact]
@@ -154,7 +154,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
     /// The WiVRn scenario commits optical through the tracked-state derivation path: a pose-alive controller
     /// (emulated grip poses) with unknown-source optical data stays controller while a controller-device profile is
     /// bound, and commits optical once the controller path switches to the hand-interaction profile; putting the
-    /// controllers back on returns the mode to controller once optical data stops (XR-002 TR2, TR4, AC10).
+    /// controllers back on returns the mode to controller once optical data stops.
     /// </summary>
     [Headless]
     [Fact]
@@ -211,7 +211,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
     /// <c>hand_interaction</c> — it keeps the pose-alive controller trackers bound to an emulated Khronos
     /// simple-controller profile while the hands drive unknown-source optical data. The simple-controller profile
     /// commits optical despite the tracked controllers, and optical data loss retains the committed optical mode
-    /// through ambiguity instead of reverting to controller (XR-002 TR2, TR4, TR5, AC10).
+    /// through ambiguity instead of reverting to controller.
     /// </summary>
     [Headless]
     [Fact]
@@ -252,7 +252,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// The mode-changed event fires exactly once per committed transition and never while the committed mode is
-    /// retained (XR-002 TR3, AC10).
+    /// retained.
     /// </summary>
     [Headless]
     [Fact]
@@ -294,7 +294,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// Controller and optical calibrations are independent: mutating the optical calibration anchor never affects
-    /// controller anchor values and vice versa (XR-002 TR8, TR9, AC11).
+    /// controller anchor values and vice versa.
     /// </summary>
     [Headless]
     [Fact]
@@ -345,7 +345,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// The calibrated optical wrist reaches the XR hand-pose target provider as a world-space intent with full
-    /// influence, and zero influence is only returned before any valid pose exists (XR-002 TR7, TR13).
+    /// influence, and zero influence is only returned before any valid pose exists.
     /// </summary>
     [Headless]
     [Fact]
@@ -379,7 +379,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
             IKTargetIntent intent = fixture.RightProvider.GetTargetIntent();
 
             // The fixture origin is at identity with unit world scale, so the calibrated wrist is exactly the raw
-            // wrist with its authored anchor applied (XR-002 TR10).
+            // wrist with its authored anchor applied.
             Transform3D expectedWrist = rawWrist * calibrationAnchor;
 
             Assert.Equal(1.0f, intent.DesiredInfluence);
@@ -402,7 +402,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// Losing optical tracking on one side while committed optical freezes that side at its last valid world
-    /// transform across subsequent origin movement while the other side continues (XR-002 TR5, AC4).
+    /// transform across subsequent origin movement while the other side continues.
     /// </summary>
     [Headless]
     [Fact]
@@ -446,7 +446,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// Losing optical tracking on both sides while committed optical freezes both hands and retains the committed
-    /// optical mode (XR-002 TR5, AC3, AC10).
+    /// optical mode.
     /// </summary>
     [Headless]
     [Fact]
@@ -483,7 +483,7 @@ public sealed class XRHandPoseRuntimeIntegrationTests
 
     /// <summary>
     /// A non-unit world scale with a rotated, moved origin produces the correct world-space wrist with the origin
-    /// transform and world scale applied exactly once (XR-002 TR10, AC12).
+    /// transform and world scale applied exactly once.
     /// </summary>
     [Headless]
     [Fact]

@@ -8,7 +8,8 @@ using Frame = AlleyCat.IntegrationTests.Animations.NativeIdleTransitionHarness.F
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003 TR15, TR20–TR21 with AI-015: the agent's <c>walk_to</c> and <c>stop</c> tool functions, bound through the
+/// Native idle transitions with coordinate navigation: the agent's <c>walk_to</c> and <c>stop</c> tool functions, bound
+/// through the
 /// production <see cref="CoordinateNavigationController" /> to the installed NPC's real MotionBricks navigation, leave a
 /// native idle or an idle→idle bridge without a pose pop, and a stop while walking settles into the preferred idle
 /// through an arrival bridge. Seam bounds are those of <see cref="NativeIdleTransitionTests" />.
@@ -42,7 +43,7 @@ public sealed class AgentNavigationIdleTests
         await harness.WaitUntilAsync(() => !harness.Navigation.NativeIdleOwnsBody, 240, "departure");
         IdleBridgePlan departure = Assert.NotNull(harness.Navigation.ActiveBridgePlan);
         // Stop during ordinary walking: after the departure bridge has ended, so the arrival interrupts no bridge.
-        // (Stopping while the departure bridge still plays is a TR20 interruption and blends velocity.)
+        // (Stopping while the departure bridge still plays is an interruption and blends velocity.)
         await harness.WaitUntilAsync(() => harness.Navigation.Phase == "sustained-walk" && harness.Navigation.ActiveBridgePlan is null,
             600, "walking after the departure bridge");
         await harness.PhysicsFramesAsync(15);
@@ -77,7 +78,7 @@ public sealed class AgentNavigationIdleTests
     }
 
     /// <summary>
-    /// TR20–TR21: <c>stop</c> while the departure (idle→locomotion) bridge still plays is an interruption. The arrival
+    /// <c>stop</c> while the departure (idle→locomotion) bridge still plays is an interruption. The arrival
     /// bridge replaces the playing bridge from the realised pose with a velocity blend, without a pose pop or an
     /// acceleration kink, and settles into the preferred idle.
     /// </summary>

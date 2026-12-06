@@ -2,7 +2,7 @@ using AlleyCat.Motion;
 
 namespace AlleyCat.Navigation;
 
-/// <summary>Finite source-angle allocation; playback and realised-context ownership remain with NAV.</summary>
+/// <summary>Finite source-angle allocation; playback and realised-context ownership remain with navigation.</summary>
 internal sealed class FiniteTerminalTurnPlan
 {
     internal sealed record Cue(int Index, int Cycle, int Frame, string Foot, double Allocation, double CycleStart,

@@ -1,7 +1,7 @@
 namespace AlleyCat.IntegrationTests.Mind.Attention;
 
 /// <summary>
-/// Independent TR23/TR25 oracle for the authorised yaw-cap/zero-vertical bounded reference. This is
+/// Independent rest-at-limit oracle for the authorised yaw-cap/zero-vertical bounded reference. This is
 /// test-side analytical geometry, not the production helper or a global residual optimiser. Unsupported
 /// geometry and missing/current-context mismatches fail closed. Positions of requested/mediated/solved
 /// targets are deliberately absent: they are diagnostics, not attainment gates.

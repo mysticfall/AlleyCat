@@ -15,7 +15,7 @@ namespace AlleyCat.Tests.Mind.AI;
 /// Deterministic end-to-end regressions for the reasoning request controls and parsed reasoning-content
 /// surfacing — both summary text and captured-shape provider-exposed <c>reasoning_text</c> content — where a
 /// complete settled agent session cycle runs offline against a captured transport through the production
-/// provider construction path, with the real AI-011 recorder writing turns (AI-002 TR-28–TR-31).
+/// provider construction path, with the real recorder writing turns.
 /// </summary>
 [Collection(MindSessionTranscriptSeamCollection.Name)]
 public sealed class ReasoningSummaryTranscriptTests : IDisposable
@@ -54,7 +54,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
     /// The representative configured cycle: every request — including the transcript-replay continuation —
     /// carries exactly <c>reasoning.effort=medium</c> and <c>reasoning.summary=detailed</c> with the stateless
     /// payload preserved and neither answer-text verbosity field, and the supplied parsed summary is distinctly
-    /// visible in the settled AI-011 turn.
+    /// visible in the settled turn.
     /// </summary>
     [Fact]
     public async Task RepresentativeCycle_WithEffortAndSummaryControls_RequestExactAndSummaryVisible()
@@ -169,7 +169,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
     /// (live probe 2, Arm A): the provider returned its reasoning as a <c>content</c> part of type
     /// <c>reasoning_text</c> with an empty <c>summary</c>, and the installed non-streaming adapter maps
     /// summary text only. The exposed reasoning text must appear distinctly, in order, and exactly once in
-    /// the settled AI-011 turn, while the configured request controls stay exact and the stateless payload
+    /// the settled turn, while the configured request controls stay exact and the stateless payload
     /// and tool inventory remain preserved.
     /// </summary>
     /// <remarks>
@@ -214,13 +214,13 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
                 root.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()));
         }
 
-        // The complete observation window: the entire request cycle has settled and the AI-011 turn is
+        // The complete observation window: the entire request cycle has settled and the turn is
         // recorded. The captured-shape reasoning text must survive the provider→SDK→runner→recorder path.
         int markerIndex = capture.TurnMarkdown.IndexOf("> **Reasoning**", StringComparison.Ordinal);
         Assert.True(markerIndex >= 0, "the reasoning block must be distinctly marked in the settled turn");
         Assert.True(
             capture.TurnMarkdown.Contains(reasoningText, StringComparison.Ordinal),
-            "provider-exposed reasoning text (reasoning content part) is missing from the settled AI-011 turn");
+            "provider-exposed reasoning text (reasoning content part) is missing from the settled turn");
         int textIndex = capture.TurnMarkdown.IndexOf(reasoningText, StringComparison.Ordinal);
         int callIndex = capture.TurnMarkdown.IndexOf("**Function Call:** speak", StringComparison.Ordinal);
         Assert.True(
@@ -233,7 +233,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
     /// <summary>
     /// Mixed sources assemble without loss: already-surfaced summary text keeps its place first and the
     /// recognised content part follows, explicitly separated, in order, and exactly once — regardless of
-    /// configured request controls (AI-002 TR-33).
+    /// configured request controls.
     /// </summary>
     [Fact]
     public async Task SettledCycle_MixedSummaryAndContent_SummaryKeepsPlaceBeforeContentParts()
@@ -272,7 +272,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Whole-text identity: when the complete recognised content text is exactly the already-surfaced
-    /// summary text, no second copy is added (AI-002 TR-33).
+    /// summary text, no second copy is added.
     /// </summary>
     [Fact]
     public async Task SettledCycle_ContentWholeTextIdenticalToSummary_NotDuplicated()
@@ -301,8 +301,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Intentionally repeated parts, substring overlap with the summary, and multi-part content are never
-    /// deduplicated, paraphrased, or reordered: every part keeps its own occurrence in order (AI-002
-    /// TR-33).
+    /// deduplicated, paraphrased, or reordered: every part keeps its own occurrence in order.
     /// </summary>
     [Fact]
     public async Task SettledCycle_RepeatedSubstringAndMultiPartContent_NeverDeduplicated()
@@ -349,8 +348,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
     }
 
     /// <summary>
-    /// Multiple reasoning items keep their response order, each surfacing its own recognised content
-    /// (AI-002 TR-33).
+    /// Multiple reasoning items keep their response order, each surfacing its own recognised content.
     /// </summary>
     [Fact]
     public async Task SettledCycle_MultipleReasoningItems_ContentKeepsResponseOrder()
@@ -400,7 +398,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Protected data and item identity survive normalisation in place, and encrypted content never
-    /// surfaces as reasoning text (AI-002 TR-31–TR-33).
+    /// surfaces as reasoning text.
     /// </summary>
     [Fact]
     public async Task SettledCycle_ProtectedDataAndItemIdentity_PreservedAndNeverRenderedAsReasoningText()
@@ -435,8 +433,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Unrecognised content-part types and parts without a string text are contained: only recognised
-    /// <c>reasoning_text</c> parts surface, and the summary and the settled speak call survive unchanged
-    /// (AI-002 TR-32).
+    /// <c>reasoning_text</c> parts surface, and the summary and the settled speak call survive unchanged.
     /// </summary>
     [Fact]
     public async Task SettledCycle_UnknownAndMalformedContentParts_ContainedToRecognisedText()
@@ -622,7 +619,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Builds a completed response carrying the supplied raw reasoning items before one <c>speak</c>
-    /// function call, with positive reasoning-token usage (AI-002 TR-33 assembly matrix).
+    /// function call, with positive reasoning-token usage (assembly matrix).
     /// </summary>
     private static string CreateReasoningItemsAndCallResponse(params string[] reasoningItems)
         => $$"""
@@ -702,7 +699,7 @@ public sealed class ReasoningSummaryTranscriptTests : IDisposable
 
     /// <summary>
     /// Decorates the production provider client to observe the SDK-parsed <see cref="ChatResponse"/> the runner
-    /// and AI-011 recorder hold, independent of the transcript rendering.
+    /// and recorder hold, independent of the transcript rendering.
     /// </summary>
     private sealed class ResponseCapturingChatClient(IChatClient inner) : IChatClient
     {

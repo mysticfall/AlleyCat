@@ -581,7 +581,7 @@ public sealed class HeadTrackingHipProfileTests
     }
 
     /// <summary>
-    /// IK-004 regression guard: adding a forward lean while already crouched must not scale the
+    /// Regression guard: adding a forward lean while already crouched must not scale the
     /// vertical hip drop back up towards zero. Because the head displacement from rest retains a
     /// large vertical component, the alignment-driven damping must stay high enough to preserve
     /// the crouch depth, and the forward lean should be additive rather than rescaling.

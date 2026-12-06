@@ -20,7 +20,7 @@ public enum MiniMapRenderStatus
 public sealed record MiniMapDiagnostic(string Code, string Reference, string Message);
 
 /// <summary>
-/// Per-request restyling of the markers matching one resolved identity (SCN-002 TR-19). The restyling lives in the
+/// Per-request restyling of the markers matching one resolved identity. The restyling lives in the
 /// request only — it never mutates scene state — and both members unset is a legal, documented inert no-op.
 /// </summary>
 /// <param name="Colour">
@@ -35,7 +35,7 @@ public sealed record MiniMapDiagnostic(string Code, string Reference, string Mes
 public sealed record MiniMapMarkerOverride(Color? Colour = null, string? LabelText = null);
 
 /// <summary>
-/// Per-request render settings (SCN-002 TR-9). Every member is optional and overrides the documented service default
+/// Per-request render settings. Every member is optional and overrides the documented service default
 /// of the same name; the structure is fixed by the specification. The minimum world extent is deliberately absent —
 /// it is a fixed service guard, not a per-request setting.
 /// </summary>
@@ -46,7 +46,7 @@ public sealed record MiniMapMarkerOverride(Color? Colour = null, string? LabelTe
 /// <param name="GridTextSizePixels">Grid label glyph size in pixels.</param>
 /// <param name="GridMinimumSpacingPixels">Minimum on-image spacing between adjacent grid lines in pixels.</param>
 /// <param name="MarkerOverrides">
-/// Per-request marker style overrides (TR-19) keyed by the exact resolved <c>FullId</c> string; <c>null</c> or an
+/// Per-request marker style overrides keyed by the exact resolved <c>FullId</c> string; <c>null</c> or an
 /// empty collection means no overrides. A null key or a null entry fails the render loudly.
 /// </param>
 public sealed record MiniMapRenderSettings(
@@ -85,7 +85,7 @@ public sealed record MiniMapRendererDefaults(
 public sealed record MiniMapViewportRequest(Vector2 Centre, Rect2 WorldViewport, MiniMapRenderSettings? Settings = null);
 
 /// <summary>
-/// One render outcome (SCN-002 TR-13): the self-contained SVG text and the in-process rasterised image at exactly the
+/// One render outcome: the self-contained SVG text and the in-process rasterised image at exactly the
 /// requested dimensions, plus the viewport the image actually shows. A failed render carries neither SVG nor image.
 /// </summary>
 /// <param name="Status">Ready or Failed.</param>
@@ -121,7 +121,7 @@ public sealed record MiniMapRenderResult(
 }
 
 /// <summary>
-/// Authoring-time failure that aborts the whole render loudly (SCN-002 TR-16): degenerate or non-finite authored
+/// Authoring-time failure that aborts the whole render loudly: degenerate or non-finite authored
 /// sizes, non-finite transforms, broken or duplicate primitive references. Carries the marker/primitive reference the
 /// diagnostic must name.
 /// </summary>

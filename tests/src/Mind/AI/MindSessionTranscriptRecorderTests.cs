@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Tests the filesystem mind session transcript recorder (AI-011 TR-2–TR-5, TR-7, TR-12): the storage layout, lazy
+/// Tests the filesystem mind session transcript recorder: the storage layout, lazy
 /// per-process run directory, per-character monotonic turn numbering across mind re-creation, the internal test
 /// seams, and write-failure containment.
 /// </summary>
@@ -54,7 +54,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Turn numbers stay flat and monotonically increasing across a simulated mind node re-creation for the same
-    /// character within one game run (AI-011 TR-4).
+    /// character within one game run.
     /// </summary>
     [Fact]
     public void Record_AssignsMonotonicTurnNumbersAcrossSimulatedMindReCreation()
@@ -75,7 +75,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// The counter-reset seam restores a known initial turn-numbering state between tests (AI-011 TR-12): the same
+    /// The counter-reset seam restores a known initial turn-numbering state between tests: the same
     /// character's next recorded cycle becomes turn one again.
     /// </summary>
     [Fact]
@@ -94,7 +94,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// One lazily created sortable run directory serves every character of the process; numbering is flat per
-    /// character with no per-session subfolders (AI-011 TR-2/TR-3).
+    /// character with no per-session subfolders.
     /// </summary>
     [Fact]
     public void Record_UsesOneSortableRunDirectoryPerProcessForEveryCharacter()
@@ -115,7 +115,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
                 .OrderBy(static name => name));
     }
 
-    /// <summary>The file name zero-pads the turn number to at least four digits (AI-011 TR-2).</summary>
+    /// <summary>The file name zero-pads the turn number to at least four digits.</summary>
     [Fact]
     public void CreateTurnFileName_ZeroPadsToAtLeastFourDigits()
     {
@@ -126,7 +126,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// A failing write never propagates into the session loop; it surfaces as one contained warning (AI-011 TR-7).
+    /// A failing write never propagates into the session loop; it surfaces as one contained warning.
     /// </summary>
     [Fact]
     public void Record_WhenWriteFails_ContainsTheFailureAsAWarningWithoutThrowing()
@@ -138,7 +138,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
         MindSessionTranscriptRecorder recorder = CreateRecorder("luna");
 
-        // The failed write never propagates into the session loop; it surfaces as a warning only (AI-011 TR-7).
+        // The failed write never propagates into the session loop; it surfaces as a warning only.
         recorder.Record(CreateCycle());
 
         (LogLevel level, string message) = Assert.Single(_logger.Entries);
@@ -176,7 +176,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// The character folder carries a chronological <c>index.md</c> (AI-011 UR-6, TR-15–TR-17): every recorded
+    /// The character folder carries a chronological <c>index.md</c>: every recorded
     /// cycle appears in ascending turn order under a heading linked to its turn page by a relative link — including
     /// cycles without tool invocations — and each cycle's invocation blocks are the same rendering as the turn
     /// page's, with every invocation event likewise linked to its turn page.
@@ -219,7 +219,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
         Assert.True(
             index.IndexOf("](turn-0001.md)", StringComparison.Ordinal)
                 < index.IndexOf("](turn-0002.md)", StringComparison.Ordinal));
-        // Invocation events link to their own turn page and keep the turn page's block rendering (TR-16/TR-17).
+        // Invocation events link to their own turn page and keep the turn page's block rendering.
         Assert.Contains("### [speak — call `call-1`](turn-0001.md)", index);
         Assert.Contains("### [wait — call `call-2` (skipped — batch invalidated)](turn-0001.md)", index);
         // Byte parity with the turn page's first invocation block: from its arguments to before the next
@@ -237,9 +237,8 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// Index state is process-wide like the turn counter (AI-011 TR-18): a re-created recorder for the same
-    /// character appends after the earlier entries, and the counter-reset seam restores a known index state
-    /// (TR-12/TR-19).
+    /// Index state is process-wide like the turn counter: a re-created recorder for the same
+    /// character appends after the earlier entries, and the counter-reset seam restores a known index state.
     /// </summary>
     [Fact]
     public void Record_IndexState_SurvivesMindReCreationAndCounterReset()
@@ -259,7 +258,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Concurrent index updates of one character are serialised: no entry is lost and the index stays in ascending
-    /// per-character turn order (AI-011 TR-19).
+    /// per-character turn order.
     /// </summary>
     [Fact]
     public async Task Record_ConcurrentIndexUpdates_AreSerialisedWithoutLossOrReordering()
@@ -278,7 +277,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
     }
 
     /// <summary>
-    /// A failing index update is contained (AI-011 TR-19): the already-written turn page stays available, the
+    /// A failing index update is contained: the already-written turn page stays available, the
     /// previously written index survives the failed replacement, the failure warns without throwing, and the entry
     /// retained in index state reaches the index once writes succeed again.
     /// </summary>
@@ -316,7 +315,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Recording stays contained even when the failure's own warning emission throws: the failing root resolver and
-    /// the throwing logger never propagate out of <see cref="MindSessionTranscriptRecorder.Record" /> (AI-011 TR-7).
+    /// the throwing logger never propagate out of <see cref="MindSessionTranscriptRecorder.Record" />.
     /// </summary>
     [Fact]
     public void Record_WhenWarningEmissionAlsoFails_StaysContained()
@@ -334,7 +333,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Both recorder test seams are internal-only: neither a public API member nor a game-configuration option can
-    /// redirect the transcript root or reset the turn counters (AI-011 TR-12).
+    /// redirect the transcript root or reset the turn counters.
     /// </summary>
     [Fact]
     public void TestSeams_AreInternalOnlyAndAbsentFromPublicConfigurationSurface()
@@ -370,7 +369,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Restoring the root override to production resolution deactivates every live recorder, so a late
-    /// continuation from an abandoned session performs no write — not even root resolution (AI-011 TR-12).
+    /// continuation from an abandoned session performs no write — not even root resolution.
     /// </summary>
     [Fact]
     public void SetRootPathOverrideForTesting_WhenRestoredToNull_DeactivatesLiveRecorders()
@@ -390,7 +389,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
 
     /// <summary>
     /// Resetting the turn counters deactivates every live recorder of a previous scope, keeping stray
-    /// continuations from previous tests silent (AI-011 TR-12).
+    /// continuations from previous tests silent.
     /// </summary>
     [Fact]
     public void ResetTurnCountersForTesting_DeactivatesLiveRecorders()
@@ -407,7 +406,7 @@ public sealed partial class MindSessionTranscriptRecorderTests : IDisposable
         Assert.True(true, "A deactivated recorder must record as a contained no-op without touching the filesystem.");
     }
 
-    /// <summary>Logger whose every emission throws, proving recorder-level containment (AI-011 TR-7).</summary>
+    /// <summary>Logger whose every emission throws, proving recorder-level containment.</summary>
     private sealed class ThrowingLogger : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => throw new InvalidOperationException();

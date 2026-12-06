@@ -6,11 +6,11 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// TR-15 bundled-font contract at runtime: the fallback chain head Inter keeps its Latin coverage without Hangul
+/// Bundled-font contract at runtime: the fallback chain head Inter keeps its Latin coverage without Hangul
 /// (so the fallback is genuinely exercised), and the bundled OFL Hangul fallback loads as an imported resource
-/// and supplies every dissent-identity Hangul rune with quadratic TrueType contours through the exact TextServer
-/// API <see cref="MiniMapGlyphs" /> uses — the CFF-flavoured-OTF failure mode this guards against. Headless-safe:
-/// pure TextServer queries, no renderer.
+/// and supplies sampled Hangul syllables, including both ends of the syllable block, with quadratic TrueType
+/// contours through the exact TextServer API <see cref="MiniMapGlyphs" /> uses — the CFF-flavoured-OTF failure mode
+/// this guards against. Headless-safe: pure TextServer queries, no renderer.
 /// </summary>
 public sealed class MiniMapBundledFontIntegrationTests
 {
@@ -18,11 +18,11 @@ public sealed class MiniMapBundledFontIntegrationTests
 
     private const string HangulFontPath = "res://assets/fonts/NanumGothic/NanumGothic-Regular.ttf";
 
-    private static readonly int[] _hangul = [0xAC15, 0xC8FC, 0xC601, 0xC774, 0xB9CC, 0xBCF5, 0xBC15, 0xC18C, 0xD76C, 0xBBFC, 0xC218];
+    private static readonly int[] _hangul = [0xAC00, 0xD64D, 0xAE38, 0xB3D9, 0xBBFC, 0xC218, 0xD14C, 0xC2A4, 0xD2B8, 0xD7A3];
 
     /// <summary>
     /// Verifies the chain head and the bundled Hangul fallback through the imported resources: Inter covers Latin
-    /// but no Hangul, while NanumGothic covers every dissent-identity rune with quadratic contours.
+    /// but no Hangul, while NanumGothic covers the sampled Hangul syllables with quadratic contours.
     /// </summary>
     [Headless]
     [Fact]
@@ -52,7 +52,7 @@ public sealed class MiniMapBundledFontIntegrationTests
                     + "must supply quadratic TrueType contours through the glyph pipeline.");
         }
 
-        // A script no chain font covers stays uncovered, keeping the whole-label omission path honest (TR-15).
+        // A script no chain font covers stays uncovered, keeping the whole-label omission path honest.
         Assert.True(server.FontGetGlyphIndex(hangulRid, 16, 0x1F600, 0) == 0,
             "The bundled fallback must not cover emoji, which exercises the UnsupportedGlyph path.");
     }

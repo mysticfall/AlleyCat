@@ -31,7 +31,7 @@ VARIANT_SOURCE_ACTION_PREFIX = "kimodo_multi_"
 VARIANT_MATERIALISED_ACTION_PREFIX = "loc_"
 
 # Inert staging infrastructure that never belongs in a per-character idle
-# source (KIMODO-SRC-006): the neutral IK control rig, the pose-reference and
+# source: the neutral IK control rig, the pose-reference and
 # waypoint carriers, and the legacy monolith's foot-marker helpers.  Staging
 # from the calibrated setup excludes them structurally; the staging command
 # asserts that with this policy.

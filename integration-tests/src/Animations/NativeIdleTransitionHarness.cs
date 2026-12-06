@@ -12,7 +12,7 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// Representative ANIM-003 transition fixture: the installed reference female NPC in the navigation playtest scene,
+/// Representative transition fixture: the installed reference female NPC in the navigation playtest scene,
 /// with the real MotionBricks worker. The alternate variants (<c>slump</c> and <c>stroll</c>) are added to the installed catalogue before navigation builds it. Records the final visible pose at
 /// every <c>skeleton_updated</c>.
 /// </summary>
@@ -27,7 +27,7 @@ internal sealed partial class NativeIdleTransitionHarness : IAsyncDisposable
         "RightUpperLeg", "RightLowerLeg", "RightFoot"
     ];
 
-    /// <summary>Bones outside the SOMA map that bridges must blend (TR19).</summary>
+    /// <summary>Bones outside the SOMA map that bridges must blend.</summary>
     internal static readonly string[] UnmappedBones = ["Root", "breast_l", "breast_r", "LeftForearmTwist", "RightForearmTwist"];
 
     /// <summary>Bones no installed NPC modifier writes after the idle writer, so the final pose shows its output.</summary>

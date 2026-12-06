@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/item/chain/physics_chain_visual_test.tscn"
-const OUTPUT_ROOT := "ITEM-001/physics_chain"
+const OUTPUT_ROOT := "item/physics_chain"
 const CHAIN_NODE_PATH := ^"Subject/Chain"
 const START_ANCHOR_ATTACHMENT_PATH := ^"Subject/StartAnchor/AttachmentPoint"
 const END_WEIGHT_PATH := ^"Subject/EndWeight"
@@ -27,7 +27,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("ITEM-001 runner: failed to load test scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Physics chain runner: failed to load test scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -35,13 +35,13 @@ func _run() -> void:
 
 	var end_weight: RigidBody3D = SceneUtils.require_node(photobooth, ^"Subject/EndWeight") as RigidBody3D
 	if end_weight == null:
-		SceneUtils.fatal_error_and_quit("ITEM-001 runner: EndWeight rigid body is missing")
+		SceneUtils.fatal_error_and_quit("Physics chain runner: EndWeight rigid body is missing")
 		return
 
 	if _has_user_arg("--validate-only"):
 		end_weight.apply_central_impulse(Vector3(0.55, 0.0, -0.25))
 		await _run_long_run_stability_verification(photobooth)
-		print("ITEM-001 runner: validate-only mode completed")
+		print("Physics chain runner: validate-only mode completed")
 		quit(0)
 		return
 
@@ -88,13 +88,13 @@ func _run_long_run_stability_verification(photobooth: Photobooth) -> void:
 
 		if start_attachment_gap > ATTACHMENT_TOLERANCE_METRES:
 			SceneUtils.fatal_error_and_quit(
-				"ITEM-001 long-run verification failed: start attachment gap %.4f m exceeded tolerance %.4f m at %.1f s"
+				"Long-run verification failed: start attachment gap %.4f m exceeded tolerance %.4f m at %.1f s"
 				% [start_attachment_gap, ATTACHMENT_TOLERANCE_METRES, elapsed_seconds])
 			return
 
 		if end_attachment_gap > ATTACHMENT_TOLERANCE_METRES:
 			SceneUtils.fatal_error_and_quit(
-				"ITEM-001 long-run verification failed: end attachment gap %.4f m exceeded tolerance %.4f m at %.1f s"
+				"Long-run verification failed: end attachment gap %.4f m exceeded tolerance %.4f m at %.1f s"
 				% [end_attachment_gap, ATTACHMENT_TOLERANCE_METRES, elapsed_seconds])
 			return
 
@@ -106,18 +106,18 @@ func _run_long_run_stability_verification(photobooth: Photobooth) -> void:
 
 			if attachment_gap > INTER_LINK_ATTACHMENT_TOLERANCE_METRES:
 				SceneUtils.fatal_error_and_quit(
-					"ITEM-001 long-run verification failed: inter-link gap %.4f m exceeded tolerance %.4f m at %.1f s between links %d/%d"
+					"Long-run verification failed: inter-link gap %.4f m exceeded tolerance %.4f m at %.1f s between links %d/%d"
 					% [attachment_gap, INTER_LINK_ATTACHMENT_TOLERANCE_METRES, elapsed_seconds, link_index + 1, link_index + 2])
 				return
 
 	if longest_observed_weight_travel < MINIMUM_WEIGHT_TRAVEL_METRES:
 		SceneUtils.fatal_error_and_quit(
-			"ITEM-001 long-run verification failed: maximum end-weight travel %.4f m stayed below minimum %.4f m"
+			"Long-run verification failed: maximum end-weight travel %.4f m stayed below minimum %.4f m"
 			% [longest_observed_weight_travel, MINIMUM_WEIGHT_TRAVEL_METRES])
 		return
 
 	print(
-		"ITEM-001 long-run metrics: duration=%ds, max_weight_travel=%.4f m, max_start_gap=%.4f m, max_end_gap=%.4f m, max_inter_link_gap=%.4f m"
+		"Long-run metrics: duration=%ds, max_weight_travel=%.4f m, max_start_gap=%.4f m, max_end_gap=%.4f m, max_inter_link_gap=%.4f m"
 		% [int(LONG_RUN_SETTLE_SECONDS), longest_observed_weight_travel, worst_observed_start_attachment_gap, worst_observed_end_attachment_gap, worst_observed_inter_link_gap])
 
 

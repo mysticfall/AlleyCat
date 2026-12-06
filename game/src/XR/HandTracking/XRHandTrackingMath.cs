@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Shared transform validation helpers for hand-tracking sample acceptance (XR-002 TR20).
+/// Shared transform validation helpers for hand-tracking sample acceptance.
 /// </summary>
 internal static class XRHandTrackingMath
 {

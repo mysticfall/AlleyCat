@@ -18,7 +18,7 @@ internal enum NavigationTaskKind
 }
 
 /// <summary>
-/// One pre-registered AI-015 TR-21 task: the instruction the companion speaks, the expected action, and the scene
+/// One pre-registered task: the instruction the companion speaks, the expected action, and the scene
 /// nodes whose transforms define the ground truth.
 /// </summary>
 /// <param name="Id">Stable task identifier used in artefacts.</param>
@@ -40,7 +40,7 @@ internal sealed record NavigationGateTask(
     double? DeclaredBearing);
 
 /// <summary>
-/// Pre-registered facts of the AI-015 TR-21 live gate: the agent-navigation scene's identities, the fixed five-task
+/// Pre-registered facts of the live gate: the agent-navigation scene's identities, the fixed five-task
 /// set and its ground truth, and the acceptance criteria. Tool names and paces are the production constants; nothing
 /// model-facing is duplicated here.
 /// </summary>

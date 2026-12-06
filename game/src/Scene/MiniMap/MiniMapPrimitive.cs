@@ -3,9 +3,9 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// Authoring base for one authored minimap shape primitive (SCN-002 TR-6): geometry is authored in local X/Z metres
+/// Authoring base for one authored minimap shape primitive: geometry is authored in local X/Z metres
 /// and composed through the node's world transform, so yaw, tilt, non-uniform and negative (mirroring) scale all
-/// project; only non-finite transforms are rejected (TR-8). The authored local position of the node under its marker
+/// project; only non-finite transforms are rejected. The authored local position of the node under its marker
 /// is the primitive's offset from the marker origin. Fill colours render opaque; the alpha channel is not used.
 /// </summary>
 [Tool]
@@ -41,8 +41,8 @@ public abstract partial class MiniMapPrimitive : Node3D, IMiniMapElement
     /// <remarks>
     /// Live-node convenience used by authoring tooling: captures this primitive as it currently stands, resolving an
     /// identity flavour from the primitive's own ancestry. Without a renderer scope, diagnostics fall back to full
-    /// node paths and any editor notice carries no scripted-ancestor clause (TR-16). The renderer always composes
-    /// marker-captured snapshots, which resolve identity from the marker's ancestry per TR-7.
+    /// node paths and any editor notice carries no scripted-ancestor clause. The renderer always composes
+    /// marker-captured snapshots, which resolve identity from the marker's ancestry.
     /// </remarks>
     public string BuildSvgFragment(MiniMapProjection projection) => CaptureSnapshot(
         MiniMapCaptureContext.Authoring,
@@ -50,10 +50,12 @@ public abstract partial class MiniMapPrimitive : Node3D, IMiniMapElement
         new MiniMapIdentityCapture(ResolveOwnIdentity(), Engine.IsEditorHint(), ScriptedAncestor: null)).BuildSvgFragment(projection);
 
     /// <summary>Captures this primitive's projected world X/Z description for one render.</summary>
-    /// <param name="context">Capture context whose scope root diagnostic node paths are relative to (TR-16).</param>
+    /// <param name="context">Capture context whose scope root diagnostic node paths are relative to.</param>
     /// <param name="markerPath">Scope-relative owning marker path used in authored-failure diagnostics.</param>
-    /// <param name="identity">Identity resolved from the marker's nearest identifiable ancestor, or preview-notice data (TR-7).</param>
-    /// <param name="markerOverride">TR-19 override matching the marker's resolved <c>FullId</c>, or <c>null</c> when
+    /// <param name="identity">Identity resolved from the marker's nearest identifiable ancestor, or preview-notice
+    /// data.</param>
+    /// <param name="markerOverride">marker style override matching the marker's resolved <c>FullId</c>, or <c>null</c>
+    /// when
     /// the marker does not match any supplied override.</param>
     /// <returns>Immutable element snapshot for composition.</returns>
     internal IMiniMapElement CaptureSnapshot(
@@ -72,8 +74,9 @@ public abstract partial class MiniMapPrimitive : Node3D, IMiniMapElement
     /// <summary>Shape-specific capture after transform validation.</summary>
     /// <param name="markerPath">Scope-relative owning marker path used in diagnostics.</param>
     /// <param name="primitivePath">Scope-relative path of this primitive used in diagnostics.</param>
-    /// <param name="identity">Identity resolved from the marker's ancestry, or preview-notice data (TR-7).</param>
-    /// <param name="markerOverride">TR-19 override matching the marker's resolved <c>FullId</c>, or <c>null</c> when
+    /// <param name="identity">Identity resolved from the marker's ancestry, or preview-notice data.</param>
+    /// <param name="markerOverride">marker style override matching the marker's resolved <c>FullId</c>, or <c>null</c>
+    /// when
     /// none applies.</param>
     /// <param name="worldTransform">Validated world transform of this primitive.</param>
     /// <returns>Immutable element snapshot for composition.</returns>
@@ -93,7 +96,7 @@ public abstract partial class MiniMapPrimitive : Node3D, IMiniMapElement
     protected string Fill() => "#" + FillColour.ToHtml(false);
 
     /// <summary>
-    /// Opaque SVG fill honouring a TR-19 marker override: the override colour replaces the authored fill of every
+    /// Opaque SVG fill honouring a marker override: the override colour replaces the authored fill of every
     /// primitive of a matching marker — shapes and label glyphs alike — while geometry is untouched.
     /// </summary>
     /// <param name="markerOverride">Override matching the marker's resolved <c>FullId</c>, or <c>null</c>.</param>

@@ -221,7 +221,7 @@ public sealed class PerTestLifecycleExecutorTests
     }
 
     /// <summary>
-    /// TEST-001 AC-32: only facts may skip themselves. A theory row that throws
+    /// Only facts may skip themselves. A theory row that throws
     /// <see cref="IntegrationTestSkippedException" /> counts as a failed row, so the theory fails and is not a skip.
     /// </summary>
     [Fact]

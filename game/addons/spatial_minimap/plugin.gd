@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## Spatial Minimap editor tooling (SCN-002 TR-17). The bottom-panel preview opens on the whole authored coverage
+## Spatial Minimap editor tooling. The bottom-panel preview opens on the whole authored coverage
 ## of the edited scene, supports drag-to-pan and zoom in/out layered on the automatic scale, refreshes through the
 ## production MiniMapRenderer via the MiniMapPreviewDriver bridge, and never presents a stale image after a failed
 ## refresh. All rendering goes through the same composition the runtime uses; only the viewport driver inputs differ.
@@ -206,7 +206,7 @@ func _apply_result(result: Dictionary) -> void:
 	_diagnostics.text = str(result.get("diagnostics", ""))
 	_diagnostics.tooltip_text = _diagnostics.text
 	if str(result.get("status", "")) != "Ready" or not result.has("texture"):
-		# A failed refresh never leaves a stale image behind (TR-17).
+		# A failed refresh never leaves a stale image behind.
 		_image.texture = null
 		_viewport = Rect2()
 		_scale = 0.0

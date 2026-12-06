@@ -49,8 +49,7 @@ public static class FingerRestNeutralMath
 
     /// <summary>
     /// Derives the 12 effective destination neutral rotations for one hand, additionally publishing the swung
-    /// desired neutral global bone orientations <c>Q'_j</c> consumed by the per-hand anatomical frame derivation
-    /// (XR-002 TR18, TR43).
+    /// desired neutral global bone orientations <c>Q'_j</c> consumed by the per-hand anatomical frame derivation.
     /// </summary>
     /// <param name="handBoneIndex">Imported hand bone index.</param>
     /// <param name="handGlobalRest">Hand transform in skeleton-local global rest space.</param>

@@ -23,7 +23,7 @@ public static class ForearmTwistMath
     /// for a valid same-pass side without writing the skeleton.
     /// </summary>
     /// <remarks>
-    /// Implements the RIG-002 axial transport: with global rests <c>R_L</c> (lower arm),
+    /// Implements the axial transport: with global rests <c>R_L</c> (lower arm),
     /// <c>R_X</c> (twist helper), <c>R_W</c> (hand), current lower-arm global <c>P_L</c>, and
     /// the earlier authoritative achieved hand global <c>C</c>, the hand delta is
     /// <c>D = rot(P_L⁻¹ × C × R_W⁻¹ × R_L)</c> in the lower-arm rest frame. The signed principal

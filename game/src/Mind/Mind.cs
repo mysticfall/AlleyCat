@@ -130,7 +130,7 @@ public abstract partial class Mind : Node
 
     /// <summary>
     /// Occurs after a committed batch raises the pending fresh window's delivery urgency: carries the urgency and
-    /// whether an active wait was parked (AI-001 TR-7, AI-002 TR-7–9). The session runtime's fresh-turn
+    /// whether an active wait was parked. The session runtime's fresh-turn
     /// invalidation bridge is the production consumer; the wait decision poll is nudged separately.
     /// </summary>
     internal event Action<ObservationDeliverySignal>? ObservationDeliverySignalled;
@@ -290,7 +290,7 @@ public abstract partial class Mind : Node
         UnsubscribeFromSpeechVoices();
 
         // One irreversible lifetime boundary: cancels active waits, session activity, and cue subscriptions so no
-        // deferred callback accesses Mind services after exit (AI-001 TR-11).
+        // deferred callback accesses Mind services after exit.
         _nodeLifetimeCancellation.Cancel();
         Volatile.Write(ref _perceptionBindings, new Dictionary<Type, IPerception[]>());
         lock (_perceptionQueueLock)
@@ -336,7 +336,7 @@ public abstract partial class Mind : Node
     }
 
     /// <summary>
-    /// Trivial faculty observation intake (AI-006 TR-1): validates and enqueues one observation work item without
+    /// Trivial faculty observation intake: validates and enqueues one observation work item without
     /// interpreting, committing, or blocking the emitting faculty.
     /// </summary>
     private void OnFacultyObserved(AgentObservation observation) => EnqueueObservation(observation);
@@ -376,7 +376,7 @@ public abstract partial class Mind : Node
 
     /// <summary>
     /// Enqueues one serial perception-work item and starts the drain worker when idle, preserving enqueue order across
-    /// percepts and observations (AI-001 TR-8, AI-006 TR-2).
+    /// percepts and observations.
     /// </summary>
     private void EnqueuePerceptionWork(PerceptionWork work)
     {
@@ -481,7 +481,7 @@ public abstract partial class Mind : Node
     }
 
     /// <summary>
-    /// Commits one faculty-emitted observation as one independent atomic unit (AI-001 TR-8/UR-3, AI-006 TR-8): its
+    /// Commits one faculty-emitted observation as one independent atomic unit: its
     /// attention effects apply together with, for durable observations, ingestion effects, or not at all.
     /// </summary>
     private ValueTask ProcessObservationAsync(QueuedObservation queued)
@@ -509,7 +509,7 @@ public abstract partial class Mind : Node
         if (observation.IsAttentionOnly)
         {
             // Transient observations apply attention atomically and nothing else: no stamp, duplicate filtering,
-            // timeline entry, notable accumulation, or notification (AI-001 UR-3, AI-006 TR-3).
+            // timeline entry, notable accumulation, or notification.
             lock (_observationStateLock)
             {
                 if (IsNodeLifetimeEnded)
@@ -725,8 +725,7 @@ public abstract partial class Mind : Node
     }
 
     /// <summary>
-    /// Removes every faculty observation-event subscription so rebind and exit never duplicate or outlive delivery
-    /// (AI-001 TR-8, AI-006 TR-2).
+    /// Removes every faculty observation-event subscription so rebind and exit never duplicate or outlive delivery.
     /// </summary>
     private void UnsubscribeFromFaculties()
     {
@@ -802,7 +801,7 @@ public abstract partial class Mind : Node
     /// </summary>
     /// <remarks>
     /// Voice activity resolves through current-scene characters' composed <see cref="IVoice"/> via
-    /// <c>ICharacter.TryGetVoice</c>, mirroring the <c>SpeechPerception</c> attribution precedent (AI-006 TR-4).
+    /// <c>ICharacter.TryGetVoice</c>, mirroring the <c>SpeechPerception</c> attribution precedent.
     /// Each subscribed voice keeps its resolved owning character — or null when ambiguous — so the attended-speaker
     /// state never queries the Godot scene tree from continuations. Runs on the Godot thread.
     /// </remarks>
@@ -820,7 +819,7 @@ public abstract partial class Mind : Node
             if (currentOwners.TryGetValue(voice, out ICharacter? existingOwner)
                 && !ReferenceEquals(existingOwner, candidate))
             {
-                // Ambiguous composition never attributes: the voice can never cue or block (AI-002 TR-7).
+                // Ambiguous composition never attributes: the voice can never cue or block.
                 currentOwners[voice] = null;
                 continue;
             }
@@ -1036,9 +1035,9 @@ public abstract partial class Mind : Node
             return;
         }
 
-        // Attended-speaker-finished cue (AI-002 TR-7): unblock a blocked speak and pulse the idle guard. The
+        // Attended-speaker-finished cue: unblock a blocked speak and pulse the idle guard. The
         // wait decision poll is nudged through AttendedSpeakerEndedNotified — the reply-window trigger — and
-        // decides itself whether reacting is warranted (wait experiment §4).
+        // decides itself whether reacting is warranted.
         PulseAttendedSpeakerFinished();
         AttendedSpeakerEndedNotified?.Invoke(speaker.FullId);
     }
@@ -1058,7 +1057,7 @@ public abstract partial class Mind : Node
     /// </summary>
     /// <remarks>
     /// Blank voice IDs never attend, mirroring the <c>SpeechPerception</c> attribution precedent; unattributable and
-    /// ambiguous voices never cue or block (AI-002 TR-7).
+    /// ambiguous voices never cue or block.
     /// </remarks>
     private bool TryResolveAttendedSpeaker(IVoice voice) => TryResolveAttendedSpeaker(voice, out _);
 
@@ -1099,7 +1098,7 @@ public abstract partial class Mind : Node
     /// A voice attends iff it is composed on exactly one current-scene character other than the owning character
     /// whose canonical <c>ICharacter.FullId</c> is present in the current attention snapshot at or above the
     /// retention threshold, regardless of weight or score. The owning character's own voice never blocks, and
-    /// unattributable voices never block (SPCH-005 TR-37). Safe from continuations: it reads only subscription state
+    /// unattributable voices never block. Safe from continuations: it reads only subscription state
     /// refreshed on the Godot thread, the lock-guarded attention snapshot, and the volatile speaking flag.
     /// </remarks>
     internal bool IsAttendedSpeakerSpeaking() => TryGetAttendedSpeaker(out _);
@@ -1446,8 +1445,8 @@ public abstract partial class Mind : Node
             {
                 stampedObservations.Add(entry.Payload);
 
-                // Freshness upgrades the pending window to deliverable regardless of any other quality
-                // (AI-002 UR-5): only the fresh-turn latch survives the wait experiment's pressure deletion,
+                // Freshness upgrades the pending window to deliverable regardless of any other quality:
+                // only the fresh-turn latch survives the wait experiment's pressure deletion,
                 // because the session runtime's fresh invalidation bridge still consumes it.
                 if (entry.Scheduling.RequiresFreshTurn)
                 {
@@ -1493,10 +1492,10 @@ public abstract partial class Mind : Node
             ?? (observation as IHasCommitIdentity)?.CommitIdentity;
 
     /// <summary>
-    /// Delivers one fresh-urgency upgrade after its committing batch has settled (AI-001 TR-7, AI-002 TR-7): the
+    /// Delivers one fresh-urgency upgrade after its committing batch has settled: the
     /// session runtime's fresh-turn invalidation bridge receives the urgency and whether a wait is parked. The
-    /// wait decision poll is never woken here — it judges from the timeline on its own triggers (wait
-    /// experiment §4). Disabled minds retain the window without signalling.
+    /// wait decision poll is never woken here — it judges from the timeline on its own triggers.
+    /// Disabled minds retain the window without signalling.
     /// </summary>
     private void SignalObservationDelivery()
     {
@@ -1542,7 +1541,7 @@ public abstract partial class Mind : Node
 
     /// <summary>
     /// Gets whether an observation wait is currently active: deterministic synchronisation for fixtures that must
-    /// observe strictly after a wait registered its delivery ownership (AI-002 TR-9).
+    /// observe strictly after a wait registered its delivery ownership.
     /// </summary>
     internal bool HasActiveObservationWait
     {
@@ -1558,7 +1557,7 @@ public abstract partial class Mind : Node
     /// <summary>
     /// Gets whether a committed wake-worthy observation (<see cref="AgentObservation.WakesWaitingAgent" />) has not yet
     /// been presented by an accepted provider request, so a wait beginning now would end at once: deterministic
-    /// observation for fixtures (AI-002 TR-9).
+    /// observation for fixtures.
     /// </summary>
     internal bool HasPendingWakeObservation
     {
@@ -1733,7 +1732,7 @@ public abstract partial class Mind : Node
     /// through the request-context timeline.
     /// </summary>
     /// <param name="cancellationToken">Cancellation that abandons the wait; node-lifetime cancellation is terminal
-    /// and never surfaces a normal wait result (AI-001 TR-11).</param>
+    /// and never surfaces a normal wait result.</param>
     /// <param name="durationSeconds">Optional explicitly chosen quiet time: it seeds the initial deadline, which
     /// immediate verdicts pre-empt and sooner verdict deadlines replace, and which nothing extends. Null starts
     /// with no deadline until a verdict arms one.</param>
@@ -1798,7 +1797,7 @@ public abstract partial class Mind : Node
             }
 
             // A wake-worthy observation ended the wait: the gate stops, releasing its subscriptions, and the wait
-            // completes with the same immediate wake an act-now verdict gives (AI-015 TR-14).
+            // completes with the same immediate wake an act-now verdict gives.
             gateCancellation.Cancel();
             try
             {
@@ -1910,7 +1909,7 @@ public abstract partial class Mind : Node
 
     /// <summary>
     /// One serialisable unit of perception work: either a percept fan-out or an observation awaiting atomic commit,
-    /// committed strictly in enqueue order (AI-001 TR-8, AI-006 TR-2).
+    /// committed strictly in enqueue order.
     /// </summary>
     private abstract record PerceptionWork;
 

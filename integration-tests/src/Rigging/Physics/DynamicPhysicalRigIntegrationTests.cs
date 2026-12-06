@@ -67,7 +67,7 @@ public sealed class DynamicPhysicalRigIntegrationTests
     }
 
     /// <summary>
-    /// Verifies generated proxy bodies expose the BODY-008 physical interaction receiver contract and metadata.
+    /// Verifies generated proxy bodies expose the physical interaction receiver contract and metadata.
     /// </summary>
     [Headless]
     [Fact]
@@ -560,7 +560,7 @@ public sealed class DynamicPhysicalRigIntegrationTests
             propBody.IsInGroup(ContactReceiverGroup.Name),
             $"{sceneName} must opt into hand physical interaction through the contact_receiver group.");
         // The layer arrangement stays authored so player hand targets still collide with the props
-        // physically; it no longer carries interaction-eligibility meaning (INTR-005 TR15).
+        // physically; it no longer carries interaction-eligibility meaning.
         Assert.Equal(2U, propBody.CollisionLayer);
         Assert.Equal(11U, propBody.CollisionMask);
         Node receiver = prop.GetNodeOrNull("ImpactInteractionReceiver")

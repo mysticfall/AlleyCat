@@ -5,7 +5,7 @@ using Godot;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// Test-only visible target cue provider used to isolate AI-007 photobooth evidence from unrelated NPC composition.
+/// Test-only visible target cue provider used to isolate photobooth evidence from unrelated NPC composition.
 /// </summary>
 [GlobalClass]
 public sealed partial class AttentionGazeTargetSelectionCueSubject : Node3D, IIdentifiable, IVisualSubject
@@ -39,12 +39,12 @@ public sealed partial class AttentionGazeTargetSelectionCueSubject : Node3D, IId
         if (string.IsNullOrWhiteSpace(Id))
         {
             throw new InvalidOperationException(
-                $"AI-007 photobooth cue subject '{GetPath()}' requires a non-empty {nameof(Id)}.");
+                $"Photobooth cue subject '{GetPath()}' requires a non-empty {nameof(Id)}.");
         }
 
         VisualCue cue = Cue
             ?? throw new InvalidOperationException(
-                $"AI-007 photobooth cue subject '{GetPath()}' requires a {nameof(Cue)}.");
+                $"Photobooth cue subject '{GetPath()}' requires a {nameof(Cue)}.");
         VisualCues = [cue];
     }
 }

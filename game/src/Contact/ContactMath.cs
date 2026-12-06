@@ -3,8 +3,8 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Pure measurement helpers shared by the raw contact stream and its sweeper-side callers (INTR-005 TR3,
-/// TR18b). All functions are objective vector maths; no classification logic lives here.
+/// Pure measurement helpers shared by the raw contact stream and its sweeper-side callers. All functions are objective
+/// vector maths; no classification logic lives here.
 /// </summary>
 public static class ContactMath
 {
@@ -39,7 +39,7 @@ public static class ContactMath
     /// <summary>
     /// Aggregates the contact breadth of one coalesced contact from its contributing query-shape contact
     /// points: the maximum pairwise distance between any two points — the spatial extent diameter of the
-    /// contact (INTR-005 TR18b). Fewer than two points yield zero breadth.
+    /// contact. Fewer than two points yield zero breadth.
     /// </summary>
     public static float AggregateContactBreadth(ReadOnlySpan<Vector3> contactPoints)
     {

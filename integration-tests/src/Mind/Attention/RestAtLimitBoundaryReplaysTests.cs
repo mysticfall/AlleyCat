@@ -4,7 +4,8 @@ using static AlleyCat.IntegrationTests.Mind.Attention.RestAtLimitExclusion;
 
 namespace AlleyCat.IntegrationTests.Mind.Attention;
 
-/// <summary>Cheap synthetic TR23 boundary replays; no character, rendering or physical-position oracle.</summary>
+/// <summary>Cheap synthetic rest-at-limit boundary replays; no character, rendering or physical-position
+/// oracle.</summary>
 [Headless]
 public sealed class RestAtLimitBoundaryReplaysTests
 {

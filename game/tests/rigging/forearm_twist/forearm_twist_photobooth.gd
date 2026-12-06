@@ -1,4 +1,4 @@
-# RIG-002 rest-pose wrist reproduction runner. Run windowed (never headless):
+# Rest-pose wrist reproduction runner. Run windowed (never headless):
 #
 # xvfb-run -a godot-mono -d -s --xr-mode off --path game \
 #   "tests/rigging/forearm_twist/forearm_twist_photobooth.gd" -- \
@@ -27,7 +27,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/rigging/forearm_twist/forearm_twist_photobooth.tscn"
-const RUNS_DIR := "temp/RIG-002/runs"
+const RUNS_DIR := "temp/forearm_twist/runs"
 const IDENTITY_FILE := "run_identity.txt"
 const SCENARIO_REST_HAND_ROLL_180 := "rest_hand_roll_180"
 const SCENARIO_REST_HAND_FLEXION_60 := "rest_hand_flexion_60"
@@ -61,9 +61,10 @@ const AXIAL_ALIGNMENT_TOLERANCE := 0.999
 const SUBJECT_FORWARD_MAXIMUM_UP_TILT := 0.15
 const SUBJECT_FORWARD_WORLD_ANCHOR_MINIMUM_DOT := 0.99
 const PALM_TARGET_MINIMUM_LENGTH := 0.00001
-# Hand-rest +Z must agree with rest finger geometry. Measured thumb alignment spans 0.4516 (Ayana) to 0.7467
-# (reference male; reference female 0.5399), symmetric across sides, so the thumb bound only fails closed on
-# wrong-axis or wrong-sign derivations (near zero or negative); the little finger carries the strict bound.
+# Hand-rest +Z must agree with rest finger geometry. Measured thumb alignment spans 0.4516 to 0.7467 across
+# measured characters (reference female 0.5399, reference male 0.7467), symmetric across sides, so the thumb bound
+# only fails closed on wrong-axis or wrong-sign derivations (near zero or negative); the little finger carries the
+# strict bound.
 const THUMB_GEOMETRY_MINIMUM_ALIGNMENT := 0.35
 const LITTLE_GEOMETRY_MINIMUM_ALIGNMENT := 0.8
 const PALM_FORWARD_MINIMUM_DOT := 0.999
@@ -101,12 +102,12 @@ func _run() -> void:
 		# Synthetic, isolated negative control: no scene, artefact or run identity is touched.
 		var blank := Image.create(8, 8, false, Image.FORMAT_RGB8)
 		if _assert_twist_diagnostic_nonblank(blank, "synthetic_blank"):
-			SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: blank-image negative control was not rejected")
+			SceneUtils.fatal_error_and_quit("Twist diagnostic: blank-image negative control was not rejected")
 		return
 	if "--check-output-labels" in OS.get_cmdline_user_args():
 		for pair in [["0", "000"], ["0.0", "000"], ["0.25", "025"], ["0.2500", "025"], ["0.2501", "02501"], ["0.5", "050"], ["1", "1000"]]:
 			if _weight_label_for(pair[0]) != pair[1]:
-				SceneUtils.fatal_error_and_quit("RIG-002 runner: output label check failed: %s" % pair)
+				SceneUtils.fatal_error_and_quit("Forearm twist runner: output label check failed: %s" % pair)
 				return
 		print("RIG002_OUTPUT_LABELS_PASS cases=7")
 		quit(0)
@@ -121,10 +122,10 @@ func _run() -> void:
 		quit(0)
 		return
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("RIG-002 runner must not run headless because screenshots would be invalid")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner must not run headless because screenshots would be invalid")
 		return
 	if _has_output_dir_argument(OS.get_cmdline_args()) or _has_output_dir_argument(OS.get_cmdline_user_args()):
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: omit --output-dir; capture is confined to game/temp")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: omit --output-dir; capture is confined to game/temp")
 		return
 	_select_scenario()
 	if _scenario_name not in SUPPORTED_SCENARIOS:
@@ -136,7 +137,7 @@ func _run() -> void:
 	if is_nan(_selected_weight):
 		return
 	if _twist_weight not in [0.0, 0.25, _selected_weight]:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: weight must be zero, selected weight, or matched 0.25")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: weight must be zero, selected weight, or matched 0.25")
 		return
 	_weight_label = _weight_label_for(_weight_argument())
 	if _weight_label.is_empty() or not _prepare_run():
@@ -148,7 +149,7 @@ func _run() -> void:
 
 	_photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if _photobooth == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: failed to instantiate photobooth")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: failed to instantiate photobooth")
 		return
 	root.add_child(_photobooth)
 	await SceneUtils.wait_frames(self, 3)
@@ -198,7 +199,7 @@ func _run() -> void:
 			_assert_top_camera_framing(skeleton, side_name)
 			_capture_camera.make_current()
 			if root.get_camera_3d() != _capture_camera:
-				SceneUtils.fatal_error_and_quit("RIG-002 runner: root viewport did not select the top-down capture camera")
+				SceneUtils.fatal_error_and_quit("Forearm twist runner: root viewport did not select the top-down capture camera")
 				return
 			await SceneUtils.capture_screenshot(self, _output_dir.trim_prefix("temp/").path_join(_capture_path(mesh_name, side_name, "top_down")))
 			if _is_bend_scenario() or _is_extended_scenario():
@@ -209,7 +210,7 @@ func _run() -> void:
 				_assert_profile_camera_framing(skeleton, side_name)
 				_profile_camera.make_current()
 				if root.get_camera_3d() != _profile_camera:
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: root viewport did not select the profile capture camera")
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: root viewport did not select the profile capture camera")
 					return
 				await SceneUtils.capture_screenshot(self, _output_dir.trim_prefix("temp/").path_join(_capture_path(mesh_name, side_name, "profile")))
 				_assert_bend_pixel_evidence(mesh_name, side_name, "profile")
@@ -229,7 +230,7 @@ func _run() -> void:
 func _validate_scene_setup() -> void:
 	var top_camera := _photobooth.get_camera_rig("TopCamera") as CameraRig
 	if top_camera == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing TopCamera")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing TopCamera")
 		return
 	top_camera.image_size = CAMERA_IMAGE_SIZE
 	top_camera.viewport.own_world_3d = false
@@ -254,7 +255,7 @@ func _validate_scene_setup() -> void:
 	for marker_name: String in ["ForearmStart", "Wrist", "Hand"]:
 		var marker: Node3D = _photobooth.get_marker(marker_name)
 		if marker == null:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: missing marker %s" % marker_name)
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: missing marker %s" % marker_name)
 			return
 		# Markers are intentionally hidden: a surface marker would invalidate wrist-skin evidence.
 		marker.visible = false
@@ -263,7 +264,7 @@ func _validate_scene_setup() -> void:
 
 
 func _ensure_hand_authority_stage(character: Node3D, skeleton: Skeleton3D) -> void:
-	# The IK-005 hand-authority adapter is no longer a scene node: CharacterIK inserts it under the
+	# The hand-authority adapter is no longer a scene node: CharacterIK inserts it under the
 	# skeleton at runtime, immediately before the ForearmTwistModifier. The photobooth template ships
 	# without a CharacterIK, so this runner installs a minimal one bound to the template's convention
 	# targets (Viewpoint marker, IKTargets subtree, DynamicPhysicalRig) and lets it initialise. Without
@@ -281,7 +282,7 @@ func _ensure_hand_authority_stage(character: Node3D, skeleton: Skeleton3D) -> vo
 	var left_hand_target := character.get_node_or_null("IKTargets/LeftHand")
 	if viewpoint == null or physical_rig == null or head_target == null or head_solve_target == null \
 			or right_hand_target == null or left_hand_target == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s lacks the CharacterIK convention bindings (viewpoint=%s physical_rig=%s head=%s head_solve=%s right_hand=%s left_hand=%s)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s lacks the CharacterIK convention bindings (viewpoint=%s physical_rig=%s head=%s head_solve=%s right_hand=%s left_hand=%s)" % [
 			mesh_name,
 			viewpoint,
 			physical_rig,
@@ -305,7 +306,7 @@ func _ensure_hand_authority_stage(character: Node3D, skeleton: Skeleton3D) -> vo
 		if skeleton.get_node_or_null("CharacterIKHandAuthorityStage") != null:
 			print("RIG002_AUTHORITY_ADAPTER installed=characterik_runtime_hand_authority_stage skeleton=%s" % skeleton.get_path())
 			return
-	SceneUtils.fatal_error_and_quit("RIG-002 runner: installed CharacterIK under %s but the hand-authority stage never appeared under %s" % [
+	SceneUtils.fatal_error_and_quit("Forearm twist runner: installed CharacterIK under %s but the hand-authority stage never appeared under %s" % [
 		character.get_path(),
 		skeleton.get_path(),
 	])
@@ -324,20 +325,20 @@ func _disable_all_ik_nodes(character: Node3D, skeleton: Skeleton3D) -> void:
 		if _is_forearm_twist_chain_node(node) or not _is_ik_node(node):
 			continue
 		if node.is_processing() or _is_active_or_enabled(node):
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: active IK node remained enabled: %s" % node.get_path())
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: active IK node remained enabled: %s" % node.get_path())
 			return
 	var twist_modifier := skeleton.get_node("ForearmTwistModifier") as SkeletonModifier3D
 	if twist_modifier == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing ForearmTwistModifier")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing ForearmTwistModifier")
 		return
 	twist_modifier.active = true
-	# The IK-005 hand-authority stage is part of the forearm-twist chain, not an IK solver: it samples the
+	# The hand-authority stage is part of the forearm-twist chain, not an IK solver: it samples the
 	# canonical hand pose and hands the ForearmTwistModifier a fresh same-pass authority token. Without it
 	# the writer correctly rests its helpers, which would erase the weight contrast this runner must
 	# capture, so it stays active alongside the writer.
 	var authority_stage := skeleton.get_node("CharacterIKHandAuthorityStage") as SkeletonModifier3D
 	if authority_stage == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing CharacterIKHandAuthorityStage under %s" % skeleton.get_path())
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing CharacterIKHandAuthorityStage under %s" % skeleton.get_path())
 		return
 	authority_stage.active = true
 	print("RIG002_NO_IK skeleton=%s non_twist_ik_nodes_disabled=true forearm_twist_active=%s hand_authority_stage_active=%s" % [
@@ -353,7 +354,7 @@ func _pulse_hand_authority_stage(skeleton: Skeleton3D) -> void:
 	# mirrors the production ordering: authority submission immediately before the twist writer.
 	var authority_stage := skeleton.get_node("CharacterIKHandAuthorityStage") as SkeletonModifier3D
 	if authority_stage == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing CharacterIKHandAuthorityStage under %s" % skeleton.get_path())
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing CharacterIKHandAuthorityStage under %s" % skeleton.get_path())
 		return
 	authority_stage.call("_ProcessModificationWithDelta", 0.0)
 
@@ -377,7 +378,7 @@ func _assert_rest_t_pose(mesh_name: String, skeleton: Skeleton3D) -> void:
 		var pose := skeleton.get_bone_global_pose(bone)
 		if pose.origin.distance_to(rest.origin) > REST_TOLERANCE_METRES \
 				or pose.basis.get_rotation_quaternion().angle_to(rest.basis.get_rotation_quaternion()) > REST_TOLERANCE_RADIANS:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: %s was not at skeleton rest pose before roll (bone %s pose=%s rest=%s)" % [
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: %s was not at skeleton rest pose before roll (bone %s pose=%s rest=%s)" % [
 				mesh_name,
 				skeleton.get_bone_name(bone),
 				pose,
@@ -426,7 +427,7 @@ func _assert_no_ik_and_roll_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 	var hand_relative_pose := skeleton.get_bone_global_pose(lower_arm).affine_inverse() * skeleton.get_bone_global_pose(hand)
 	var relative_rotation := hand_relative_rest.basis.get_rotation_quaternion().inverse() * hand_relative_pose.basis.get_rotation_quaternion()
 	if absf(relative_rotation.get_angle() - ROLL_RADIANS) > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s hand did not receive an exact 180-degree rest-relative roll" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s hand did not receive an exact 180-degree rest-relative roll" % [mesh_name, side_name])
 		return
 	var modifier := skeleton.get_node("ForearmTwistModifier") as SkeletonModifier3D
 	modifier.set("TwistWeight", _twist_weight)
@@ -437,14 +438,14 @@ func _assert_no_ik_and_roll_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 	var hand_origin_error := hand_before.origin.distance_to(hand_after.origin)
 	if lower_error > REST_TOLERANCE_RADIANS or hand_error > REST_TOLERANCE_RADIANS \
 			or hand_origin_error > REST_TOLERANCE_METRES:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: ForearmTwistModifier mutated canonical %s bones (lower_error=%.6f hand_error=%.6f hand_origin_error=%.9f)" % [side_name, lower_error, hand_error, hand_origin_error])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: ForearmTwistModifier mutated canonical %s bones (lower_error=%.6f hand_error=%.6f hand_origin_error=%.9f)" % [side_name, lower_error, hand_error, hand_origin_error])
 		return
 	var helper_delta := helper_before.angle_to(skeleton.get_bone_pose_rotation(helper))
 	if _twist_weight > 0.0 and helper_delta <= HELPER_RESPONSE_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s helper did not derive the canonical hand roll" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s helper did not derive the canonical hand roll" % [mesh_name, side_name])
 		return
 	if is_zero_approx(_twist_weight) and helper_delta > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: weight_000 unexpectedly changed %s %s helper" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: weight_000 unexpectedly changed %s %s helper" % [mesh_name, side_name])
 		return
 	var world_axis := (hand_rest.origin - lower_rest.origin).normalized()
 	var helper_rest := skeleton.get_bone_global_rest(helper)
@@ -454,7 +455,7 @@ func _assert_no_ik_and_roll_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 	var helper_angle := helper_global_delta.get_angle()
 	var axial_alignment := absf(helper_axis.dot(world_axis)) if helper_angle > REST_TOLERANCE_RADIANS else 1.0
 	if _twist_weight > 0.0 and axial_alignment < AXIAL_ALIGNMENT_TOLERANCE:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s helper rotation was not axial (alignment=%.6f)" % [mesh_name, side_name, axial_alignment])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s helper rotation was not axial (alignment=%.6f)" % [mesh_name, side_name, axial_alignment])
 		return
 	print("RIG002_POSE_EVIDENCE scenario=%s mesh=%s side=%s rest=true ik_disabled=true roll_angle=%.9f top_direction=%s helper_delta=%.6f helper_global_axis=%s helper_global_angle=%.6f helper_axis_alignment=%.6f helper_rest_relative=%s hand_rest_relative=%s" % [
 		_scenario_name,
@@ -478,13 +479,13 @@ func _assert_settled_rest_hand_roll(mesh_name: String, skeleton: Skeleton3D, sid
 	var lower_pose := skeleton.get_bone_global_pose(lower_arm)
 	if lower_pose.origin.distance_to(lower_rest.origin) > REST_TOLERANCE_METRES \
 				or lower_pose.basis.get_rotation_quaternion().angle_to(lower_rest.basis.get_rotation_quaternion()) > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: animation changed %s %s lower arm after the rest-hand roll" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: animation changed %s %s lower arm after the rest-hand roll" % [mesh_name, side_name])
 		return
 	var hand_rest_relative := lower_rest.affine_inverse() * skeleton.get_bone_global_rest(hand)
 	var hand_pose_relative := lower_pose.affine_inverse() * skeleton.get_bone_global_pose(hand)
 	var settled_roll := hand_rest_relative.basis.get_rotation_quaternion().inverse() * hand_pose_relative.basis.get_rotation_quaternion()
 	if absf(settled_roll.get_angle() - ROLL_RADIANS) > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: animation changed %s %s hand after the 180-degree roll" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: animation changed %s %s hand after the 180-degree roll" % [mesh_name, side_name])
 
 
 func _select_scenario() -> void:
@@ -500,7 +501,7 @@ func _select_scenario() -> void:
 
 func _apply_scenario_selection(value: String) -> void:
 	if value not in SUPPORTED_SCENARIOS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner only supports --scenario values: %s" % ", ".join(SUPPORTED_SCENARIOS))
+		SceneUtils.fatal_error_and_quit("Forearm twist runner only supports --scenario values: %s" % ", ".join(SUPPORTED_SCENARIOS))
 		return
 	_scenario_name = value
 
@@ -594,13 +595,13 @@ func _assert_extended_pose(mesh_name: String, skeleton: Skeleton3D, side_name: S
 			or lower_pose.basis.get_rotation_quaternion().angle_to(lower_rest.basis.get_rotation_quaternion()) > REST_TOLERANCE_RADIANS \
 			or hand_pose.origin.distance_to(hand_rest.origin) > REST_TOLERANCE_METRES \
 			or actual.angle_to(expected) > BEND_COMPONENT_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s %s hand/lower arm lost commanded pose or wrist origin (rotation_error=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s %s hand/lower arm lost commanded pose or wrist origin (rotation_error=%.9f)" % [
 			mesh_name, side_name, _scenario_name, actual.angle_to(expected)])
 		return
 	if _is_combined_scenario():
 		var recovered := actual * twist.inverse()
 		if recovered.angle_to(swing) > BEND_COMPONENT_TOLERANCE_RADIANS:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: combined pose did not retain S_bend x T_roll ordering")
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: combined pose did not retain S_bend x T_roll ordering")
 			return
 		# After roll, positive flexion still moves the fingertip towards its rotated
 		# palm face (not towards a fixed world-facing palm target).
@@ -612,7 +613,7 @@ func _assert_extended_pose(mesh_name: String, skeleton: Skeleton3D, side_name: S
 		var change := tip_bent.dot(palm_rolled) - tip_rolled.dot(palm_rolled)
 		if (angles.y > 0.0 and change < BEND_SIGN_CONVENTION_MINIMUM_ALIGNMENT_DELTA) \
 				or (angles.y < 0.0 and change > -BEND_SIGN_CONVENTION_MINIMUM_ALIGNMENT_DELTA):
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: combined %s %s bend direction disagrees with rotated palm (delta=%.9f)" % [mesh_name, side_name, change])
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: combined %s %s bend direction disagrees with rotated palm (delta=%.9f)" % [mesh_name, side_name, change])
 			return
 	if not settled:
 		var helper := _require_bone(skeleton, "%sForearmTwist" % side_name)
@@ -621,18 +622,18 @@ func _assert_extended_pose(mesh_name: String, skeleton: Skeleton3D, side_name: S
 		modifier.call("_ProcessModificationWithDelta", 0.0)
 		var helper_delta := skeleton.get_bone_rest(helper).basis.get_rotation_quaternion().angle_to(skeleton.get_bone_pose_rotation(helper))
 		if is_zero_approx(_twist_weight) and helper_delta > REST_TOLERANCE_RADIANS:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: zero-weight extended helper moved")
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: zero-weight extended helper moved")
 			return
 		if _twist_weight > 0.0 and absf(angles.x) > REST_TOLERANCE_RADIANS \
 				and helper_delta <= HELPER_RESPONSE_TOLERANCE_RADIANS:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: extended helper did not engage")
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: extended helper did not engage")
 			return
 		var helper_rest := skeleton.get_bone_global_rest(helper)
 		var helper_pose := skeleton.get_bone_global_pose(helper)
 		var helper_rotation := helper_pose.basis.get_rotation_quaternion() * helper_rest.basis.get_rotation_quaternion().inverse()
 		if _twist_weight > 0.0 and helper_delta > HELPER_RESPONSE_TOLERANCE_RADIANS \
 				and absf(helper_rotation.get_axis().dot(frame["longitudinal"])) < AXIAL_ALIGNMENT_TOLERANCE:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: extended twist helper lost axial alignment")
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: extended twist helper lost axial alignment")
 			return
 		_assert_extended_pose(mesh_name, skeleton, side_name, true)
 		return
@@ -649,11 +650,11 @@ func _validate_coverage_declaration() -> bool:
 		for bend_name in ["flexion", "extension"]:
 			expected.append("rest_hand_roll_%s_90_%s_60" % [sign_name, bend_name])
 	if SUPPORTED_SCENARIOS.size() != expected.size():
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: incomplete or duplicate scenario matrix")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: incomplete or duplicate scenario matrix")
 		return false
 	for scenario: String in expected:
 		if SUPPORTED_SCENARIOS.count(scenario) != 1:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: missing or duplicate scenario %s" % scenario)
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: missing or duplicate scenario %s" % scenario)
 			return false
 	return true
 
@@ -680,12 +681,12 @@ func _assert_capture_paths_available() -> bool:
 					return false
 				var directory := DirAccess.open(folder)
 				if directory == null or directory.is_link(path.get_file()) or directory.file_exists(path.get_file()) or directory.dir_exists(path.get_file()):
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: existing or inaccessible capture %s" % path)
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: existing or inaccessible capture %s" % path)
 					return false
 				# Reserve every target before rendering. Keep reservations after success or failure:
 				# even an interrupted capture must not be silently retried over the same name.
 				if directory.make_dir(path.get_file() + ".reserved") != OK:
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: capture target already reserved %s" % path)
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: capture target already reserved %s" % path)
 					return false
 	return true
 
@@ -751,7 +752,7 @@ func _run_posed_arm_twist_trajectory() -> void:
 			var axis := (hand_neutral.origin - lower_pose.origin).normalized()
 			var local_axis := (lower_pose.basis.inverse() * axis).normalized()
 			if axis.dot(forward) < 0.2 or absf(axis.dot(lateral)) < 0.2:
-				SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: posed arm does not expose a forward and lateral forearm")
+				SceneUtils.fatal_error_and_quit("Twist diagnostic: posed arm does not expose a forward and lateral forearm")
 				return
 			# Hand +Z is the palm normal: the rest-geometry oracle checks thumb/middle/little
 			# chirality. Conjugate that normal through the posed arm before choosing the
@@ -764,7 +765,7 @@ func _run_posed_arm_twist_trajectory() -> void:
 			var palm_flat := palm_neutral - axis * palm_neutral.dot(axis)
 			var forward_flat := forward - axis * forward.dot(axis)
 			if palm_flat.length() < PALM_TARGET_MINIMUM_LENGTH or forward_flat.length() < PALM_TARGET_MINIMUM_LENGTH:
-				SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: posed palm/forward plane is degenerate")
+				SceneUtils.fatal_error_and_quit("Twist diagnostic: posed palm/forward plane is degenerate")
 				return
 			palm_flat = palm_flat.normalized()
 			forward_flat = forward_flat.normalized()
@@ -775,7 +776,7 @@ func _run_posed_arm_twist_trajectory() -> void:
 			# begin perpendicular to forward. The signed cross product is the
 			# independent handedness cue, even with that nonzero neutral alignment.
 			if cross_dot * anatomical_sign < 0.5 or neutral_dot > 0.75:
-				SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: %s palm-to-forward direction disagrees with handedness (axis_cross_dot=%.6f neutral_dot=%.6f)" % [side_name, cross_dot, neutral_dot])
+				SceneUtils.fatal_error_and_quit("Twist diagnostic: %s palm-to-forward direction disagrees with handedness (axis_cross_dot=%.6f neutral_dot=%.6f)" % [side_name, cross_dot, neutral_dot])
 				return
 			print("RIG002_TWIST_DIAGNOSTIC_POSE mesh=%s side=%s upper_yaw_fraction=0.28 elbow_yaw_fraction=0.35 forearm_axis=%s forward_dot=%.4f lateral_dot=%.4f" % [mesh_name, side_name, axis, axis.dot(forward), axis.dot(lateral)])
 			for index in _twist_phases().size():
@@ -802,7 +803,7 @@ func _run_posed_arm_twist_trajectory() -> void:
 						or not _twist_diagnostic_transform_matches(skeleton.get_bone_global_pose(lower), lower_pose) \
 						or not _twist_diagnostic_transform_matches(observed_hand, expected_hand) \
 						or (is_zero_approx(_twist_weight) and not _twist_diagnostic_helpers_rest(skeleton, helper)):
-					SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: full upstream/hand/helper transform failed mesh=%s side=%s phase=%s upper=%s lower=%s hand=%s helper_local=%s" % [mesh_name, side_name, phase[0], skeleton.get_bone_global_pose(upper), skeleton.get_bone_global_pose(lower), observed_hand, skeleton.get_bone_pose(helper)])
+					SceneUtils.fatal_error_and_quit("Twist diagnostic: full upstream/hand/helper transform failed mesh=%s side=%s phase=%s upper=%s lower=%s hand=%s helper_local=%s" % [mesh_name, side_name, phase[0], skeleton.get_bone_global_pose(upper), skeleton.get_bone_global_pose(lower), observed_hand, skeleton.get_bone_pose(helper)])
 					return
 				if not _twist_diagnostic_weighted_helpers_valid(skeleton, helper, absf(radians) > REST_TOLERANCE_RADIANS, mesh_name, side_name, str(phase[0])):
 					return
@@ -810,7 +811,7 @@ func _run_posed_arm_twist_trajectory() -> void:
 					var posed_palm := observed_hand.basis.z.normalized()
 					var posed_flat := posed_palm - axis * posed_palm.dot(axis)
 					if posed_flat.length() < PALM_TARGET_MINIMUM_LENGTH:
-						SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: palm collapsed into forearm axis")
+						SceneUtils.fatal_error_and_quit("Twist diagnostic: palm collapsed into forearm axis")
 						return
 					var alignment := posed_flat.normalized().dot(forward_flat)
 					# Both intermediate poses must face substantially more forward than
@@ -819,14 +820,14 @@ func _run_posed_arm_twist_trajectory() -> void:
 					if (index == 0 and absf(alignment - neutral_dot) > 0.01) \
 							or (index == 1 and alignment < neutral_dot + 0.25) \
 							or (index == 2 and alignment < neutral_dot + 0.20):
-						SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: palm rotated away from subject forward mesh=%s side=%s phase=%s neutral_dot=%.6f observed_dot=%.6f" % [mesh_name, side_name, phase[0], neutral_dot, alignment])
+						SceneUtils.fatal_error_and_quit("Twist diagnostic: palm rotated away from subject forward mesh=%s side=%s phase=%s neutral_dot=%.6f observed_dot=%.6f" % [mesh_name, side_name, phase[0], neutral_dot, alignment])
 						return
 					print("RIG002_TWIST_DIRECTION mesh=%s side=%s phase=%s radians=%.6f axis_cross_dot=%.6f palm_forward_dot=%.6f" % [mesh_name, side_name, phase[0], radians, cross_dot, alignment])
 				_focus_top_down_camera(skeleton, side_name)
 				_assert_top_camera_framing(skeleton, side_name)
 				_capture_camera.make_current()
 				if root.get_camera_3d() != _capture_camera:
-					SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: capture camera not selected")
+					SceneUtils.fatal_error_and_quit("Twist diagnostic: capture camera not selected")
 					return
 				var view := "top_down_%02d_%s" % [index, phase[0]]
 				await SceneUtils.capture_screenshot(self, _output_dir.trim_prefix("temp/").path_join(_capture_path(mesh_name, side_name, view)))
@@ -876,7 +877,7 @@ func _run_posed_arm_bend_trajectory() -> void:
 			var hand_neutral := lower_pose * hand_relative
 			var axis := (hand_neutral.origin - lower_pose.origin).normalized()
 			if axis.dot(forward) < 0.2 or absf(axis.dot(lateral)) < 0.2:
-				SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: upstream posed forearm direction failed")
+				SceneUtils.fatal_error_and_quit("Bend diagnostic: upstream posed forearm direction failed")
 				return
 			var frame := _bend_frame_from_rest(skeleton, side_name)
 			if frame.is_empty():
@@ -893,14 +894,14 @@ func _run_posed_arm_bend_trajectory() -> void:
 			var maximum_up_alignment := (camera_up - axis * camera_up.dot(axis)).length()
 			var forward_up_dot := (skeleton.global_basis * forward).normalized().dot(camera_up_world)
 			if maximum_up_alignment < 0.65 or forward_up_dot < 0.99:
-				SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: twist camera/posed forearm cannot frame an image-up palm mesh=%s side=%s maximum_up=%.6f forward_up=%.6f" % [mesh_name, side_name, maximum_up_alignment, forward_up_dot])
+				SceneUtils.fatal_error_and_quit("Bend diagnostic: twist camera/posed forearm cannot frame an image-up palm mesh=%s side=%s maximum_up=%.6f forward_up=%.6f" % [mesh_name, side_name, maximum_up_alignment, forward_up_dot])
 				return
 			# Geometry-checked imported hand-rest +Z, conjugated through the posed arm.
 			var palm_neutral := (hand_neutral.basis * (hand_rest.basis.inverse() * (frame["palm_rest"] as Vector3))).normalized()
 			var palm_flat := palm_neutral - axis * palm_neutral.dot(axis)
 			var forward_flat := camera_up - axis * camera_up.dot(axis)
 			if palm_flat.length() < PALM_TARGET_MINIMUM_LENGTH or forward_flat.length() < PALM_TARGET_MINIMUM_LENGTH:
-				SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: posed palm/forward plane is degenerate")
+				SceneUtils.fatal_error_and_quit("Bend diagnostic: posed palm/forward plane is degenerate")
 				return
 			palm_flat = palm_flat.normalized()
 			forward_flat = forward_flat.normalized()
@@ -913,7 +914,7 @@ func _run_posed_arm_bend_trajectory() -> void:
 			var palm_observed := palm_forward_pose.basis.z.normalized()
 			var tip_before := (palm_forward_pose.basis * tip_local).normalized()
 			if palm_observed.dot(forward_flat) < PALM_FORWARD_MINIMUM_DOT or absf(tip_before.dot(forward_flat)) > 0.25:
-				SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: neutral palm or middle finger disagrees with anatomical forward (palm=%.6f tip=%.6f)" % [palm_observed.dot(forward_flat), tip_before.dot(forward_flat)])
+				SceneUtils.fatal_error_and_quit("Bend diagnostic: neutral palm or middle finger disagrees with anatomical forward (palm=%.6f tip=%.6f)" % [palm_observed.dot(forward_flat), tip_before.dot(forward_flat)])
 				return
 			print("RIG002_BEND_POSE mesh=%s side=%s axis=%s forward_dot=%.4f lateral_dot=%.4f camera_up=%s forward_up_dot=%.6f maximum_up_alignment=%.6f neutral_up_dot=%.6f pronation=%.6f" % [mesh_name, side_name, axis, axis.dot(forward), axis.dot(lateral), camera_up_world, forward_up_dot, maximum_up_alignment, palm_observed.dot(camera_up), pronation])
 			var phases := _bend_phases()
@@ -942,23 +943,23 @@ func _run_posed_arm_bend_trajectory() -> void:
 						or (radians > 0.0 and anatomical_delta < 0.25) \
 						or (radians < 0.0 and anatomical_delta > -0.25) \
 						or (is_zero_approx(radians) and absf(anatomical_delta) > 0.01):
-					SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: pose/authority/anatomical sign failed mesh=%s side=%s phase=%s tip_delta=%.6f hand=%s" % [mesh_name, side_name, phase[0], anatomical_delta, observed_hand])
+					SceneUtils.fatal_error_and_quit("Bend diagnostic: pose/authority/anatomical sign failed mesh=%s side=%s phase=%s tip_delta=%.6f hand=%s" % [mesh_name, side_name, phase[0], anatomical_delta, observed_hand])
 					return
 				if not _twist_diagnostic_weighted_helpers_valid(skeleton, helper, absf(pronation) > REST_TOLERANCE_RADIANS, mesh_name, side_name, str(phase[0])):
 					return
 				for opposite_bone: int in opposite_bones:
 					if not _twist_diagnostic_transform_matches(skeleton.get_bone_global_pose(opposite_bone), skeleton.get_bone_global_rest(opposite_bone)):
-						SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: opposite side moved mesh=%s side=%s phase=%s" % [mesh_name, side_name, phase[0]])
+						SceneUtils.fatal_error_and_quit("Bend diagnostic: opposite side moved mesh=%s side=%s phase=%s" % [mesh_name, side_name, phase[0]])
 						return
 				for opposite_helper: int in opposite_helpers:
 					if not _twist_diagnostic_transform_matches(skeleton.get_bone_pose(opposite_helper), skeleton.get_bone_rest(opposite_helper)):
-						SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: opposite helper moved mesh=%s side=%s phase=%s" % [mesh_name, side_name, phase[0]])
+						SceneUtils.fatal_error_and_quit("Bend diagnostic: opposite helper moved mesh=%s side=%s phase=%s" % [mesh_name, side_name, phase[0]])
 						return
 				_focus_top_down_camera(skeleton, side_name)
 				_assert_top_camera_framing(skeleton, side_name)
 				_capture_camera.make_current()
 				if root.get_camera_3d() != _capture_camera:
-					SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: capture camera not selected")
+					SceneUtils.fatal_error_and_quit("Bend diagnostic: capture camera not selected")
 					return
 				# Read the rendered camera's actual screen-up and observed hand normal, not
 				# the authored wrist rotation. At ±90 the bent palm cannot still face up.
@@ -971,7 +972,7 @@ func _run_posed_arm_bend_trajectory() -> void:
 						+ bend_axis.cross(palm_observed).dot(camera_up) * sin(radians) \
 						+ bend_axis.dot(palm_observed) * bend_axis.dot(camera_up) * (1.0 - cos(radians))
 				if absf(actual_up_dot - expected_up_dot) > 0.02:
-					SceneUtils.fatal_error_and_quit("RIG-002 bend diagnostic: post-write palm/camera-up mismatch mesh=%s side=%s phase=%s actual=%.6f expected=%.6f" % [mesh_name, side_name, phase[0], actual_up_dot, expected_up_dot])
+					SceneUtils.fatal_error_and_quit("Bend diagnostic: post-write palm/camera-up mismatch mesh=%s side=%s phase=%s actual=%.6f expected=%.6f" % [mesh_name, side_name, phase[0], actual_up_dot, expected_up_dot])
 					return
 				var view := "top_down_%02d_%s" % [index, phase[0]]
 				await SceneUtils.capture_screenshot(self, _output_dir.trim_prefix("temp/").path_join(_capture_path(mesh_name, side_name, view)))
@@ -1008,7 +1009,7 @@ func _twist_diagnostic_weighted_helpers_valid(skeleton: Skeleton3D, helper: int,
 	var helper_global := skeleton.get_bone_global_pose(helper)
 	var helper_global_failed := not helper_global.is_finite()
 	if not helper_finite or engagement_failed or neutral_rest_failed or helper_global_failed:
-		SceneUtils.fatal_error_and_quit("RIG-002 diagnostic: helper authority/engagement failed mesh=%s side=%s phase=%s helper_finite=%s engagement_failed=%s neutral_rest_failed=%s helper_global_failed=%s helper_delta=%.6f helper_local=%s helper_global=%s" % [mesh_name, side_name, phase, helper_finite, engagement_failed, neutral_rest_failed, helper_global_failed, helper_delta, helper_pose, helper_global])
+		SceneUtils.fatal_error_and_quit("Diagnostic: helper authority/engagement failed mesh=%s side=%s phase=%s helper_finite=%s engagement_failed=%s neutral_rest_failed=%s helper_global_failed=%s helper_delta=%.6f helper_local=%s helper_global=%s" % [mesh_name, side_name, phase, helper_finite, engagement_failed, neutral_rest_failed, helper_global_failed, helper_delta, helper_pose, helper_global])
 		return false
 	print("RIG002_DIAGNOSTIC_HELPERS mesh=%s side=%s phase=%s helper_delta=%.6f axial_commanded=%s helper_global_failed=%s" % [mesh_name, side_name, phase, helper_delta, axial_commanded, helper_global_failed])
 	return true
@@ -1028,7 +1029,7 @@ func _assert_twist_diagnostic_pixel_evidence(mesh_name: String, side_name: Strin
 	if zero == null:
 		return false
 	if image.get_size() != zero.get_size():
-		SceneUtils.fatal_error_and_quit("RIG-002 diagnostic: weighted/zero image dimensions differ mesh=%s side=%s view=%s" % [mesh_name, side_name, view_name])
+		SceneUtils.fatal_error_and_quit("Diagnostic: weighted/zero image dimensions differ mesh=%s side=%s view=%s" % [mesh_name, side_name, view_name])
 		return false
 	var fraction := _sampled_differing_pixel_fraction(image, zero)
 	if fraction < PIXEL_DIFF_MINIMUM_FRACTION:
@@ -1037,7 +1038,7 @@ func _assert_twist_diagnostic_pixel_evidence(mesh_name: String, side_name: Strin
 			push_error("RIG002_TWIST_CONTRAST_FAILURE mesh=%s side=%s phase=%s fraction=%.6f minimum=%.6f" % [
 				mesh_name, side_name, view_name, fraction, PIXEL_DIFF_MINIMUM_FRACTION])
 			return true
-		SceneUtils.fatal_error_and_quit("RIG-002 diagnostic: pixel contrast failed mesh=%s side=%s view=%s fraction=%.6f minimum=%.6f" % [mesh_name, side_name, view_name, fraction, PIXEL_DIFF_MINIMUM_FRACTION])
+		SceneUtils.fatal_error_and_quit("Diagnostic: pixel contrast failed mesh=%s side=%s view=%s fraction=%.6f minimum=%.6f" % [mesh_name, side_name, view_name, fraction, PIXEL_DIFF_MINIMUM_FRACTION])
 		return false
 	print("RIG002_DIAGNOSTIC_PIXEL_DIFF mesh=%s side=%s view=%s fraction=%.6f minimum=%.6f" % [mesh_name, side_name, view_name, fraction, PIXEL_DIFF_MINIMUM_FRACTION])
 	return true
@@ -1047,7 +1048,7 @@ func _assert_twist_diagnostic_nonblank(image: Image, label: String) -> bool:
 	var bounds := _sampled_channel_bounds(image)
 	var channel_range: int = int(bounds["maximum"]) - int(bounds["minimum"])
 	if channel_range <= NON_BLANK_MINIMUM_CHANNEL_RANGE:
-		SceneUtils.fatal_error_and_quit("RIG-002 twist diagnostic: %s capture is blank (sampled channel range=%d minimum=%d)" % [label, channel_range, NON_BLANK_MINIMUM_CHANNEL_RANGE])
+		SceneUtils.fatal_error_and_quit("Twist diagnostic: %s capture is blank (sampled channel range=%d minimum=%d)" % [label, channel_range, NON_BLANK_MINIMUM_CHANNEL_RANGE])
 		return false
 	print("RIG002_PIXEL_EVIDENCE scenario=%s capture=%s non_blank=true sampled_channel_range=%d stride=%d" % [_scenario_name, label, channel_range, PIXEL_SAMPLE_STRIDE])
 	return true
@@ -1064,15 +1065,15 @@ func _require_zero_companions() -> bool:
 					return false
 				var directory := DirAccess.open(path.get_base_dir())
 				if directory == null or directory.is_link(path.get_file()) or not directory.file_exists(path.get_file()):
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: zero counterpart must precede weighted capture: %s" % path)
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: zero counterpart must precede weighted capture: %s" % path)
 					return false
 				var image := Image.load_from_file(path)
 				if image == null or image.is_empty():
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: unreadable or blank zero counterpart: %s" % path)
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: unreadable or blank zero counterpart: %s" % path)
 					return false
 				var bounds := _sampled_channel_bounds(image)
 				if int(bounds["maximum"]) - int(bounds["minimum"]) <= NON_BLANK_MINIMUM_CHANNEL_RANGE:
-					SceneUtils.fatal_error_and_quit("RIG-002 runner: unreadable or blank zero counterpart: %s" % path)
+					SceneUtils.fatal_error_and_quit("Forearm twist runner: unreadable or blank zero counterpart: %s" % path)
 					return false
 	return true
 
@@ -1082,11 +1083,11 @@ func _safe_capture_folder(folder: String) -> bool:
 	for component in folder.trim_prefix(current + "/").split("/"):
 		var directory := DirAccess.open(current)
 		if directory == null or directory.is_link(component):
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: unsafe capture folder %s" % folder)
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: unsafe capture folder %s" % folder)
 			return false
 		current = current.path_join(component)
 		if not directory.dir_exists(component) and directory.make_dir(component) != OK:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: cannot create capture folder %s" % current)
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: cannot create capture folder %s" % current)
 			return false
 	return true
 
@@ -1110,14 +1111,14 @@ func _has_output_dir_argument(arguments: PackedStringArray) -> bool:
 
 func _safe_runs_root(create: bool) -> String:
 	var current := ProjectSettings.globalize_path("res://").trim_suffix("/")
-	for component in ["temp", "RIG-002", "runs"]:
+	for component in ["temp", "forearm_twist", "runs"]:
 		var directory := DirAccess.open(current)
 		if directory == null or directory.is_link(component):
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: linked or inaccessible runs ancestor: %s/%s" % [current, component])
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: linked or inaccessible runs ancestor: %s/%s" % [current, component])
 			return ""
 		if not directory.dir_exists(component):
 			if not create or directory.make_dir(component) != OK:
-				SceneUtils.fatal_error_and_quit("RIG-002 runner: missing or inaccessible runs ancestor: %s/%s" % [current, component])
+				SceneUtils.fatal_error_and_quit("Forearm twist runner: missing or inaccessible runs ancestor: %s/%s" % [current, component])
 				return ""
 		current = current.path_join(component)
 	return current
@@ -1127,39 +1128,39 @@ func _prepare_run() -> bool:
 	_run_id = _option("--run-id")
 	var mode := _option("--run-mode")
 	if _run_id.is_empty() or _run_id.contains("..") or not _run_id.replace("-", "_").is_valid_ascii_identifier() or mode not in ["create", "join"]:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: supply a safe single-component --run-id and explicit --run-mode create|join")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: supply a safe single-component --run-id and explicit --run-mode create|join")
 		return false
 	var runs_path := _safe_runs_root(mode == "create")
 	if runs_path.is_empty():
 		return false
 	var parent := DirAccess.open(runs_path)
 	if parent == null or parent.is_link(_run_id):
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: absent or unsafe runs directory")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: absent or unsafe runs directory")
 		return false
 	var run_path := runs_path.path_join(_run_id)
 	var identity_path := run_path.path_join(IDENTITY_FILE)
 	if mode == "create":
 		if parent.make_dir(_run_id) != OK:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: run already exists or cannot be created: %s" % _run_id)
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: run already exists or cannot be created: %s" % _run_id)
 			return false
 		var identity := FileAccess.open(identity_path, FileAccess.WRITE)
 		if identity == null:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: cannot record run identity")
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: cannot record run identity")
 			return false
-		identity.store_string("RIG-002 forearm twist run v1\n" + _run_id + "\n")
+		identity.store_string("Forearm twist run v1\n" + _run_id + "\n")
 		identity.flush()
 	else:
 		var joined_directory := DirAccess.open(run_path)
-		if joined_directory == null or joined_directory.is_link(IDENTITY_FILE) or not joined_directory.file_exists(IDENTITY_FILE) or FileAccess.get_file_as_string(identity_path) != "RIG-002 forearm twist run v1\n" + _run_id + "\n":
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: missing or mismatched run identity: %s" % _run_id)
+		if joined_directory == null or joined_directory.is_link(IDENTITY_FILE) or not joined_directory.file_exists(IDENTITY_FILE) or FileAccess.get_file_as_string(identity_path) != "Forearm twist run v1\n" + _run_id + "\n":
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: missing or mismatched run identity: %s" % _run_id)
 			return false
 	_output_dir = RUNS_DIR.path_join(_run_id).path_join("forearm_twist")
 	var run_directory := DirAccess.open(run_path)
 	if run_directory == null or run_directory.is_link("forearm_twist"):
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: unsafe capture subtree")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: unsafe capture subtree")
 		return false
 	if not run_directory.dir_exists("forearm_twist") and run_directory.make_dir("forearm_twist") != OK:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: cannot initialise capture subtree")
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: cannot initialise capture subtree")
 		return false
 	return true
 
@@ -1168,11 +1169,11 @@ func _weight_label_for(value: String) -> String:
 	# Do not round a float into a filename: canonical decimal text keeps distinct inputs distinct.
 	var parts := value.split(".")
 	if parts.size() > 2 or parts[0] not in ["0", "1"] or (parts.size() == 2 and (parts[1].is_empty() or parts[1].length() > 6 or not parts[1].is_valid_int() or parts[1].begins_with("-") or parts[1].begins_with("+"))):
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: ambiguous or unsupported decimal weight label: %s" % value)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: ambiguous or unsupported decimal weight label: %s" % value)
 		return ""
 	var fraction := parts[1].rstrip("0") if parts.size() == 2 else ""
 	if parts[0] == "1" and not fraction.is_empty():
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: weight exceeds one: %s" % value)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: weight exceeds one: %s" % value)
 		return ""
 	if parts[0] == "1":
 		return "1000"
@@ -1215,7 +1216,7 @@ func _subject_forward(skeleton: Skeleton3D) -> Vector3:
 	var right := (skeleton.get_bone_global_rest(right_upper_arm).origin - skeleton.get_bone_global_rest(left_upper_arm).origin).normalized()
 	var forward := up.cross(right).normalized()
 	if absf(forward.dot(up)) > SUBJECT_FORWARD_MAXIMUM_UP_TILT:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: derived subject forward is tilted into the rest up axis (forward=%s up=%s dot=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: derived subject forward is tilted into the rest up axis (forward=%s up=%s dot=%.9f)" % [
 			forward,
 			up,
 			forward.dot(up),
@@ -1223,7 +1224,7 @@ func _subject_forward(skeleton: Skeleton3D) -> Vector3:
 		return Vector3.ZERO
 	var world_forward := (skeleton.global_basis * forward).normalized()
 	if world_forward.dot(Vector3.FORWARD) < SUBJECT_FORWARD_WORLD_ANCHOR_MINIMUM_DOT:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: derived subject forward %s disagrees with the scene forward convention (world %s, dot=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: derived subject forward %s disagrees with the scene forward convention (world %s, dot=%.9f)" % [
 			world_forward,
 			Vector3.FORWARD,
 			world_forward.dot(Vector3.FORWARD),
@@ -1247,7 +1248,7 @@ func _bend_frame_from_rest(skeleton: Skeleton3D, side_name: String) -> Dictionar
 	var palm_target := forward_world - longitudinal_world * forward_world.dot(longitudinal_world)
 	if palm_target.length() < PALM_TARGET_MINIMUM_LENGTH:
 		SceneUtils.fatal_error_and_quit(
-			"RIG-002 runner: %s forearm longitudinal axis is parallel to the subject forward direction, so the palm-forward target is undefined (length=%.9f)" % [
+			"Forearm twist runner: %s forearm longitudinal axis is parallel to the subject forward direction, so the palm-forward target is undefined (length=%.9f)" % [
 				side_name,
 				palm_target.length(),
 			])
@@ -1269,7 +1270,7 @@ func _bend_frame_from_rest(skeleton: Skeleton3D, side_name: String) -> Dictionar
 	var palm_little_alignment := palm_from_little.dot(palm_rest)
 	if palm_thumb_alignment < THUMB_GEOMETRY_MINIMUM_ALIGNMENT or palm_little_alignment < LITTLE_GEOMETRY_MINIMUM_ALIGNMENT:
 		SceneUtils.fatal_error_and_quit(
-			"RIG-002 runner: %s hand-rest +Z is not the palm normal according to rest finger geometry (thumb_alignment=%.9f little_alignment=%.9f)" % [
+			"Forearm twist runner: %s hand-rest +Z is not the palm normal according to rest finger geometry (thumb_alignment=%.9f little_alignment=%.9f)" % [
 				side_name,
 				palm_thumb_alignment,
 				palm_little_alignment,
@@ -1278,7 +1279,7 @@ func _bend_frame_from_rest(skeleton: Skeleton3D, side_name: String) -> Dictionar
 	var palm_perpendicular := palm_rest - longitudinal_world * palm_rest.dot(longitudinal_world)
 	if palm_perpendicular.length() < PALM_TARGET_MINIMUM_LENGTH:
 		SceneUtils.fatal_error_and_quit(
-			"RIG-002 runner: %s palm normal is parallel to the forearm longitudinal axis, so the pronation angle is undefined (length=%.9f)" % [
+			"Forearm twist runner: %s palm normal is parallel to the forearm longitudinal axis, so the pronation angle is undefined (length=%.9f)" % [
 				side_name,
 				palm_perpendicular.length(),
 			])
@@ -1334,7 +1335,7 @@ func _apply_rest_relative_hand_bend(skeleton: Skeleton3D, side_name: String) -> 
 	var palm_after_pronation := skeleton.get_bone_global_pose(int(frame["hand"])).basis.z.normalized()
 	var palm_forward_dot := palm_after_pronation.dot(palm_target)
 	if palm_forward_dot < PALM_FORWARD_MINIMUM_DOT:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s pronation did not bring the %s palm normal to face the subject forward direction (dot=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s pronation did not bring the %s palm normal to face the subject forward direction (dot=%.9f)" % [
 			_scenario_name,
 			side_name,
 			palm_forward_dot,
@@ -1347,7 +1348,7 @@ func _apply_rest_relative_hand_bend(skeleton: Skeleton3D, side_name: String) -> 
 		hand_relative_rest.origin))
 	var hand_pose := skeleton.get_bone_global_pose(int(frame["hand"]))
 	if hand_pose.origin.distance_to(hand_rest.origin) > REST_TOLERANCE_METRES:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s bend moved the %s wrist origin beyond the rest tolerance (%.9f m)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s bend moved the %s wrist origin beyond the rest tolerance (%.9f m)" % [
 			_scenario_name,
 			side_name,
 			hand_pose.origin.distance_to(hand_rest.origin),
@@ -1355,7 +1356,7 @@ func _apply_rest_relative_hand_bend(skeleton: Skeleton3D, side_name: String) -> 
 		return
 	var palm_bend_angle := acos(clampf(hand_pose.basis.z.normalized().dot(palm_target), -1.0, 1.0))
 	if absf(palm_bend_angle - absf(flexion_radians)) > BEND_COMPONENT_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s final palm normal is not rotated by the commanded bend from the forward target (angle=%.9f expected=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s final palm normal is not rotated by the commanded bend from the forward target (angle=%.9f expected=%.9f)" % [
 			_scenario_name,
 			side_name,
 			palm_bend_angle,
@@ -1405,14 +1406,14 @@ func _assert_bend_sign_convention(
 	var tip_after_bend := (Basis(flexion_axis_world, flexion_radians) * tip_after_pronation).normalized()
 	var palm_alignment_delta := tip_after_bend.dot(palm_target) - tip_after_pronation.dot(palm_target)
 	if flexion_radians > 0.0 and palm_alignment_delta < BEND_SIGN_CONVENTION_MINIMUM_ALIGNMENT_DELTA:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s flexion did not rotate the wrist-to-middle-finger direction toward the palm-facing forward target (delta=%.9f); the derived frame violates the anatomical contract" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s flexion did not rotate the wrist-to-middle-finger direction toward the palm-facing forward target (delta=%.9f); the derived frame violates the anatomical contract" % [
 			_scenario_name,
 			side_name,
 			palm_alignment_delta,
 		])
 		return
 	if flexion_radians < 0.0 and palm_alignment_delta > -BEND_SIGN_CONVENTION_MINIMUM_ALIGNMENT_DELTA:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s extension did not rotate the wrist-to-middle-finger direction away from the palm-facing forward target (delta=%.9f); the derived frame violates the anatomical contract" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s extension did not rotate the wrist-to-middle-finger direction away from the palm-facing forward target (delta=%.9f); the derived frame violates the anatomical contract" % [
 			_scenario_name,
 			side_name,
 			palm_alignment_delta,
@@ -1452,7 +1453,7 @@ func _assert_no_ik_and_bend_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 			* hand_relative_rest.basis.get_rotation_quaternion().inverse()).normalized())
 	var extracted_twist := _signed_principal_twist(hand_delta, longitudinal_lower)
 	if absf(extracted_twist - pronation) > PRONATION_RECOVERY_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s principal twist did not recover the commanded pronation (extracted=%.9f commanded=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s principal twist did not recover the commanded pronation (extracted=%.9f commanded=%.9f)" % [
 			mesh_name,
 			side_name,
 			extracted_twist,
@@ -1468,14 +1469,14 @@ func _assert_no_ik_and_bend_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 	var hand_origin_error := hand_before.origin.distance_to(hand_after.origin)
 	if lower_error > REST_TOLERANCE_RADIANS or hand_error > REST_TOLERANCE_RADIANS \
 			or hand_origin_error > REST_TOLERANCE_METRES:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: ForearmTwistModifier mutated canonical %s bones under bend (lower_error=%.6f hand_error=%.6f hand_origin_error=%.9f)" % [side_name, lower_error, hand_error, hand_origin_error])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: ForearmTwistModifier mutated canonical %s bones under bend (lower_error=%.6f hand_error=%.6f hand_origin_error=%.9f)" % [side_name, lower_error, hand_error, hand_origin_error])
 		return
 	# The pronation stage is a real axial twist, so the helper must respond with weight x pronation instead
 	# of staying invariant.
 	var helper_delta := helper_rest_rotation.angle_to(skeleton.get_bone_pose_rotation(helper))
 	var expected_helper := absf(_twist_weight * pronation)
 	if _twist_weight > 0.0 and absf(helper_delta - expected_helper) > HELPER_RESPONSE_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s helper rotation did not track weight x pronation (delta=%.9f expected=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s helper rotation did not track weight x pronation (delta=%.9f expected=%.9f)" % [
 			mesh_name,
 			side_name,
 			helper_delta,
@@ -1483,7 +1484,7 @@ func _assert_no_ik_and_bend_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 		])
 		return
 	if is_zero_approx(_twist_weight) and helper_delta > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: weight_000 unexpectedly changed %s %s helper (delta=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: weight_000 unexpectedly changed %s %s helper (delta=%.9f)" % [
 			mesh_name,
 			side_name,
 			helper_delta,
@@ -1497,7 +1498,7 @@ func _assert_no_ik_and_bend_pose(mesh_name: String, skeleton: Skeleton3D, side_n
 	var helper_angle := helper_global_delta.get_angle()
 	var axial_alignment := absf(helper_axis.dot(world_axis)) if helper_angle > REST_TOLERANCE_RADIANS else 1.0
 	if _twist_weight > 0.0 and axial_alignment < AXIAL_ALIGNMENT_TOLERANCE:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s helper rotation was not axial (alignment=%.6f)" % [mesh_name, side_name, axial_alignment])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s helper rotation was not axial (alignment=%.6f)" % [mesh_name, side_name, axial_alignment])
 		return
 	print("RIG002_BEND_EVIDENCE scenario=%s mesh=%s side=%s rest=true ik_disabled=true pronation=%.9f extracted_twist=%.9f flexion=%.9f weight=%.2f helper_delta=%.9f expected_helper=%.9f helper_global_axis=%s helper_global_angle=%.9f helper_axis_alignment=%.9f" % [
 		_scenario_name,
@@ -1531,11 +1532,11 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 	var lower_pose := skeleton.get_bone_global_pose(lower_arm)
 	if lower_pose.origin.distance_to(lower_rest.origin) > REST_TOLERANCE_METRES \
 			or lower_pose.basis.get_rotation_quaternion().angle_to(lower_rest.basis.get_rotation_quaternion()) > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: animation changed %s %s lower arm after the rest-hand bend" % [mesh_name, side_name])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: animation changed %s %s lower arm after the rest-hand bend" % [mesh_name, side_name])
 		return
 	var hand_pose := skeleton.get_bone_global_pose(hand)
 	if hand_pose.origin.distance_to(hand_rest.origin) > REST_TOLERANCE_METRES:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: animation moved %s %s hand origin after the %.0f-degree bend (drift=%.9f m)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: animation moved %s %s hand origin after the %.0f-degree bend (drift=%.9f m)" % [
 			mesh_name,
 			side_name,
 			absf(rad_to_deg(flexion_radians)),
@@ -1549,7 +1550,7 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 		(hand_pose.basis.get_rotation_quaternion() * hand_rest.basis.get_rotation_quaternion().inverse()).normalized())
 	var settled_twist := _signed_principal_twist(settled_world_delta, longitudinal_world)
 	if absf(settled_twist - pronation) > PRONATION_RECOVERY_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: settled %s %s twist drifted from the commanded pronation (extracted=%.9f commanded=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: settled %s %s twist drifted from the commanded pronation (extracted=%.9f commanded=%.9f)" % [
 			mesh_name,
 			side_name,
 			settled_twist,
@@ -1558,7 +1559,7 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 		return
 	var settled_palm_angle := acos(clampf(hand_pose.basis.z.normalized().dot(palm_target), -1.0, 1.0))
 	if absf(settled_palm_angle - absf(flexion_radians)) > BEND_COMPONENT_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: settled %s %s palm normal is not rotated by the commanded bend from the forward target (angle=%.9f expected=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: settled %s %s palm normal is not rotated by the commanded bend from the forward target (angle=%.9f expected=%.9f)" % [
 			mesh_name,
 			side_name,
 			settled_palm_angle,
@@ -1568,7 +1569,7 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 	var helper_delta := skeleton.get_bone_rest(helper).basis.get_rotation_quaternion().angle_to(skeleton.get_bone_pose_rotation(helper))
 	var expected_helper := absf(_twist_weight * pronation)
 	if _twist_weight > 0.0 and absf(helper_delta - expected_helper) > HELPER_RESPONSE_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: settled %s %s helper rotation did not track weight x pronation (delta=%.9f expected=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: settled %s %s helper rotation did not track weight x pronation (delta=%.9f expected=%.9f)" % [
 			mesh_name,
 			side_name,
 			helper_delta,
@@ -1576,7 +1577,7 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 		])
 		return
 	if is_zero_approx(_twist_weight) and helper_delta > REST_TOLERANCE_RADIANS:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: settled weight_000 unexpectedly changed %s %s helper (delta=%.9f)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: settled weight_000 unexpectedly changed %s %s helper (delta=%.9f)" % [
 			mesh_name,
 			side_name,
 			helper_delta,
@@ -1599,8 +1600,8 @@ func _assert_settled_rest_hand_bend(mesh_name: String, skeleton: Skeleton3D, sid
 
 func _assert_bend_pixel_evidence(mesh_name: String, side_name: String, view_name: String) -> void:
 	# Pixel-level oracle for a bend capture is non-blank only: bend-role captures verify helper
-	# axial-only behaviour and hand authority, not cosmetic bend quality or cross-weight contrast
-	# (RIG-002 TR13). The axial contrast guard lives in the twist diagnostic scenarios.
+	# axial-only behaviour and hand authority, not cosmetic bend quality or cross-weight contrast.
+	# The axial contrast guard lives in the twist diagnostic scenarios.
 	var relative_path := _capture_path(mesh_name, side_name, view_name)
 	var image := _load_artefact_image(relative_path)
 	if image == null:
@@ -1608,7 +1609,7 @@ func _assert_bend_pixel_evidence(mesh_name: String, side_name: String, view_name
 	var channel_bounds := _sampled_channel_bounds(image)
 	var channel_range: int = int(channel_bounds["maximum"]) - int(channel_bounds["minimum"])
 	if channel_range <= NON_BLANK_MINIMUM_CHANNEL_RANGE:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: %s %s %s %s capture is blank (sampled channel range=%d minimum=%d)" % [
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: %s %s %s %s capture is blank (sampled channel range=%d minimum=%d)" % [
 			_scenario_name,
 			mesh_name,
 			side_name,
@@ -1630,11 +1631,11 @@ func _assert_bend_pixel_evidence(mesh_name: String, side_name: String, view_name
 func _load_artefact_image(relative_path: String) -> Image:
 	var absolute_path := _absolute_artefact_path(relative_path)
 	if not FileAccess.file_exists(absolute_path):
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing expected capture artefact %s" % absolute_path)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing expected capture artefact %s" % absolute_path)
 		return null
 	var image := Image.load_from_file(absolute_path)
 	if image == null or image.is_empty():
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: failed to load capture artefact %s" % absolute_path)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: failed to load capture artefact %s" % absolute_path)
 		return null
 	return image
 
@@ -1748,13 +1749,13 @@ func _assert_top_camera_framing(skeleton: Skeleton3D, side_name: String) -> void
 	var wrist_position := _bone_world_position(skeleton, hand)
 	var wrist_camera_local := _capture_camera.to_local(wrist_position)
 	if maxf(absf(wrist_camera_local.x), absf(wrist_camera_local.y)) > 0.001:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: top camera did not centre the actual %s wrist crease (%s)" % [side_name, wrist_camera_local])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: top camera did not centre the actual %s wrist crease (%s)" % [side_name, wrist_camera_local])
 		return
 	var safe_half_frame := _capture_camera.size * 0.5 * 0.93
 	for point: Vector3 in _rest_hand_roll_framing_points(skeleton, side_name, lower_position, wrist_position):
 		var camera_local := _capture_camera.to_local(point)
 		if absf(camera_local.x) > safe_half_frame or absf(camera_local.y) > safe_half_frame:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: top camera did not contain the complete %s palm/distal forearm (%s)" % [side_name, camera_local])
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: top camera did not contain the complete %s palm/distal forearm (%s)" % [side_name, camera_local])
 			return
 	print("RIG002_FRAMING scenario=%s side=%s camera_setup=actual_wrist_centred complete_palm_and_distal_third=within_frustum image_review_required=true" % [
 		_scenario_name,
@@ -1818,13 +1819,13 @@ func _assert_profile_camera_framing(skeleton: Skeleton3D, side_name: String) -> 
 	var wrist_position := _bone_world_position(skeleton, hand)
 	var wrist_camera_local := _profile_camera.to_local(wrist_position)
 	if maxf(absf(wrist_camera_local.x), absf(wrist_camera_local.y)) > 0.001:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: profile camera did not centre the actual %s wrist crease (%s)" % [side_name, wrist_camera_local])
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: profile camera did not centre the actual %s wrist crease (%s)" % [side_name, wrist_camera_local])
 		return
 	var safe_half_frame := _profile_camera.size * 0.5 * 0.93
 	for point: Vector3 in _rest_hand_roll_framing_points(skeleton, side_name, lower_position, wrist_position):
 		var camera_local := _profile_camera.to_local(point)
 		if absf(camera_local.x) > safe_half_frame or absf(camera_local.y) > safe_half_frame:
-			SceneUtils.fatal_error_and_quit("RIG-002 runner: profile camera did not contain the complete %s palm/distal forearm (%s)" % [side_name, camera_local])
+			SceneUtils.fatal_error_and_quit("Forearm twist runner: profile camera did not contain the complete %s palm/distal forearm (%s)" % [side_name, camera_local])
 			return
 	print("RIG002_FRAMING scenario=%s side=%s camera_setup=profile_wrist_centred complete_palm_and_distal_third=within_frustum image_review_required=true" % [
 		_scenario_name,
@@ -1849,7 +1850,7 @@ func _capture_path_for_weight(mesh_name: String, side_name: String, view_name: S
 func _skeleton(mesh_name: String) -> Skeleton3D:
 	var skeleton: Skeleton3D = _photobooth.get_node("Subject/%s/%s/GeneralSkeleton" % [mesh_name, mesh_name]) as Skeleton3D
 	if skeleton == null:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing %s skeleton" % mesh_name)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing %s skeleton" % mesh_name)
 	return skeleton
 
 
@@ -1861,7 +1862,7 @@ func _set_subject_visible(active_mesh_name: String) -> void:
 func _require_bone(skeleton: Skeleton3D, bone_name: String) -> int:
 	var bone := skeleton.find_bone(bone_name)
 	if bone < 0:
-		SceneUtils.fatal_error_and_quit("RIG-002 runner: missing bone %s" % bone_name)
+		SceneUtils.fatal_error_and_quit("Forearm twist runner: missing bone %s" % bone_name)
 	return bone
 
 
@@ -1870,7 +1871,7 @@ func _bone_world_position(skeleton: Skeleton3D, bone: int) -> Vector3:
 
 
 func _is_forearm_twist_chain_node(node: Node) -> bool:
-	# The ForearmTwistModifier and its IK-005 hand-authority stage form the deform-only forearm-twist
+	# The ForearmTwistModifier and its hand-authority stage form the deform-only forearm-twist
 	# chain this runner exercises; every other IK-ish node must stay disabled.
 	return node.name == "ForearmTwistModifier" or node.name == "CharacterIKHandAuthorityStage"
 
@@ -1898,7 +1899,7 @@ func _required_candidate_weight() -> float:
 			return _validate_candidate_weight(arguments[index + 1])
 		if arguments[index].begins_with("--weight="):
 			return _validate_candidate_weight(arguments[index].trim_prefix("--weight="))
-	SceneUtils.fatal_error_and_quit("RIG-002 runner requires an explicit --weight candidate (0.0, 0.25, 0.5, 0.75, or 1.0)")
+	SceneUtils.fatal_error_and_quit("Forearm twist runner requires an explicit --weight candidate (0.0, 0.25, 0.5, 0.75, or 1.0)")
 	return NAN
 
 

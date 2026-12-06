@@ -16,7 +16,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
 /// Godot-runtime coverage for Mind's attended-speaker-finished cue: attention membership, voice-to-owner
-/// attribution, and the wait/speak wake rules of AI-002 TR-7 and SPCH-005 TR-37.
+/// attribution, and the wait/speak wake rules.
 /// </summary>
 [Headless]
 public sealed partial class MindAttendedSpeakerIntegrationTests
@@ -57,7 +57,7 @@ public sealed partial class MindAttendedSpeakerIntegrationTests
 
     /// <summary>
     /// The idle wait blocks while an attended speaker's window is open and unblocks on the
-    /// attended-speaker-finished cue (SPCH-005 TR-37).
+    /// attended-speaker-finished cue.
     /// </summary>
     [Fact]
     public async Task WaitUntilAttendedSpeakerIdle_BlocksUntilAttendedSpeakerFinishes()

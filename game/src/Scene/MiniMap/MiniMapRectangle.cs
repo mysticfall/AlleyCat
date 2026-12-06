@@ -4,7 +4,7 @@ namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
 /// Centred rectangle primitive: authored positive width (local X) and depth (local Z) in metres, centred on the
-/// primitive's local origin (SCN-002 TR-6). Under non-uniform, tilted or mirrored ancestry it projects like any
+/// primitive's local origin. Under non-uniform, tilted or mirrored ancestry it projects like any
 /// affine transform of the rectangle.
 /// </summary>
 [Tool]

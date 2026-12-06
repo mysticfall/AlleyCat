@@ -3,7 +3,7 @@ using AlleyCat.Models;
 namespace AlleyCat.Speech.Generation.Supertonic;
 
 /// <summary>
-/// Shared-backend key for a Supertonic pipeline (SPCH-007 TR-16): generators with the same globalised model directory
+/// Shared-backend key for a Supertonic pipeline: generators with the same globalised model directory
 /// and requested execution backend share one loaded pipeline.
 /// </summary>
 /// <param name="ModelDirectory">Normalised absolute model directory.</param>
@@ -57,7 +57,7 @@ internal sealed class SupertonicPipelineDefinition(
 internal sealed record SupertonicSynthesisResult(float[] Samples, int SampleRate);
 
 /// <summary>
-/// Per-generator handle over a shared Supertonic pipeline (CORE-011 TR19–22). Voice style, language, speed and
+/// Per-generator handle over a shared Supertonic pipeline. Voice style, language, speed and
 /// quality steps travel with each request; the shared pipeline keeps no state between generators' calls.
 /// </summary>
 internal sealed class SupertonicPipelineHandle(
@@ -109,7 +109,7 @@ internal sealed class SupertonicPipelineHandle(
     /// Runs one generator request end to end: waits for the shared load, prepares the per-request inputs off the
     /// calling thread, then synthesises. Every stage observes this handle's lifetime, so a request started before the
     /// generator releases the handle (for example on scene exit) settles as cancelled, never as
-    /// <see cref="ObjectDisposedException" /> or a stale result (CORE-011 UR3, TR22). A cached load failure still
+    /// <see cref="ObjectDisposedException" /> or a stale result. A cached load failure still
     /// faults the request.
     /// </summary>
     /// <param name="prepareRequest">Builds the request, for example by loading the voice style; runs on the thread pool.</param>

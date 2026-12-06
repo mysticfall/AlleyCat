@@ -3,16 +3,16 @@ using Godot;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Reusable resource that queries authored sub-part contact regions from a source scene (INTR-005 TR16).
+/// Reusable resource that queries authored sub-part contact regions from a source scene.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>INTR-005 TR18c — final choice.</strong> Regions are authored through a sibling resource alongside
+/// <strong>Final choice.</strong> Regions are authored through a sibling resource alongside
 /// the game's <c>BodyColliderProfile</c> (AlleyCat.Rigging.Physics), sharing the same source scene and
 /// bone-resolution workflow rather than extending the collider profile itself: this profile carries its own
 /// <see cref="SourceScene" /> export, and authors point it at the same scene the collider profile uses. Each
 /// <see cref="ContactRegion" /> marker resolves its anchor bone through its closest ancestor
-/// <see cref="BoneAttachment3D" /> (RIG-001 TR6), exactly as collider shapes do, and its authored volume is
+/// <see cref="BoneAttachment3D" />, exactly as collider shapes do, and its authored volume is
 /// read in that attachment's frame — the bone-local space the <see cref="ContactMonitor" /> resolves contact
 /// points into.
 /// </para>
@@ -30,7 +30,7 @@ public partial class ContactRegionProfile : Resource
 {
     /// <summary>
     /// Source authoring scene containing <see cref="ContactRegion" /> markers under bone attachments; authored
-    /// alongside — typically the same scene as — the collider profile's source scene (INTR-005 TR18c).
+    /// alongside — typically the same scene as — the collider profile's source scene.
     /// </summary>
     [Export]
     public PackedScene? SourceScene

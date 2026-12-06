@@ -7,7 +7,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Resume coverage of the sweeper's finite-difference velocity sampling (INTR-005 step-8 review): a
+/// Resume coverage of the sweeper's finite-difference velocity sampling: a
 /// <see cref="ContactSource" /> stopped through the hosting controller's enable pass-through keeps its
 /// previous world-origin sample across the disabled period, so a tracked body that moved while sweeping was
 /// stopped must not report the whole disabled-period displacement as one-tick velocity on resume — the
@@ -170,7 +170,7 @@ public sealed class ContactSourceResumeIntegrationTests
                     Size = new Vector3(0.40f, 0.44f, 0.18f),
                 },
             });
-            // World opt-in receiver (TR10): the same eligibility contract generated character body parts
+            // World opt-in receiver: the same eligibility contract generated character body parts
             // join, hosted here by an authored static surface.
             chest.AddToGroup(ContactReceiverGroup.Name);
             root.AddChild(chest);

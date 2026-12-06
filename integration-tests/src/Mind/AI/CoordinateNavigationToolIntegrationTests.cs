@@ -19,12 +19,12 @@ using AgentObservation = AlleyCat.Mind.Observation.Observation;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Godot-runtime coverage of the AI-015 composition and delivery boundaries that need the real AgenticMind session
-/// preparation and SCN-002 renderer: the coordinate navigation tools join the session inventory only for a
-/// navigation-capable subject (TR-1), a started move's outcome reaches the subject's event timeline through Mind's
-/// queue exactly once (TR-13–TR-14), and the AI minimap composition resolves a 1 m grid at the agent-navigation
-/// framing (TR-17). The navigation is a facade double backed by NAV-001's production request lifecycle; the
-/// real-walk coverage of TR-20 lives with the agent-navigation scene.
+/// Godot-runtime coverage of the composition and delivery boundaries that need the real AgenticMind session
+/// preparation and renderer: the coordinate navigation tools join the session inventory only for a
+/// navigation-capable subject, a started move's outcome reaches the subject's event timeline through Mind's
+/// queue exactly once, and the AI minimap composition resolves a 1 m grid at the agent-navigation
+/// framing. The navigation is a facade double backed by production request lifecycle; the
+/// real-walk coverage lives with the agent-navigation scene.
 /// </summary>
 public sealed class CoordinateNavigationToolIntegrationTests
 {
@@ -34,7 +34,7 @@ public sealed class CoordinateNavigationToolIntegrationTests
     /// <summary>
     /// A subject exposing navigation gets <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> with their normative
     /// descriptions beside the unchanged production inventory; a subject without navigation gets none of them, so a
-    /// model call to any is an unknown tool (AI-015 TR-1–TR-3, AI-002 TR-13).
+    /// model call to any is an unknown tool.
     /// </summary>
     [Fact]
     public async Task Composition_AddsNavigationToolsOnlyForNavigationCapableSubjects()
@@ -65,7 +65,7 @@ public sealed class CoordinateNavigationToolIntegrationTests
     /// and carries no observation; a replacing <c>turn_to</c> gives the walk one <c>replaced</c> outcome, and the
     /// turn's completion, polled by the mind's frame processing, gives one <c>arrived</c> outcome. Both reach the
     /// subject's persistent event timeline through Mind's queue, each exactly once, ending with the own-position
-    /// sentence (AI-015 TR-10–TR-15).
+    /// sentence.
     /// </summary>
     [Fact]
     public async Task Outcomes_ReachTheEventTimelineThroughMindsQueueExactlyOnce()
@@ -111,9 +111,9 @@ public sealed class CoordinateNavigationToolIntegrationTests
     }
 
     /// <summary>
-    /// The AI minimap composition, rendered by the real SCN-002 renderer over the agent-navigation layout from the
+    /// The AI minimap composition, rendered by the real renderer over the agent-navigation layout from the
     /// subject's position, resolves a 1 m grid step; the renderer default spacing would give 2 m at the same
-    /// framing, so the step is the override's effect (AI-015 TR-17, AI-013 TR-3).
+    /// framing, so the step is the override's effect.
     /// </summary>
     [Fact]
     public async Task AIMinimapComposition_ResolvesAOneMetreGridAtTheAgentNavigationFraming()

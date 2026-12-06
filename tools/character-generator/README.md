@@ -1,7 +1,7 @@
 # Character Generator
 
-This tool owns MPFB/MakeHuman character generation and related import-sidecar and collider operations. Its normative
-contract is [Character Generator](../../wiki/specs/tooling/character-generator/index.md).
+This tool owns MPFB/MakeHuman character generation and related import-sidecar and collider operations. Its design is
+[Character Generator](../../wiki/engineering/developer-tools/character-generator.md).
 
 ## Prerequisites
 
@@ -30,7 +30,7 @@ Supply an existing configuration to generate a character, replacing the example 
 tools/character-generator/commands/generate_character.sh /path/to/character-config.json
 ```
 
-The specification defines the four configuration fields: `preset`, `name`, `outputFile`, and `amimations` (the spelling
+The design page defines the four configuration fields: `preset`, `name`, `outputFile`, and `amimations` (the spelling
 is intentional). Configured asset paths resolve relative to `game/`.
 
 Inspect the collider command through Blender. `--source` and `--output` are required; armature and body names may be
@@ -122,11 +122,11 @@ and `tools/rigging/audit_forearm_twist.py`. These are serialised identities, not
 ## Usage Boundary
 
 The generator command creates the main and paired collider Blender assets. The sidecar updater only updates existing
-Godot import metadata. Neither command serialises Godot scenes or resources. Refer to the specification for required
+Godot import metadata. Neither command serialises Godot scenes or resources. Refer to the design page for required
 configuration fields, import contracts, and verification.
 
-Generation validation and diagnostics do not prove runtime deformation quality. [RIG-002][forearm-spec] still requires
-independent inspection of the captured images and explicit user visual approval.
+Generation validation and diagnostics do not prove runtime deformation quality. [Player Body][forearm-spec] still
+requires independent inspection of the captured images and explicit user visual approval.
 
 ## Verification
 
@@ -141,7 +141,7 @@ The suite includes pure-Python and Blender-gated cases. A run with skipped Blend
 regeneration. Blender coverage requires `blender` on `PATH`, consistent with `BLENDER_BIN`, MPFB 2.0.17 enabled in the
 actual launched environment, manually installed presets, and the referenced content and reference assets.
 `MPFB_EXTENSION_ROOT` changes only the manifest-presence check; it does not activate MPFB. Report skipped coverage
-separately from exercised tests. Neither Python test discovery nor generation diagnostics replaces RIG-002's visual
+separately from exercised tests. Neither Python test discovery nor generation diagnostics replaces Player Body's visual
 acceptance.
 
-[forearm-spec]: ../../wiki/specs/rigging/002-forearm-twist/index.md
+[forearm-spec]: ../../wiki/engineering/player-body.md#forearm-twist

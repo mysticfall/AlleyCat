@@ -107,7 +107,7 @@ public sealed class OpticalGrabReferenceIdentityIntegrationTests
         Assert.True(pathlessAccepted && collisionAgrees, string.Join("\n", traces));
     }
 
-    /// <summary>CTRL-002 TR14–15: genuine resolver failure must cancel pending, preserve held, and not permit late commit.</summary>
+    /// <summary>Genuine resolver failure must cancel pending, preserve held, and not permit late commit.</summary>
     [Headless]
     [Fact]
     public async Task DependencyLoss_CancelsPendingAndPreservesHeld()

@@ -9,10 +9,10 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Production NPC hand sweeper coverage (INTR-005 plan step 6, TR13, TR18e, AC-T8): the
+/// Production NPC hand sweeper coverage: the
 /// <see cref="HandContactSweeperController" /> hosts profile-backed query-shape sweepers on the NPC's
 /// arm-IK hand target, wired into the NPC template scene shape. The swept query shapes come from the rig's
-/// collider profile without registering any collider on the hand target, the RIG-001 hand-target exception
+/// collider profile without registering any collider on the hand target, the hand-target exception
 /// topology is wired before the sweeper can sweep and re-supplied after rig regeneration, and contacts
 /// deliver through the shared receiver path with NPC owner attribution resolved from the character hub.
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class NpcHandContactSweeperIntegrationTests
     /// Verifies the production NPC hand sweeper delivers a classified contact to another character's
     /// receiver: the NPC's right-hand IK target — moved kinematically, standing in for the arm-IK motion —
     /// approaches a player-role receiver's chest, and the profile-backed query shapes classify Touch at Begin
-    /// with NPC owner attribution resolved from the character hub (INTR-005 TR13, TR18e, AC-T8).
+    /// with NPC owner attribution resolved from the character hub.
     /// </summary>
     [Headless]
     [Fact]
@@ -87,10 +87,9 @@ public sealed class NpcHandContactSweeperIntegrationTests
     }
 
     /// <summary>
-    /// Verifies the controller-wired RIG-001 exception topology: the NPC hand target resting fully on its
+    /// Verifies the controller-wired exception topology: the NPC hand target resting fully on its
     /// own hand proxy and then sliding onto its own lower-arm proxy — both inside the hand-target exception
-    /// set — discovers no receivers and emits nothing, although the geometry genuinely overlaps
-    /// (INTR-005 TR12, TR18e).
+    /// set — discovers no receivers and emits nothing, although the geometry genuinely overlaps.
     /// </summary>
     [Headless]
     [Fact]
@@ -117,7 +116,7 @@ public sealed class NpcHandContactSweeperIntegrationTests
             Assert.Empty(fixture.Monitor.GetActiveRawContacts());
             Assert.Equal(0, sweeper.LastSweepReceiverCountForTesting);
 
-            // Slide onto the forearm proxy — the adjacent-bone excluded pair (RIG-001 TR12).
+            // Slide onto the forearm proxy — the adjacent-bone excluded pair.
             await fixture.MoveHandTargetTowardsAsync(sceneTree, fixture.NpcWorld(_lowerArmProxyLocal), 0.02f);
             PhysicsBody3D lowerArmProxy = Assert.Single(fixture.Rig.GetGeneratedProxyBodiesForBone("Right Lower Arm"));
             Assert.True(
@@ -141,7 +140,7 @@ public sealed class NpcHandContactSweeperIntegrationTests
     /// Verifies the wiring-order contract honour after rig regeneration (step-6 preamble): rebuilding the
     /// rig replaces every proxy, and the controller re-supplies the sweeper's excluded receivers with the
     /// new instances before the next sweep — the excluded self pairs stay silent and a co-existing pair
-    /// still delivers self-contact through the same path (INTR-005 TR12, TR18e).
+    /// still delivers self-contact through the same path.
     /// </summary>
     [Headless]
     [Fact]

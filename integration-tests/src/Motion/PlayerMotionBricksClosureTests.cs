@@ -14,7 +14,8 @@ namespace AlleyCat.IntegrationTests.Motion;
 
 public sealed partial class PlayerMotionBricksIntegrationTests
 {
-    /// <summary>RIG-001 excludes head collision; existing anatomical compensation must work with or without a wall.</summary>
+    /// <summary>The rig collision topology excludes head collision; existing anatomical compensation must work with or
+    /// without a wall.</summary>
     [Fact]
     public async Task PositionalConstraint_PreservesCompensationWithoutInventingHeadCollision()
     {

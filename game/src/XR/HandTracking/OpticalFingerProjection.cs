@@ -4,8 +4,7 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Why one projected destination did not receive a fresh rotation, mirroring the modifier's validity ladder
-/// (XR-002 TR21-TR22, TR26, TR29, TR34-TR35).
+/// Why one projected destination did not receive a fresh rotation, mirroring the modifier's validity ladder.
 /// </summary>
 public enum OpticalFingerProjectionStatus : byte
 {
@@ -14,18 +13,18 @@ public enum OpticalFingerProjectionStatus : byte
 
     /// <summary>
     /// The destination's own source joint or its required source parent failed the provider gate — including the
-    /// explicit wrist requirement of the thumb metacarpal and thumb proximal (XR-002 TR28-TR29, TR33, TR35).
+    /// explicit wrist requirement of the thumb metacarpal and thumb proximal.
     /// </summary>
     FrozenInvalidSource = 1,
 
-    /// <summary>Defensive: the destination unexpectedly lacks a calibration-record index (XR-002 TR34).</summary>
+    /// <summary>Defensive: the destination unexpectedly lacks a calibration-record index.</summary>
     FrozenMissingCalibration = 2,
 
     /// <summary>The destination's pinned calibration record is absent or invalid, so it keeps its freeze fallback
-    /// instead of an unnormalised direct mapping (XR-002 TR34).</summary>
+    /// instead of an unnormalised direct mapping.</summary>
     FrozenInvalidCalibration = 3,
 
-    /// <summary>A degenerate anatomical input failed only this destination (XR-002 TR21-TR22, TR26).</summary>
+    /// <summary>A degenerate anatomical input failed only this destination.</summary>
     FrozenDegenerateMapping = 4,
 }
 
@@ -44,7 +43,7 @@ public readonly record struct OpticalFingerProjectedPose(OpticalFingerProjection
 }
 
 /// <summary>
-/// Shared calibrated anatomical projection seam (XR-002 TR20-TR29): the single source of truth that turns raw
+/// Shared calibrated anatomical projection seam: the single source of truth that turns raw
 /// per-side optical joint samples into the 15 destination-local finger rotations of that side — the exact same
 /// maths the skeleton modifier writes — without touching any skeleton, animation tree, or rendered pose.
 /// </summary>
@@ -56,29 +55,29 @@ public readonly record struct OpticalFingerProjectedPose(OpticalFingerProjection
 /// thumb correspondence frames — and the calibration state resolved once per optical session — the pinned
 /// <c>S0_j</c> records with their validity and the per-side metacarpal correspondence records. The modifier stages
 /// both exactly as before; nothing here re-derives skeleton state, so a staged binding never reads or writes a
-/// <see cref="Skeleton3D" />, <see cref="AnimationTree" />, or rendered pose (XR-002 TR18, TR26, TR43).
+/// <see cref="Skeleton3D" />, <see cref="AnimationTree" />, or rendered pose.
 /// </para>
 /// <para>
 /// <strong>What it projects.</strong> <see cref="TryProject" /> applies the modifier's exact per-destination
 /// ladder: provider-gated sample acceptance with the two thumb wrist exceptions, the parent-relative source
-/// relation <c>S</c> (XR-002 TR20), the neutral delta <c>S0⁻¹ × S</c>, the calibration-record gate with its
-/// freeze fallback (XR-002 TR34), and the constrained anatomical dispatch through
+/// relation <c>S</c>, the neutral delta <c>S0⁻¹ × S</c>, the calibration-record gate with its
+/// freeze fallback, and the constrained anatomical dispatch through
 /// <see cref="FingerAnatomicalMath" /> — signed hinge flexion for non-thumb intermediate/distal destinations and
 /// the thumb proximal/distal about their independent authored axes, one roll-free directional swing for the
-/// non-thumb proximals, and the anchored hand-frame correspondence transfer for the thumb metacarpal (XR-002
-/// TR21-TR22, TR26-TR28.7). Quaternion write-hemisphere stabilisation stays with the writing modifier; the
+/// non-thumb proximals, and the anchored hand-frame correspondence transfer for the thumb metacarpal. Quaternion
+/// write-hemisphere stabilisation stays with the writing modifier; the
 /// predicted rotation encodes the identical rotation.
 /// </para>
 /// <para>
 /// <strong>Who consumes it.</strong> The player finger modifier consumes it for its skeleton writes, and the
 /// optical grab recogniser consumes it to compare live finger articulation in destination-local space without
-/// reading the rendered skeleton (XR-002 TR49, CTRL-002 TR13). The steady-state projection path performs no
+/// reading the rendered skeleton. The steady-state projection path performs no
 /// allocation: it reads the staged buffers and the caller's sample span and writes the caller's destination span.
 /// </para>
 /// </remarks>
 public sealed class OpticalFingerProjectionBinding
 {
-    /// <summary>Number of canonical finger destination bones per hand side (XR-002 TR12).</summary>
+    /// <summary>Number of canonical finger destination bones per hand side.</summary>
     public const int FingerBonesPerSide = 15;
 
     /// <summary>Total canonical finger destination bones covered by one binding (both sides).</summary>
@@ -112,8 +111,7 @@ public sealed class OpticalFingerProjectionBinding
 
     /// <summary>
     /// Canonical destination bone names in processing order: the 15 <c>Left</c>-prefixed finger bones followed by the
-    /// 15 <c>Right</c>-prefixed finger bones, each side in <see cref="XRHandJoints.DestinationJoints" /> order
-    /// (XR-002 TR12).
+    /// 15 <c>Right</c>-prefixed finger bones, each side in <see cref="XRHandJoints.DestinationJoints" /> order.
     /// </summary>
     public static IReadOnlyList<string> CanonicalFingerBoneNames => _canonicalFingerBoneNames;
 
@@ -143,12 +141,12 @@ public sealed class OpticalFingerProjectionBinding
 
     /// <summary>
     /// Stages the binding-derived state of one skeleton binding transactionally: either every buffer copies and
-    /// the binding becomes projectable, or nothing stages (XR-002 TR18, TR26, TR43).
+    /// the binding becomes projectable, or nothing stages.
     /// </summary>
     /// <param name="effectiveDestinationNeutrals">Effective neutrals <c>N_j</c>, bilateral record order.</param>
     /// <param name="localHingeAxes">Per-bone local hinge axes, bilateral record order.</param>
     /// <param name="localProximalFrames">Local proximal frames — and the thumb metacarpal frame — bilateral record order.</param>
-    /// <param name="thumbCorrespondenceFrames">Per-side metacarpal correspondence frames (XR-002 TR28.7).</param>
+    /// <param name="thumbCorrespondenceFrames">Per-side metacarpal correspondence frames.</param>
     /// <param name="error">Failure reason when staging is rejected.</param>
     public bool TryStageBinding(
         ReadOnlySpan<Quaternion> effectiveDestinationNeutrals,
@@ -194,12 +192,11 @@ public sealed class OpticalFingerProjectionBinding
 
     /// <summary>
     /// Stages the calibration state resolved for one optical session. An invalid or absent profile is staged as an
-    /// all-invalid calibration so every destination uses its freeze fallback — never an unnormalised direct mapping
-    /// (XR-002 TR34).
+    /// all-invalid calibration so every destination uses its freeze fallback — never an unnormalised direct mapping.
     /// </summary>
     /// <param name="resolvedCalibration">Resolved pinned records, bilateral record order.</param>
     /// <param name="calibrationValid">Per-record validity, bilateral record order.</param>
-    /// <param name="metacarpalCalibration">Per-side metacarpal correspondence records (XR-002 TR45).</param>
+    /// <param name="metacarpalCalibration">Per-side metacarpal correspondence records.</param>
     /// <exception cref="ArgumentException">Thrown when a buffer has the wrong length — a programming error.</exception>
     public void StageCalibration(
         ReadOnlySpan<ResolvedOpticalFingerCalibration> resolvedCalibration,
@@ -254,7 +251,7 @@ public sealed class OpticalFingerProjectionBinding
 
     /// <summary>
     /// Projects one side's 15 destination-local finger rotations from raw joint samples through the exact
-    /// modifier mapping (XR-002 TR20-TR29).
+    /// modifier mapping.
     /// </summary>
     /// <param name="side">Hand side to project.</param>
     /// <param name="jointSamples">Raw per-side joint samples indexed by <see cref="XRHandJoint" /> (20 entries).</param>
@@ -292,7 +289,7 @@ public sealed class OpticalFingerProjectionBinding
     /// is never consumed recursively here — an invalid grandparent already propagates through the provider's
     /// direct raw-parent classification. The thumb metacarpal and thumb proximal are the sole explicit exceptions:
     /// each additionally requires an accepted wrist sample, so an invalid wrist freezes exactly those two thumb
-    /// destinations while a valid thumb distal and every non-thumb chain continue (XR-002 TR28-TR29, TR33, TR36).
+    /// destinations while a valid thumb distal and every non-thumb chain continue.
     /// </summary>
     private static bool IsSampleAccepted(ReadOnlySpan<XRHandJointSourceSample> jointSamples, in DestinationFingerBone destination)
         => jointSamples[(int)destination.Joint].ProductionAccepted
@@ -309,7 +306,7 @@ public sealed class OpticalFingerProjectionBinding
             return OpticalFingerProjectedPose.Frozen(OpticalFingerProjectionStatus.FrozenInvalidSource);
         }
 
-        // The parent-relative tracked relation supplies S (XR-002 TR20). Non-thumb proximals use their
+        // The parent-relative tracked relation supplies S. Non-thumb proximals use their
         // metacarpal parent here, never the wrist (there is no wrist fallback: an invalid metacarpal freezes
         // the destination below).
         Quaternion sourceRelation = FingerRetargetingMath.DeriveParentRelativeRotation(
@@ -322,7 +319,7 @@ public sealed class OpticalFingerProjectionBinding
                 out int calibrationIndex))
         {
             // Unreachable for the canonical destination table; freeze defensively rather than mapping without a
-            // record (XR-002 TR34 — no direct unnormalised write may exist).
+            // record (no direct unnormalised write may exist).
             return OpticalFingerProjectedPose.Frozen(OpticalFingerProjectionStatus.FrozenMissingCalibration);
         }
 
@@ -335,14 +332,14 @@ public sealed class OpticalFingerProjectionBinding
             sourceRelation,
             _resolvedCalibration[calibrationIndex].SourceNeutral);
 
-        // The thumb is authored-animation (XR-002 TR26-TR28.7): the metacarpal takes the anchored hand-frame
+        // The thumb is authored-animation: the metacarpal takes the anchored hand-frame
         // correspondence transfer — the live wrist→metacarpal relation through the binding palm plane's
         // (u, t, n_palm,H) axes, pinned Q0, and profile-scoped directional response — reading S directly so the
         // mapping is S0-drift-invariant by construction, and the thumb proximal/distal take signed hinge flexion
         // about their independent authored axes — cached in the thumb local hinge-axis slots. No
         // rest-geometry-derived destination frame, shared hinge, or synthetic tip exists anywhere in the thumb
-        // path. Non-thumb proximals receive one roll-free directional swing (XR-002 TR22) and every other
-        // destination signed hinge flexion about its cached local hinge axis (XR-002 TR21).
+        // path. Non-thumb proximals receive one roll-free directional swing and every other
+        // destination signed hinge flexion about its cached local hinge axis.
         bool mapped = destination.Joint == XRHandJoint.ThumbMetacarpal
             ? FingerAnatomicalMath.TryMapThumbMetacarpalSwing(
                 sourceRelation,
@@ -370,9 +367,9 @@ public sealed class OpticalFingerProjectionBinding
     }
 
     /// <summary>
-    /// Swing destinations receive one roll-free directional swing: the non-thumb proximals (XR-002 TR22). The
+    /// Swing destinations receive one roll-free directional swing: the non-thumb proximals. The
     /// thumb metacarpal dispatches separately to the anchored hand-frame correspondence transfer with its pinned
-    /// anchor and swing gain (XR-002 TR28.7).
+    /// anchor and swing gain.
     /// </summary>
     private static bool IsSwingDestination(XRHandJoint joint)
         => joint is XRHandJoint.IndexProximal

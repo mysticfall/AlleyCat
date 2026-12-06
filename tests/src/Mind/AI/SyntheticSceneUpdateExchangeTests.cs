@@ -12,13 +12,13 @@ namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
 /// Tests the runtime-authored synthetic scene-update delivery's pure selection and construction contracts
-/// (AI-002 TR-18, TR-21, TR-19) without a network backend or Godot runtime.
+/// without a network backend or Godot runtime.
 /// </summary>
 public sealed class SyntheticSceneUpdateExchangeTests
 {
     private const string OwnerFullId = "char:rin";
 
-    /// <summary>Synthetic call IDs use a distinct namespace, separable from provider call IDs (AI-002 TR-18).</summary>
+    /// <summary>Synthetic call IDs use a distinct namespace, separable from provider call IDs.</summary>
     [Fact]
     public void FormatCallId_UsesTheDistinctSyntheticNamespace()
     {
@@ -27,7 +27,7 @@ public sealed class SyntheticSceneUpdateExchangeTests
         Assert.StartsWith(SyntheticSceneUpdateExchange.SyntheticCallIDPrefix, SyntheticSceneUpdateExchange.FormatCallId(1), StringComparison.Ordinal);
     }
 
-    /// <summary>Only entries beyond the delivered watermark are pending (AI-002 TR-18/TR-19).</summary>
+    /// <summary>Only entries beyond the delivered watermark are pending.</summary>
     [Fact]
     public void SelectPending_ReturnsOnlyEntriesBeyondTheDeliveredWatermark()
     {
@@ -50,7 +50,7 @@ public sealed class SyntheticSceneUpdateExchangeTests
 
     /// <summary>
     /// The owning character's persisted self-speech observation is never delivered as a scene update: it reaches the
-    /// model through its own retained speak call (AI-002 TR-21).
+    /// model through its own retained speak call.
     /// </summary>
     [Fact]
     public void SelectPending_ExcludesTheOwnersOwnSelfSpeech()
@@ -70,7 +70,7 @@ public sealed class SyntheticSceneUpdateExchangeTests
         Assert.Equal([1, 3], pending.Select(static entry => entry.SequenceID));
     }
 
-    /// <summary>A materialisation with nothing pending creates no synthetic exchange (AI-002 TR-18).</summary>
+    /// <summary>A materialisation with nothing pending creates no synthetic exchange.</summary>
     [Fact]
     public async Task BuildAsync_WithNothingPending_CreatesNoExchange()
     {
@@ -86,8 +86,7 @@ public sealed class SyntheticSceneUpdateExchangeTests
 
     /// <summary>
     /// The synthetic exchange is one assistant message carrying a single delivery-tool call plus its tool result
-    /// rendering the observations in observation-owned canonical text, joined with exactly one newline (AI-002
-    /// TR-18, AI-003 TR-8).
+    /// rendering the observations in observation-owned canonical text, joined with exactly one newline.
     /// </summary>
     [Fact]
     public async Task BuildAsync_RendersOneCallAndCanonicalObservationTextPerLine()

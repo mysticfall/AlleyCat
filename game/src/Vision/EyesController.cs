@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Vision;
 
 /// <summary>
-/// Controls VISION-001 Eyes look and blink parameters on an <see cref="AnimationTree"/>.
+/// Controls eye look and blink parameters on an <see cref="AnimationTree"/>.
 /// </summary>
 public sealed class EyesController
 {
@@ -130,7 +130,7 @@ public sealed class EyesController
     /// <summary>
     /// Advances look smoothing and target resolution without touching blink timing. The
     /// transform-driven backend composes its gaze in a post-skeleton-solve late pass so it
-    /// consumes the same-frame solved head pose the renderer presents (VISION-001 TR 50), while
+    /// consumes the same-frame solved head pose the renderer presents, while
     /// blinking keeps its process-pass cadence in both backends.
     /// </summary>
     public void UpdateLook(double deltaSeconds, Vector3 lookPointGlobalPosition)

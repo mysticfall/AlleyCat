@@ -1,4 +1,4 @@
-"""Calibrated Kimodo setup rig resolution and setup-parity gate (KIMODO-SET-002).
+"""Calibrated Kimodo setup rig resolution and setup-parity gate.
 
 Idle-source bootstrap, workspace composition and native idle clip export open a
 verified copy of a character's calibrated setup. These helpers resolve its
@@ -78,7 +78,7 @@ def _carries_root_retarget_binding(candidate: bpy.types.Object, source: bpy.type
 def resolve_target_rig(
     explicit_name: str | None, source: bpy.types.Object | None
 ) -> bpy.types.Object:
-    """Resolve the character target rig from the opened content (KIMODO-CHAR-001).
+    """Resolve the character target rig from the opened content.
 
     Every calibrated retarget setup binds its character rig onto
     ``Kimodo_Source`` through Root COPY_LOCATION and COPY_ROTATION constraints,
@@ -155,8 +155,8 @@ def capture_setup_parity_records(explicit_target_rig: str | None) -> dict[str, A
     constraint graphs (whose edges carry constraint mute state and influence)
     plus the ``_RET`` helper rest and fixed pose matrix_basis entries.
     The setup-parity gate compares two of these
-    records, so the calibration state it protects is exactly the state named
-    by KIMODO-SET-003.
+    records, so the calibration state it protects is exactly the state recorded
+    here.
     """
     source = bpy.data.objects.get(SOURCE_ARMATURE_NAME)
     if source is None or source.type != "ARMATURE":
@@ -213,7 +213,7 @@ def verify_setup_parity(
     *,
     gate_name: str = "Setup-parity gate",
 ) -> dict[str, Any]:
-    """Bind any bake to the character's approved setup baseline (KIMODO-SET-002).
+    """Bind any bake to the character's approved setup baseline.
 
     The gate refuses before any bake or publication output.  First the three
     bootstrap inputs must hash to one approved character baseline (byte-digest

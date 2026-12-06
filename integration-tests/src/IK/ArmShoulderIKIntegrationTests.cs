@@ -6,7 +6,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.IK;
 
 /// <summary>
-/// Integration tests for IK-002 arm and shoulder IK pole-target placement.
+/// Integration tests for arm and shoulder IK pole-target placement.
 /// Each pose verifies that the pole target points in the expected anatomical
 /// direction and that the IK solver brings the hand close to the target.
 /// </summary>
@@ -92,7 +92,7 @@ public sealed class ArmShoulderIKIntegrationTests
     ];
 
     /// <summary>
-    /// Loads the IK-002 verification scene, iterates all required arm poses, and
+    /// Loads the verification scene, iterates all required arm poses, and
     /// asserts that each pole target aligns with its expected anatomical direction
     /// while the IK solver keeps the hand within tolerance of the target.
     /// </summary>

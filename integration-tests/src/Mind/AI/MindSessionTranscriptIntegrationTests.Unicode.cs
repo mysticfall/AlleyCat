@@ -17,7 +17,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 
 public sealed partial class MindSessionTranscriptIntegrationTests
 {
-    private const string KoreanPayload = "안녕하세요 \"강주영\"\\기록\n다음 줄";
+    private const string KoreanPayload = "안녕하세요 \"홍길동\"\\기록\n다음 줄";
 
     /// <summary>
     /// Approved readable-debug-JSON contract: a complete real runner/tool/recorder cycle, not formatter-only output.
@@ -80,7 +80,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
             foreach (string block in turnBlocks.Concat(indexBlocks))
             {
                 Assert.Contains("안녕하세요", block);
-                Assert.Contains("강주영", block);
+                Assert.Contains("홍길동", block);
                 Assert.DoesNotContain("\\uC548", block, StringComparison.OrdinalIgnoreCase);
             }
         }
@@ -154,7 +154,7 @@ public sealed partial class MindSessionTranscriptIntegrationTests
                 foreach (string block in arguments)
                 {
                     Assert.Contains("안녕하세요", block);
-                    Assert.Contains("강주영", block);
+                    Assert.Contains("홍길동", block);
                     Assert.DoesNotContain("\\uC548", block, StringComparison.OrdinalIgnoreCase);
                 }
                 FunctionCallContent replayedCall = Assert.Single(provider.Requests[1]

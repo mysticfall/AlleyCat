@@ -226,7 +226,7 @@ public partial class TestRuntimeRunner : Node
             return;
         }
 
-        // Transcript hermeticity (AI-011 TR-5/TR-12): the integration-test runtime disables session transcript
+        // Transcript hermeticity: the integration-test runtime disables session transcript
         // logging process-wide, so every AgenticMind fixture in the loaded assembly inherits disabled logging by
         // construction — regardless of any developer's user-configuration override — unless a test injects an
         // explicit enabling loader through its own protected recorder scope. This is the single session-process

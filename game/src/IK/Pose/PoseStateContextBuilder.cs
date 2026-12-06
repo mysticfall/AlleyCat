@@ -181,7 +181,7 @@ public sealed class PoseStateContextBuilder
     /// Computes the normalised head offset from rest-local to current-local in skeleton space.
     /// </summary>
     /// <remarks>
-    /// This helper applies the IK-004 normalisation baseline where rest local head height equals
+    /// This helper applies the normalisation baseline where rest local head height equals
     /// <c>1.0</c>, i.e. the local offset vector is divided by <c>abs(restHeadLocal.Y)</c>.
     /// </remarks>
     /// <param name="skeletonGlobalTransform">Global transform of the solved skeleton.</param>

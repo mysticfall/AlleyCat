@@ -11,7 +11,7 @@ namespace AlleyCat.Tests.Navigation;
 public sealed class INavigationFacadeTests
 {
     /// <summary>
-    /// Verifies NAV-001 keeps the Godot NavigationAgent3D node behind the facade boundary.
+    /// Verifies navigation keeps the Godot NavigationAgent3D node behind the facade boundary.
     /// </summary>
     [Fact]
     public void PublicMembers_DoNotExposeNavigationAgent3D()
@@ -35,7 +35,7 @@ public sealed class INavigationFacadeTests
         Assert.NotNull(navigationType.GetProperty(nameof(INavigation.Destination)));
         Assert.NotNull(navigationType.GetProperty(nameof(INavigation.HasDestination)));
         Assert.NotNull(navigationType.GetProperty(nameof(INavigation.DestinationReachedDistance)));
-        // By-name lookup across overloads: the via-point overload (TR18) makes SetDestination multi-method.
+        // By-name lookup across overloads: the via-point overload makes SetDestination multi-method.
         Assert.Contains(navigationType.GetMethods(), method => method.Name == nameof(INavigation.SetDestination));
         Assert.Contains(navigationType.GetMethods(), method => method.Name == nameof(INavigation.ClearDestination));
         Assert.Contains(navigationType.GetMethods(), method => method.Name == nameof(INavigation.Poll));

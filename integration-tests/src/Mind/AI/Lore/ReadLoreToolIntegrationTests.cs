@@ -22,7 +22,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI.Lore;
 /// Godot-runtime coverage for the composition-bound read-only lore tool: trusted observer/content binding with
 /// entry-ID-only model inputs, single and batch lookup with deduplication and first-request order, explicit
 /// unavailable results, whole-batch input validation before effects, sanitised source failures, cancellation
-/// without partial results, and no Mind observations (AI-002 TR-23/24; AI-004 requirements 47 to 49).
+/// without partial results, and no Mind observations.
 /// </summary>
 [Headless]
 public sealed class ReadLoreToolIntegrationTests
@@ -32,7 +32,7 @@ public sealed class ReadLoreToolIntegrationTests
     /// <summary>
     /// A batch lookup returns exactly one result per distinct canonical ID in first-request order: found entries
     /// carry their ID-associated formatted bodies — including automatically injected essential entries — and
-    /// unknown IDs are explicitly unavailable (AI-004 requirements 47 and 48).
+    /// unknown IDs are explicitly unavailable.
     /// </summary>
     [Fact]
     public async Task Read_ReturnsFirstRequestOrderedIDAssociatedBodiesAndUnavailableResults()
@@ -53,7 +53,7 @@ public sealed class ReadLoreToolIntegrationTests
         Assert.Equal(interrogation, message.LastIndexOf("Entry `loc:interrogation_room`:", StringComparison.Ordinal));
 
         Assert.Contains("# loc:interrogation_room\n", message, StringComparison.Ordinal);
-        // The formatted body carries the entry's backticked canonical ID line (AI-004 requirement 21).
+        // The formatted body carries the entry's backticked canonical ID line.
         Assert.Contains("`loc:interrogation_room`\n", message, StringComparison.Ordinal);
         Assert.Contains("loc:interrogation_room sits below the charter office.", message, StringComparison.Ordinal);
         Assert.Contains("I have been inside once, and I do not intend to return.", message, StringComparison.Ordinal);
@@ -64,14 +64,13 @@ public sealed class ReadLoreToolIntegrationTests
         // No canonical bodies and no scope-foreign knowledge join the result.
         Assert.DoesNotContain("Canonical authoring page", message, StringComparison.Ordinal);
 
-        // read_lore is read-only: it emits no Mind observations (AI-002 TR-24).
+        // read_lore is read-only: it emits no Mind observations.
         Assert.Empty(fixture.Mind.GetTimelineForTest());
     }
 
     /// <summary>
     /// Authoring dot handles and unsupported <c>scenario:</c> types return explicit unavailable results — never
-    /// errors — and a dot-handle request appends the hint pointing at the canonical form (AI-004 requirement
-    /// 48; acceptance 42).
+    /// errors — and a dot-handle request appends the hint pointing at the canonical form.
     /// </summary>
     [Fact]
     public async Task Read_WithDotHandleOrUnsupportedType_ReturnsUnavailableWithCanonicalHint()
@@ -96,7 +95,7 @@ public sealed class ReadLoreToolIntegrationTests
 
     /// <summary>
     /// Canonical addressing resolves against the active observer's perspective: the same canonical ID is
-    /// available to one observer and unavailable to another (AI-004 requirement 43; acceptance 42).
+    /// available to one observer and unavailable to another.
     /// </summary>
     [Fact]
     public async Task Read_ResolvesCanonicalIDsPerObserver()
@@ -117,7 +116,7 @@ public sealed class ReadLoreToolIntegrationTests
 
     /// <summary>
     /// The tool binds its trusted observer and content scope from the session context; the model supplies canonical
-    /// IDs only (AI-002 TR-23).
+    /// IDs only.
     /// </summary>
     [Fact]
     public async Task Read_BindsTrustedObserverAndContentFromTheSessionContext()
@@ -138,7 +137,7 @@ public sealed class ReadLoreToolIntegrationTests
 
     /// <summary>
     /// The complete ID list is validated before any lookup: blank IDs, empty lists, and null entries are rejected
-    /// as invalid model input with no partial lore result and no service call (AI-004 requirement 47).
+    /// as invalid model input with no partial lore result and no service call.
     /// </summary>
     [Fact]
     public async Task Read_WithInvalidIDList_RejectsWholeBatchBeforeAnyLookup()
@@ -156,8 +155,7 @@ public sealed class ReadLoreToolIntegrationTests
     }
 
     /// <summary>
-    /// Non-list and non-string argument values fail schema binding before the tool runs any effect (AI-004
-    /// requirement 47).
+    /// Non-list and non-string argument values fail schema binding before the tool runs any effect.
     /// </summary>
     [Fact]
     public async Task Read_WithNonListOrNonStringArgumentValues_RejectsBeforeAnyLookup()
@@ -179,7 +177,7 @@ public sealed class ReadLoreToolIntegrationTests
     /// <summary>
     /// Source validation failures stay errors, never missing knowledge: a scope with duplicate entry IDs fails the
     /// lookup with a fixed, path-free result, while the complete internal detail — including source paths — is
-    /// logged internally (AI-004 requirements 43 and 49).
+    /// logged internally.
     /// </summary>
     [Fact]
     public async Task Read_WithDuplicateScopedEntryIDs_ReturnsSanitisedFailureAndLogsDetailInternally()
@@ -210,8 +208,7 @@ public sealed class ReadLoreToolIntegrationTests
     }
 
     /// <summary>
-    /// Cancellation before completion cancels the whole operation without a partial or unavailable-marked result
-    /// (AI-004 requirement 49).
+    /// Cancellation before completion cancels the whole operation without a partial or unavailable-marked result.
     /// </summary>
     [Fact]
     public async Task Read_WithCancelledToken_ThrowsWithoutAnyResult()
@@ -230,7 +227,7 @@ public sealed class ReadLoreToolIntegrationTests
     /// <summary>
     /// Cancellation observed during the final lore read — while the tool's entry-ID query is still in flight —
     /// propagates out of the read_lore function as cancellation without a partial batch, an unavailable-marked
-    /// result, or a sanitised internal-error result (AI-004 requirement 49).
+    /// result, or a sanitised internal-error result.
     /// </summary>
     [Fact]
     public async Task Read_WithCancellationDuringFinalRead_PropagatesCancellationWithoutAnyResult()
@@ -269,8 +266,8 @@ public sealed class ReadLoreToolIntegrationTests
 
     /// <summary>
     /// Cancellation landing inside the tool's own formatting stage — after the lookup batch completed and before
-    /// the formatted result is returned — cancels the whole tool call instead of returning success (AI-004
-    /// requirement 49). The dispatcher accepts a successful invocation whose token is cancelled, so the tool
+    /// the formatted result is returned — cancels the whole tool call instead of returning success. The dispatcher
+    /// accepts a successful invocation whose token is cancelled, so the tool
     /// enforces its own completion contract through the real bound function.
     /// </summary>
     [Fact]
@@ -315,8 +312,8 @@ public sealed class ReadLoreToolIntegrationTests
     }
 
     /// <summary>
-    /// The delivered tool metadata the model receives agrees with the list-only input contract (AI-004
-    /// requirement 47): the authored and delivered descriptions and the <c>entry_ids</c> schema describe a
+    /// The delivered tool metadata the model receives agrees with the list-only input contract: the authored and
+    /// delivered descriptions and the <c>entry_ids</c> schema describe a
     /// non-empty string list with a one-element list for a single entry, with no scalar-permissive wording.
     /// Scalar rejection is covered by <see cref="Read_WithNonListOrNonStringArgumentValues_RejectsBeforeAnyLookup" />.
     /// </summary>
@@ -374,7 +371,7 @@ public sealed class ReadLoreToolIntegrationTests
 
         /// <summary>
         /// Rebinds the fixture to another observer perspective — for example the conflicted observer whose
-        /// perspective carries duplicate scoped authoring identities (AI-004 requirement 43).
+        /// perspective carries duplicate scoped authoring identities.
         /// </summary>
         public void UseObserver(string observerID)
         {

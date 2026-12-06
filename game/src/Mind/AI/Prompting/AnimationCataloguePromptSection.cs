@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AlleyCat.Mind.AI.Prompting;
 
 /// <summary>
-/// Session-start prompt section listing the owning character's compatible stances and gaits by backticked id and tags
-/// (ANIM-003 Mind Integration, Prompt Catalogue Fragment). It is rendered once with the system instruction and never
+/// Session-start prompt section listing the owning character's compatible stances and gaits by backticked id and tags.
+/// It is rendered once with the system instruction and never
 /// rebuilt. A character without an animation catalogue contributes empty content.
 /// </summary>
 [GlobalClass]

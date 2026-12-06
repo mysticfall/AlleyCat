@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Motion;
 
 /// <summary>
-/// Per-consumer MotionBricks handle over a shared <see cref="SomaNativeSession" /> (CORE-011). It owns this consumer's
+/// Per-consumer MotionBricks handle over a shared <see cref="SomaNativeSession" />. It owns this consumer's
 /// <see cref="ISession" /> (codec state), request ownership and latest-wins supersession; the registry owns the native
 /// session's loading and disposal. Supersession discards work; it never interrupts a native CUDA call. Dispose signals
 /// release without waiting. Completion includes per-consumer session disposal after this consumer's last call returns.

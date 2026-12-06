@@ -4,14 +4,14 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Generic binding-time sampler for an immutable authored single-frame hand-pose reference animation
-/// (XR-002 TR52, INTR-001 TR14, TR16): loads the configured <see cref="Animation" /> resource directly through
+/// Generic binding-time sampler for an immutable authored single-frame hand-pose reference animation:
+/// loads the configured <see cref="Animation" /> resource directly through
 /// <see cref="ResourceLoader" />, resolves and reads the 15 required per-side finger tracks exactly, and exposes
 /// the raw one-key quaternions as the destination-local reference pose.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Direct immutable resource contract (generalising XR-002 TR25.1-25.2).</strong> The resource is loaded
+/// <strong>Direct immutable resource contract.</strong> The resource is loaded
 /// directly by path and never registered on a live animation node: there is no <c>AnimationPlayer</c>
 /// resolution, no <c>AnimationLibrary</c> registration, and no playback dependency. Sampling never calls
 /// <c>Play</c>, <c>Seek</c>, or <c>Advance</c>; never mutates tracks, keys, an <see cref="Animation" />,
@@ -51,7 +51,7 @@ public static class AuthoredHandPoseReferenceSampler
 
     /// <summary>
     /// Loads the reference resource directly and samples the required single-key destination-local pose for one
-    /// side's 15 canonical finger destinations (XR-002 TR52, TR25-generalised).
+    /// side's 15 canonical finger destinations.
     /// </summary>
     /// <param name="animationPath">Project-relative path of the immutable one-frame reference animation.</param>
     /// <param name="side">Hand side whose finger tracks are required.</param>
@@ -75,8 +75,8 @@ public static class AuthoredHandPoseReferenceSampler
 
     /// <summary>
     /// Samples the required single-key destination-local pose for one side's 15 canonical finger destinations
-    /// directly from an already-loaded reference <see cref="Animation" /> instance (XR-002 TR52,
-    /// TR25-generalised) — the instance-exact path the optical grab pose arbitration consumes at commit, with
+    /// directly from an already-loaded reference <see cref="Animation" /> instance —
+    /// the instance-exact path the optical grab pose arbitration consumes at commit, with
     /// no resource re-load and no mutation of the supplied animation.
     /// </summary>
     /// <param name="animation">The immutable one-frame reference animation resource.</param>
@@ -237,7 +237,7 @@ public static class AuthoredHandPoseReferenceSampler
 
 /// <summary>
 /// One side's immutable destination-local reference pose sampled from an authored one-frame hand-pose
-/// animation (XR-002 TR52): the 15 raw single-key quaternions in canonical
+/// animation: the 15 raw single-key quaternions in canonical
 /// <see cref="XRHandJoints.DestinationJoints" /> order.
 /// </summary>
 public sealed class AuthoredHandPoseSideReference

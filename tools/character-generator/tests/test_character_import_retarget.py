@@ -28,7 +28,7 @@ from character_generator.update_character_import_retarget_metadata import BONE_M
 HEALTHY_MAIN_IMPORT = f"""[params]
 
 nodes/root_type="CharacterBody3D"
-nodes/root_name="Ayana"
+nodes/root_name="Sample"
 _subresources={{
 "animations": {{
 "Idle": {{
@@ -98,7 +98,7 @@ def write_character(
 class CharacterImportRetargetCheckTests(unittest.TestCase):
     def test_healthy_reference_style_sidecars_pass(self) -> None:
         with TemporaryDirectory() as temp_dir:
-            main_blend = write_character(Path(temp_dir), "ayana")
+            main_blend = write_character(Path(temp_dir), "sample")
 
             checks = retarget_check.check_character_sidecars(main_blend)
 
@@ -110,7 +110,7 @@ class CharacterImportRetargetCheckTests(unittest.TestCase):
         with TemporaryDirectory() as temp_dir:
             main_blend = write_character(
                 Path(temp_dir),
-                "ayana",
+                "sample",
                 collider_import_text=SHIPPED_BUG_COLLIDER_IMPORT,
             )
 
@@ -127,7 +127,7 @@ class CharacterImportRetargetCheckTests(unittest.TestCase):
         with TemporaryDirectory() as temp_dir:
             main_blend = write_character(
                 Path(temp_dir),
-                "ayana",
+                "sample",
                 collider_import_text=None,
             )
 
@@ -144,7 +144,7 @@ class CharacterImportRetargetCheckTests(unittest.TestCase):
 
     def test_missing_main_sidecar_fails_with_remedy(self) -> None:
         with TemporaryDirectory() as temp_dir:
-            main_blend = write_character(Path(temp_dir), "ayana", main_import_text=None)
+            main_blend = write_character(Path(temp_dir), "sample", main_import_text=None)
 
             checks = retarget_check.check_character_sidecars(main_blend)
 
@@ -156,10 +156,10 @@ class CharacterImportRetargetCheckTests(unittest.TestCase):
 
     def test_main_sidecar_legacy_skeleton_path_with_keys_passes(self) -> None:
         with TemporaryDirectory() as temp_dir:
-            main_blend = write_character(Path(temp_dir), "ayana")
+            main_blend = write_character(Path(temp_dir), "sample")
 
             errors = retarget_check.main_sidecar_errors(
-                (Path(temp_dir) / "ayana.blend.import").read_text(encoding="utf-8")
+                (Path(temp_dir) / "sample.blend.import").read_text(encoding="utf-8")
             )
 
         self.assertEqual([], errors)
@@ -169,7 +169,7 @@ class CharacterImportRetargetCheckTests(unittest.TestCase):
 
 _subresources={
 "nodes": {
-"PATH:Ayana/Skeleton3D": {
+"PATH:Sample/Skeleton3D": {
 "retarget/bone_map": null
 }
 }
@@ -178,7 +178,7 @@ _subresources={
         errors = retarget_check.main_sidecar_errors(partial_main_import)
 
         self.assertEqual(1, len(errors))
-        self.assertIn('"PATH:Ayana/Skeleton3D"', errors[0])
+        self.assertIn('"PATH:Sample/Skeleton3D"', errors[0])
         self.assertIn("retarget/rest_fixer/fix_silhouette/enable", errors[0])
         self.assertIn("rest_pose/selected_animation", errors[0])
 
@@ -239,24 +239,24 @@ _subresources={
     def test_file_targets_resolve_to_main_blend_paths(self) -> None:
         with TemporaryDirectory() as temp_dir:
             directory = Path(temp_dir)
-            write_character(directory, "ayana")
+            write_character(directory, "sample")
 
             self.assertEqual(
-                [directory / "ayana.blend"],
-                retarget_check.collect_character_blend_paths(directory / "ayana.blend"),
+                [directory / "sample.blend"],
+                retarget_check.collect_character_blend_paths(directory / "sample.blend"),
             )
             self.assertEqual(
-                [directory / "ayana.blend"],
-                retarget_check.collect_character_blend_paths(directory / "ayana.blend.import"),
+                [directory / "sample.blend"],
+                retarget_check.collect_character_blend_paths(directory / "sample.blend.import"),
             )
             self.assertEqual(
-                [directory / "ayana.blend"],
-                retarget_check.collect_character_blend_paths(directory / "ayana.colliders.blend"),
+                [directory / "sample.blend"],
+                retarget_check.collect_character_blend_paths(directory / "sample.colliders.blend"),
             )
             self.assertEqual(
-                [directory / "ayana.blend"],
+                [directory / "sample.blend"],
                 retarget_check.collect_character_blend_paths(
-                    directory / "ayana.colliders.blend.import"
+                    directory / "sample.colliders.blend.import"
                 ),
             )
 
@@ -273,7 +273,7 @@ _subresources={
     def test_main_reports_failures_and_exit_code(self) -> None:
         with TemporaryDirectory() as temp_dir:
             directory = Path(temp_dir)
-            write_character(directory, "ayana")
+            write_character(directory, "sample")
             write_character(
                 directory,
                 "brin",
@@ -286,15 +286,15 @@ _subresources={
 
         output = stdout.getvalue()
         self.assertEqual(1, exit_code)
-        self.assertIn(f"PASS {directory / 'ayana.blend.import'}", output)
-        self.assertIn(f"PASS {directory / 'ayana.colliders.blend.import'}", output)
+        self.assertIn(f"PASS {directory / 'sample.blend.import'}", output)
+        self.assertIn(f"PASS {directory / 'sample.colliders.blend.import'}", output)
         self.assertIn(f"FAIL {directory / 'brin.colliders.blend.import'}", output)
         self.assertIn("Checked 4 character import sidecars: 3 passed, 1 failed.", output)
 
     def test_main_exits_zero_for_healthy_directory(self) -> None:
         with TemporaryDirectory() as temp_dir:
             directory = Path(temp_dir)
-            write_character(directory, "ayana")
+            write_character(directory, "sample")
 
             stdout = io.StringIO()
             with redirect_stdout(stdout):

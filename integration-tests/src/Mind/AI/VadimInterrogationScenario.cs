@@ -149,7 +149,7 @@ internal sealed record VadimInterrogationResult(
 /// The scenario owns no clients and contacts no network: the executor's borrowed target client — live or the
 /// deterministic scripted fake — is the only transport, so the smoke run exercises the identical plumbing the
 /// live run uses. Turn-level evidence (accepted/discarded outcomes with reasons, stripped-text records, full
-/// request transcripts) is captured by the real AI-011 transcript recorder, whose files the scenario collects.
+/// request transcripts) is captured by the real transcript recorder, whose files the scenario collects.
 /// </para>
 /// <para>
 /// Substituted boundaries are deliberate and recorded in the experiment evidence: the authored AIVoice's TTS
@@ -230,7 +230,7 @@ internal sealed partial class VadimInterrogationScenario
         };
 
         mind.ClientProvider = clientProvider;
-        // The scripted speak turn's automatic park (§12) resolves immediately through the always-act wait client,
+        // The scripted speak turn's automatic park resolves immediately through the always-act wait client,
         // so the scenario's request cadence stays deterministic without any decision-service dependency.
         mind.SetSceneDecisionClientForTesting(new AlwaysActWaitDecisionClient());
         mind.WaitEvaluationIntervalSeconds = 0.05f;
@@ -384,7 +384,7 @@ internal sealed partial class VadimInterrogationScenario
 
     /// <summary>
     /// Whether a request's messages carry a runtime-authored <c>scene_update</c> exchange whose result delivers
-    /// the scripted player line (AI-002 TR-18).
+    /// the scripted player line.
     /// </summary>
     internal static bool DeliversPlayerLine(IReadOnlyList<ChatMessage> messages)
     {
@@ -741,8 +741,8 @@ internal sealed partial class VadimInterrogationScenario
     }
 
     /// <summary>
-    /// Session client provider that forwards every provider roundtrip through the executor's traced target client
-    /// (AI-002 TR-2): live runs borrow the live target client, and the deterministic smoke borrows the scripted
+    /// Session client provider that forwards every provider roundtrip through the executor's traced target client:
+    /// live runs borrow the live target client, and the deterministic smoke borrows the scripted
     /// fake — identical plumbing, no network in the smoke.
     /// </summary>
     internal sealed partial class InterrogationSessionClientProvider : ClientProvider

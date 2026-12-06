@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Control.Hands;
 
 /// <summary>
-/// The animation-derived power-grip strategy (XR-002 TR48; CTRL-002 TR12-TR13, TR22): derives
+/// The animation-derived power-grip strategy: derives
 /// <see cref="PowerGripProfile" /> from a candidate animation's sampled side reference and evaluates live
 /// projected poses through the pure <see cref="PowerGripRecognition" /> aggregate. The only registered
 /// strategy this increment.
@@ -70,7 +70,7 @@ public sealed class PowerGripRecognitionStrategy(PowerGripRecognitionSettings? r
     }
 }
 
-/// <summary>Recognition edge emitted by the grip state machine (XR-002 TR51; CTRL-002 TR14).</summary>
+/// <summary>Recognition edge emitted by the grip state machine.</summary>
 public enum GripEdge
 {
     /// <summary>No edge this evaluation.</summary>
@@ -84,7 +84,7 @@ public enum GripEdge
 }
 
 /// <summary>
-/// Hysteresis and stability state machine over grip evaluations (XR-002 TR48; CTRL-002 TR12, TR14): distinct
+/// Hysteresis and stability state machine over grip evaluations: distinct
 /// grab and release thresholds — release strictly more open, both relative to the candidate animation's
 /// articulation — with a stability interval that requires the threshold condition to hold continuously before
 /// an edge is emitted.
@@ -97,7 +97,7 @@ public enum GripEdge
 /// over-clench stays grabbed and an intermediate pose cannot chatter. Any interrupt (condition break,
 /// candidate-identity change, or an evaluation with insufficient validity) resets the accumulation to zero;
 /// insufficient validity never emits a synthetic edge — the machine fail-closes and the caller's lifecycle
-/// owns pause semantics (XR-002 TR51; CTRL-002 TR15).
+/// owns pause semantics.
 /// </para>
 /// <para>
 /// The machine emits edges and tracks its grabbed state only; mapping edges onto the grab lifecycle
@@ -143,7 +143,7 @@ public sealed class GripRecognitionStateMachine
     /// Forces the grabbed latch to <paramref name="isGrabRecognised" /> and clears any pending edge
     /// accumulation — the coordinator's reconciliation hook for externally driven lifecycle changes (forced
     /// cancellation or release, explicit mode switches, pause boundaries) and for suppressing post-pause edge
-    /// bursts (CTRL-002 TR6, TR8, TR18). A fresh stability interval is always required after a reset.
+    /// bursts. A fresh stability interval is always required after a reset.
     /// </summary>
     /// <param name="isGrabRecognised">Whether a grab intent is currently active on the consuming hand.</param>
     public void Reset(bool isGrabRecognised)
@@ -185,7 +185,7 @@ public sealed class GripRecognitionStateMachine
     /// <param name="deltaSeconds">Elapsed seconds since the previous evaluation.</param>
     /// <param name="candidateIdentity">
     /// Identity of the observed candidate — when it changes, stability accumulation resets without locking a
-    /// speculative candidate (XR-002 TR47; CTRL-002 TR11).
+    /// speculative candidate.
     /// </param>
     /// <returns>The emitted edge, if any.</returns>
     public GripEdge Evaluate(in GripRecognitionEvaluation evaluation, float deltaSeconds, object? candidateIdentity)
@@ -193,7 +193,7 @@ public sealed class GripRecognitionStateMachine
         if (!evaluation.SufficientValidity)
         {
             // Fail closed: no recognition on insufficient validity, and no synthetic release either — the
-            // coordinator owns pause semantics (XR-002 TR48, TR51).
+            // coordinator owns pause semantics.
             ResetAccumulation();
             return GripEdge.None;
         }

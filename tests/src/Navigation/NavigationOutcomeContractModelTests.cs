@@ -3,7 +3,7 @@ using Xunit;
 
 namespace AlleyCat.Tests.Navigation;
 
-/// <summary>Production lifecycle coverage for NAV-TAC-008 and the outcome foundation of NAV-TAC-009.</summary>
+/// <summary>Production lifecycle coverage for navigation outcomes and their contract foundation.</summary>
 public sealed class NavigationOutcomeContractModelTests
 {
     /// <inheritdoc/>

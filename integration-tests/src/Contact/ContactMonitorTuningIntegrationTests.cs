@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Exported classification tunable coverage (INTR-005 TR17): the <see cref="ContactMonitor" />'s exported
+/// Exported classification tunable coverage: the <see cref="ContactMonitor" />'s exported
 /// classification properties are the authored tuning surface. Unauthored monitors build the shipped code
 /// default policy, authored values override exactly the tunables they name, and malformed authored values —
 /// non-finite, non-positive, or settling the rest threshold at or above the caress slip threshold — are

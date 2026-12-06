@@ -1,7 +1,7 @@
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Receiver-side raw-contact delivery seam (INTR-005 TR2, TR10, TR11): a receiver body that hosts contact
+/// Receiver-side raw-contact delivery seam: a receiver body that hosts contact
 /// receiving capability receives the sweeper's coalesced observation directly and forwards it to its
 /// classifier hub. Generated character body parts are the raw-event origin — each part is wired to its
 /// character's <see cref="ContactMonitor" /> once, at generation time, so raw delivery never searches for

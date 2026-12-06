@@ -17,7 +17,7 @@ public sealed class CuratedTemplateMemberAccessStrategyTests
 {
     /// <summary>
     /// The curated annotations in the game assembly cover exactly <see cref="IIdentifiable.FullId" /> and seal
-    /// <see cref="ICharacter" /> (TMPL-001 TR-14 surface, expressed systemically).
+    /// <see cref="ICharacter" /> (surface, expressed systemically).
     /// </summary>
     [Fact]
     public void CuratedAnnotationsCoverExactlyTheIdentifiableFullIdMember()
@@ -74,7 +74,7 @@ public sealed class CuratedTemplateMemberAccessStrategyTests
 
     /// <summary>
     /// Objects without curated or sealed registrations keep permissive reflective access to their public
-    /// properties through a compiled template (TMPL-001 TR-11 behaviour preserved).
+    /// properties through a compiled template (behaviour preserved).
     /// </summary>
     [Fact]
     public async Task UnregisteredObjectsKeepPermissivePublicMemberAccess()

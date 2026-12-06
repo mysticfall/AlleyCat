@@ -5,8 +5,8 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Vision;
 
 /// <summary>
-/// Cheap synthetic evaluator-level boundary replays for the direct-fixation oracle (VISION-001 TR51/52
-/// and AC70): spec example vectors, authored optical mapping, assignment/presentation ordering
+/// Cheap synthetic evaluator-level boundary replays for the direct-fixation oracle: spec example vectors, authored
+/// optical mapping, assignment/presentation ordering
 /// semantics, the 0.4 s completion deadline boundary, slow accumulated drift, stable offsets and
 /// acquisition-clock reset attempts. These replays feed recorded sequences into the evaluator; no
 /// rendering or permutation instrumentation is involved.

@@ -5,8 +5,8 @@ using Xunit;
 namespace AlleyCat.Tests.XR;
 
 /// <summary>
-/// Unit coverage of the pure per-hand optical-grab pose-arbitration blend state machine (XR-002 UR16,
-/// TR30-TR31; INTR-002 R61): phase transitions, progress monotonicity, the whole-hand-loss clock freeze,
+/// Unit coverage of the pure per-hand optical-grab pose-arbitration blend state machine: phase transitions, progress
+/// monotonicity, the whole-hand-loss clock freeze,
 /// and the exact endpoint semantics of the commit and release blend evaluation.
 /// </summary>
 public sealed class OpticalGrabPoseBlendStateTests

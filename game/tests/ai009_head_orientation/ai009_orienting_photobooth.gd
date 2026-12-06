@@ -1,9 +1,9 @@
 extends SceneTree
 
-## AI-009 attention-driven head-orientation photobooth runner.
+## Attention-driven head-orientation photobooth runner.
 ##
-## Simulates the AI-007 gaze-selector role through the photobooth driver (direct IVision look-target
-## assignment) and captures the AI-009 user-requirement scenarios at decisive timeline moments:
+## Simulates the gaze-selector role through the photobooth driver (direct IVision look-target
+## assignment) and captures the head-orientation scenarios at decisive timeline moments:
 ## glance phase (< centring delay 0.6 s), settled engagement (> 0.6 s + transit), envelope strain,
 ## and release-to-neutral. Every capture is preceded by non-visual probes and fail-fast assertions.
 ##
@@ -40,7 +40,7 @@ const ANCHOR_SPECS := {
 	"ShortFarAnchor": {"yaw_deg": 105.0, "pitch_deg": 0.0, "distance": 5.0},
 }
 
-# AI-009 default timings: reaction 0.18 s, centring 0.6 s, eye seek smoothing 0.07 s, influence
+# Default timings: reaction 0.18 s, centring 0.6 s, eye seek smoothing 0.07 s, influence
 # engage 4/s and release 3/s, head rates 143°/s horizontal and 103°/s vertical, smoothing 0.07 s.
 const GLANCE_PHASE_WAIT_SECONDS := 0.22
 const EYES_ONLY_GLANCE_WAIT_SECONDS := 0.25
@@ -55,7 +55,7 @@ const RELEASE_SETTLE_WAIT_SECONDS := 1.6
 const NEUTRAL_SETTLE_WAIT_SECONDS := 1.6
 const CAPTURE_SETTLE_FRAMES := 3
 
-# Eye clamps (VISION-001): the denominators of the validated seek-to-angle mapping. A horizontal seek s renders
+# Eye clamps: the denominators of the validated seek-to-angle mapping. A horizontal seek s renders
 # (s − 0.5) × 2 × 35° of measured gaze yaw (positive to the character's left); a vertical seek s renders
 # (0.5 − s) × 2 × 25° of measured gaze pitch (positive up). The eye assertions below spell their thresholds out
 # in this form so each original seek-space threshold stays mechanically checkable.
@@ -120,7 +120,7 @@ func _init() -> void:
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
-		SceneUtils.fatal_error_and_quit("AI-009 orienting photobooth must run with a renderer, never headless")
+		SceneUtils.fatal_error_and_quit("Orienting photobooth must run with a renderer, never headless")
 		return
 
 	_continue_on_failure = OS.get_cmdline_user_args().has("--continue-on-failure")
@@ -131,11 +131,11 @@ func _run() -> void:
 
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("AI-009 photobooth failed to load %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Photobooth failed to load %s" % TEST_SCENE_PATH)
 		return
 
 	# Swap the production agentic Minds for inert test Minds before tree entry so no AI provider work
-	# runs; the template Mind children (AI-007 selector, AI-009 controller) are untouched.
+	# runs; the template Mind children (selector, controller) are untouched.
 	_install_test_minds(photobooth)
 	root.add_child(photobooth)
 
@@ -146,7 +146,7 @@ func _run() -> void:
 	await SceneUtils.wait_frames(self, 1)
 	if driver.call("ActivateFixtureIdle") != true:
 		SceneUtils.fatal_error_and_quit(
-			"AI-009 photobooth failed to activate fixture idle; scenarios must not run")
+			"Photobooth failed to activate fixture idle; scenarios must not run")
 		return
 	await SceneUtils.wait_frames(self, CAPTURE_SETTLE_FRAMES)
 
@@ -156,7 +156,7 @@ func _run() -> void:
 	await SceneUtils.wait_seconds(self, 0.3)
 	if driver.call("VerifyFixtureIdle") != true:
 		SceneUtils.fatal_error_and_quit(
-			"AI-009 photobooth did not hold the animated fixture idle state; scenarios must not run")
+			"Photobooth did not hold the animated fixture idle state; scenarios must not run")
 		return
 
 	print(
@@ -257,7 +257,7 @@ func _place_and_validate_anchors(photobooth: Photobooth) -> void:
 			# measured-authoring check below instead.
 			if float(spec.yaw_deg) <= 90.0 and local.z >= 0.0:
 				SceneUtils.fatal_error_and_quit(
-					"AI-009 anchor %s is not in front of %s (local z=%.2f); directional setup is invalid" % [
+					"Anchor %s is not in front of %s (local z=%.2f); directional setup is invalid" % [
 						anchor_name,
 						npc_name,
 						local.z,
@@ -265,7 +265,7 @@ func _place_and_validate_anchors(photobooth: Photobooth) -> void:
 				return
 			if float(spec.yaw_deg) > 0.0 and local.x >= 0.0:
 				SceneUtils.fatal_error_and_quit(
-					"AI-009 left anchor %s is not on %s's left (local x=%.2f); directional setup is invalid" % [
+					"Left anchor %s is not on %s's left (local x=%.2f); directional setup is invalid" % [
 						anchor_name,
 						npc_name,
 						local.x,
@@ -273,7 +273,7 @@ func _place_and_validate_anchors(photobooth: Photobooth) -> void:
 				return
 			if absf(measured_yaw - float(spec.yaw_deg)) > 1.5 or absf(measured_pitch - float(spec.pitch_deg)) > 1.5:
 				SceneUtils.fatal_error_and_quit(
-					"AI-009 anchor %s measured (yaw %.2f°, pitch %.2f°) diverges from authored (yaw %.2f°, pitch %.2f°)" % [
+					"Anchor %s measured (yaw %.2f°, pitch %.2f°) diverges from authored (yaw %.2f°, pitch %.2f°)" % [
 						anchor_name,
 						measured_yaw,
 						measured_pitch,
@@ -330,7 +330,7 @@ func _wait_until_centred(driver: Node, character_id: String, timeout_seconds: fl
 		elapsed = (Time.get_ticks_usec() - start_usec) / 1000000.0
 
 	_fail_or_record(
-		"AI-009 head of %s did not centre its gaze anchor within %.1fs (last angle: %.2f°)" % [
+		"Head of %s did not centre its gaze anchor within %.1fs (last angle: %.2f°)" % [
 			character_id,
 			timeout_seconds,
 			float(driver.call("GetHeadToAnchorAngleDegrees", character_id)),
@@ -340,7 +340,7 @@ func _wait_until_centred(driver: Node, character_id: String, timeout_seconds: fl
 func _fail_or_record(message: String) -> void:
 	# Strict default: the first failed assertion terminates the run. With --continue-on-failure the failure is
 	# recorded and the run continues for per-scenario evidence; the exit code still reflects any failure.
-	var failure := "AI-009 visual gate assertion failed: %s" % message
+	var failure := "Visual gate assertion failed: %s" % message
 	if not _continue_on_failure:
 		SceneUtils.fatal_error_and_quit(failure)
 		return
@@ -422,14 +422,14 @@ func _wait_head_stable(
 	var has_anchor := bool(driver.call("HasAssignedLookTarget", character_id))
 	if has_anchor:
 		_fail_or_record(
-			"AI-009 head of %s did not stabilise centred on its gaze anchor within %.1fs (last head-to-anchor: %.2f°)" % [
+			"Head of %s did not stabilise centred on its gaze anchor within %.1fs (last head-to-anchor: %.2f°)" % [
 				character_id,
 				deadline_seconds,
 				float(driver.call("GetHeadToAnchorAngleDegrees", character_id)),
 			])
 	else:
 		_fail_or_record(
-			"AI-009 head of %s did not stabilise at (yaw %.2f°, pitch %.2f°) within %.1fs (last: %.2f°, %.2f°)" % [
+			"Head of %s did not stabilise at (yaw %.2f°, pitch %.2f°) within %.1fs (last: %.2f°, %.2f°)" % [
 				character_id,
 				expected_yaw_deg,
 				expected_pitch_deg,
@@ -596,7 +596,7 @@ func _run_scenarios(photobooth: Photobooth, driver: Node) -> void:
 	_rest_pitch_by_npc[SHORT] = short_baseline_pitch
 
 	# 01 — UR 1 headline: tall NPC looking down at a shorter character's head height (24° down, beyond the 15°
-	# down comfort cone). Warm up engaged on the straight anchor first (the production AI-007 flow always has the
+	# down comfort cone). Warm up engaged on the straight anchor first (the production flow always has the
 	# NPC engaged before glances), then assign the low anchor: the glance phase holds the head while the eyes
 	# carry the downward angle; the settled phase cranes the neck down with the eyes near-centred.
 	if not await _setup_assign(driver, photobooth, TALL, "TallStraightAnchor"):

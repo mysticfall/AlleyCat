@@ -17,7 +17,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Interaction;
 
 /// <summary>
-/// Integration coverage of the CTRL-002 optical grab interaction scenarios on the minimal
+/// Integration coverage of the optical grab interaction scenarios on the minimal
 /// <c>res://assets/testing/optical_grab</c> fixture (the reference female player rig with the production
 /// <see cref="HandGrabInputCoordinator" /> and frozen ball/stick items), asserting:
 /// candidate-aware closure recognition through real grabs, the pending/held lifecycle with optical
@@ -184,7 +184,7 @@ public sealed class OpticalGrabIntegrationTests
 
     /// <summary>
     /// Scenario: an open tracked hand near the ball in optical mode stays idle — no pending grab, no approach
-    /// override — while the ball is the observed best candidate (CTRL-002 TR10; XR-002 TR47).
+    /// override — while the ball is the observed best candidate.
     /// </summary>
     [Headless]
     [Fact]
@@ -382,7 +382,7 @@ public sealed class OpticalGrabIntegrationTests
     /// trajectory stages the body before the grab input, the fixture destination is qualified against the
     /// skeleton-measured arm envelope before injection, and the real controller input layer drives
     /// Pending → Held → authored held movement → explicit release with continuity observed at each boundary
-    /// (INTR-002 R56/R58; IK-005 TR19-TR22; CTRL-002 controller provenance).
+    /// (controller provenance).
     /// </summary>
     [Headless]
     [Fact]
@@ -414,7 +414,7 @@ public sealed class OpticalGrabIntegrationTests
             await HoldControllerWristAtNodePoseAsync(sceneTree, fixture, relay, restWristNode, frames: 30);
 
             // Reach qualification from skeleton measurements: the destination must sit inside the usable arm
-            // envelope measured from the settled shoulder pose (INTR-002 R56; the prior diagnostic measured
+            // envelope measured from the settled shoulder pose (the prior diagnostic measured
             // 0.4802 m from the rest shoulder against a 0.4496 m envelope and could not converge).
             (Vector3 settledShoulder, float armEnvelope) = MeasureRightArmReach(fixture);
             float shoulderToDestination = settledShoulder.DistanceTo(destinationAttachment.Origin);
@@ -561,7 +561,7 @@ public sealed class OpticalGrabIntegrationTests
     /// Negative coverage for the same fixture family: the ball is raised far above any body-lean reach while
     /// the staged wrist stays inside its spherical reach, so the pending approach cannot converge. Bounded
     /// non-convergence must abandon the pending grab with the distinct reason inside a bounded interval,
-    /// without committing, moving the item, or growing the commanded approach without bound (IK-005 TR22).
+    /// without committing, moving the item, or growing the commanded approach without bound.
     /// </summary>
     [Headless]
     [Fact]
@@ -681,7 +681,7 @@ public sealed class OpticalGrabIntegrationTests
 
     /// <summary>
     /// The same unreachable geometry in optical mode surfaces the bounded abandonment through the coordinator's
-    /// neutral evaluation trace with the distinct <c>PendingAbandonedNonConvergence</c> reason (IK-005 TR22).
+    /// neutral evaluation trace with the distinct <c>PendingAbandonedNonConvergence</c> reason.
     /// </summary>
     [Headless]
     [Fact]
@@ -797,8 +797,8 @@ public sealed class OpticalGrabIntegrationTests
 
             Assert.Equal(HandGrabLifecycleState.Pending, fixture.RightHand.GrabLifecycle);
             Assert.Equal(HandGrabInputSource.Optical, fixture.RightHand.GrabInputSource);
-            // The gate evidence is observed inside the bounded non-convergence interval (INTR-002 recovery
-            // boundaries; IK-005 TR22): the raised fixture stick's approach cannot converge, so the pending
+            // The gate evidence is observed inside the bounded non-convergence interval (recovery
+            // boundaries): the raised fixture stick's approach cannot converge, so the pending
             // grab is legitimately abandoned by the bounded interval or a source transition shortly after
             // this observation window.
             await WaitForPhysicsFramesAsync(sceneTree, 25);
@@ -830,8 +830,8 @@ public sealed class OpticalGrabIntegrationTests
 
     /// <summary>
     /// Scenario: an over-clench beyond the reference articulation while held never releases and never moves
-    /// the fingers — the bones stay at the authored pose and must NOT match the projected over-clench pose
-    /// (CTRL-002 UR4; XR-002 TR48, TR31). The mismatch guard is the pose-anomaly guard: a held hand whose
+    /// the fingers — the bones stay at the authored pose and must NOT match the projected over-clench pose.
+    /// The mismatch guard is the pose-anomaly guard: a held hand whose
     /// fingers followed the hidden tracked clench would read as a changing grip in the scenario.
     /// </summary>
     [Headless]
@@ -874,7 +874,7 @@ public sealed class OpticalGrabIntegrationTests
     /// <summary>
     /// Scenario: a stable aggregate opening releases through the ordinary restoration — item freed and
     /// unparented, arbitration withdrawn, blend-out complete, and the hand resumes tracking the projected
-    /// open pose (INTR-002 R59, R61).
+    /// open pose.
     /// </summary>
     [Headless]
     [Fact]
@@ -915,8 +915,8 @@ public sealed class OpticalGrabIntegrationTests
     /// <summary>
     /// Scenario: closing near a clearly non-centre point along the stick commits the authored pipe grab
     /// through the same generic recognition path — the grip differs materially from the ball grip, and the
-    /// solved hand sits at the offset contact point rather than the stick centre (CTRL-002 TR22; XR-002
-    /// TR50). The ball-vs-stick grip mismatch guard is the pose-anomaly guard: the two grips must
+    /// solved hand sits at the offset contact point rather than the stick centre. The ball-vs-stick grip mismatch guard
+    /// is the pose-anomaly guard: the two grips must
     /// read as visibly different grips.
     /// </summary>
     [Headless]
@@ -1038,7 +1038,7 @@ public sealed class OpticalGrabIntegrationTests
     /// <summary>
     /// Scenario: invalidating the right hand's optical observations while held preserves the grab — still
     /// held, item retained, arbitration unchanged, finger pose fixed at the authored reference — and recovery
-    /// while still closed keeps holding (INTR-002 R59; XR-002 TR51).
+    /// while still closed keeps holding.
     /// </summary>
     [Headless]
     [Fact]
@@ -1084,7 +1084,7 @@ public sealed class OpticalGrabIntegrationTests
 
     /// <summary>
     /// Scenario: an explicit committed mode switch to Controller while held releases the optical grab — item
-    /// freed, provenance cleared, arbitration withdrawn (INTR-002 R58, R59).
+    /// freed, provenance cleared, arbitration withdrawn.
     /// </summary>
     [Headless]
     [Fact]
@@ -1117,8 +1117,8 @@ public sealed class OpticalGrabIntegrationTests
 
     /// <summary>
     /// Scenario: the two hands operate independently — the right hand holds the ball at its fixed authored
-    /// pose while the left hand tracks an open pose moved to a new wrist position and stays idle (CTRL-002
-    /// UR5; XR-002 TR22). The left-vs-right mismatch guard is the pose-anomaly guard: the two hand
+    /// pose while the left hand tracks an open pose moved to a new wrist position and stays idle. The left-vs-right
+    /// mismatch guard is the pose-anomaly guard: the two hand
     /// cameras must read as grip versus open hand.
     /// </summary>
     [Headless]
@@ -1371,7 +1371,7 @@ public sealed class OpticalGrabIntegrationTests
     /// <summary>
     /// Reads the right controller wrist at the canonical source-sampling epoch. The raw node global transform
     /// is phase-dependent (the XR origin moves across VRIK stages), so candidate queries consume the same
-    /// canonical snapshot the pipeline actuates against (IK-005 TR19).
+    /// canonical snapshot the pipeline actuates against.
     /// </summary>
     private static Transform3D ResolveCanonicalControllerWrist(GrabFixture fixture)
         => fixture.RightProvider.TryGetSourceIntent(out IKTargetIntent sourceIntent)
@@ -1448,7 +1448,7 @@ public sealed class OpticalGrabIntegrationTests
     /// <summary>
     /// Deterministic flex-ramp synthesis identical to the coordinator fixtures: each joint is injected as
     /// <c>wristRotation * cumulativeLocal</c> so wrist rotation, metacarpal offsets, and chain state all cancel
-    /// in the parent-relative quotient that supplies <c>S</c> (XR-002 TR17, TR20).
+    /// in the parent-relative quotient that supplies <c>S</c>.
     /// </summary>
     internal static void InjectTrackedHandPose(MockXRRuntimeNode runtime, LimbSide side, float flexScale)
     {

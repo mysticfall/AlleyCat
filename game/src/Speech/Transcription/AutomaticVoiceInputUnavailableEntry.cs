@@ -4,7 +4,7 @@ namespace AlleyCat.Speech.Transcription;
 
 /// <summary>
 /// Structured warning state for automatic voice input that became unavailable — through an initialisation failure or
-/// a mid-session inference failure — routed to the notification UI through the logging pipeline (CORE-007). The full
+/// a mid-session inference failure — routed to the notification UI through the logging pipeline. The full
 /// log output carries the diagnostic detail; the notification text stays concise.
 /// </summary>
 /// <param name="InputMode">Configured voice input mode at the time of the failure.</param>

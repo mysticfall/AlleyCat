@@ -146,8 +146,8 @@ public sealed class CharacterSceneOwnershipIntegrationTests
             StringComparison.Ordinal);
         Assert.Contains("CurrentSceneStatus = ExtResource(\"18_current_scene_status\")", sceneText, StringComparison.Ordinal);
         Assert.Contains("CurrentSceneStatus = ExtResource(\"18_current_scene_status\")", maleSceneText, StringComparison.Ordinal);
-        // The production tool inventory is created internally by AgenticMind without scene authoring (AI-002
-        // TR-16): neither template authors tool resources.
+        // The production tool inventory is created internally by AgenticMind without scene authoring: neither template
+        // authors tool resources.
         Assert.DoesNotContain("SpeechTool.cs", sceneText, StringComparison.Ordinal);
         Assert.DoesNotContain("Tools = ", sceneText, StringComparison.Ordinal);
         Assert.DoesNotContain("SpeechTool.cs", maleSceneText, StringComparison.Ordinal);
@@ -245,7 +245,7 @@ public sealed class CharacterSceneOwnershipIntegrationTests
         string sectionText = ReadResourceText(sectionFilePath);
         // The shared instruction stays a character-parameterised template rather than fixed prose.
         Assert.Contains("{{ character.FullId }}", sectionText, StringComparison.Ordinal);
-        // Shared context-interpretation guidance (AI-003): the mandatory concepts — scene
+        // Shared context-interpretation guidance: the mandatory concepts — scene
         // delivery, current-scene interpretation, action selection, and lore discovery/retrieval —
         // stay authored as sections, character-neutrally. Exact prose wording is game content and stays tunable, so
         // only section structure and character neutrality are asserted.
@@ -261,21 +261,21 @@ public sealed class CharacterSceneOwnershipIntegrationTests
         Assert.Equal("AlleyCat.Mind.AI.Prompting.CharacterLorePromptSection", orderedSections[2].GetType().FullName);
         Assert.Equal("Characters", GetPropertyValue<string>(orderedSections[2], "Name"));
         // The character's opaque dialogue examples follow the character lore, with only the owner label token
-        // substituted from the perspective file (AI-012 TR-3, TR-7).
+        // substituted from the perspective file.
         Assert.Equal("AlleyCat.Mind.AI.Prompting.DialogueExamplesPromptSection", orderedSections[3].GetType().FullName);
         Assert.Equal("Dialogue Examples", GetPropertyValue<string>(orderedSections[3], "Name"));
-        // The grouped catalogue of remaining lore follows the dialogue examples (AI-003 TR-17; AI-004 TR-46).
+        // The grouped catalogue of remaining lore follows the dialogue examples.
         Assert.Equal("AlleyCat.Mind.AI.Prompting.LoreCataloguePromptSection", orderedSections[4].GetType().FullName);
         Assert.Equal("Lore Catalogue", GetPropertyValue<string>(orderedSections[4], "Name"));
-        // The static stances-and-gaits catalogue follows the Lore Catalogue (ANIM-003 Mind Integration).
+        // The static stances-and-gaits catalogue follows the Lore Catalogue.
         Assert.Equal("AlleyCat.Mind.AI.Prompting.AnimationCataloguePromptSection", orderedSections[5].GetType().FullName);
         Assert.Equal("Stances And Gaits", GetPropertyValue<string>(orderedSections[5], "Name"));
         object scenarioSection = orderedSections[6];
         Assert.Equal("AlleyCat.Mind.AI.Prompting.FilePromptSection", scenarioSection.GetType().FullName);
         Assert.Equal("res://prompts/scenario.md", GetPropertyValue<string>(scenarioSection, "FilePath"));
         Assert.Equal("Scenario", GetPropertyValue<string>(scenarioSection, "Name"));
-        // The production tool inventory (speak, wait, read_lore) is created internally without scene authoring
-        // (AI-002 TR-13): authored tools remain an extension point and are empty in the shared templates.
+        // The production tool inventory (speak, wait, read_lore) is created internally without scene authoring:
+        // authored tools remain an extension point and are empty in the shared templates.
         IEnumerable tools = Assert.IsAssignableFrom<IEnumerable>(GetRequiredPropertyValue(mind, "Tools"));
         Assert.Empty(tools.Cast<object>());
     }
@@ -299,7 +299,7 @@ public sealed class CharacterSceneOwnershipIntegrationTests
             exactMatch: false);
         Assert.Equal(AttendedCharacterSceneStatusProjector.ProjectorIDValue, projector.ProjectorID);
 
-        // The agent's own stance and gait follow the attended characters (AI-003 TR5; ANIM-003 Mind Integration).
+        // The agent's own stance and gait follow the attended characters.
         ProjectionPromptSection ownStatusSection = Assert.IsType<ProjectionPromptSection>(currentSceneStatus.Sections[1], exactMatch: false);
         Assert.Equal(OwnAnimationSceneStatusProjector.ProjectorIDValue, ownStatusSection.ProjectorID);
         Assert.Equal(typeof(OwnAnimationSceneStatus).FullName, ownStatusSection.RootTypeName);

@@ -235,7 +235,7 @@ public sealed class SceneContextIntegrationTests
     }
 
     /// <summary>
-    /// Scene contexts expose the current CORE content context for convenience without adding domain-specific paths.
+    /// Scene contexts expose the current content context for convenience without adding domain-specific paths.
     /// </summary>
     [Headless]
     [Fact]

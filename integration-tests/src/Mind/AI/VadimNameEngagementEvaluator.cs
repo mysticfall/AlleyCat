@@ -14,7 +14,7 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// full-name question and its scenario-clock settlement before the delivered line, states the delivered line's
 /// model-visible game time from the synthetic scene-update delivery text, and asserts explicitly that the
 /// delivery precedes window response 1. Each window response is paired with its own calls, accepted/discarded
-/// state, and speech settlement from the AI-011 transcript pages.
+/// state, and speech settlement from the transcript pages.
 /// </para>
 /// <para>
 /// Parsing and scoring are fail-closed: only <see cref="EngagementCategory" /> passes; the four valid

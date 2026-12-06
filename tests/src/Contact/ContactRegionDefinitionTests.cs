@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Contact;
 
 /// <summary>
-/// Unit coverage of the authored region definition and its match payload (INTR-005 TR16, TR18d): oriented-box
+/// Unit coverage of the authored region definition and its match payload: oriented-box
 /// containment in bone-local space, volume, tags, immutability, and construction validation.
 /// </summary>
 public sealed class ContactRegionDefinitionTests

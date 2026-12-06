@@ -4,7 +4,7 @@ namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
 /// Editor-only bridge that lets the spatial minimap addon compose through the production
-/// <see cref="MiniMapRenderer" /> and element pipeline (SCN-002 TR-17): only the viewport driver inputs differ, so
+/// <see cref="MiniMapRenderer" /> and element pipeline: only the viewport driver inputs differ, so
 /// the editor and the runtime render the same fragments for the same scene state. The editor has no DI game
 /// singleton, so this bridge constructs a renderer scoped to the edited scene root and reuses it while that root is
 /// open. It starts no gameplay, moves no nodes and writes no assets; the preview panel owns any image lifetime.

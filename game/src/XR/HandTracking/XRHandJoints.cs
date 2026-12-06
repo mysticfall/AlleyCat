@@ -1,8 +1,7 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Static topology helpers for the tracked <see cref="XRHandJoint" /> chains used by finger retargeting
-/// (XR-002 TR14, TR20-TR23).
+/// Static topology helpers for the tracked <see cref="XRHandJoint" /> chains used by finger retargeting.
 /// </summary>
 public static class XRHandJoints
 {
@@ -37,7 +36,7 @@ public static class XRHandJoints
     /// <summary>
     /// The 15 finger joints that own destination bones on the character skeleton, in canonical per-side
     /// processing order: the thumb metacarpal/proximal/distal chain followed by each non-thumb finger's
-    /// proximal/intermediate/distal chain (XR-002 TR12). The wrist and the non-thumb metacarpals are
+    /// proximal/intermediate/distal chain. The wrist and the non-thumb metacarpals are
     /// excluded — they are source-only reference parents, never written.
     /// </summary>
     public static readonly XRHandJoint[] DestinationJoints =
@@ -79,7 +78,7 @@ public static class XRHandJoints
     /// <summary>
     /// Resolves a supported destination joint — thumb or non-thumb — to its per-side calibration-buffer index in
     /// canonical <see cref="DestinationJoints" /> order: the thumb metacarpal/proximal/distal chain first, then each
-    /// non-thumb proximal/intermediate/distal chain (XR-002 TR12, TR44).
+    /// non-thumb proximal/intermediate/distal chain.
     /// </summary>
     public static bool TryGetDestinationIndex(XRHandJoint joint, out int index)
     {
@@ -144,7 +143,7 @@ public static class XRHandJoints
 
     /// <summary>
     /// Gets the tracked joint a joint's rotation is derived relative to — its actual anatomical parent
-    /// joint — or <see langword="null" /> for the wrist root (XR-002 TR20). Non-thumb proximal joints derive
+    /// joint — or <see langword="null" /> for the wrist root. Non-thumb proximal joints derive
     /// relative to their finger's metacarpal, which is a source-only reference parent without a destination
     /// bone.
     /// </summary>

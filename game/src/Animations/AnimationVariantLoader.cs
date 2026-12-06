@@ -192,7 +192,7 @@ internal static partial class AnimationVariantLoader
             {
                 if (role.ValueKind == JsonValueKind.Object && ReadString(role, "source") is { } source)
                 {
-                    // Ownership only. ANIM-002 still checks its own adjacency, hashes and role schema.
+                    // Ownership only. The reviewed-set loader still checks its own adjacency, hashes and role schema.
                     RequirePhysicalOwner(Path.GetFullPath(Path.Combine(directory, source)), owner, active);
                 }
             }

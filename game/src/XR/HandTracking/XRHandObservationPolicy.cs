@@ -1,8 +1,8 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Optical hand-tracking source classification mirrored from the runtime's hand-tracker reports
-/// (XR-002 TR2). Runtime-agnostic so the observation policy stays unit-testable without Godot.
+/// Optical hand-tracking source classification mirrored from the runtime's hand-tracker reports.
+/// Runtime-agnostic so the observation policy stays unit-testable without Godot.
 /// </summary>
 public enum XROpticalHandTrackingSource
 {
@@ -29,7 +29,7 @@ public enum XROpticalHandTrackingSource
 
 /// <summary>
 /// Kind of interaction profile currently bound to a side's controller input path, derived from the bound
-/// <c>XRPositionalTracker</c> profile (XR-002 TR2).
+/// <c>XRPositionalTracker</c> profile.
 /// </summary>
 public enum XRControllerProfileKind
 {
@@ -61,7 +61,7 @@ public enum XRControllerProfileKind
 }
 
 /// <summary>
-/// Per-side runtime inputs used to derive an <see cref="XRHandSourceObservation" /> (XR-002 TR2).
+/// Per-side runtime inputs used to derive an <see cref="XRHandSourceObservation" />.
 /// </summary>
 /// <param name="ControllerTracked">Whether the side's XR controller node currently reports active tracking data.</param>
 /// <param name="ControllerProfileKind">
@@ -87,7 +87,7 @@ public readonly record struct XRHandObservationInputs(
     XROpticalHandTrackingSource OpticalSource);
 
 /// <summary>
-/// Conservative per-side observation policy feeding the bilateral mode arbiter (XR-002 TR2-TR4).
+/// Conservative per-side observation policy feeding the bilateral mode arbiter.
 /// </summary>
 /// <remarks>
 /// <para>

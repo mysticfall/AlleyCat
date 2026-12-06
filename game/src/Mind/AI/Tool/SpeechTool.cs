@@ -17,7 +17,7 @@ public partial class SpeechTool : AgentTool
     private const string CutShortBeforeSpokenMessage =
         "Your speech was cut short by another event before it could be spoken.";
 
-    /// <summary>Model-facing name of the production speak tool (AI-002 TR-13).</summary>
+    /// <summary>Model-facing name of the production speak tool.</summary>
     internal const string ProductionToolName = "speak";
 
     /// <summary>
@@ -43,8 +43,7 @@ public partial class SpeechTool : AgentTool
     }
 
     /// <summary>
-    /// Runner-owned admission arbitration typed-bound at the AgenticMind composition boundary (AI-002 TR-13,
-    /// SPCH-005 TR-37),
+    /// Runner-owned admission arbitration typed-bound at the AgenticMind composition boundary,
     /// or null when this tool was authored or constructed outside that composition — such instances keep the
     /// ordinary cancellable submission path.
     /// </summary>
@@ -55,7 +54,7 @@ public partial class SpeechTool : AgentTool
 
     /// <summary>
     /// Creates a speech tool whose submissions arbitrate admission against the session runner's attended
-    /// start/resume holds (AI-002 TR-13, SPCH-005 TR-37).
+    /// start/resume holds.
     /// </summary>
     internal SpeechTool(ToolAdmissionBroker admission) : this()
     {
@@ -105,7 +104,7 @@ public partial class SpeechTool : AgentTool
         // not polluted by time spent waiting for another speaker.
         PipelineDebugLog.Marker("Speak tool invoked", $"{acceptedSpeech.Length} chars");
 
-        // Turn-taking guard (SPCH-005 TR-37): block while an attended speaker's window is open. The owning
+        // Turn-taking guard: block while an attended speaker's window is open. The owning
         // character's own voice never blocks, and unattributable voices never block.
         try
         {
@@ -113,25 +112,24 @@ public partial class SpeechTool : AgentTool
         }
         catch (OperationCanceledException) when (!mind.HasNodeLifetimeEnded)
         {
-            // Interruption while blocked never throws (AI-002 TR-22): nothing was submitted or observed.
+            // Interruption while blocked never throws: nothing was submitted or observed.
             return new AgentToolResult(CutShortBeforeSpokenMessage);
         }
 
-        // Playback hand-off, not admission, is the successful action boundary (AI-002 TR-14): the cancellable
+        // Playback hand-off, not admission, is the successful action boundary: the cancellable
         // submission completes exactly at hand-off, so its successful completion is itself the commit signal,
         // while failure or cancellation before it surfaces here without a result. Hand-off commits the speech
         // irreversibly, so cancellation observed after it — including fresh-turn invalidation — neither cuts
-        // playback nor withholds the self observation (AI-002 TR-14, SPCH-005 UR-14/TR-25).
+        // playback nor withholds the self observation.
         try
         {
-            // TTS admission is arbitrated against attended start/resume holds (AI-002 TR-13/14; SPCH-005 TR-37):
+            // TTS admission is arbitrated against attended start/resume holds:
             // the transaction commits voice queue admission and the runner's protected state atomically, and a
             // cue-first refusal admits nothing — no TTS request, queue item, hearing event, or self-observation —
-            // surfacing here through the non-throwing not-delivered result (SPCH-005 TR-37). The capability is
-            // discovered from the authored voice projection without any concrete-voice dependency (SPCH-005 TR-37),
+            // surfacing here through the non-throwing not-delivered result. The capability is
+            // discovered from the authored voice projection without any concrete-voice dependency,
             // and a voice without it — or a tool composed without the session's admission arbitration — keeps the
-            // ordinary cancellable submission path with its ordinary silent pre-hand-off withdrawal semantics
-            // (SPCH-005 TR-38).
+            // ordinary cancellable submission path with its ordinary silent pre-hand-off withdrawal semantics.
             if (voice is IAdmissionCapableVoice capableVoice
                 && Admission?.TryCreateTransaction() is { } admission)
             {
@@ -147,12 +145,12 @@ public partial class SpeechTool : AgentTool
         }
         catch (OperationCanceledException) when (!mind.HasNodeLifetimeEnded)
         {
-            // Pre-hand-off withdrawal is silent (SPCH-005 TR-25): no observed speech, no failure broadcast.
+            // Pre-hand-off withdrawal is silent: no observed speech, no failure broadcast.
             return new AgentToolResult(CutShortBeforeSpokenMessage);
         }
 
-        // Accepted playback hand-off reached: the typed action-commit signal for the session's default parking
-        // (AI-002 TR-14). Every earlier return — validation rejection, refused admission, pre-hand-off withdrawal —
+        // Accepted playback hand-off reached: the typed action-commit signal for the session's default parking.
+        // Every earlier return — validation rejection, refused admission, pre-hand-off withdrawal —
         // committed nothing and raises no signal.
         signals?.MarkActionCommitted();
 

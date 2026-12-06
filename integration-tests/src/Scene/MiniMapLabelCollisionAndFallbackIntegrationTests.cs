@@ -8,7 +8,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-5/TA-10 runtime coverage for the amended TR-15 fallback chain and the TR-20 label collision rule:
+/// Runtime coverage for the bundled-font fallback chain and the label-collision rule:
 /// Hangul identity labels render natively in Hangul glyphs, mixed-script labels resolve per rune with Latin
 /// metrics unchanged, co-located colliding pairs render both labels displaced apart, clear labels stay at their
 /// authored anchors, extreme crowding degrades to bounded omission with the informational <c>LabelOverlaps</c>
@@ -21,7 +21,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
 
     /// <summary>
     /// A Korean <c>FullId</c> identity label renders natively in Hangul through the bundled fallback chain — the
-    /// AI-013 dissent symptom class — with no <c>UnsupportedGlyph</c> and no <c>MissingIdentity</c> (TR-15/UR-5).
+    /// Symptom class — with no <c>UnsupportedGlyph</c> and no <c>MissingIdentity</c>.
     /// </summary>
     [Fact]
     public async Task HangulIdentityLabel_RendersNativelyInHangulGlyphs()
@@ -58,7 +58,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
     /// <summary>
     /// A mixed-script label resolves per rune: every rune renders a glyph path, and the Latin rune's outline is
     /// byte-identical to the same rune in a Latin-only render — Inter stays first, so Latin metrics are
-    /// unchanged — while Latin measurement goldens captured before the fallback chain still hold (TR-15/TA-5).
+    /// unchanged — while Latin measurement goldens captured before the fallback chain still hold.
     /// </summary>
     [Fact]
     public async Task MixedScriptLabel_ResolvesPerRuneWithLatinMetricsUnchanged()
@@ -103,7 +103,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
             Assert.Equal(18f, MiniMapGlyphs.Measure("Crate", 18).Y, 5);
             Assert.Equal(33.734375f, MiniMapGlyphs.Measure("You", 18).X, 5);
             Assert.Equal(36.421875f, MiniMapGlyphs.Measure("0123", 16).X, 5);
-            Assert.Equal(83.5f, MiniMapGlyphs.Measure("char:ayana", 16).X, 5);
+            Assert.Equal(92.546875f, MiniMapGlyphs.Measure("char:sample", 16).X, 5);
             Assert.Equal(27.421875f, MiniMapGlyphs.Measure("-24", 16).X, 5);
             Assert.Empty(result.Diagnostics);
         }
@@ -115,7 +115,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
 
     /// <summary>
     /// A co-located pair whose label boxes intersect at the base position renders both labels, the second
-    /// displaced one fixed stack step up — never a merged unreadable blob (TR-20/UA-7).
+    /// displaced one fixed stack step up — never a merged unreadable blob.
     /// </summary>
     [Fact]
     public async Task CollidingPair_BothLabelsRenderDisplacedApart()
@@ -140,7 +140,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
             Assert.Empty(result.Diagnostics);
 
             // The two markers are exactly co-located, so both labels attempt the same base position: the first
-            // keeps it and the second takes the first stack step, one S above (TR-20 defaults, S = 32 px). The
+            // keeps it and the second takes the first stack step, one S above (default stack step S = 32 px). The
             // horizontal pen difference is exactly the two labels' centring halves — each stays centred on the
             // shared anchor, so displacement added no horizontal drift.
             (float firstX, float firstY) = LabelPen(svg, "Left");
@@ -156,7 +156,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
 
     /// <summary>
     /// At spacing clear of each other, labels sit at their authored anchors: the rendered baseline equals the
-    /// anchor's projected pixel plus the pipeline's baseline offset (TR-20 base position; TR-7 authored offset).
+    /// anchor's projected pixel plus the pipeline's baseline offset (base position plus the authored offset).
     /// </summary>
     [Fact]
     public async Task ClearPair_LabelsRemainAtAuthoredAnchors()
@@ -195,10 +195,10 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
     }
 
     /// <summary>
-    /// TR-20 shape clearance at the renderer boundary: a label authored to sit under a neighbouring marker's
+    /// Label shape clearance at the renderer boundary: a label authored to sit under a neighbouring marker's
     /// circle is displaced up the candidate stack until its ink box clears that circle's projected shape box,
     /// while a label anchored over its own marker's rectangle keeps the authored anchor — the own-marker
-    /// exemption — and a spacing-clear control pair stays at its anchors (TR-20/UA-7).
+    /// exemption — and a spacing-clear control pair stays at its anchors.
     /// </summary>
     [Fact]
     public async Task LabelUnderNeighbouringShape_DisplacesClearOfIt()
@@ -245,7 +245,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
 
             // The milestone label rendered somewhere clear of the neighbouring circle's shape box.
             Assert.False(milestoneInk.Intersects(bedBox),
-                $"Milestone ink {milestoneInk} must clear the planter circle box {bedBox} (TR-20 shape clearance).");
+                $"Milestone ink {milestoneInk} must clear the planter circle box {bedBox}.");
 
             // It genuinely displaced: its pen sits above the authored anchor's base pen by whole stack steps.
             (float _, float milestoneY) = LabelPen(svg, "Milestone");
@@ -274,7 +274,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
 
     /// <summary>
     /// The axis-aligned pixel ink box of one rendered label: its glyph group's pen translate plus the glyph
-    /// pipeline's ink bounds — the same box the TR-20 placement pass tested (SVG-level evidence).
+    /// pipeline's ink bounds — the same box the label placement pass tested (SVG-level evidence).
     /// </summary>
     private static Rect2 LabelInkBox(string svg, string label)
     {
@@ -287,7 +287,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
     /// Extreme crowding beyond the bounded candidate list degrades gracefully: the render stays Ready, the
     /// lowest-priority (latest-ordered) labels are omitted with the informational <c>LabelOverlaps</c> diagnostic
     /// naming each label and its marker by scope-relative node path, and the earliest-ordered label keeps the
-    /// base position (TR-20/TA-10).
+    /// base position.
     /// </summary>
     [Fact]
     public async Task ExtremeCrowding_OmitsLowestPriorityLabelsWithInformationalDiagnostic()
@@ -318,7 +318,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
             Vector2 anchor = MiniMapTestHarness.ExpectedPixel(result, new Vector2(0, -1.3f));
             Assert.Equal(anchor.Y + (18 * 0.36f), baseY, 4);
 
-            // The pass bounds at 21 candidate positions (TR-20 defaults), and narrow single-rune labels pack all
+            // The pass bounds at 21 candidate positions, and narrow single-rune labels pack all
             // 21, so the tail of the crowd omits with the informational LabelOverlaps diagnostic — each naming
             // its label and marker by scope-relative node path.
             MiniMapDiagnostic[] overlaps = [.. result.Diagnostics.Where(diagnostic => diagnostic.Code == "LabelOverlaps")];
@@ -332,7 +332,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
             });
             Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Code is "UnsupportedGlyph" or "MissingIdentity");
 
-            // One pass, pure function of the snapshot: a repeated render is byte-identical (TR-20 determinism).
+            // One pass, pure function of the snapshot: a repeated render is byte-identical.
             Assert.Equal(svg, MiniMapTestHarness.Svg(MiniMapTestHarness.CreateScopedRenderer(root).Render(Vector2.Zero, _smallSquare)));
         }
         finally
@@ -342,8 +342,8 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
     }
 
     /// <summary>
-    /// A label emphasised through a TR-19 marker override is never omitted: under the same extreme crowding that
-    /// omits its plain neighbours, the overridden marker's label renders at its authored anchor (TR-20/UA-7).
+    /// A label emphasised through a marker override is never omitted: under the same extreme crowding that
+    /// omits its plain neighbours, the overridden marker's label renders at its authored anchor.
     /// </summary>
     [Fact]
     public async Task OverriddenLabel_IsNeverOmittedAndPlacesAtItsAnchorUnderCrowding()
@@ -401,8 +401,8 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
     /// <summary>
     /// Displacement changes no framing, geometry, paint order, inclusion or grid: a colliding pair's render
     /// matches the same scene with empty label texts — identical viewport, scale, grid step, grid labels and
-    /// polygon-for-polygon geometry — while only the label glyphs differ; grid labels keep TR-14's positions
-    /// under crowding (TR-20 boundaries).
+    /// polygon-for-polygon geometry — while only the label glyphs differ; grid labels keep their adaptive positions
+    /// under crowding.
     /// </summary>
     [Fact]
     public async Task Displacement_PreservesFramingGeometryGridAndDeterminism()
@@ -448,7 +448,7 @@ public sealed partial class MiniMapLabelCollisionAndFallbackIntegrationTests
                 Assert.Equal(labelledPolygons[index].Points, silentPolygons[index].Points);
             }
 
-            // Grid labels keep TR-14's adaptive positions under marker-label displacement: the numeric glyph groups
+            // Grid labels keep their adaptive positions under marker-label displacement: the numeric glyph groups
             // are identical between the displaced and the glyph-free render.
             Assert.Equal(GridLabelPens(MiniMapTestHarness.Svg(silent)), GridLabelPens(MiniMapTestHarness.Svg(labelled)));
 

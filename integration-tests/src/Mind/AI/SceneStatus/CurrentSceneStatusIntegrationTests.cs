@@ -79,7 +79,7 @@ public sealed class CurrentSceneStatusIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         using ServiceProvider services = new ServiceCollection()
@@ -120,7 +120,7 @@ public sealed class CurrentSceneStatusIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         using ServiceProvider services = new ServiceCollection()
@@ -176,7 +176,7 @@ public sealed class CurrentSceneStatusIntegrationTests
     }
 
     /// <summary>
-    /// Attended characters summarise from their authored lore descriptions (playtest R1): a resolved description
+    /// Attended characters summarise from their authored lore descriptions: a resolved description
     /// renders after the identity, a missing one renders the bare identity, and observed visual-cue descriptions
     /// never reach the section.
     /// </summary>
@@ -191,7 +191,7 @@ public sealed class CurrentSceneStatusIntegrationTests
         {
             ProjectorID = AttendedCharacterSceneStatusProjector.ProjectorIDValue,
         });
-        // The shared current-scene stack also binds the own stance-and-gait projector (ANIM-003 Mind Integration);
+        // The shared current-scene stack also binds the own stance-and-gait projector;
         // this fixture character has no animation catalogue, so its projection is empty and renders no block.
         mind.AddChild(new OwnAnimationSceneStatusProjector());
         using ServiceProvider services = new ServiceCollection()

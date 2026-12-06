@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// A catalogue idle clip bound to one native reference skeleton (ANIM-003 TR13). Samples the clip's bone tracks
+/// A catalogue idle clip bound to one native reference skeleton. Samples the clip's bone tracks
 /// directly as native local poses; no AnimationPlayer, AnimationTree or runtime retargeting is involved.
 /// </summary>
 public sealed class NativeIdleClip
@@ -15,7 +15,7 @@ public sealed class NativeIdleClip
     private readonly Animation _animation;
     private readonly float _motionScale;
 
-    /// <summary>Binds an idle entry's clip to a skeleton. Tracks on absent bones are safe no-ops (TR11).</summary>
+    /// <summary>Binds an idle entry's clip to a skeleton. Tracks on absent bones are safe no-ops.</summary>
     public NativeIdleClip(AnimationEntry entry, Animation clip, Skeleton3D skeleton)
     {
         ArgumentNullException.ThrowIfNull(entry);

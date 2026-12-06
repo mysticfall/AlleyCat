@@ -34,7 +34,7 @@ public static partial class IdentityValidator
     }
 
     /// <summary>
-    /// Validates a Unicode local identifier without normalising or changing its ordinal value (CORE-009 TR-2).
+    /// Validates a Unicode local identifier without normalising or changing its ordinal value.
     /// </summary>
     public static void ValidateId(string? id, string parameterName)
     {

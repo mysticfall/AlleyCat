@@ -9,12 +9,12 @@ using Xunit;
 namespace AlleyCat.Tests.Templating;
 
 /// <summary>
-/// Unit coverage for the TMPL-001 templating contracts over the Fluid (Liquid) engine.
+/// Unit coverage for the templating contracts over the Fluid (Liquid) engine.
 /// </summary>
 public sealed class TemplatingTests
 {
     /// <summary>
-    /// The production compiler is a Godot-authored resource as required by TMPL-001.
+    /// The production compiler is a Godot-authored resource.
     /// </summary>
     [Fact]
     public void FluidCompilerIsGodotAuthorableResource()

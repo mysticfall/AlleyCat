@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// Test-only marker whose colour distinguishes gaze anchors in AI-009 orienting capture evidence.
+/// Test-only marker whose colour distinguishes gaze anchors in orienting capture evidence.
 /// </summary>
 [GlobalClass]
 public sealed partial class Ai009OrientingPhotoboothMarker : MeshInstance3D

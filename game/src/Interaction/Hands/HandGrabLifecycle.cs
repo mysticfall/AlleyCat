@@ -4,7 +4,7 @@ using Godot;
 namespace AlleyCat.Interaction.Hands;
 
 /// <summary>
-/// Minimal observable lifecycle of a hand's active grab (INTR-002 R58-59; INTR-003 TR20).
+/// Minimal observable lifecycle of a hand's active grab.
 /// </summary>
 public enum HandGrabLifecycleState
 {
@@ -19,7 +19,7 @@ public enum HandGrabLifecycleState
 }
 
 /// <summary>
-/// The input source that originated a hand's active grab (INTR-002 R58; CTRL-002 TR17).
+/// The input source that originated a hand's active grab.
 /// </summary>
 public enum HandGrabInputSource
 {
@@ -34,7 +34,7 @@ public enum HandGrabInputSource
 }
 
 /// <summary>
-/// Why the most recent pending grab was abandoned (IK-005 TR22). Distinct from a commit-time freshness
+/// Why the most recent pending grab was abandoned. Distinct from a commit-time freshness
 /// rejection, which never began an abandonment path.
 /// </summary>
 public enum HandGrabAbandonmentReason
@@ -51,7 +51,7 @@ public enum HandGrabAbandonmentReason
     /// <summary>
     /// The commanded approach could not converge within its bounded interval: the direct-attachment residual
     /// stopped shrinking while remaining outside the commit gate, indicating an unreachable or collision-limited
-    /// destination (INTR-002 recovery boundaries; IK-005 TR22).
+    /// destination (recovery boundaries).
     /// </summary>
     NonConvergence = 2,
 
@@ -65,14 +65,13 @@ public enum HandGrabAbandonmentReason
 
 /// <summary>
 /// Side-correct observation of the current best eligible grab candidate: the deterministic discovery and
-/// selection result <see cref="HandPoseBehaviour.Grab()" /> would act on, without initiating anything
-/// (INTR-003 TR20; CTRL-002 TR9-TR11).
+/// selection result <see cref="HandPoseBehaviour.Grab()" /> would act on, without initiating anything.
 /// </summary>
 /// <param name="Grabbable">The grabbable that produced the best candidate.</param>
 /// <param name="GrabPointSource">The grab-point component that produced the candidate — its identity, with
-/// <paramref name="Grabbable" />, is the recognition candidate identity (CTRL-002 TR11).</param>
-/// <param name="Animation">The candidate's mandatory grab-pose animation — the gesture-reference source
-/// (XR-002 TR48, TR52).</param>
+/// <paramref name="Grabbable" />, is the recognition candidate identity.</param>
+/// <param name="Animation">The candidate's mandatory grab-pose animation — the gesture-reference source.
+/// </param>
 /// <param name="Reference">The validated instance-exact reference shared by recognition and presentation.</param>
 /// <param name="GripRecognitionStrategyName">The candidate-selected strategy identifier.</param>
 public sealed record GrabCandidateObservation(
@@ -101,7 +100,7 @@ public sealed record GrabCandidateMeasurement(
     Transform3D ExpectedAttachmentTransform);
 
 /// <summary>
-/// Narrow per-hand grab-lifecycle seam for the CTRL-002 grab input coordinator (INTR-003 TR20): current-best
+/// Narrow per-hand grab-lifecycle seam for the grab input coordinator: current-best
 /// candidate observation, pending/held input provenance, provenance-aware grab initiation, and deterministic
 /// pending-grab cancellation. Implemented by <see cref="HandPoseBehaviour" /> and resolved through the hands
 /// holder; <see cref="IHand" />'s public surface stays <c>Side</c>, <c>CurrentGrabbed</c>, <c>Grab()</c>, and
@@ -123,7 +122,7 @@ public interface IHandGrabLifecycle
 
     /// <summary>
     /// Input source that originated the active pending/held grab; <see cref="HandGrabInputSource.None" /> while
-    /// no grab is active (INTR-002 R58; CTRL-002 TR17).
+    /// no grab is active.
     /// </summary>
     HandGrabInputSource GrabInputSource
     {
@@ -132,7 +131,7 @@ public interface IHandGrabLifecycle
 
     /// <summary>
     /// The pending or held grab's candidate animation — the fixed recognition reference while a grab intent is
-    /// active (INTR-002 R59-60); <see langword="null" /> while idle.
+    /// active; <see langword="null" /> while idle.
     /// </summary>
     Animation? ActiveGrabAnimation
     {
@@ -157,7 +156,7 @@ public interface IHandGrabLifecycle
     /// <summary>
     /// Why the most recent pending grab was abandoned, or <see cref="HandGrabAbandonmentReason.None" /> while no
     /// abandonment has occurred since the grab attempt began. Lets input layers distinguish bounded
-    /// non-convergence abandonment from candidate loss without observing solver internals (IK-005 TR22).
+    /// non-convergence abandonment from candidate loss without observing solver internals.
     /// </summary>
     HandGrabAbandonmentReason LastPendingGrabAbandonmentReason
     {
@@ -166,7 +165,7 @@ public interface IHandGrabLifecycle
 
     /// <summary>
     /// Initiates a grab, recording <paramref name="inputSource" /> as the originating provenance when the grab
-    /// begins (INTR-002 R58). Routes through the exact <see cref="IHand.Grab()" /> path: the approach phase may
+    /// begins. Routes through the exact <see cref="IHand.Grab()" /> path: the approach phase may
     /// begin and commit stays deferred until IK settles.
     /// </summary>
     /// <param name="inputSource">Input source that originates this grab intent.</param>
@@ -176,7 +175,7 @@ public interface IHandGrabLifecycle
     /// <summary>
     /// Observes the current best eligible grab candidate through the same deterministic discovery and
     /// <see cref="HandGrabCandidateSelector" /> ranking <see cref="IHand.Grab()" /> uses, side-correct and
-    /// side-effect-free: no grab is initiated and no state moves (INTR-003 TR20; CTRL-002 TR9-TR10).
+    /// side-effect-free: no grab is initiated and no state moves.
     /// </summary>
     /// <param name="candidate">The observed best candidate, or <see langword="null" /> with
     /// <see langword="false" /> when no eligible candidate is in range.</param>
@@ -185,8 +184,8 @@ public interface IHandGrabLifecycle
 
     /// <summary>
     /// Cancels a pending grab deterministically through the same cleanup as release-abandonment — provider
-    /// override released and pending state cleared — without touching a held object or applying any pose
-    /// (INTR-002 R16, R59; CTRL-002 TR14). Idempotent: a no-op when no grab is pending.
+    /// override released and pending state cleared — without touching a held object or applying any pose.
+    /// Idempotent: a no-op when no grab is pending.
     /// </summary>
     /// <returns><see langword="true" /> when a pending grab was cancelled.</returns>
     bool CancelPendingGrab();

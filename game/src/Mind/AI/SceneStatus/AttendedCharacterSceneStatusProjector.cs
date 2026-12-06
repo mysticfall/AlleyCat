@@ -58,7 +58,7 @@ public sealed partial class AttendedCharacterSceneStatusProjector : SceneStatusP
                 }
             }
 
-            // The character summary comes from authored lore (playtest R1), never the observed visual-cue
+            // The character summary comes from authored lore, never the observed visual-cue
             // description: cue-level detail lives in the gaze cue options, and a missing lore entry renders the
             // bare identity honestly.
             _ = context.LoreDescriptions.TryGetValue(fullID, out string? description);

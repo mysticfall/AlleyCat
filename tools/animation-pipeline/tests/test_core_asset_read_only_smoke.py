@@ -1,7 +1,7 @@
 """Persistent structural and read-only validation for the Kimodo source inputs.
 
 Covers the three repository-fixed bootstrap inputs and the reference female's
-character-authored idle source (KIMODO-SRC-006): protected inputs the pipeline
+character-authored idle source: protected inputs the pipeline
 must never mutate.
 """
 from __future__ import annotations

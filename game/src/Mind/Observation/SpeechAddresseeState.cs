@@ -2,7 +2,7 @@ namespace AlleyCat.Mind.Observation;
 
 /// <summary>
 /// Observer-relative addressee state that <see cref="ObservedSpeech"/> derives from its addressee set and actor
-/// identity (AI-001 TR-14).
+/// identity.
 /// </summary>
 public enum SpeechAddresseeState
 {

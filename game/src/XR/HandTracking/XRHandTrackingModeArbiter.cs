@@ -1,7 +1,7 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Pure bilateral arbiter for the committed global hand-pose mode (XR-002 TR1-TR5).
+/// Pure bilateral arbiter for the committed global hand-pose mode.
 /// </summary>
 /// <remarks>
 /// The committed mode switches only when the left and right observations agree on the same non-ambiguous proposal;
@@ -13,7 +13,7 @@ public sealed class XRHandTrackingModeArbiter
 {
     /// <summary>
     /// Gets the committed global hand-pose mode. The initial committed mode is
-    /// <see cref="XRHandTrackingMode.Controller" /> (XR-002 TR1).
+    /// <see cref="XRHandTrackingMode.Controller" />.
     /// </summary>
     public XRHandTrackingMode CommittedMode
     {
@@ -28,7 +28,7 @@ public sealed class XRHandTrackingModeArbiter
     public event Action? ModeChanged;
 
     /// <summary>
-    /// Re-evaluates the committed mode from one bilateral observation pair in a single atomic step (XR-002 TR3-TR4).
+    /// Re-evaluates the committed mode from one bilateral observation pair in a single atomic step.
     /// </summary>
     /// <param name="left">Left-hand observation derived from the runtime.</param>
     /// <param name="right">Right-hand observation derived from the runtime.</param>

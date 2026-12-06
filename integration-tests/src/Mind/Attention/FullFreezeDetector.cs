@@ -87,7 +87,7 @@ internal static class FullFreezeDetector
         SaturationParkExclusion? parkExclusion = null,
         IReadOnlyList<RestAtLimitExclusion.Context?>? restContexts = null)
     {
-        // Distinct TR23 rest-at-limit exception, evaluated independently per sample. A missing or
+        // Distinct rest-at-limit exception, evaluated independently per sample. A missing or
         // mis-sized context list fails closed. Segment at eligibility changes: never bridge across an
         // excluded interval or discard a non-eligible approach/invalidation part of the raw freeze.
         bool[] resting = new bool[series.Count];

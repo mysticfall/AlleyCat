@@ -23,13 +23,13 @@ namespace AlleyCat.Control;
 /// Grab <em>presses and releases</em> issue no <see cref="IHand.Grab()" /> or <see cref="IHand.Release()" />
 /// action while paused. Instead, the grab handlers record the latest <em>valid</em> physical grip state per
 /// side — digital press/release edges and analogue values through the unchanged hysteresis thresholds —
-/// without treating absent, invalid, or unobserved state as open (CTRL-002 TR19).
+/// without treating absent, invalid, or unobserved state as open.
 /// </para>
 /// <para>
 /// On resume, each side reconciles exactly once through the ordinary unpaused release path: a known-open
 /// physical grip cancels a pending grab or releases a held one, a known-held grip preserves either state,
 /// and a press/release cycle completed during the pause creates no grab because paused presses are never
-/// replayed (CTRL-002 UR9, TR20-TR22).
+/// replayed.
 /// </para>
 /// <para>
 /// Controller grab edges act regardless of the committed hand-tracking mode: a press begins a grab with
@@ -60,7 +60,7 @@ public partial class PlayerController : Node
     private PausedGripState _rightPausedGrip;
 
     /// <summary>
-    /// Latest valid physical grip state observed for one side during the current pause (CTRL-002 TR19-TR20).
+    /// Latest valid physical grip state observed for one side during the current pause.
     /// </summary>
     private enum PausedGripState
     {
@@ -210,7 +210,7 @@ public partial class PlayerController : Node
     }
 
     /// <summary>
-    /// Opens a fresh per-side grip-observation window for this pause (CTRL-002 TR19): absent, invalid, or
+    /// Opens a fresh per-side grip-observation window for this pause: absent, invalid, or
     /// unobserved state is never treated as open, so each pause starts from
     /// <see cref="PausedGripState.Unobserved" /> and only valid observations recorded during the pause count.
     /// </summary>
@@ -221,7 +221,7 @@ public partial class PlayerController : Node
     }
 
     /// <summary>
-    /// Resume reconciliation, exactly once per pause (CTRL-002 UR9, TR20-TR22): a known-open physical grip
+    /// Resume reconciliation, exactly once per pause: a known-open physical grip
     /// cancels an existing pending grab or releases an existing held grab through the ordinary unpaused
     /// release path; a known-held grip preserves either state; unobserved or invalid state acts neither way.
     /// A complete press/release cycle during the pause leaves the observation open but no grab was created,
@@ -248,7 +248,7 @@ public partial class PlayerController : Node
     }
 
     /// <summary>
-    /// Records one valid digital grip observation while paused (CTRL-002 TR19). No grab or release action is
+    /// Records one valid digital grip observation while paused. No grab or release action is
     /// issued; the observation is reconciled exactly once on resume.
     /// </summary>
     private void RecordPausedDigitalGrip(LimbSide side, string actionName, bool isHeld)
@@ -263,7 +263,7 @@ public partial class PlayerController : Node
 
     /// <summary>
     /// Records one valid analogue grip observation while paused through the same hysteresis thresholds and
-    /// latch semantics as the unpaused path (CTRL-002 TR19). Non-finite values are invalid observations and
+    /// latch semantics as the unpaused path. Non-finite values are invalid observations and
     /// are ignored rather than treated as open.
     /// </summary>
     private void RecordPausedAnalogueGrip(LimbSide side, string actionName, float value)
@@ -549,8 +549,8 @@ public partial class PlayerController : Node
 
     private void OnHandTrackingModeChanged()
     {
-        // Reset the analogue/button grab latches so no stale pressed state leaks edges across a mode switch
-        // (CTRL-002 TR6): grab ownership is never implicitly transferred to the newly active source.
+        // Reset the analogue/button grab latches so no stale pressed state leaks edges across a mode switch:
+        // grab ownership is never implicitly transferred to the newly active source.
         _leftFloatGrabPressed = false;
         _rightFloatGrabPressed = false;
 
@@ -582,7 +582,7 @@ public partial class PlayerController : Node
 
     /// <summary>
     /// Classifies one analogue grip value against the unchanged press/release hysteresis thresholds for the
-    /// current latch state (CTRL-002 TR5: no new thresholds or hysteresis). Non-finite values classify as no
+    /// current latch state (no new thresholds or hysteresis). Non-finite values classify as no
     /// edge — an invalid observation, never an implicit release.
     /// </summary>
     private AnalogueGripEdge ClassifyAnalogueGrip(float value, bool pressed)

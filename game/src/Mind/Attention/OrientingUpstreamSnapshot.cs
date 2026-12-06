@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Mind.Attention;
 
 /// <summary>
-/// One immutable upstream snapshot captured for a head evaluation (AI-009 TR 14): everything the
+/// One immutable upstream snapshot captured for a head evaluation: everything the
 /// aimed-origin construction consumes, frozen at one evaluation. The upstream geometry comes from
 /// native skeleton bone poses plus authored marker offsets — never solved attachment globals — so it
 /// describes the animation-owned input the engine restores between skeleton updates, not the solve.
@@ -35,13 +35,13 @@ internal sealed record OrientingUpstreamSnapshot(
     bool HasPivot);
 
 /// <summary>
-/// Non-recursive aimed-origin construction (AI-009 TR 21). For upstream head origin <c>h</c>, upstream
+/// Non-recursive aimed-origin construction. For upstream head origin <c>h</c>, upstream
 /// pivot position <c>p</c>, upstream face rotation <c>U</c> and commanded face rotation <c>D</c>, all in
 /// one declared world frame and all from the same upstream snapshot:
 /// <c>R = D * inverse(U)</c> and <c>target = p + R * (h − p)</c>. Solved output is not an input, so for
 /// constant upstream geometry and command the solve cannot advance the target; <c>D = U</c> yields
 /// <c>target = h</c> and infinitesimal rotation approaches zero displacement. Without a valid pivot the
-/// target is the upstream head origin itself (TR 22).
+/// target is the upstream head origin itself.
 /// </summary>
 internal static class OrientingAimGeometry
 {
@@ -61,7 +61,7 @@ internal static class OrientingAimGeometry
     }
 
     /// <summary>
-    /// Constructs the aimed-origin target from a captured snapshot, applying the TR 22 no-pivot
+    /// Constructs the aimed-origin target from a captured snapshot, applying the no-pivot
     /// fallback (the upstream head origin) when the snapshot carries no valid pivot.
     /// </summary>
     public static Vector3 ConstructAimedTarget(OrientingUpstreamSnapshot snapshot, Basis commandFaceBasis)

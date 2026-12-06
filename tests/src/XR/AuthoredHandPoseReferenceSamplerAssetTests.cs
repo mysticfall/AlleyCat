@@ -8,7 +8,7 @@ namespace AlleyCat.Tests.XR;
 
 /// <summary>
 /// Textual contract tests of the two shipped grab-pose reference assets against the generic hand-pose
-/// reference sampler's track contract (XR-002 TR52; INTR-001 TR16): the immutable single-frame Grab-ball-40
+/// reference sampler's track contract: the immutable single-frame Grab-ball-40
 /// and Grab-pipe-10 resources are parsed directly from their serialised text — no Godot runtime — to pin that
 /// each side's 15 canonical finger destinations resolves exactly one enabled single-key <c>Rotation3D</c>
 /// track at <c>t=0</c> with a valid quaternion, the exact rule the runtime sampler enforces.
@@ -42,7 +42,7 @@ public sealed class AuthoredHandPoseReferenceSamplerAssetTests
                         matches == 1,
                         $"{resourcePath}:{boneName} must resolve exactly one enabled Rotation3D track; got {matches}.");
 
-                    // The path is the exact canonical form with no fuzzy matching (XR-002 TR52, TR25.3-generalised).
+                    // The path is the exact canonical form with no fuzzy matching.
                     Assert.Equal(
                         AuthoredThumbReferenceSampler.TrackPathPrefix + boneName,
                         resource.RotationTracks(boneName).Single().Path);

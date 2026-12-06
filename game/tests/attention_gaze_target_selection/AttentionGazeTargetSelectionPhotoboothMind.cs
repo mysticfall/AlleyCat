@@ -55,7 +55,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothMind : MindBas
 
     private ISceneContext CreateSceneContext()
     {
-        SceneTree tree = GetTree() ?? throw new InvalidOperationException("AI-007 photobooth Mind requires a SceneTree.");
+        SceneTree tree = GetTree() ?? throw new InvalidOperationException("Photobooth Mind requires a SceneTree.");
         var characters = new List<ICharacter>();
         foreach (Node node in tree.GetNodesInGroup("Actors"))
         {
@@ -72,7 +72,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothMind : MindBas
             if (node is not AttentionGazeTargetSelectionCueSubject cueSubject)
             {
                 throw new InvalidOperationException(
-                    $"AI-007 photobooth cue-subject group member '{node.GetPath()}' has unexpected type '{node.GetType().FullName}'.");
+                    $"Photobooth cue-subject group member '{node.GetPath()}' has unexpected type '{node.GetType().FullName}'.");
             }
 
             characters.Add(new CueSubjectCharacter(cueSubject));
@@ -86,7 +86,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothMind : MindBas
         public string Id
         {
             get => subject.Id;
-            set => throw new InvalidOperationException("AI-007 photobooth cue subjects have authored identities.");
+            set => throw new InvalidOperationException("Photobooth cue subjects have authored identities.");
         }
 
         public IReadOnlyList<IComponent> Components { get; } = [];

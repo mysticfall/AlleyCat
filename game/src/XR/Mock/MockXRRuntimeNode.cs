@@ -11,7 +11,7 @@ namespace AlleyCat.XR.Mock;
 /// Mock XR runtime implementation bound to the mock runtime scene root.
 /// </summary>
 /// <remarks>
-/// Provides deterministic hand-tracking hooks (XR-002 TR28): per-side controller/optical tracked state, direct
+/// Provides deterministic hand-tracking hooks: per-side controller/optical tracked state, direct
 /// bilateral observation injection with atomic mode re-evaluation, optical wrist samples with calibration anchors and
 /// freeze-on-loss retention, and per-joint sample/tracked flags for the optical joint provider.
 /// </remarks>
@@ -142,7 +142,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
     /// <summary>
     /// Seeds the per-side optical calibration anchors from the authored scene hierarchy
     /// (<c>RightOpticalHand/WristAnchor/OpticalHandAnchor</c> and the left mirror) when present, mirroring the
-    /// OpenXR runtime scene wiring (XR-002 TR9). Test hooks such as
+    /// OpenXR runtime scene wiring. Test hooks such as
     /// <see cref="SetOpticalCalibrationAnchor" /> override the seeded values.
     /// </summary>
     private void SeedOpticalCalibrationAnchorsFromScene()
@@ -176,7 +176,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
 
     /// <summary>
     /// Sets the per-side controller interaction-profile kind fed into the production observation policy, so
-    /// profile-driven classification is testable without hardware (XR-002 TR28): for example WiVRn's
+    /// profile-driven classification is testable without hardware: for example WiVRn's
     /// hand-interaction profile, or the emulated Khronos simple-controller profile WiVRn actually keeps pose-alive
     /// from the hands. Defaults to <see cref="XRControllerProfileKind.ControllerDevice" />. Does not re-evaluate the
     /// committed mode; call <see cref="EvaluateHandTrackingMode" /> for the atomic bilateral step.
@@ -191,8 +191,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
     public void SetOpticalHandTracked(LimbSide side, bool tracked) => _opticalTracked[side] = tracked;
 
     /// <summary>
-    /// Atomically re-evaluates the committed hand-pose mode from the current per-side tracked state
-    /// (XR-002 TR3-TR4).
+    /// Atomically re-evaluates the committed hand-pose mode from the current per-side tracked state.
     /// </summary>
     /// <returns><see langword="true" /> when the committed mode changed; otherwise <see langword="false" />.</returns>
     public bool EvaluateHandTrackingMode()
@@ -209,7 +208,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
         => ApplyObservations(left, right);
 
     /// <summary>
-    /// Sets the per-side optical calibration anchor applied to injected wrist samples (XR-002 TR9, TR11).
+    /// Sets the per-side optical calibration anchor applied to injected wrist samples.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     /// <param name="anchor">Authorable full calibration anchor transform.</param>
@@ -218,7 +217,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
 
     /// <summary>
     /// Injects a raw origin-space optical wrist sample. The mock composes the origin transform, world scale, and the
-    /// per-side calibration anchor exactly once into the calibrated world-space wrist (XR-002 TR10) and captures it
+    /// per-side calibration anchor exactly once into the calibrated world-space wrist and captures it
     /// with freeze-on-loss semantics.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
@@ -227,16 +226,14 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
         => _wristCaches[side].Capture(ComposeCalibratedWrist(side, originSpaceWrist));
 
     /// <summary>
-    /// Marks the per-side optical wrist as lost without mutating the retained world-space transform
-    /// (XR-002 TR5, TR25).
+    /// Marks the per-side optical wrist as lost without mutating the retained world-space transform.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     public void MarkOpticalWristLost(LimbSide side) => _wristCaches[side].MarkLost();
 
     /// <summary>
     /// Injects or replaces an origin-space joint sample and marks the joint tracked. Any tracked joint can be
-    /// injected, including the source-only non-thumb metacarpals that anchor proximal rotations (XR-002 TR14,
-    /// TR28).
+    /// injected, including the source-only non-thumb metacarpals that anchor proximal rotations.
     /// </summary>
     /// <param name="side">Limb side of the hand.</param>
     /// <param name="joint">Tracked joint to inject.</param>
@@ -420,8 +417,7 @@ public partial class MockXRRuntimeNode : Node3D, IXRRuntime, IXROrigin, IXRHandJ
     /// Derives a side's observation through the production <see cref="XRHandObservationPolicy" />: the mock's
     /// optical-tracked state maps to an unknown-source tracker that exists, has data, and tracks the wrist, so the
     /// retained tracked-state semantics (controller-only, optical-only, otherwise ambiguous) come from the same
-    /// classification as the OpenXR runtime while the profile hook drives the unknown-source discriminator
-    /// (XR-002 TR2, TR28).
+    /// classification as the OpenXR runtime while the profile hook drives the unknown-source discriminator.
     /// </summary>
     private XRHandSourceObservation DeriveObservation(LimbSide side)
         => XRHandObservationPolicy.Classify(new XRHandObservationInputs(

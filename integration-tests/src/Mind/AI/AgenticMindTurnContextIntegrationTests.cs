@@ -45,8 +45,7 @@ public sealed partial class AgenticMindTurnContextIntegrationTests
 
             SceneContext capturedScene = Assert.IsType<SceneContext>(section.CapturedScene);
             // The first capture remains fixed for static prompt construction and trusted tools. One validation
-            // snapshot and one snapshot per logical request must remain fresh and independent (AI-002 TR-4; AI-003
-            // TR-6).
+            // snapshot and one snapshot per logical request must remain fresh and independent.
             Assert.Equal(4, sceneProvider.CaptureCount);
             Assert.Same(capturedScene, sceneProvider.Captured[0]);
             Assert.All(sceneProvider.Captured.Skip(1), snapshot => Assert.NotSame(capturedScene, snapshot));
@@ -56,7 +55,7 @@ public sealed partial class AgenticMindTurnContextIntegrationTests
             Assert.Same(capturedScene, tool.CapturedContext!.SceneContext);
             Assert.Same(owner, tool.CapturedContext.Character);
             Assert.Equal("after", owner.State);
-            // The owning character's canonical identity reaches provider construction (AI-002 TR-37): the
+            // The owning character's canonical identity reaches provider construction: the
             // session resolves the owner before creating the client and passes the identity through, so
             // per-character provider properties such as slot pinning follow the subject character.
             Assert.Equal("char:owner", clientProvider.ReceivedSubjectFullId);

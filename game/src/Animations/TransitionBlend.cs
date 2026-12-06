@@ -1,8 +1,8 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Blend weights for ANIM-003 transitions: the short velocity blend at an interruption or native-idle exit (TR20) and
-/// the through-bridge blend of bones outside the SOMA map (TR19).
+/// Blend weights for transitions: the short velocity blend at an interruption or native-idle exit and
+/// the through-bridge blend of bones outside the SOMA map.
 /// </summary>
 public static class TransitionBlend
 {

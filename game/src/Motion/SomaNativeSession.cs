@@ -4,7 +4,8 @@ namespace AlleyCat.Motion;
 
 /// <summary>
 /// Shared MotionBricks backend: the native SOMA inference session only, loaded once per <see cref="SomaModelKey" />
-/// and shared by every consumer under CORE-011. It holds no per-consumer codec state and no state carried between
+/// and shared by every consumer through the shared model registry. It holds no per-consumer codec state and no state
+/// carried between
 /// calls. Calls must run one at a time on a worker, never on the scene thread.
 /// </summary>
 public sealed class SomaNativeSession : IDisposable

@@ -3,14 +3,14 @@ using System.Numerics;
 namespace AlleyCat.Contact;
 
 /// <summary>
-/// Resolves authored sub-part regions for a contacted body part (INTR-005 TR5, TR16): given the bone-local
+/// Resolves authored sub-part regions for a contacted body part: given the bone-local
 /// contact point the monitor already transformed, reports every region anchored to that bone whose volume
 /// contains the point, ordered so the first match is the primary. Contacts matching no region resolve to an
 /// empty list and stay at body-part granularity.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <strong>Ordering (INTR-005 TR18d — final choice).</strong> The spec's default rule applies: the highest
+/// <strong>Ordering (final choice).</strong> The spec's default rule applies: the highest
 /// authored priority wins, ties break to the smallest volume, and all matching regions are reported with the
 /// primary marked. When priority <em>and</em> volume both tie, the region name's ordinal order decides, so
 /// resolution stays deterministic for any authoring permutation.

@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Interaction.Hands;
 
 /// <summary>
-/// Unit coverage for BODY-001 Hands hand-pose AnimationTree path helpers.
+/// Unit coverage for hand-pose AnimationTree path helpers.
 /// </summary>
 public sealed class HandPoseAnimationTreePathsTests
 {

@@ -18,10 +18,10 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// AI-015 TR-20: the production <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> delegates — composed by the
+/// The production <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> delegates — composed by the
 /// <see cref="AgenticMind" /> of the minimal reference-female subject (<see cref="AgentNavigationSubject" />) — drive
 /// real MotionBricks navigation, with native ONNX inference, on the baked navmesh of <c>res://tests/agent_navigation/agent_navigation.tscn</c>. Each case measures the
-/// realised end state against NAV-001's configured tolerances (<see cref="INavigation.DestinationReachedDistance" />,
+/// realised end state against configured tolerances (<see cref="INavigation.DestinationReachedDistance" />,
 /// <see cref="INavigation.FacingToleranceDegrees" />) and counts the outcome observations the mind's own frame
 /// processing delivers to its timeline. Per-physics-frame traces are written under
 /// <c>res://temp/agent-nav-tools/walk-tests/</c>.
@@ -29,12 +29,13 @@ namespace AlleyCat.IntegrationTests.Mind.AI;
 /// <remarks>
 /// Agent sessions are suppressed process-wide so no LLM is contacted; the subject mind's session preparation runs
 /// explicitly with a non-LLM client so the tools are the production composition, bound to the real navigation and
-/// polled by the in-tree mind. Realised facing is NAV-001's measured transform (realised root orientation, or actor yaw
+/// polled by the in-tree mind. Realised facing is measured transform (realised root orientation, or actor yaw
 /// during a stationary-turn plan); an independent hip-line bearing from the skinned skeleton is traced as a
 /// cross-check but not gated, since idle hips need not align with the root to within the 3° facing tolerance.
 /// Native inference runs in lockstep with simulated time: each traced step holds the scene thread until the subject's
-/// submitted request is published, so these tool contracts do not depend on host inference speed or load. NAV-001's
-/// real-time overlap budget is not exercised here.
+/// submitted request is published, so these tool contracts do not depend on host inference speed or load. The
+/// navigation
+/// system's real-time overlap budget is not exercised here.
 /// </remarks>
 [IsolatedProcess]
 public sealed class CoordinateNavigationWalkIntegrationTests
@@ -52,7 +53,7 @@ public sealed class CoordinateNavigationWalkIntegrationTests
 
     /// <summary>
     /// Outcome texts round position to 0.1 m (±0.05 m) and heading to a whole degree (±0.5°); the extra 0.02 m and 0.5°
-    /// absorb the at most one physics frame between a NAV-001 terminal commit inside a physics tick and the observation
+    /// absorb the at most one physics frame between a terminal commit inside a physics tick and the observation
     /// that follows it. A stop commits between ticks and is compared with the observation at that commit.
     /// </summary>
     private const float OutcomeTextPositionToleranceMetres = 0.07f;
@@ -100,8 +101,8 @@ public sealed class CoordinateNavigationWalkIntegrationTests
     }
 
     /// <summary>
-    /// Case 2: <c>walk_to(3.5, 3)</c> without a heading ends facing along the planned route's final stretch (AI-015
-    /// TR-7): at the end of the settling window the facing is within NAV-001's facing tolerance of the bearing of the
+    /// Case 2: <c>walk_to(3.5, 3)</c> without a heading ends facing along the planned route's final stretch: at the end
+    /// of the settling window the facing is within facing tolerance of the bearing of the
     /// route's final segment — computed here from the navigation map's own path, independently of the tool — and within
     /// <see cref="HeadinglessApproachBoundDegrees" /> of the direction actually travelled at arrival. A turn after the
     /// position is reached is allowed and is only traced.
@@ -157,8 +158,8 @@ public sealed class CoordinateNavigationWalkIntegrationTests
     }
 
     /// <summary>
-    /// Bound between a heading-less walk's final facing and the direction it actually travelled at arrival (AI-015
-    /// TR-7): the final facing follows the planned route, so a realised approach that drifts from the plan may leave a
+    /// Bound between a heading-less walk's final facing and the direction it actually travelled at arrival: the final
+    /// facing follows the planned route, so a realised approach that drifts from the plan may leave a
     /// post-arrival adjustment, but never one that faces away from the approach.
     /// </summary>
     private const double HeadinglessApproachBoundDegrees = 30d;
@@ -183,7 +184,7 @@ public sealed class CoordinateNavigationWalkIntegrationTests
     }
 
     /// <summary>
-    /// User acceptance 2 (AI-015 UR-5): the three named paces produce visibly different walking speeds on the same
+    /// The three named paces produce visibly different walking speeds on the same
     /// 4 m straight route from the declared pose — each walk from a freshly loaded scene — with stroll &lt; walk &lt;
     /// hurry in realised cruise speed — the median speed of 0.5 s chunks over the route's middle, excluding the first and
     /// last 0.5 m of departure and arrival.
@@ -744,8 +745,10 @@ public sealed class CoordinateNavigationWalkIntegrationTests
             => (await _tools[tool].InvokeAsync(arguments))?.ToString() ?? string.Empty;
 
         /// <summary>
-        /// Blocks the scene thread while the subject's submitted native request is unpublished, bounded by NAV-001's
-        /// 30-second request budget in wall-clock time; exceeding it is a genuine inference-availability failure.
+        /// Blocks the scene thread while the subject's submitted native request is unpublished, bounded by the
+        /// navigation
+        /// system's 30-second request budget in wall-clock time; exceeding it is a genuine inference-availability
+        /// failure.
         /// </summary>
         public void AwaitNativeDelivery()
         {

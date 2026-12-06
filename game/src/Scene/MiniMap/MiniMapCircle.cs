@@ -3,7 +3,7 @@ using Godot;
 namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
-/// Circle primitive with an authored positive radius in metres (SCN-002 TR-6). The captured footprint uses a fixed
+/// Circle primitive with an authored positive radius in metres. The captured footprint uses a fixed
 /// deterministic 128-segment outline; under non-uniform positive scale it projects as an ellipse, and under negative
 /// scale it projects mirrored geometry.
 /// </summary>

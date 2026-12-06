@@ -14,7 +14,7 @@ namespace AlleyCat.Tests.Mind.AI.Prompting;
 /// <summary>
 /// Unit coverage for the catalogue prompt section's shared automatic-selection exclusion: the section runs the
 /// essential-world and scene-character sections' actual selection queries and excludes exactly their selected entry
-/// IDs, never a duplicated rule or whole category (AI-004 requirement 44).
+/// IDs, never a duplicated rule or whole category.
 /// </summary>
 public sealed class LoreCataloguePromptSectionTests
 {
@@ -55,7 +55,7 @@ public sealed class LoreCataloguePromptSectionTests
     /// <summary>
     /// The exclusion queries are the shared sections' actual selection queries: the essential world query and the
     /// scene-character query with the owner first and remaining FullIds in ordinal order, all for the owning
-    /// observer and the scene's content context (AI-004 requirement 44).
+    /// observer and the scene's content context.
     /// </summary>
     [Fact]
     public async Task GetContentAsync_UsesTheSharedAutomaticSelectionQueries()
@@ -139,7 +139,7 @@ public sealed class LoreCataloguePromptSectionTests
         Assert.Contains("LoreCataloguePromptSection", exception.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Cancellation propagates through every catalogue read without partial output (AI-004 requirement 49).</summary>
+    /// <summary>Cancellation propagates through every catalogue read without partial output.</summary>
     [Fact]
     public async Task GetContentAsync_WithCancelledToken_ThrowsWithoutContent()
     {

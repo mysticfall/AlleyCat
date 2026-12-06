@@ -8,7 +8,7 @@ namespace AlleyCat.Mind.AI.Tool;
 /// <summary>
 /// World queries the coordinate navigation tools need beyond the <see cref="INavigation" /> facade: the subject's
 /// live transform, a read-only route probe on the subject's navigation map, the navigation-map height at a ground
-/// spot, and the pace setter. Keeping them behind this port leaves NAV-001 and <see cref="INavigation" />
+/// spot, and the pace setter. Keeping them behind this port leaves the navigation system and <see cref="INavigation" />
 /// unchanged and lets deterministic tests drive the controller without the Godot runtime.
 /// </summary>
 internal interface ICoordinateNavigationEnvironment
@@ -30,7 +30,7 @@ internal interface ICoordinateNavigationEnvironment
     /// </summary>
     Vector3? ProjectToNavigationMap(Vector3 point);
 
-    /// <summary>Applies a NAV-001 UR4 normalised speed to the subject's navigation, when it supports one.</summary>
+    /// <summary>Applies a normalised speed to the subject's navigation, when it supports one.</summary>
     void ApplyNormalisedSpeed(float normalisedSpeed);
 }
 
@@ -75,17 +75,17 @@ internal sealed class GodotCoordinateNavigationEnvironment(ICharacter subject, I
 }
 
 /// <summary>
-/// Short textual result of one coordinate navigation tool call (AI-015 TR-10).
+/// Short textual result of one coordinate navigation tool call.
 /// </summary>
-/// <param name="Started">Whether NAV-001 accepted a request; false for refusals and no-ops.</param>
+/// <param name="Started">Whether the navigation system accepted a request; false for refusals and no-ops.</param>
 /// <param name="Message">The model-facing result text.</param>
 internal readonly record struct CoordinateNavigationResponse(bool Started, string Message);
 
 /// <summary>
-/// Session-scoped driver behind <c>walk_to</c>, <c>turn_to</c> and <c>stop</c> (AI-015 TR-4–TR-16), bound at
-/// composition to the subject's <see cref="INavigation" />. Calls never block: each submits at most one NAV-001
+/// Session-scoped driver behind <c>walk_to</c>, <c>turn_to</c> and <c>stop</c>, bound at
+/// composition to the subject's <see cref="INavigation" />. Calls never block: each submits at most one navigation
 /// request and returns its start confirmation or contained refusal. Every accepted request is tracked by its
-/// NAV-001 identity until its single terminal record is read from <see cref="INavigationOutcomeSource" />,
+/// navigation request identity until its single terminal record is read from <see cref="INavigationOutcomeSource" />,
 /// published as one <see cref="ObservedNavigationOutcome" /> and acknowledged: removal from the tracked set before
 /// publishing makes delivery exactly once. Records of requests this controller did not start are left untouched.
 /// </summary>
@@ -112,9 +112,9 @@ internal sealed class CoordinateNavigationController(
     internal int PendingOutcomeCount => _tracked.Count;
 
     /// <summary>
-    /// Starts walking to world (<paramref name="x" />, <paramref name="z" />) (AI-015 TR-4, TR-6, TR-7). With a
+    /// Starts walking to world (<paramref name="x" />, <paramref name="z" />). With a
     /// heading the request carries that terminal facing; without one it carries the bearing of the planned route's
-    /// final segment, so the character ends facing along the route's final stretch. NAV-001 may adjust the facing
+    /// final segment, so the character ends facing along the route's final stretch. Navigation may adjust the facing
     /// with a small turn after the position is reached when the realised approach differs from the plan.
     /// </summary>
     public CoordinateNavigationResponse WalkTo(double x, double z, double? heading, string? pace)
@@ -176,8 +176,8 @@ internal sealed class CoordinateNavigationController(
     }
 
     /// <summary>
-    /// Starts a stationary turn (AI-015 TR-8): a destination at the subject's current position with the requested
-    /// facing, so NAV-001's finite terminal-facing turn plan turns in place without translation.
+    /// Starts a stationary turn: a destination at the subject's current position with the requested
+    /// facing, so finite terminal-facing turn plan turns in place without translation.
     /// </summary>
     public CoordinateNavigationResponse TurnTo(double heading)
     {
@@ -202,7 +202,7 @@ internal sealed class CoordinateNavigationController(
     }
 
     /// <summary>
-    /// Clears the current destination (AI-015 TR-9). With no move in progress it succeeds as a no-op and no
+    /// Clears the current destination. With no move in progress it succeeds as a no-op and no
     /// outcome follows; a tracked move ends with a <see cref="NavigationOutcomeKind.Stopped" /> outcome.
     /// </summary>
     public CoordinateNavigationResponse Stop()
@@ -228,7 +228,7 @@ internal sealed class CoordinateNavigationController(
     }
 
     /// <summary>
-    /// Publishes and acknowledges the terminal records of tracked moves in NAV-001 commit order (AI-015 TR-13–TR-14).
+    /// Publishes and acknowledges the terminal records of tracked moves in commit order.
     /// Allocation-free when nothing matched.
     /// </summary>
     public void Poll()
@@ -265,7 +265,7 @@ internal sealed class CoordinateNavigationController(
     /// <summary>
     /// Releases this controller at session teardown: a move it started that is still active is cancelled, and every
     /// terminal record of its moves is acknowledged without publishing an outcome (the session that would read it has
-    /// ended), so NAV-001's bounded outcome store cannot fill with orphaned records across session restarts.
+    /// ended), so bounded outcome store cannot fill with orphaned records across session restarts.
     /// </summary>
     public void Release()
     {
@@ -295,7 +295,7 @@ internal sealed class CoordinateNavigationController(
     }
 
     /// <summary>
-    /// Derives the terminal facing of a request without a heading (AI-015 TR-7): the bearing of the last route
+    /// Derives the terminal facing of a request without a heading: the bearing of the last route
     /// segment long enough to define a direction, else the straight line from start to destination, else the
     /// current facing. A post-arrival adjustment turn towards this bearing is allowed.
     /// </summary>

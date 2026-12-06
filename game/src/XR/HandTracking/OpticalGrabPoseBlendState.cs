@@ -3,8 +3,8 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// One hand's optical-grab pose-arbitration blend phase (XR-002 UR16, TR30-TR31; INTR-003 TR19-TR21;
-/// INTR-002 R60-61): the per-hand state the finger modifier moves through around a committed optical grab.
+/// One hand's optical-grab pose-arbitration blend phase: the per-hand state the finger modifier moves through around a
+/// committed optical grab.
 /// </summary>
 internal enum OpticalGrabPoseBlendPhase : byte
 {
@@ -20,27 +20,26 @@ internal enum OpticalGrabPoseBlendPhase : byte
 
     /// <summary>
     /// Arbitration flipped from pending assistance to held: the modifier keeps writing this hand for the blend window, slerping the
-    /// last-written tracked pose toward the sampled authored grab reference (XR-002 UR16).
+    /// last-written tracked pose toward the sampled authored grab reference.
     /// </summary>
     CommitBlend = 2,
 
     /// <summary>
     /// The commit blend completed and arbitration is still held: the modifier performs zero writes for this
-    /// hand — the AnimationTree owns presentation and already shows the identical authored values
-    /// (XR-002 TR31; OG11).
+    /// hand — the AnimationTree owns presentation and already shows the identical authored values.
     /// </summary>
     HeldSuppressed = 3,
 
     /// <summary>
     /// Arbitration cleared while the optical session is active: the modifier writes this hand starting from
     /// its current (authored) pose, slerping toward the live projected tracked pose over the blend window,
-    /// then resumes normal tracking (INTR-002 R61).
+    /// then resumes normal tracking.
     /// </summary>
     ReleaseBlend = 4,
 }
 
 /// <summary>
-/// Pure per-hand pose-arbitration blend bookkeeping (XR-002 UR16, TR30-TR31): elapsed/progress plus the
+/// Pure per-hand pose-arbitration blend bookkeeping: elapsed/progress plus the
 /// from/to rotation buffers for the commit and release blend windows, with all phase transitions and the
 /// whole-hand-loss clock freeze expressed without any Godot node or provider dependency so the state
 /// machine is unit-testable in isolation.
@@ -59,7 +58,7 @@ internal enum OpticalGrabPoseBlendPhase : byte
 /// the commit window completed). The target is the live projected tracked pose supplied per frame by the
 /// modifier; a destination with an invalid projection freezes at its last written value, and whole-hand
 /// tracking loss additionally freezes the blend clock through the <c>clockAdvances</c> argument of
-/// <see cref="Advance(float,bool)" /> (XR-002 TR33-TR36 freeze semantics mirrored).
+/// <see cref="Advance(float,bool)" /> (freeze semantics mirrored).
 /// </para>
 /// <para>
 /// <strong>Completion.</strong> <see cref="Advance" /> completes a window automatically — commit blends
@@ -106,7 +105,7 @@ internal sealed class OpticalGrabPoseBlendState
         ? 1f
         : Mathf.Clamp(ElapsedSeconds / DurationSeconds, 0f, 1f);
 
-    /// <summary>Whether the modifier must perform zero writes for this hand (XR-002 TR31; OG11).</summary>
+    /// <summary>Whether the modifier must perform zero writes for this hand.</summary>
     public bool IsWriteSuppressed => Phase == OpticalGrabPoseBlendPhase.HeldSuppressed;
 
     /// <summary>
@@ -194,7 +193,7 @@ internal sealed class OpticalGrabPoseBlendState
     /// <param name="deltaSeconds">Frame delta in seconds.</param>
     /// <param name="clockAdvances">
     /// Whether samples are usable — whole-hand tracking loss passes <see langword="false" /> to freeze the
-    /// blend at its current value until samples recover (XR-002 TR36 mirrored for the release blend).</param>
+    /// blend at its current value until samples recover (mirrored for the release blend).</param>
     /// <returns><see langword="true" /> exactly when a blend window completed on this call.</returns>
     public bool Advance(float deltaSeconds, bool clockAdvances)
     {

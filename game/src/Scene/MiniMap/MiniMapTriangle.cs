@@ -4,8 +4,8 @@ namespace AlleyCat.Scene.MiniMap;
 
 /// <summary>
 /// Triangle primitive with authored positive width (base, local X) and length (local Z) in metres, apex pointing
-/// along local −Z (SCN-002 TR-6). Parenting it under a rotating marker — for example on a character — renders that
-/// entity's heading for free because the map itself never rotates (UR-4).
+/// along local −Z. Parenting it under a rotating marker — for example on a character — renders that
+/// entity's heading for free because the map itself never rotates.
 /// </summary>
 [Tool]
 [GlobalClass]

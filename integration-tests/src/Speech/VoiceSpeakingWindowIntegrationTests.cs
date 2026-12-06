@@ -203,7 +203,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
     /// <summary>
     /// Deterministic race winner — hand-off before cancellation: the explicitly cancellable submission completes
     /// at playback hand-off, and caller cancellation afterwards never retracts the committed speech, cuts its
-    /// playing audio, cancels its stream, or surfaces an error (SPCH-005 TR-25, TR-39).
+    /// playing audio, cancels its stream, or surfaces an error.
     /// </summary>
     [Fact]
     [Headless]
@@ -259,8 +259,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
 
     /// <summary>
     /// Cancelling a prepared-but-waiting successor at the playback gate flushes the voice's whole queue — a
-    /// still-queued sibling is discarded with it — while the active utterance plays to completion untouched
-    /// (SPCH-005 TR-25, TR-32).
+    /// still-queued sibling is discarded with it — while the active utterance plays to completion untouched.
     /// </summary>
     [Fact]
     [Headless]
@@ -331,7 +330,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
     /// <summary>
     /// Deterministic race winner — cancellation before hand-off: cancelling a cancellable submission while its
     /// generation is still pending settles it silently, flushes the queue including a queued sibling, closes the
-    /// window, and a fresh submission afterwards proceeds normally (SPCH-005 TR-25, TR-32, TR-39).
+    /// window, and a fresh submission afterwards proceeds normally.
     /// </summary>
     [Fact]
     [Headless]
@@ -404,7 +403,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
     /// <summary>
     /// An explicit cut stops active playback immediately, silently flushes the whole admitted queue — the
     /// prepared successor at the gate and every still-queued sibling — closes the speaking window exactly once
-    /// leaving nothing playing, and a fresh submission starts a new queue generation (SPCH-005 TR-24, TR-32).
+    /// leaving nothing playing, and a fresh submission starts a new queue generation.
     /// </summary>
     [Fact]
     [Headless]
@@ -490,7 +489,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
 
     /// <summary>
     /// Queue flush is scoped per voice instance: cutting one voice stops and flushes only that voice, while
-    /// another voice's queue progression and playback continue untouched (SPCH-005 TR-40).
+    /// another voice's queue progression and playback continue untouched.
     /// </summary>
     [Fact]
     [Headless]
@@ -577,7 +576,7 @@ public sealed partial class VoiceSpeakingWindowIntegrationTests
 
     /// <summary>
     /// Node teardown while a prepared item waits at the gate settles the pump and the cancellable submission
-    /// without a late hand-off, listener notification, or failure signal (SPCH-005 TR-32).
+    /// without a late hand-off, listener notification, or failure signal.
     /// </summary>
     [Fact]
     [Headless]

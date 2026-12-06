@@ -1,6 +1,6 @@
 """Blender CLI entry point staging a per-character animated idle source.
 
-The command (KIMODO-SRC-006) stages a byte-verified copy of the character's
+The command stages a byte-verified copy of the character's
 calibrated retarget setup — Gate 1 baseline-checked through
 ``character_baselines`` — appends ONLY the donor's animated Kimodo-space idle
 action, reopens the staged blend to prove its rig content still matches the
@@ -116,7 +116,7 @@ def _assert_no_inert_rigs(staged_objects: list[str], phase: str) -> None:
     if inert:
         raise IdleSourceError(
             f"{phase}: the staged idle source carries inert staging rigs {inert}; "
-            "an idle source is a copy of the calibrated setup only (KIMODO-SRC-006)"
+            "an idle source is a copy of the calibrated setup only"
         )
 
 

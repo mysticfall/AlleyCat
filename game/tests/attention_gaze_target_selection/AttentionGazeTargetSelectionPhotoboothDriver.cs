@@ -8,7 +8,7 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.Testing;
 
 /// <summary>
-/// Test-only GDScript bridge for AI-007 photobooth scenario control and non-visual runtime probe values.
+/// Test-only GDScript bridge for photobooth scenario control and non-visual runtime probe values.
 /// </summary>
 [GlobalClass]
 public sealed partial class AttentionGazeTargetSelectionPhotoboothDriver : Node
@@ -39,7 +39,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothDriver : Node
         _leftTarget = this.RequireNode<AttentionGazeTargetSelectionCueSubject>("../Subject/LeftTarget");
         _rightTarget = this.RequireNode<AttentionGazeTargetSelectionCueSubject>("../Subject/RightTarget");
         _eyes = ((ICharacter)observer).RequireVision() as EyesBehaviour
-            ?? throw new InvalidOperationException("AI-007 photobooth observer must expose EyesBehaviour as IVision.");
+            ?? throw new InvalidOperationException("Photobooth observer must expose EyesBehaviour as IVision.");
         _eyes.MinimumBlinkInterval = 99f;
         _eyes.MaximumBlinkInterval = 99f;
         _eyes.BlinkDuration = BlinkDurationSeconds;
@@ -81,7 +81,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothDriver : Node
     {
         EnsureActivated();
         AnimationTree animationTree = _eyes!.AnimationTree
-            ?? throw new InvalidOperationException("AI-007 photobooth EyesBehaviour requires its AnimationTree.");
+            ?? throw new InvalidOperationException("Photobooth EyesBehaviour requires its AnimationTree.");
         return animationTree.Get(new StringName(parameter)).AsSingle();
     }
 
@@ -89,7 +89,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothDriver : Node
     {
         EnsureActivated();
         AttentionGazeTargetSelectionCueSubject dominant = dominantTarget
-            ?? throw new InvalidOperationException("AI-007 photobooth scenario has no dominant target.");
+            ?? throw new InvalidOperationException("Photobooth scenario has no dominant target.");
         _mind!.SetAttentionWeights(
             dominant.FullId,
             HighAttentionContribution);
@@ -100,7 +100,7 @@ public sealed partial class AttentionGazeTargetSelectionPhotoboothDriver : Node
     {
         if (!_isActivated)
         {
-            throw new InvalidOperationException("AI-007 photobooth driver must be activated before scenarios run.");
+            throw new InvalidOperationException("Photobooth driver must be activated before scenarios run.");
         }
     }
 

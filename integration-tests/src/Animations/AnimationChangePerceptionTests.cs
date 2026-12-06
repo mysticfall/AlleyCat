@@ -17,7 +17,7 @@ using MindBase = AlleyCat.Mind.Mind;
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// ANIM-003-MIND-AC-003 observation contracts through the real Eyes → Mind → perception route, with a scripted variant
+/// Observation contracts through the real Eyes → Mind → perception route, with a scripted variant
 /// control raising transition-started events: NPC-only subjects (player and self excluded), triggers for every kind
 /// only when the target differs from the last delivered entry, the first delivered event, focus gating that leaves the
 /// last observed entry unchanged, interruptions, description-only rendered text, and subscription release.

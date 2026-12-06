@@ -9,10 +9,10 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI.Tool;
 
 /// <summary>
-/// Deterministic coverage of the coordinate navigation controller (AI-015 TR-4–TR-15, TR-19): refusals leave
+/// Deterministic coverage of the coordinate navigation controller: refusals leave
 /// navigation state unchanged, also during an active move; every started move receives exactly one outcome —
 /// including replacement and <c>stop</c>; requests carry the mapped pace and the requested or travel-derived
-/// facing; and outcome texts end with the shared own-position sentence. Navigation state is NAV-001's production
+/// facing; and outcome texts end with the shared own-position sentence. Navigation state is production
 /// request lifecycle behind a Godot-free facade double.
 /// </summary>
 public sealed class CoordinateNavigationControllerTests
@@ -24,9 +24,9 @@ public sealed class CoordinateNavigationControllerTests
     private CoordinateNavigationController CreateController() => new(_navigation, _environment, _outcomes.Add);
 
     /// <summary>
-    /// Every refusal kind during an active walk — locally invalid input and each NAV-001 refusal result — returns a
+    /// Every refusal kind during an active walk — locally invalid input and each refusal result — returns a
     /// contained "refused" text and changes nothing: the active request keeps its identity, no outcome is
-    /// published, no pace is applied, and locally invalid input never reaches navigation (TR-5, TR-6, TR-10).
+    /// published, no pace is applied, and locally invalid input never reaches navigation.
     /// </summary>
     [Fact]
     public void Refusals_DuringAnActiveMove_LeaveNavigationStateUnchanged()
@@ -80,7 +80,7 @@ public sealed class CoordinateNavigationControllerTests
     /// <summary>
     /// A new move during motion replaces the active one: the start text states the replacement, the superseded move
     /// receives exactly one <c>replaced</c> outcome at once, and the replacing move later receives exactly one
-    /// <c>arrived</c> outcome; repeated polling publishes nothing more and every record is acknowledged (TR-11, TR-13).
+    /// <c>arrived</c> outcome; repeated polling publishes nothing more and every record is acknowledged.
     /// </summary>
     [Fact]
     public void Replacement_GivesEachStartedMoveExactlyOneOutcome()
@@ -110,7 +110,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// <c>stop</c> during a move cancels it and gives exactly one <c>stopped</c> outcome; <c>stop</c> with nothing in
-    /// progress succeeds as a no-op without clearing anything or producing an outcome (TR-9, TR-13).
+    /// progress succeeds as a no-op without clearing anything or producing an outcome.
     /// </summary>
     [Fact]
     public void Stop_GivesOneStoppedOutcome_AndIsANoOpWhenIdle()
@@ -138,7 +138,7 @@ public sealed class CoordinateNavigationControllerTests
     /// <summary>
     /// Terminals that are not completion, replacement or <c>stop</c> map to <c>failed</c> with a named reason —
     /// convergence failure, a blocked way, a cancellation not caused by <c>stop</c>, and a failure committed inside
-    /// the accepting call itself (TR-13).
+    /// the accepting call itself.
     /// </summary>
     [Fact]
     public void FailedTerminals_GiveOneFailedOutcomeWithAReason()
@@ -174,7 +174,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// Terminal records of requests the controller did not start are neither published nor acknowledged: they stay
-    /// with their own consumer (TR-14: the tools add no other delivery path).
+    /// with their own consumer (the tools add no other delivery path).
     /// </summary>
     [Fact]
     public void Poll_LeavesRecordsOfForeignRequestsUntouched()
@@ -197,7 +197,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// <c>walk_to</c> submits one request at the absolute (x, z) with the navigation-map height, the requested
-    /// facing (sin b, 0, −cos b) when a heading is given, and the mapped pace — <c>walk</c> by default (TR-4–TR-7).
+    /// facing (sin b, 0, −cos b) when a heading is given, and the mapped pace — <c>walk</c> by default.
     /// </summary>
     [Fact]
     public void WalkTo_WithHeading_SubmitsAbsoluteSpotMapHeightFacingAndPace()
@@ -223,7 +223,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// Without a heading the request's terminal facing is the bearing of the planned route's final segment long
-    /// enough to define one, falling back to the straight line, then the current facing (TR-7).
+    /// enough to define one, falling back to the straight line, then the current facing.
     /// </summary>
     [Fact]
     public void WalkTo_WithoutHeading_FacesTheArrivalTravelDirection()
@@ -249,7 +249,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// <c>turn_to</c> submits a destination at the subject's current position with the normalised requested facing
-    /// and no pace, so NAV-001 turns in place (TR-5, TR-8).
+    /// and no pace, so turns in place.
     /// </summary>
     [Fact]
     public void TurnTo_SubmitsTheCurrentPositionWithTheRequestedFacing()
@@ -270,7 +270,7 @@ public sealed class CoordinateNavigationControllerTests
 
     /// <summary>
     /// Each outcome text names its kind and ends with the shared own-position sentence built from the realised
-    /// terminal transform: position to 0.1 m and the whole-degree bearing of the final yaw (TR-15).
+    /// terminal transform: position to 0.1 m and the whole-degree bearing of the final yaw.
     /// </summary>
     [Fact]
     public void OutcomeText_EndsWithTheFinalOwnPositionAndHeading()
@@ -314,8 +314,9 @@ public sealed class CoordinateNavigationControllerTests
     }
 
     /// <summary>
-    /// Repeated sessions on one navigation — each starting a move and ending before its outcome — never exhaust NAV-001's
-    /// bounded outcome store (32 records) when each controller is released at teardown.
+    /// Repeated sessions on one navigation — each starting a move and ending before its outcome — never exhaust the
+    /// navigation
+    /// system's bounded outcome store (32 records) when each controller is released at teardown.
     /// </summary>
     [Fact]
     public void Release_AcrossManySessionRestarts_NeverCausesOutcomeBackpressure()

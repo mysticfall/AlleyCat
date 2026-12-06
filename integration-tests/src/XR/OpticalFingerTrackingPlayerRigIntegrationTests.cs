@@ -12,7 +12,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.XR;
 
 /// <summary>
-/// Integration coverage of the optical finger tracking scenarios (XR-002 TR11-TR25) on the installed
+/// Integration coverage of the optical finger tracking scenarios on the installed
 /// reference female player rig with the deterministic mock XR runtime, asserted through effective
 /// skeleton-pose observations.
 /// </summary>
@@ -20,7 +20,7 @@ namespace AlleyCat.IntegrationTests.XR;
 /// Effective finger output is observed through the <c>skeleton_updated</c> pose capture shared with the
 /// modifier tests, because skeleton modifier writes are per-frame overlays restored after each pass. Arm and
 /// hand observations cover the VRIK wrist path exercised by the <c>wrist_rotation_active</c> scenario.
-/// Rotation expectations follow the constrained anatomical semantics (XR-002 TR20-TR22, TR26): every mock joint
+/// Rotation expectations follow the constrained anatomical semantics: every mock joint
 /// is injected as <c>wristRotation * cumulativeLocal</c> — <c>cumulative = parentCumulative * local</c> — so the
 /// parent-relative tracked relation supplies <c>S</c>. Thumbs map it through the test-owned
 /// authored-animation oracle — the roll-free metacarpal swing through the Reset-local bend/splay frame and
@@ -67,7 +67,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
     /// <summary>
     /// The player rig fixture installs the production player rig whose finger modifier resolves the full
-    /// canonical topology (XR-002 TR12, AC14).
+    /// canonical topology.
     /// </summary>
     [Headless]
     [Fact]
@@ -98,8 +98,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
                     $"The {side} fixture hand must exercise a material rest-derived non-thumb neutral.");
 
                 // The thumb metacarpal's authored imported rest local rotation is non-identity (≈95.26° on the
-                // reference rig), so the thumb neutral at identity Delta is materially non-identity too
-                // (XR-002 TR27, A9).
+                // reference rig), so the thumb neutral at identity Delta is materially non-identity too.
                 Assert.True(
                     Quaternion.Identity.AngleTo(
                         ExpectedDestinationRotation(fixture, side, XRHandJoint.ThumbMetacarpal, flexScale: 0.0f)
@@ -116,7 +115,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
     /// <summary>
     /// Scenario 1: with the committed mode controller, available optical curl samples never displace the
-    /// authored rest pose, and neither fingers nor the hand bone rotate (XR-002 TR17-TR18, AC6).
+    /// authored rest pose, and neither fingers nor the hand bone rotate.
     /// </summary>
     [Headless]
     [Fact]
@@ -156,8 +155,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
     /// <summary>
     /// Scenario 2: committing optical maps both an open and curled tracked sample to their independent expected
     /// outputs. Every destination whose expected tracked output materially changes must move between those two
-    /// samples. Changing only the tracked curl never rotates hand or arm bones, which VRIK owns (XR-002 TR12-TR14,
-    /// TR17, TR21, AC15-AC16).
+    /// samples. Changing only the tracked curl never rotates hand or arm bones, which VRIK owns.
     /// </summary>
     [Headless(false)]
     [Fact]
@@ -174,7 +172,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
             await WaitForFramesAsync(sceneTree, 2);
 
             // Session entry at the open flex: the first valid sample writes the tracked open outputs
-            // immediately (XR-002 TR21) — the authored entry pose never enters the mapping.
+            // immediately — the authored entry pose never enters the mapping.
             CommitOpticalMode(fixture, FlexOpen);
             await WaitForPhysicsFramesAsync(sceneTree, VrikSettlePhysicsFrames);
 
@@ -219,7 +217,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
             Assert.True(materiallyChangingOutputs > 0, "Expected at least one tracked destination output to materially change.");
 
             // Anomaly guard: with the wrist targets held fixed, changing only the tracked finger data must
-            // never rotate the hand or arm bones that VRIK owns (XR-002 TR13, AC15).
+            // never rotate the hand or arm bones that VRIK owns.
             Dictionary<string, Quaternion> curled = CaptureFingerRotations(fixture);
             Dictionary<string, Quaternion> curledVrikBones = CaptureVrikOwnedRotations(fixture);
             InjectTrackedHandPose(fixture.Runtime, LimbSide.Left, FlexOpen);
@@ -248,8 +246,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
     /// <summary>
     /// Scenario 3: the two hands retarget independently — a curled left hand and an open right hand produce
-    /// clearly different tracked shapes in the same frame, each through its own rest-corrected tracked outputs
-    /// (XR-002 TR22, AC3-AC4).
+    /// clearly different tracked shapes in the same frame, each through its own rest-corrected tracked outputs.
     /// </summary>
     [Headless]
     [Fact]
@@ -298,8 +295,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
     /// <summary>
     /// Scenario 4: invalidating the right index intermediate joint freezes that segment at its cached
-    /// rotation while its proximal and distal siblings and the other fingers continue to the stronger curl
-    /// (XR-002 TR22, AC18).
+    /// rotation while its proximal and distal siblings and the other fingers continue to the stronger curl.
     /// </summary>
     [Headless]
     [Fact]
@@ -326,7 +322,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
             await WaitForFramesAsync(sceneTree, 4);
 
             // The cleared joint and its child (whose required source parent is the cleared joint) freeze at
-            // their cached rotations (XR-002 TR20, TR22).
+            // their cached rotations.
             Assert.Equal(
                 frozenIntermediate,
                 RotationOf(fixture, LimbSide.Right, XRHandJoint.IndexIntermediate));
@@ -355,8 +351,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
     /// <summary>
     /// Controlled comparison contract: the control accepts a conspicuous right index-intermediate update,
     /// while the otherwise-identical freeze input retains the re-seeded cached intermediate and distal rotations.
-    /// The left hand is re-injected at the same mid-flex pose in both captures as a static reference
-    /// (XR-002 TR20, TR22, AC18).
+    /// The left hand is re-injected at the same mid-flex pose in both captures as a static reference.
     /// </summary>
     [Headless]
     [Fact]
@@ -468,7 +463,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
     /// <summary>
     /// Scenario 5: rotating the optical wrist target while tracking stays active rotates the solved hand
     /// chain by a large margin while the tracked finger locals — derived purely from the tracked pairs —
-    /// persist unchanged (XR-002 TR7, TR13, TR14).
+    /// persist unchanged.
     /// </summary>
     [Headless]
     [Fact]
@@ -522,7 +517,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
                 $"lower arm {lowerArmChange:F3}, upper arm {upperArmChange:F3}).");
 
             // The tracked finger locals persist across the wrist rotation: the parent-relative quotients are
-            // invariant to any common world rotation of the tracked pairs (XR-002 TR14).
+            // invariant to any common world rotation of the tracked pairs.
             foreach (XRHandJoint joint in FingerJoints().Where(entry => entry.Side == LimbSide.Right).Select(e => e.Joint))
             {
                 AssertRotationApproximately(
@@ -539,7 +534,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
     /// <summary>
     /// Scenario 6: leaving optical mode restores the still-selected authored rest pose exactly, without any
-    /// pose clearing, while the hand blend parameter stays untouched (XR-002 TR18, TR24, AC19).
+    /// pose clearing, while the hand blend parameter stays untouched.
     /// </summary>
     [Headless]
     [Fact]
@@ -557,7 +552,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
             Dictionary<string, Quaternion> authored = CaptureFingerRotations(fixture);
 
             // Session entry at mid flex writes the tracked outputs; the curl sample then displaces them
-            // before the mode exit (XR-002 TR21).
+            // before the mode exit.
             CommitOpticalMode(fixture, FlexMid);
             await WaitForFramesAsync(sceneTree, 6);
 
@@ -617,7 +612,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
     /// roll about the delivered longitudinal — sweeps the thumb metacarpal towards the little-finger base
     /// through the authored-animation Stage 1 model while the axial roll is discarded and the thumb
     /// proximal/distal respond only through their own tracked hinge flexion about their independent authored
-    /// axes (XR-002 TR24, TR26-TR29, H8, A10).
+    /// axes.
     /// </summary>
     [Headless]
     [Fact]
@@ -636,7 +631,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
 
             // The logged opposition relation (right hand, c942e468 THUMB_OPPOSITION window mean): physical
             // opposition decomposes into a direction swing and an axial roll about the delivered longitudinal
-            // (≈20°/−19° right measured); Stage 1 transfers the swing and discards the roll (XR-002 TR24).
+            // (≈20°/−19° right measured); Stage 1 transfers the swing and discards the roll.
             Quaternion oppositionLocal = new(-0.04526078f, -0.7238631f, -0.15840442f, 0.6699864f);
 
             InjectTrackedHandPose(fixture.Runtime, LimbSide.Left, FlexMid);
@@ -676,8 +671,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
             // Objective anatomical sanity (pinned A10 metric): the written metacarpal decomposes as
             // inverse(N) × written == shortest_arc(l, d) through the authored Reset-local frame, and the swung
             // longitudinal l increases its towards-little-finger-base component in the hand's own rest frame,
-            // sweeping the thumbnail towards the little-finger base rather than abducting dorsally
-            // (XR-002 TR28.7, H8, A10).
+            // sweeping the thumbnail towards the little-finger base rather than abducting dorsally.
             Quaternion neutral = OpticalFingerTrackingTestTopology.ExpectedThumbRestLocal(
                 fixture.Skeleton,
                 LimbSide.Right,
@@ -797,7 +791,7 @@ public sealed class OpticalFingerTrackingPlayerRigIntegrationTests
     /// test-owned anatomical oracle — the authored-animation Stage 1 thumb model (roll-free metacarpal swing
     /// through the Reset-local bend/splay frame, independent signed proximal/distal hinge flexion about the
     /// authored axes, authored-rest thumb neutrals) for thumbs and the constrained non-thumb model for the
-    /// rest (XR-002 TR20-TR29) — using the
+    /// rest — using the
     /// production-profile S0 and rest-derived N from independently swung chains. No production mapping helper
     /// is reused in the expected values.
     /// </summary>

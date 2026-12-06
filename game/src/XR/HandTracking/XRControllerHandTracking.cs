@@ -5,11 +5,11 @@ using Godot;
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Controller-mode default hand-tracking surface for XR runtimes without optical support (XR-002 TR26-TR29).
+/// Controller-mode default hand-tracking surface for XR runtimes without optical support.
 /// </summary>
 /// <remarks>
 /// The committed mode is permanently <see cref="XRHandTrackingMode.Controller" />, wrists come from the existing
-/// controller hand-position calibration anchors (XR-002 TR8), and no optical joints are available.
+/// controller hand-position calibration anchors, and no optical joints are available.
 /// </remarks>
 public sealed class XRControllerHandTracking(IXRHandController rightController, IXRHandController leftController)
 {

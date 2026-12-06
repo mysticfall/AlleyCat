@@ -9,7 +9,8 @@ namespace AlleyCat.IntegrationTests.Motion;
 
 public sealed partial class PlayerMotionBricksIntegrationTests
 {
-    /// <summary>An external obstacle absent from NAV is handled by actual engine movement, not prediction.</summary>
+    /// <summary>An external obstacle absent from navigation is handled by actual engine movement, not
+    /// prediction.</summary>
     [Headless]
     [Fact]
     public async Task NpcActualCollisionStillClampsAndAcceptsSuccessor()

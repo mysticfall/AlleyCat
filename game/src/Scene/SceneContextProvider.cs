@@ -10,7 +10,7 @@ namespace AlleyCat.Scene;
 /// Builds scene contexts from the live Godot scene tree.
 /// </summary>
 /// <param name="treeOwner">Node used to resolve the current scene tree.</param>
-/// <param name="contentResolver">CORE content resolver used to expose active content context.</param>
+/// <param name="contentResolver">Content resolver used to expose active content context.</param>
 public sealed class SceneContextProvider(Node treeOwner, IContentResolver? contentResolver = null) : ISceneContextProvider
 {
     private static readonly IReadOnlyDictionary<string, SceneGroupDefinition> _sceneGroupsByType =

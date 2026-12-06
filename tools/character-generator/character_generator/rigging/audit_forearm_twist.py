@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Blender audit for the generated RIG-002 reference rigs.
+"""Read-only Blender audit for the generated reference rigs.
 
 Run through ``tools/character-generator/commands/run_forearm_twist_audit.py``.  The audit deliberately
 uses source mesh data and explicit linear-blend skinning rather than Blender's
@@ -75,7 +75,7 @@ SCENARIOS = (
     ("hand_180_helper_90", 180.0, 90.0),
     ("hand_180_helper_180", 180.0, 180.0),
 )
-# Anatomical bend scenarios (RIG-002 TR8): pronation onto subject forward, then
+# Anatomical bend scenarios: pronation onto subject forward, then
 # flexion/extension about longitudinal x palm-forward.  The palm-forward state
 # is evaluated on its own as the incremental-family denominator.
 ANATOMICAL_BEND_SCENARIOS = (
@@ -725,7 +725,7 @@ def _evaluate_anatomical_bend(
     source_weights: list[dict[str, float]],
     manifest_side: dict[str, object],
 ) -> dict[str, object]:
-    """Evaluate both bend metric families over the frozen population (RIG-002 TR9-10).
+    """Evaluate both bend metric families over the frozen population.
 
     Family A measures per-pose absolute shape quality; family B measures bend
     damage relative to the palm-forward state at the same weight configuration.
@@ -1233,7 +1233,7 @@ def _mesh_audit(
         neutral_reconstruction = _skin_vertices(
             mesh, armature, source_weights, {bone.name: bone.matrix_local for bone in armature.data.bones}
         )
-        # TR11 neutral-rest bridge gates: the 0.90 hinge retention, the 0.05
+        # Neutral-rest bridge gates: the 0.90 hinge retention, the 0.05
         # area floor, and zero signed foldovers apply to the neutral-rest
         # population only; bend poses use the declared two-family thresholds.
         lower_bone = armature.data.bones[str(side["lower"])]
@@ -1383,7 +1383,7 @@ def main() -> int:
                 "minimum_hinge_retention": 0.90,
                 "minimum_area_ratio": 0.05,
                 "signed_foldovers": 0,
-                "rationale": "RIG-002 TR11: these apply to the neutral-rest population only and are deliberately not reused as bend gates.",
+                "rationale": "These apply to the neutral-rest population only and are deliberately not reused as bend gates.",
             },
             "anatomical_bend": BEND_THRESHOLD_CONFIG,
             "anatomical_bend_evidence_assertions": BEND_EVIDENCE_ASSERTIONS,

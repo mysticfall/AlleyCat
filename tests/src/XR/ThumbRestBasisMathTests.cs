@@ -7,7 +7,7 @@ namespace AlleyCat.Tests.XR;
 /// <summary>
 /// Pure unit coverage for the tolerant thumb rest-basis rotation extraction: polar recovery of column-scaled
 /// rotations within the documented tolerance and fail-closed rejection of reflection, degeneracy, non-finite
-/// input, and scale spread beyond tolerance (XR-002 TR25).
+/// input, and scale spread beyond tolerance.
 /// </summary>
 public sealed class ThumbRestBasisMathTests
 {

@@ -10,7 +10,7 @@ namespace AlleyCat.Speech.LipSync;
 /// wav2arkit_cpu-backed <see cref="LipSyncPlayer"/> implementation.
 /// </summary>
 /// <remarks>
-/// The inference session is a shared backend under CORE-011 (SPCH-001 TR9), keyed by the globalised model path:
+/// The inference session is a shared backend in the shared model registry, keyed by the globalised model path:
 /// initialisation requests it without blocking the scene thread, and <see cref="LipSyncPlayer.IsInitialised"/> becomes
 /// true only after the config is validated and the shared load completes.
 /// </remarks>
@@ -49,7 +49,7 @@ public partial class Wav2ArkitLipSyncPlayer : LipSyncPlayer
 
     /// <summary>
     /// Supplies the shared model registry and, optionally, the session factory used when this player's key is first
-    /// loaded, instead of the <see cref="Game" />-owned registry and the ONNX loader (CORE-011 TR5, TR23). Must be
+    /// loaded, instead of the <see cref="Game" />-owned registry and the ONNX loader. Must be
     /// called before the node becomes ready; the caller owns the registry's lifetime.
     /// </summary>
     /// <param name="sharedModels">Registry to resolve the shared session from.</param>
@@ -108,7 +108,7 @@ public partial class Wav2ArkitLipSyncPlayer : LipSyncPlayer
     /// <inheritdoc />
     protected override void DisposeBackend()
     {
-        // Releasing the handle never unloads the shared session (CORE-011 TR10, TR22).
+        // Releasing the handle never unloads the shared session.
         _session?.Dispose();
         _session = null;
         _config = Wav2ArkitConfig.CreateDefault();

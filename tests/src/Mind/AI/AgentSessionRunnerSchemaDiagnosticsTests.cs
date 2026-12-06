@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.AI;
 
 /// <summary>
-/// Tests the argument-schema mismatch diagnostics walk (AI-011 TR-20/TR-21): matching values produce no
+/// Tests the argument-schema mismatch diagnostics walk: matching values produce no
 /// description, and every mismatch identifies the failing property path and the expected type or constraint from
 /// the schema alone — never the argument value.
 /// </summary>

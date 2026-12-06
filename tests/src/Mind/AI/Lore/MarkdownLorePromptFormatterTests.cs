@@ -195,7 +195,7 @@ public sealed class MarkdownLorePromptFormatterTests
 
     /// <summary>
     /// The canonical ID line is uniform for world, character, and location entries: every kind renders the same
-    /// backticked canonical-ID line between the title heading and the body (AI-004 requirement 21).
+    /// backticked canonical-ID line between the title heading and the body.
     /// </summary>
     [Theory]
     [InlineData(LoreSubjectKind.World, "world:charter")]

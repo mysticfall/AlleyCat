@@ -1,4 +1,4 @@
-"""Synthetic Blender coverage for the calibrated-setup gate (KIMODO-SET-002, KIMODO-CHAR-001).
+"""Synthetic Blender coverage for the calibrated-setup gate.
 
 Idle-source bootstrap, workspace composition and native idle clip export rely on
 ``calibrated_setup`` to resolve the character target rig generically and to refuse

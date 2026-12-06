@@ -9,7 +9,7 @@ namespace AlleyCat.IK.Pose;
 /// </summary>
 /// <remarks>
 /// Each state couples its own AnimationTree control and hip reconciliation profile as a single
-/// per-state responsibility, per the IK-004 contract. Subclasses override the lifecycle hooks
+/// per-state responsibility, per the contract. Subclasses override the lifecycle hooks
 /// selectively; all hooks are no-ops by default.
 /// </remarks>
 [GlobalClass]

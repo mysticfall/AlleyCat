@@ -7,7 +7,7 @@ using Xunit;
 namespace AlleyCat.Tests.Interaction;
 
 /// <summary>
-/// Unit coverage for the INTR-001 grabbable holder trait and grab-point component contract.
+/// Unit coverage for the grabbable holder trait and grab-point component contract.
 /// </summary>
 public sealed class GrabbableTraitTests
 {
@@ -107,7 +107,7 @@ public sealed class GrabbableTraitTests
     }
 
     /// <summary>
-    /// INTR-001 TR18: occupancy is part of candidate validity — a held holder returns no candidate without
+    /// Occupancy is part of candidate validity — a held holder returns no candidate without
     /// consulting owned grab points, and becomes queryable again once released.
     /// </summary>
     [Fact]
@@ -150,7 +150,7 @@ public sealed class GrabbableTraitTests
     }
 
     /// <summary>
-    /// INTR-001 contracts remain compatible with CORE-003 holder and component query constraints.
+    /// Contracts remain compatible with holder and component query constraints.
     /// </summary>
     [Fact]
     public void Contracts_AreCompatibleWithComponentSystem()

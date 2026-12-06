@@ -1,7 +1,7 @@
 namespace AlleyCat.Control.Hands;
 
 /// <summary>
-/// Tunable recognition parameters for the animation-derived power-grip profile (XR-002 TR48; CTRL-002 TR12):
+/// Tunable recognition parameters for the animation-derived power-grip profile:
 /// thresholds are expressed relative to the candidate animation's articulation — progress 1 is exactly the
 /// reference articulation — so no universal fist threshold exists.
 /// </summary>

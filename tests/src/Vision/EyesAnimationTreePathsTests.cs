@@ -4,7 +4,7 @@ using Xunit;
 namespace AlleyCat.Tests.Vision;
 
 /// <summary>
-/// Unit coverage for VISION-001 Eyes AnimationTree path helpers.
+/// Unit coverage for eyes AnimationTree path helpers.
 /// </summary>
 public sealed class EyesAnimationTreePathsTests
 {

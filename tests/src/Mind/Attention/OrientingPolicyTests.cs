@@ -5,7 +5,7 @@ using Xunit;
 namespace AlleyCat.Tests.Mind.Attention;
 
 /// <summary>
-/// Geometric-contract coverage for <see cref="OrientingPolicy"/> (AI-009 HEAD-2). These tests replace the
+/// Geometric-contract coverage for <see cref="OrientingPolicy"/>. These tests replace the
 /// scalar-era expectations carried by the unratified frame-subtraction patch: comfort classification and
 /// saturation/centring targets are now asserted against actual solved-face-local geometry through the
 /// reviewed <see cref="GeometricGazeSaturation"/> contract, never against per-axis
@@ -152,7 +152,7 @@ public sealed class OrientingPolicyTests
             $"The glance must keep easing toward the captured 30° command, got {heldYawDegrees:F2}°.");
     }
 
-    /// <summary>UR3/TR7: Saturation has its own active destination, not the older held field or eased output.</summary>
+    /// <summary>Saturation has its own active destination, not the older held field or eased output.</summary>
     [Fact]
     public void InterruptedSaturation_TwoInConeReassignments_KeepEasingToActiveDestination()
     {
@@ -341,7 +341,7 @@ public sealed class OrientingPolicyTests
             $"The command must respect the 75° envelope, got {aim.HorizontalRadians / Degrees:F2}°.");
     }
 
-    /// <summary>AC11: exact eligibility boundary, with assignment and clear resetting the clock.</summary>
+    /// <summary>Exact eligibility boundary, with assignment and clear resetting the clock.</summary>
     [Fact]
     public void CentringDelay_EngagesAtExactBoundaryAndResetsOnReassignmentOrClear()
     {
@@ -374,7 +374,7 @@ public sealed class OrientingPolicyTests
         }
     }
 
-    /// <summary>TR11/15: bounded steps and ramps, with identical geometric inputs reproducing every output.</summary>
+    /// <summary>Bounded steps and ramps, with identical geometric inputs reproducing every output.</summary>
     [Fact]
     public void GeometricSequence_RespectsRateAndInfluenceRampsAndIsDeterministic()
     {
@@ -406,7 +406,7 @@ public sealed class OrientingPolicyTests
         Assert.Equal(0, previous.Influence);
     }
 
-    /// <summary>AC14: invalid timing/state inputs are rejected at the pure evaluation boundary.</summary>
+    /// <summary>Invalid timing/state inputs are rejected at the pure evaluation boundary.</summary>
     [Fact]
     public void Evaluation_RejectsInvalidDeltaAndAnchorState()
     {
@@ -420,7 +420,7 @@ public sealed class OrientingPolicyTests
             MakeEvaluation(Feedback(), (OrientingAnchorState)99, FrameDelta, 1)));
     }
 
-    /// <summary>AC14: defaults validate and each axis enforces an envelope larger than its comfort cone.</summary>
+    /// <summary>Defaults validate and each axis enforces an envelope larger than its comfort cone.</summary>
     [Fact]
     public void Settings_ValidateDefaultsEnvelopeAxesAndRateAuthoring()
     {

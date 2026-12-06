@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_SCENE_PATH := "res://tests/ik/pose_state_machine_test.tscn"
-const OUTPUT_ROOT := "IK-004/pose_state_machine"
+const OUTPUT_ROOT := "ik/pose_state_machine"
 const SCENARIOS_ROOT_PATH := ^"Markers/PoseStateMachine/Scenarios"
 const HEAD_REST_MARKER_PATH := ^"Markers/PoseStateMachine/RestHeadTarget"
 const LEFT_HAND_REST_MARKER_PATH := ^"Markers/PoseStateMachine/HandTargetRestLeft"
@@ -47,7 +47,7 @@ func _init() -> void:
 func _run() -> void:
 	var photobooth: Photobooth = SceneUtils.instantiate_scene(TEST_SCENE_PATH) as Photobooth
 	if photobooth == null:
-		SceneUtils.fatal_error_and_quit("IK-004 runner: failed to instantiate test scene: %s" % TEST_SCENE_PATH)
+		SceneUtils.fatal_error_and_quit("Pose state machine runner: failed to instantiate test scene: %s" % TEST_SCENE_PATH)
 		return
 
 	root.add_child(photobooth)
@@ -74,15 +74,15 @@ func _run() -> void:
 		or left_foot_target == null
 		or right_foot_target == null
 	):
-		SceneUtils.fatal_error_and_quit("IK-004 runner: required driver/marker nodes are missing")
+		SceneUtils.fatal_error_and_quit("Pose state machine runner: required driver/marker nodes are missing")
 		return
 
 	if _has_user_arg("--validate-only"):
 		if not _validate_required_scenarios(scenarios_root):
-			SceneUtils.fatal_error_and_quit("IK-004 runner: validation failed for required scenarios")
+			SceneUtils.fatal_error_and_quit("Pose state machine runner: validation failed for required scenarios")
 			return
 
-		print("IK-004 runner: validate-only mode completed successfully")
+		print("Pose state machine runner: validate-only mode completed successfully")
 		quit(0)
 		return
 
@@ -137,7 +137,7 @@ func _capture_scenarios(
 	var visual_scenarios: Array[Dictionary] = _build_visual_scenarios()
 	var selected_scenarios: Array[Dictionary] = _resolve_selected_scenarios(visual_scenarios)
 	if selected_scenarios.is_empty():
-		SceneUtils.fatal_error_and_quit("IK-004 runner: no scenarios selected")
+		SceneUtils.fatal_error_and_quit("Pose state machine runner: no scenarios selected")
 		return
 
 	for scenario_index: int in selected_scenarios.size():
@@ -277,7 +277,7 @@ func _resolve_selected_scenarios(visual_scenarios: Array[Dictionary]) -> Array[D
 			continue
 
 		if not all_scenarios.has(scenario_name):
-			SceneUtils.fatal_error_and_quit("IK-004 runner: requested scenario '%s' is not defined" % scenario_name)
+			SceneUtils.fatal_error_and_quit("Pose state machine runner: requested scenario '%s' is not defined" % scenario_name)
 			return []
 
 		selected.append(_find_visual_scenario(visual_scenarios, scenario_name))
@@ -380,7 +380,7 @@ func _await_capture_gate(driver: Node, animation_tree: AnimationTree, capture_ga
 
 		if Time.get_ticks_msec() >= deadline_msec:
 			SceneUtils.fatal_error_and_quit(
-				"IK-004 runner: capture gate timed out waiting for state '%s' and playback '%s' (last observed state '%s', playback '%s')"
+				"Pose state machine runner: capture gate timed out waiting for state '%s' and playback '%s' (last observed state '%s', playback '%s')"
 				% [expected_state_id, expected_playback_node, current_state_id, current_playback_node])
 			return
 
@@ -399,7 +399,7 @@ func _get_current_playback_node(animation_tree: AnimationTree) -> StringName:
 	var playback: AnimationNodeStateMachinePlayback = animation_tree.get(PLAYBACK_PARAMETER) as AnimationNodeStateMachinePlayback
 	if playback == null:
 		SceneUtils.fatal_error_and_quit(
-			"IK-004 runner: AnimationTree playback object is missing at '%s'" % PLAYBACK_PARAMETER)
+			"Pose state machine runner: AnimationTree playback object is missing at '%s'" % PLAYBACK_PARAMETER)
 		return StringName()
 
 	return playback.get_current_node()
@@ -422,7 +422,7 @@ func _apply_pose_step(
 	var scenario_name: String = str(step.get("marker", ""))
 	var scenario_node: Node3D = scenarios_root.get_node_or_null(NodePath(scenario_name)) as Node3D
 	if scenario_node == null:
-		SceneUtils.fatal_error_and_quit("IK-004 runner: scenario marker '%s' is missing" % scenario_name)
+		SceneUtils.fatal_error_and_quit("Pose state machine runner: scenario marker '%s' is missing" % scenario_name)
 		return
 
 	scenario_node.visible = show_marker

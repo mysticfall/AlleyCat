@@ -16,8 +16,8 @@ internal interface IAgentRequestContextSource
     ValueTask<AgentRequestContext> MaterialiseAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Marks the materialisation's retained transcript messages as appended to the session's retained transcript
-    /// (AI-002 TR-18/TR-19): delivery marking is irrevocable and happens exactly when the runner appends the
+    /// Marks the materialisation's retained transcript messages as appended to the session's retained transcript:
+    /// delivery marking is irrevocable and happens exactly when the runner appends the
     /// synthetic exchange, never for a materialisation that is superseded before its request is built.
     /// </summary>
     void Retain(object? confirmation);
@@ -31,11 +31,11 @@ internal interface IAgentRequestContextSource
 
 /// <summary>
 /// Immutable materialisation of one logical request's transcript deliveries, trailing scene-status message, and
-/// opaque confirmation token (AI-002 TR-2/TR-4).
+/// opaque confirmation token.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="TranscriptMessages" /> carries the pending synthetic scene-update exchange (AI-002 TR-18): the runner
+/// <see cref="TranscriptMessages" /> carries the pending synthetic scene-update exchange: the runner
 /// appends it to the session's retained transcript before building the frozen request, so the exchange stays in
 /// chronological position for every later request. <see cref="SuffixMessages" /> renders last, after every retained
 /// exchange — the fresh current-scene message.

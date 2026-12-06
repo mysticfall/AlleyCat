@@ -11,14 +11,14 @@ using CharacterRoot = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Production activation coverage (INTR-005 step 8, TR12, TR13, AC-T7/T8/T11): the shipped character
+/// Production activation coverage: the shipped character
 /// templates activate contact detection without bespoke test fixtures. Both role templates host the
 /// production <see cref="ContactMonitor" /> and the <see cref="HandContactSweeperController" /> hand
 /// sweepers. Classified contact events flow end-to-end through the production-wired path in both directions
 /// — a player hand driven into the NPC's chest-head corridor delivers a Touch event with owner attribution
 /// and bone-local direction through the NPC template's monitor, and the NPC's hand sweeper driven into the
 /// player's head delivers through the player template's monitor with the same contract — the controller's
-/// <c>Enabled</c> flag passes through to the hosted sweepers, and the RIG-001 self-pair exclusion topology
+/// <c>Enabled</c> flag passes through to the hosted sweepers, and the self-pair exclusion topology
 /// with its wiring-order and regeneration re-supply contract holds on the player role against the player's
 /// own generated proxies.
 /// </summary>
@@ -44,7 +44,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// sweeper — hosted by the player template's controller on the shared base-scene hand target — approaches
     /// the production NPC's head, and the NPC template's monitor delivers a classified Touch with NPC
     /// receiver attribution, player counterpart attribution, and a bone-local direction resolved onto the
-    /// head's sagittal axis (INTR-005 TR11, TR12, TR13, AC-T7/T8).
+    /// head's sagittal axis.
     /// </summary>
     [Headless]
     [Fact]
@@ -115,7 +115,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// actuated by the arm-IK actuator and cannot be kinematically teleported — approaches the production
     /// player's head through the same perpendicular corridor, and the player template's monitor delivers a
     /// classified Touch with player receiver attribution, NPC counterpart attribution, and a bone-local
-    /// direction resolved onto the head's sagittal axis (INTR-005 TR11, TR12, TR13, AC-T7/T8).
+    /// direction resolved onto the head's sagittal axis.
     /// </summary>
     [Headless]
     [Fact]
@@ -209,10 +209,10 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// <summary>
     /// Verifies the production hosting structure on both role templates: each character's controller hosts
     /// one sweeper per wired hand target with profile-backed query shapes, hub-resolved owner attribution,
-    /// and its own limb's RIG-001 exception topology — the side-correct hand, lower-arm, and same-side
+    /// and its own limb's exception topology — the side-correct hand, lower-arm, and same-side
     /// finger proxies and nothing from the other side — and each role template hosts its own production
     /// <see cref="ContactMonitor" /> under the base scene's shared contact group resolving receiver
-    /// attribution from its character hub (INTR-005 TR12, TR13).
+    /// attribution from its character hub.
     /// </summary>
     [Headless]
     [Fact]
@@ -236,7 +236,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// Verifies the <c>Enabled</c> pass-through (step-6 review preamble): with the sweep stopped, a hand
     /// pushed deeper into an established chest contact delivers nothing and the hosted sweeper stops physics
     /// processing; re-enabling resumes the sweep so the still-overlapping hand delivers a fresh Touch entry
-    /// through the production path (INTR-005 TR13).
+    /// through the production path.
     /// </summary>
     [Headless]
     [Fact]
@@ -313,7 +313,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// Verifies the player self-exclusion silence through the production player rig: the player's own hand
     /// and lower-arm proxies — which the player character's rig generates as receivers — are excluded from
     /// the player hand sweepers, so a hand target coinciding fully with its own limb proxies discovers no
-    /// receivers even though the geometry genuinely overlaps (INTR-005 TR12, bounded by RIG-001 topology).
+    /// receivers even though the geometry genuinely overlaps (bounded by topology).
     /// </summary>
     [Headless]
     [Fact]
@@ -340,7 +340,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
             Assert.Equal(0, playerRightHand.LastSweepReceiverCountForTesting);
             Assert.Empty(fixture.NpcEvents);
 
-            // Slide onto the adjacent-bone excluded pair: the lower-arm proxy (RIG-001 TR12).
+            // Slide onto the adjacent-bone excluded pair: the lower-arm proxy.
             await ProductionContactFixture.MoveHandTowardsAsync(
                 sceneTree,
                 fixture.PlayerRightHandTarget,
@@ -362,7 +362,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
     /// Verifies the wiring-order and re-supply contract on the player production role: after the player
     /// rig's synchronous regeneration replaces every proxy, the controller re-supplies the sweeper's
     /// excluded receivers with the regenerated instances before the next sweep, so the excluded self pairs
-    /// stay silent without duplicating the hosted sweepers (INTR-005 TR12, TR18e).
+    /// stay silent without duplicating the hosted sweepers.
     /// </summary>
     [Headless]
     [Fact]
@@ -428,7 +428,7 @@ public sealed class ProductionContactActivationIntegrationTests : IDisposable
             Assert.True(sweeper.QueryShapeCountForTesting > 0, $"The {side} sweeper should carry profile query shapes.");
             Assert.Equal(ownerId, sweeper.OwnerName);
 
-            // The exclusion set covers exactly the limb's RIG-001 topology: its own hand, lower arm, and
+            // The exclusion set covers exactly the limb's topology: its own hand, lower arm, and
             // same-side finger proxies — and nothing from the other side's hand.
             IReadOnlyList<PhysicsBody3D> handProxies = rig.GetGeneratedProxyBodiesForBone(handBone);
             IReadOnlyList<PhysicsBody3D> lowerArmProxies = rig.GetGeneratedProxyBodiesForBone(lowerArmBone);

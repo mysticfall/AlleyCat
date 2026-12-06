@@ -5,7 +5,7 @@ using static AlleyCat.Tests.Animations.VariantTestEntries;
 
 namespace AlleyCat.Tests.Animations;
 
-/// <summary>ANIM-003 TR10: agent preference, then template default, then the catalogue fallback.</summary>
+/// <summary>Agent preference, then template default, then the catalogue fallback.</summary>
 public sealed class AnimationDefaultResolverTests
 {
     private static readonly IReadOnlyList<AnimationEntry> _entries =

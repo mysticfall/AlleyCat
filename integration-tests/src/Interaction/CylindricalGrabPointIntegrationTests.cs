@@ -8,7 +8,7 @@ using Xunit;
 namespace AlleyCat.IntegrationTests.Interaction;
 
 /// <summary>
-/// Runtime coverage for the INTR-001 cylindrical grab-point implementation.
+/// Runtime coverage for the cylindrical grab-point implementation.
 /// </summary>
 public sealed class CylindricalGrabPointIntegrationTests
 {

@@ -1,6 +1,6 @@
 """Topology-aware axial weight authoring for the single forearm twist helper.
 
-The authored chain per side is ``lower arm -> twist helper -> hand`` (RIG-002 TR1).
+The authored chain per side is ``lower arm -> twist helper -> hand``.
 The module deliberately has no Blender dependency.  The ordinary character
 generator and the read-only candidate audit both call the same deterministic
 formula with extracted mesh coordinates, polygon connectivity, and source weights.

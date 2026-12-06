@@ -91,15 +91,15 @@ RIGIFY_RETARGET_PRESET_NAME = "Rigify_Deform.py"
 ACTION_CLEAN_THRESHOLD = 0.001
 ACTION_VARIATION_THRESHOLD = 0.0001
 BAKED_ACTION_COLLISION_SUFFIX = ".baked"
-# Per-side forearm-twist chain (RIG-002 TR1): lower arm -> twist helper -> hand,
+# Per-side forearm-twist chain: lower arm -> twist helper -> hand,
 # plus the mirrored-contamination suffixes.  The generator emits exactly one
 # helper bone per side and re-parents the matching hand onto it.
 FOREARM_TWIST_WEIGHT_GROUPS = (
     ("lowerarm_l", "LeftForearmTwist", "hand_l", "_r", "_l"),
     ("lowerarm_r", "RightForearmTwist", "hand_r", "_l", "_r"),
 )
-# Subject-frame and finger-geometry bone names for the anatomical bend fixture
-# (RIG-002 TR8); the MPFB export rig naming.
+# Subject-frame and finger-geometry bone names for the anatomical bend fixture;
+# the MPFB export rig naming.
 FOREARM_TWIST_SUBJECT_BONES = {
     "pelvis": "pelvis",
     "head": "head",
@@ -146,7 +146,7 @@ def _manifest_source_influences(armature: bpy.types.Object, weights: dict[str, f
 
 
 def reparent_hands_onto_twist_helpers(armature: bpy.types.Object) -> None:
-    """Complete the per-side RIG-002 chain ``LowerArm -> ForearmTwist -> Hand``.
+    """Complete the per-side chain ``LowerArm -> ForearmTwist -> Hand``.
 
     The generic MPFB source rig already emits exactly one deform-only twist
     helper per side, directly parented to its lower arm, with the hand still
@@ -154,7 +154,7 @@ def reparent_hands_onto_twist_helpers(armature: bpy.types.Object) -> None:
     twist helper while preserving every bone's world rest placement, so the
     exported chain is ``LowerArm -> ForearmTwist -> Hand`` with no second helper
     bone.  Because no bone is appended, the export's existing bone indices do
-    not shift; the template bone-binding guard (RIG-002 TR12) still verifies the
+    not shift; the template bone-binding guard still verifies the
     serialised ``bone_idx <-> bone_name`` agreement after regeneration.
     """
 
@@ -170,7 +170,7 @@ def reparent_hands_onto_twist_helpers(armature: bpy.types.Object) -> None:
             hand_bone = edit_bones.get(hand)
             if twist_bone is None or hand_bone is None:
                 raise ScriptError(
-                    "Cannot complete the forearm-twist chain: armature lacks the RIG-002 bones "
+                    "Cannot complete the forearm-twist chain: armature lacks the bones "
                     f'"{twist}" and "{hand}".'
                 )
             hand_bone.parent = twist_bone
@@ -205,7 +205,7 @@ def capture_forearm_twist_anatomical_bend(
     Membership is frozen from neutral geometry and pre-redistribution source
     ownership; per-scenario deformed positions use real-hierarchy propagation
     and the same bridge pose construction the audit re-derives, so the audit can
-    parity-check this record against its own execution (RIG-002 TR9-10).  The
+    parity-check this record against its own execution.  The
     single twist helper is posed per scenario at the runtime weight times the
     extracted twist; the swing component of the hand delta is never applied
     anywhere.  The body mesh must carry a dense population; clothing without
@@ -603,7 +603,7 @@ def capture_forearm_twist_neutral_manifest(
                 "radius_maximum_metres": BEND_POPULATION_RADIUS_MAXIMUM,
                 "source_forearm_chain_pool_minimum": BEND_POPULATION_SOURCE_POOL_MINIMUM,
                 "minimum_reference_vertices_per_bin": 10,
-                "rationale": "Widens the measured region to the surrounding wrist and distal-forearm transition so pinch relocation cannot evade the bend gates (RIG-002 TR9); the pool covers the lower-arm, helper, and hand chain.",
+                "rationale": "Widens the measured region to the surrounding wrist and distal-forearm transition so pinch relocation cannot evade the bend gates; the pool covers the lower-arm, helper, and hand chain.",
             },
         },
         "meshes": meshes,

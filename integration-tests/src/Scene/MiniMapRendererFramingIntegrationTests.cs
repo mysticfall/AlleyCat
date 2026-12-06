@@ -6,9 +6,9 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Scene;
 
 /// <summary>
-/// SCN-002 TA-3 runtime coverage: the bounding-box/centre-union/margin/minimum-extent viewport rules, uniform scale
+/// Runtime coverage: the bounding-box/centre-union/margin/minimum-extent viewport rules, uniform scale
 /// with aspect fit, distance-filter boundaries, single-pass capture boundaries, and the adaptive world-zero-anchored
-/// grid at more than one scale (TR-10/TR-11/TR-14).
+/// grid at more than one scale.
 /// </summary>
 public sealed class MiniMapRendererFramingIntegrationTests
 {
@@ -27,7 +27,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// The automatic viewport frames the bounding box of the included markers unioned with the requested centre,
-    /// expanded by the margin on every side (TR-10).
+    /// expanded by the margin on every side.
     /// </summary>
     [Fact]
     public async Task AutoScale_FramesIncludedMarkersUnionCentreWithMargin()
@@ -67,7 +67,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// A single small marker set is framed by the documented fixed minimum world extent guard, never a degenerate
-    /// zoom (TR-9/TR-10).
+    /// zoom.
     /// </summary>
     [Fact]
     public async Task SingleMarker_IsFramedByMinimumWorldExtentGuard()
@@ -101,7 +101,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// A marker is included if and only if the X/Z-plane distance from the centre to its world origin is at most the
-    /// inclusion distance — the exact boundary is included, beyond it is excluded (TR-10).
+    /// inclusion distance — the exact boundary is included, beyond it is excluded.
     /// </summary>
     [Fact]
     public async Task DistanceFilter_IncludesBoundaryAndExcludesBeyond()
@@ -135,7 +135,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// The viewport is widened along exactly one axis to the plot area's aspect ratio (the image minus the
-    /// grid-label gutters) under one uniform pixels-per-metre scale — never distortion (TR-10); the image keeps its
+    /// grid-label gutters) under one uniform pixels-per-metre scale — never distortion; the image keeps its
     /// requested dimensions.
     /// </summary>
     [Fact]
@@ -173,7 +173,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// The adaptive grid step is the smallest 1, 2, 5 × 10^n step meeting the minimum pixel spacing, anchored at
-    /// world zero with negative coordinates labelled, at two distinct scales (TR-14).
+    /// world zero with negative coordinates labelled, at two distinct scales.
     /// </summary>
     [Fact]
     public async Task AdaptiveGrid_AnchorsAtWorldZeroWithMetreLabelsAtTwoScales()
@@ -228,7 +228,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
     }
 
     /// <summary>
-    /// The axis convention is fixed: +X maps right and +Z maps down, and the map never rotates (UR-4/TR-14).
+    /// The axis convention is fixed: +X maps right and +Z maps down, and the map never rotates.
     /// </summary>
     [Fact]
     public async Task AxisConvention_PlusXRightAndPlusZDownWithoutRotation()
@@ -270,7 +270,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// The explicit-viewport entry renders exactly the requested world rectangle — the editor preview's pan/zoom
-    /// driver input (TR-17).
+    /// driver input.
     /// </summary>
     [Fact]
     public async Task ExplicitViewportRequest_RendersRequestedWorldRectangle()
@@ -312,7 +312,7 @@ public sealed class MiniMapRendererFramingIntegrationTests
 
     /// <summary>
     /// A marker with an empty primitive collection is legal, renders no fragments, and contributes no extent; a
-    /// queued-for-deletion marker is excluded from the next single-pass capture (TR-2/TR-11).
+    /// queued-for-deletion marker is excluded from the next single-pass capture.
     /// </summary>
     [Fact]
     public async Task EmptyMarker_RendersNothingAndQueuedMarker_IsExcludedNextCapture()
@@ -343,9 +343,9 @@ public sealed class MiniMapRendererFramingIntegrationTests
             MiniMapRenderResult afterFree = renderer.Render(Vector2.Zero, settings);
             Assert.Equal(MiniMapRenderStatus.Ready, afterFree.Status);
             Assert.Empty(MiniMapTestHarness.Polygons(MiniMapTestHarness.Svg(afterFree)));
-            // No geometry remains — the empty marker contributes no extent (TR-10) — so the viewport frames the
+            // No geometry remains — the empty marker contributes no extent — so the viewport frames the
             // requested centre grown by the documented default margin (2 m per side = 4 m); the 2 m guard floors
-            // it only from below (TR-9/TR-10).
+            // it only from below.
             Assert.Equal(4f, afterFree.Viewport.Size.X, 1);
         }
         finally

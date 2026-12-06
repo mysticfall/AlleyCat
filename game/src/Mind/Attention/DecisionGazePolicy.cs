@@ -73,7 +73,7 @@ internal static class GazePromptText
     /// </summary>
     public const char CueValueSeparator = '#';
 
-    /// <summary>Renders canonical IDs as a comma-separated backticked list (AI-004 prose identity).</summary>
+    /// <summary>Renders canonical IDs as a comma-separated backticked list (prose identity).</summary>
     public static string JoinBackticked(IReadOnlyList<string>? fullIds)
         => fullIds is null || fullIds.Count == 0
             ? string.Empty
@@ -257,7 +257,7 @@ internal sealed record GazeEvaluationResult(
 internal static class GazeCueCandidates
 {
     /// <summary>
-    /// The maximum cues offered per subject (playtest R1's multi-cue work): the subject's cues by prominence
+    /// The maximum cues offered per subject: the subject's cues by prominence
     /// descending then cue order ascending.
     /// </summary>
     internal const int MaximumCuesPerSubject = 3;

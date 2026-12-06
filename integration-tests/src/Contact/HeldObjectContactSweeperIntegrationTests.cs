@@ -8,7 +8,7 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// Held-object sweeper coverage (INTR-005 plan step 6, TR13, AC-T8): a carried object — a frozen kinematic
+/// Held-object sweeper coverage: a carried object — a frozen kinematic
 /// rigid body shaped like a stick, driven by direct transforms the way a held movable prop is — hosts a
 /// generic <see cref="ContactSource" /> sweeper on its own body and produces classified receiver events
 /// with unowned-object counterpart attribution. The object's sweep follows shape changes at a constant
@@ -28,7 +28,7 @@ public sealed class HeldObjectContactSweeperIntegrationTests
     /// <summary>
     /// Verifies a carried stick sweeping a character receiver classifies Touch at Begin with the object's
     /// unowned counterpart attribution — no owner, the bare object name as descriptor — and the receiver's
-    /// body part and bone-local direction (INTR-005 TR13, TR8, AC-T8).
+    /// body part and bone-local direction.
     /// </summary>
     [Headless]
     [Fact]
@@ -85,7 +85,7 @@ public sealed class HeldObjectContactSweeperIntegrationTests
     /// Verifies shape changes at a constant shape count are not missed: swapping the
     /// <see cref="Shape3D" /> resource on the stick's one shape node resolves live — the sweep stops
     /// touching when the geometry shrinks — and replacing the shape node itself rebuilds the query set —
-    /// the sweep touches again with the new node's geometry (INTR-005 TR13; step-5 review preamble).
+    /// the sweep touches again with the new node's geometry.
     /// </summary>
     [Headless]
     [Fact]

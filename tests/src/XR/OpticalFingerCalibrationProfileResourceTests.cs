@@ -140,8 +140,8 @@ public sealed class OpticalFingerCalibrationProfileResourceTests
 
             if (_expectedThumbDestinationNeutrals.ContainsKey((side, joint)))
             {
-                // Thumb records mirror the authored imported rest local rotations as provenance (XR-002 TR44,
-                // TR27): metacarpal non-identity (≈95.26°), proximal/distal identity.
+                // Thumb records mirror the authored imported rest local rotations as provenance: metacarpal
+                // non-identity (≈95.26°), proximal/distal identity.
                 decimal[] neutral = ReadQuaternionProperty(block, "DestinationNeutral");
                 decimal[] expectedNeutral = _expectedThumbDestinationNeutrals[(side, joint)];
                 for (int component = 0; component < neutral.Length; component++)

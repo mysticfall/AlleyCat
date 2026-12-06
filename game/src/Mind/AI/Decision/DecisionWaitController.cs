@@ -210,7 +210,7 @@ internal sealed class DecisionWaitController
     }
 
     /// <summary>
-    /// Watches scene membership for the wait's lifetime (TQ-B4): every <see cref="MembershipCheckIntervalSeconds" />
+    /// Watches scene membership for the wait's lifetime: every <see cref="MembershipCheckIntervalSeconds" />
     /// it captures the roster through the mind's scene-context seam on the Godot thread — the same snapshot the
     /// evaluation composes from, polled like the gaze selector's membership check — and an entrant or departure
     /// signals the coalescing <see cref="DecisionWaitTriggerKind.MembershipChange" /> nudge, which brings the next
@@ -312,7 +312,7 @@ internal sealed class DecisionWaitController
 
     private void OnObservationCommitted(AgentObservation observation)
     {
-        // Player speech delivered always nudges (wait experiment §4); the modality filter lives here, never in
+        // Player speech delivered always nudges; the modality filter lives here, never in
         // Mind's modality-free ingestion.
         if (observation is ObservedSpeech { ActorId: { } actor }
             && _playerFullId is { } player

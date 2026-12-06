@@ -11,7 +11,7 @@ using Xunit;
 namespace AlleyCat.Tests.Interaction.Physical;
 
 /// <summary>
-/// Unit coverage for BODY-008 physical interaction API contracts.
+/// Unit coverage for physical interaction API contracts.
 /// </summary>
 public sealed class PhysicalInteractionTests
 {
@@ -226,7 +226,7 @@ public sealed class PhysicalInteractionTests
     }
 
     /// <summary>
-    /// Verifies a contact sweeper can expose INTR-004 source capability (INTR-005 TR14) without owning
+    /// Verifies a contact sweeper can expose source capability without owning
     /// receiver queries or event-specific contact data.
     /// </summary>
     [Fact]
@@ -271,7 +271,7 @@ public sealed class PhysicalInteractionTests
     }
 
     /// <summary>
-    /// Verifies BODY-008 does not retain the rejected Area3D collision relay type.
+    /// Verifies physical interaction does not retain the rejected Area3D collision relay type.
     /// </summary>
     [Fact]
     public void PhysicalInteractionApi_DoesNotRequireAreaCollisionRelay()

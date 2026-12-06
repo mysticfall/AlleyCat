@@ -6,7 +6,7 @@ namespace AlleyCat.Mind.AI.Tool;
 
 /// <summary>
 /// Non-parking agent tool that sets the associated character's standing preference for one animation catalogue
-/// category (ANIM-003 Mind Integration, Agent Tools). The model supplies only the entry id; the character's variant
+/// category. The model supplies only the entry id; the character's variant
 /// control is trusted composition state bound at the AgenticMind boundary.
 /// </summary>
 [Tool]

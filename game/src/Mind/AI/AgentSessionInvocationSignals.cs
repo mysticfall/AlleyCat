@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 namespace AlleyCat.Mind.AI;
 
 /// <summary>
-/// Typed boundary signals one tool invocation raises for the session runner's default parking (§12, AI-002 TR-14):
+/// Typed boundary signals one tool invocation raises for the session runner's default parking:
 /// a behaviour tool marks <see cref="ActionCommitted" /> exactly at its accepted playback hand-off, and the explicit
 /// wait marks <see cref="SessionParkEntered" /> exactly when it enters the decision-wait gate. The runner decides
 /// parking from these signals alone — never from a call's presence, its returned text, or how it ended — so a

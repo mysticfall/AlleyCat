@@ -1,7 +1,7 @@
 namespace AlleyCat.XR.HandTracking;
 
 /// <summary>
-/// Committed global hand-pose mode shared by both hands (XR-002 TR1).
+/// Committed global hand-pose mode shared by both hands.
 /// </summary>
 public enum XRHandTrackingMode
 {

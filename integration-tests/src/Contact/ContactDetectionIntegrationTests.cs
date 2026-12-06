@@ -8,10 +8,10 @@ using static AlleyCat.IntegrationTests.Support.TestUtils;
 namespace AlleyCat.IntegrationTests.Contact;
 
 /// <summary>
-/// End-to-end vertical-slice coverage of the contact detection chain (INTR-005 plan step 3): a player XR hand
+/// End-to-end vertical-slice coverage of the contact detection chain: a player XR hand
 /// <see cref="ContactSource" /> sweeper discovers an NPC rig's generated receiver proxies through the
 /// <c>contact_receiver</c> group, a <see cref="ContactMonitor" /> aggregates the raw lifecycle with
-/// receiver-side velocity sampling (TR18f), and the classification engine emits classified
+/// receiver-side velocity sampling, and the classification engine emits classified
 /// <see cref="ContactEvent" />s — asserted for sustained press, impact-at-begin, touch-to-caress revision,
 /// silent contact end, and finite relative velocities on a moving NPC part.
 /// </summary>
@@ -29,8 +29,7 @@ public sealed class ContactDetectionIntegrationTests
 
     /// <summary>
     /// Verifies a sustained slow press classifies Touch then Press, carrying the receiver body part, owner
-    /// attribution on both parties, the bone-local contact direction, and a non-zero duration (INTR-005 UR1,
-    /// UR4, TR8, TR12).
+    /// attribution on both parties, the bone-local contact direction, and a non-zero duration.
     /// </summary>
     [Headless]
     [Fact]
@@ -100,7 +99,7 @@ public sealed class ContactDetectionIntegrationTests
 
     /// <summary>
     /// Verifies a fast approach classifies Impact/Hit at contact Begin from approach kinematics, with the raw
-    /// normal pointing outward from the receiver surface into the counterpart (INTR-005 UR3, TR3, TR6).
+    /// normal pointing outward from the receiver surface into the counterpart.
     /// </summary>
     [Headless]
     [Fact]
@@ -149,7 +148,7 @@ public sealed class ContactDetectionIntegrationTests
 
     /// <summary>
     /// Verifies a slow lateral stroke revises an earlier Touch classification to Caress/Stroke exactly once as
-    /// a single transition (INTR-005 UR3, TR6).
+    /// a single transition.
     /// </summary>
     [Headless]
     [Fact]
@@ -200,7 +199,7 @@ public sealed class ContactDetectionIntegrationTests
     /// <summary>
     /// Verifies removing the hand ends the raw contact cleanly — one Begin, updates, one End under one stable
     /// id — with no spurious classified emissions, and that steady contact stays silent after its entry
-    /// transition (INTR-005 TR3, TR4, TR6).
+    /// transition.
     /// </summary>
     [Headless]
     [Fact]
@@ -248,7 +247,7 @@ public sealed class ContactDetectionIntegrationTests
 
     /// <summary>
     /// Verifies receiver-side velocity sampling: an NPC part moving under a resting hand produces finite,
-    /// correctly-signed relative velocities in the raw measurements (INTR-005 TR3, TR18f).
+    /// correctly-signed relative velocities in the raw measurements.
     /// </summary>
     [Headless]
     [Fact]

@@ -77,7 +77,7 @@ public sealed class SceneStatusBuildContext
 
     /// <summary>
     /// Authored lore descriptions keyed by canonical full ID, resolved asynchronously before projection for the
-    /// attended-character summaries (playtest R1): characters summarise from lore, not observed visual cues. Empty
+    /// attended-character summaries: characters summarise from lore, not observed visual cues. Empty
     /// when not resolved — projectors then fall back to the bare identity honestly.
     /// </summary>
     public IReadOnlyDictionary<string, string> LoreDescriptions

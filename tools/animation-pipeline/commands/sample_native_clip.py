@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blender entry point sampling a reference armature for an ANIM-003 native idle clip.
+"""Blender entry point sampling a reference armature for a native idle clip.
 
 Normally run by ``export_idle_clip.py``; see the tool README.
 """

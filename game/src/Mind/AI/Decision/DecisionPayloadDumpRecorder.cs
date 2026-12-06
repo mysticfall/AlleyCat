@@ -12,7 +12,7 @@ namespace AlleyCat.Mind.AI.Decision;
 /// </summary>
 /// <remarks>
 /// Recording is fully contained: a writing failure is logged at Warning and never propagates into the evaluation
-/// it observes. Dumps follow the session-transcript log convention (AI-011 TR-2–TR-5), co-located beside each
+/// it observes. Dumps follow the session-transcript log convention, co-located beside each
 /// character's transcripts: <c>user://logs/mind/&lt;game-run-start-timestamp&gt;/&lt;character-id&gt;/decision-payloads/</c>
 /// with one subdirectory per producer-declared question category — <c>gaze</c> for the look-target policy,
 /// <c>wait</c> for the two-question wait gate — named for sortability and self-description:

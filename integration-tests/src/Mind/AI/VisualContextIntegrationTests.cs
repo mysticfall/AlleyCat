@@ -22,12 +22,12 @@ using CharacterHub = AlleyCat.Character.Character;
 namespace AlleyCat.IntegrationTests.Mind.AI;
 
 /// <summary>
-/// Godot-runtime coverage for the behavioural half of AI-013: the inventory of the two zero-argument visual
+/// Godot-runtime coverage for the behavioural half of visual context: the inventory of the two zero-argument visual
 /// tools in <c>tools</c> and <c>auto</c> modes with unknown-tool rejection in <c>off</c>, the minimap tool's
 /// real render path through the DI renderer with the gold <c>*You*</c> subject override, the view tool's fresh
 /// capture and contained failure results, and the auto-mode per-logical-request fabricated visual-context
 /// exchange — placement, exactly-one shape, reuse within its request cycle, rebuild at the next logical
-/// request, failure omission, and the endpoint-aware transport on both kinds (TR-2–TR-10, TR-12). Real
+/// request, failure omission, and the endpoint-aware transport on both kinds. Real
 /// captures and renders need the actual renderer, so the class runs windowed.
 /// </summary>
 public sealed class VisualContextIntegrationTests
@@ -39,7 +39,7 @@ public sealed class VisualContextIntegrationTests
     /// <summary>
     /// The <c>tools</c> default and <c>auto</c> both compose the two zero-argument visual tools beside the
     /// production inventory, with the shipped descriptions and empty model-facing schemas; <c>off</c> composes
-    /// neither (AI-013 TR-2, TR-7, TR-13).
+    /// neither.
     /// </summary>
     [Theory]
     [InlineData(VisualContextMode.Tools)]
@@ -80,7 +80,7 @@ public sealed class VisualContextIntegrationTests
                 Assert.Empty(tool.RequiredParameters);
             }
 
-            // The visual tools sit beside the production inventory without displacing it (AI-002 TR-13 as amended).
+            // The visual tools sit beside the production inventory without displacing it.
             foreach (string productionName in (string[])["speak", "wait", "read_lore"])
             {
                 Assert.True(tools.ContainsKey(productionName), $"Expected production tool '{productionName}'.");
@@ -93,8 +93,8 @@ public sealed class VisualContextIntegrationTests
     }
 
     /// <summary>
-    /// In <c>auto</c> mode a model-initiated <c>minimap</c> call behaves exactly as in <c>tools</c> mode
-    /// (AI-013 TR-7): the accepted exchange is retained with its image under the retained-exchange presentation
+    /// In <c>auto</c> mode a model-initiated <c>minimap</c> call behaves exactly as in <c>tools</c> mode:
+    /// the accepted exchange is retained with its image under the retained-exchange presentation
     /// — the factual capture-record label, not the auto-mode instructional text — while the fabricated
     /// visual-context exchange continues to arrive through the request suffix.
     /// </summary>
@@ -112,7 +112,7 @@ public sealed class VisualContextIntegrationTests
             await WaitUntilAsync(sceneTree, () => fixture.Provider.Captures.Count >= 3);
 
             // The settled model-initiated exchange presents the image within the exchange, immediately after
-            // its tool result, under the retained-exchange rule (AI-013 TR-5/TR-10) — identical to tools mode.
+            // its tool result, under the retained-exchange rule — identical to tools mode.
             IReadOnlyList<ChatMessage> replay = fixture.Provider.Captures[1].Messages;
             FunctionCallContent call = Assert.Single(
                 replay.SelectMany(static message => message.Contents).OfType<FunctionCallContent>(),
@@ -139,7 +139,7 @@ public sealed class VisualContextIntegrationTests
             AssertPng(minimap.Data.ToArray());
 
             // The retained model-initiated exchange stays in later requests of the same action chain, while the
-            // fabricated exchange keeps arriving fresh before every scene status (AI-013 TR-7/TR-8).
+            // fabricated exchange keeps arriving fresh before every scene status.
             IReadOnlyList<ChatMessage> later = fixture.Provider.Captures[2].Messages;
             Assert.Contains(
                 later.SelectMany(static message => message.Contents).OfType<FunctionResultContent>(),
@@ -156,8 +156,7 @@ public sealed class VisualContextIntegrationTests
     /// A model call to <c>minimap</c> renders through the DI renderer with the subject's live world position as
     /// the centre, the documented default framing, and the gold <c>*You*</c> override keyed by the subject's
     /// FullId: the result image is a real minimap PNG whose subject marker renders in the fixed gold near the map
-    /// centre. The produced PNG is saved under <c>res://temp/visual-context/</c> as the review evidence artefact
-    /// (AI-013 TR-3).
+    /// centre. The produced PNG is saved under <c>res://temp/visual-context/</c> as the review evidence artefact.
     /// </summary>
     [Fact]
     public async Task MinimapTool_ThroughTheRealRenderer_DeliversASubjectCentredGoldHighlightedMap()
@@ -171,8 +170,8 @@ public sealed class VisualContextIntegrationTests
             await fixture.StartAsync(sceneTree);
             await WaitUntilAsync(sceneTree, () => fixture.Provider.Captures.Count >= 2);
 
-            // The settled exchange presents the image within the exchange, immediately after the tool result
-            // (AI-013 TR-5/TR-10), and the textual result channel carries the capture description.
+            // The settled exchange presents the image within the exchange, immediately after the tool result,
+            // and the textual result channel carries the capture description.
             IReadOnlyList<ChatMessage> replay = fixture.Provider.Captures[1].Messages;
             FunctionCallContent call = Assert.Single(
                 replay.SelectMany(static message => message.Contents).OfType<FunctionCallContent>(),
@@ -201,7 +200,7 @@ public sealed class VisualContextIntegrationTests
             AssertPng(png);
             Image decoded = new();
             Assert.Equal(Error.Ok, decoded.LoadPngFromBuffer(png));
-            // The tool composes AI-013 TR-3's fixed documented 512×1024 portrait, not the renderer's square
+            // The tool composes the fixed documented 512×1024 portrait, not the renderer's square
             // service defaults.
             Assert.Equal(512, decoded.GetWidth());
             Assert.Equal(1024, decoded.GetHeight());
@@ -220,8 +219,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// An unavailable renderer service turns the minimap tool call into a contained error result: a textual
-    /// failure at the exchange position, no image content anywhere, and the session continues normally
-    /// (AI-013 TR-5).
+    /// failure at the exchange position, no image content anywhere, and the session continues normally.
     /// </summary>
     [Fact]
     public async Task MinimapTool_WithoutARendererService_ReturnsAContainedErrorResult()
@@ -255,7 +253,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// A model call to <c>capture_view</c> takes exactly one fresh frame from the reference NPC rig's own vision
-    /// camera and returns it as a JPEG view capture (AI-013 TR-4).
+    /// camera and returns it as a JPEG view capture.
     /// </summary>
     [Fact]
     public async Task CaptureViewTool_FromTheReferenceNpcRig_DeliversAFreshJpegView()
@@ -292,7 +290,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// A throwing capture is contained: the tool result is a textual error at the exchange position, no image
-    /// content reaches any request, and the session continues (AI-013 TR-5).
+    /// content reaches any request, and the session continues.
     /// </summary>
     [Fact]
     public async Task CaptureViewTool_WhenTheCaptureThrows_ReturnsAContainedErrorResult()
@@ -323,10 +321,10 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// In <c>auto</c> mode every logical request carries exactly one fabricated visual-context exchange
-    /// immediately before its fresh scene-status message (AI-013 TR-8): the assistant message calls both real
+    /// immediately before its fresh scene-status message: the assistant message calls both real
     /// tools by name with zero-argument arguments and synthetic call IDs from the distinct sub-namespace, and
     /// — on the fixture's Responses-kind endpoint — each fabricated result carries its image in-result with the
-    /// verbatim TR-11 instructional text. The images appear nowhere else, and no earlier request's fabricated
+    /// verbatim fixed instructional text. The images appear nowhere else, and no earlier request's fabricated
     /// call ID is ever retained.
     /// </summary>
     [Fact]
@@ -352,7 +350,7 @@ public sealed class VisualContextIntegrationTests
                 AssertFabricatedExchangeBeforeSceneStatus(messages);
                 seenFabricatedCallIds.Add([.. FabricatedCallIdsOf(messages)]);
 
-                // Exactly one fabricated exchange per request, and the images appear nowhere else (TR-8).
+                // Exactly one fabricated exchange per request, and the images appear nowhere else.
                 VisualContextImage[] images = ImagePartsOf(request);
                 Assert.Equal(2, images.Length);
                 Assert.Equal(VisualContextImageKind.Minimap, images[0].Kind);
@@ -362,7 +360,7 @@ public sealed class VisualContextIntegrationTests
             }
 
             // Each materialisation rebuilds the exchange from fresh captures: new fabricated call IDs every
-            // request, and no earlier fabricated call ID survives anywhere (TR-8/TR-9 non-retention).
+            // request, and no earlier fabricated call ID survives anywhere (non-retention).
             Assert.Equal(2, seenFabricatedCallIds.Count);
             Assert.NotEqual(seenFabricatedCallIds[0], seenFabricatedCallIds[1]);
             Assert.DoesNotContain(
@@ -380,7 +378,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// When the subject's own head is turned by active gaze, the auto-mode fabricated exchange appends the
-    /// second-person head-direction line to the captured view's instructional text alone (playtest R5): the
+    /// second-person head-direction line to the captured view's instructional text alone: the
     /// normative view instruction still leads verbatim, the line matches the tool delivered-result's composition
     /// exactly, and the minimap text stays verbatim.
     /// </summary>
@@ -450,11 +448,10 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// On a Chat-Completions-kind endpoint — pinned through the provider's effective kind, the binding the
-    /// <c>AI:ChatClientKind</c> configuration drives (AI-002 TR-35–TR-36) — each fabricated result stays
+    /// <c>AI:ChatClientKind</c> configuration drives — each fabricated result stays
     /// text-only with its composed text, and each image rides exactly one adjacent user message carrier after
-    /// the fabricated exchange and before the scene-status message (AI-013 TR-10). The carrier is transport
-    /// plumbing: its text is the short delivery notice, never a second copy of the result's composed content
-    /// (playtest R5).
+    /// the fabricated exchange and before the scene-status message. The carrier is transport
+    /// plumbing: its text is the short delivery notice, never a second copy of the result's composed content.
     /// </summary>
     [Fact]
     public async Task AutoMode_OnAChatCompletionsEndpoint_RidesEachImageInAnAdjacentUserCarrier()
@@ -478,7 +475,7 @@ public sealed class VisualContextIntegrationTests
                 Assert.Equal(ChatRole.User, sceneStatus.Role);
                 Assert.Contains("Fresh scene status.", sceneStatus.Text, StringComparison.Ordinal);
 
-                // The fabricated exchange itself: assistant calls then text-only results (TR-10).
+                // The fabricated exchange itself: assistant calls then text-only results.
                 ChatMessage fabricatedCalls = messages[^5];
                 Assert.Equal(ChatRole.Assistant, fabricatedCalls.Role);
                 FunctionCallContent[] calls = [.. fabricatedCalls.Contents.OfType<FunctionCallContent>()];
@@ -505,7 +502,7 @@ public sealed class VisualContextIntegrationTests
                     Assert.IsType<string>(results[1].Result));
 
                 // One adjacent user carrier per image: image-only transport with no text part at all — the
-                // result's forward-looking notice is the pointer, the carrier is the delivery (TR-10, R6).
+                // result's forward-looking notice is the pointer, the carrier is the delivery.
                 VisualContextImageKind[] carrierKinds =
                     [VisualContextImageKind.Minimap, VisualContextImageKind.View];
                 for (int index = 0; index < carrierKinds.Length; index++)
@@ -518,7 +515,7 @@ public sealed class VisualContextIntegrationTests
                     Assert.Equal(carrierKinds[index], carrierImage.Kind);
                 }
 
-                // The images appear nowhere else (TR-8).
+                // The images appear nowhere else.
                 Assert.Equal(2, ImagePartsOf(request).Length);
             }
 
@@ -560,7 +557,7 @@ public sealed class VisualContextIntegrationTests
     /// <summary>
     /// The fabricated exchange persists through its request cycle's recovery rematerialisation — the recovery
     /// request reuses the same captures, so the view capture count does not grow — and is rebuilt at the next
-    /// logical request after an accepted response, which captures afresh (AI-013 TR-8).
+    /// logical request after an accepted response, which captures afresh.
     /// </summary>
     [Fact]
     public async Task AutoMode_RecoveryRematerialisationReusesTheExchangeAndTheNextLogicalRequestRebuilds()
@@ -583,11 +580,10 @@ public sealed class VisualContextIntegrationTests
 
             // The invalid response was discarded and its recovery request rematerialised the same logical
             // request: the recovery request reuses the original captures — identical view bytes, and the two
-            // requests together consumed exactly one view capture (AI-013 TR-8).
+            // requests together consumed exactly one view capture.
             Assert.Equal(initialView, recoveryView);
             // The accepted follow-up response completes the logical request; its next request rebuilds from a
-            // fresh capture with different bytes — two view captures in total for the three requests
-            // (AI-013 TR-8).
+            // fresh capture with different bytes — two view captures in total for the three requests.
             Assert.Equal(2, vision.CaptureCount);
             Assert.NotEqual(initialView, rebuiltView);
         }
@@ -599,7 +595,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// Each failed auto-mode capture is omitted — its fabricated call is not composed — with the turn
-    /// proceeding (AI-013 TR-8): a character with no vision rig presents the minimap alone, and a cycle where
+    /// proceeding: a character with no vision rig presents the minimap alone, and a cycle where
     /// nothing captured successfully presents no fabricated exchange at all.
     /// </summary>
     [Fact]
@@ -655,7 +651,7 @@ public sealed class VisualContextIntegrationTests
     /// With transcript logging enabled, an auto-mode cycle's fabricated-exchange images are written exactly once
     /// as sibling PNG/JPEG files beside the generating turn page, relatively linked at the carrying fabricated
     /// result's position — the Responses in-result transport — with the fabricated exchange rendered like any
-    /// other transcript content (AI-013 TR-8; AI-011 TR-26–TR-27).
+    /// other transcript content.
     /// </summary>
     [Fact]
     public async Task AutoMode_WithTranscriptLogging_WritesFabricatedExchangeSiblingFilesBesideTheTurnPage()
@@ -687,8 +683,7 @@ public sealed class VisualContextIntegrationTests
             AssertPng(minimapPng);
             string turnPage = File.ReadAllText(Path.Combine(characterDirectory, "turn-0001.md"));
             // The fabricated exchange renders like any other transcript content: its assistant calls and tool
-            // results carry the real tool names, the synthetic call IDs, and the TR-11 instructional texts
-            // (AI-011 TR-27).
+            // results carry the real tool names, the synthetic call IDs, and the fixed instructional texts.
             Assert.Contains(
                 $"**Function Call:** minimap — call `runtime-visual-context-1`",
                 turnPage,
@@ -708,7 +703,7 @@ public sealed class VisualContextIntegrationTests
                 turnPage,
                 StringComparison.Ordinal);
 
-            // The invocation index stays unchanged and carries no image links (AI-011 TR-27).
+            // The invocation index stays unchanged and carries no image links.
             string index = File.ReadAllText(Path.Combine(characterDirectory, "index.md"));
             Assert.DoesNotContain(".png)", index, StringComparison.Ordinal);
             Assert.DoesNotContain(".jpg)", index, StringComparison.Ordinal);
@@ -729,7 +724,7 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// In <c>off</c> mode nothing visual exists at all: neither tool is offered, no capture or render is requested,
-    /// and no request message carries image content or a fabricated visual-context exchange (AI-013 TR-13).
+    /// and no request message carries image content or a fabricated visual-context exchange.
     /// </summary>
     [Fact]
     public async Task OffMode_ComposesNoToolsAndAttachesNoImagesAnywhere()
@@ -791,10 +786,10 @@ public sealed class VisualContextIntegrationTests
             .Select(static call => call.CallId!);
 
     /// <summary>
-    /// Asserts the Responses-path fabricated exchange immediately before the fresh scene-status message
-    /// (AI-013 TR-8/TR-10): an assistant message carrying one call per successful capture under its real tool
+    /// Asserts the Responses-path fabricated exchange immediately before the fresh scene-status message:
+    /// an assistant message carrying one call per successful capture under its real tool
     /// name with zero-argument arguments and a distinct-namespace call ID, followed by one tool-result message
-    /// whose in-result content pairs each TR-11 instructional text with its image.
+    /// whose in-result content pairs each fixed instructional text with its image.
     /// </summary>
     private static void AssertFabricatedExchangeBeforeSceneStatus(IReadOnlyList<ChatMessage> messages)
     {
@@ -834,7 +829,7 @@ public sealed class VisualContextIntegrationTests
                 VisualContextAutoExchange.DescribeInstruction(kind),
                 Assert.IsType<TextContent>(parts[0]).Text);
             // With no observed character holding a look target, the fabricated exchange text stays unchanged:
-            // no descriptor line is ever invented (playtest R1).
+            // no descriptor line is ever invented.
             Assert.DoesNotContain("is looking", Assert.IsType<TextContent>(parts[0]).Text, StringComparison.Ordinal);
             VisualContextImage image = Assert.IsType<VisualContextImage>(
                 Assert.Single(parts.OfType<VisualContextImage>()));
@@ -849,8 +844,8 @@ public sealed class VisualContextIntegrationTests
 
     /// <summary>
     /// Objective anatomical check on the rendered minimap: the subject's own marker — recoloured by the fixed gold
-    /// override — renders in the fixed gold near the map centre, which is the subject's live world position
-    /// (AI-013 TR-3). Both the subject's circle and its <c>*You*</c> label glyphs paint in the override colour.
+    /// override — renders in the fixed gold near the map centre, which is the subject's live world position.
+    /// Both the subject's circle and its <c>*You*</c> label glyphs paint in the override colour.
     /// </summary>
     private static void AssertGoldSubjectHighlightNearTheCentre(Image decoded)
     {
@@ -959,10 +954,10 @@ public sealed class VisualContextIntegrationTests
             }
             else
             {
-                // The marker's identity resolves to char:<SubjectId> through the character host's ancestry
-                // (SCN-002 TR-7), so the gold *You* override key matches the owning subject.
+                // The marker's identity resolves to char:<SubjectId> through the character host's ancestry,
+                // so the gold *You* override key matches the owning subject.
                 // The host projects no components but, like every installed character, has its projection
-                // built before the mind's session prepares (AI-002 session start waits for it).
+                // built before the mind's session prepares (session start waits for it).
                 ComponentlessCharacterHost host = new()
                 {
                     Name = "VadimHost",
@@ -1174,8 +1169,7 @@ public sealed class VisualContextIntegrationTests
     }
 
     /// <summary>
-    /// Fake vision whose camera is a real runtime node and whose capture throws, modelling a rig failure
-    /// (AI-013 TR-5).
+    /// Fake vision whose camera is a real runtime node and whose capture throws, modelling a rig failure.
     /// </summary>
     private sealed class ThrowingVision : IVision
     {
@@ -1278,9 +1272,9 @@ public sealed class VisualContextIntegrationTests
         public List<CapturedRequest> Captures { get; } = [];
 
         /// <summary>
-        /// The endpoint kind this offline provider declares (AI-002 TR-36): the session composition reads it
-        /// exactly as it would the production provider's, selecting the AI-013 fabricated-exchange transport
-        /// path (AI-013 TR-10).
+        /// The endpoint kind this offline provider declares: the session composition reads it
+        /// exactly as it would the production provider's, selecting the fabricated-exchange transport
+        /// path.
         /// </summary>
         public override OpenAIChatClientKind? EffectiveChatClientKind => chatClientKind;
 
