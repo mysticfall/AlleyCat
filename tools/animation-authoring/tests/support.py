@@ -5,7 +5,8 @@ import copy
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TOOL_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOL_ROOT))
 
 GENERATED = {"kind": "generated", "prompt": "A person walks forward.", "seed": 7, "durations": [8.0],
              "model": "Kimodo-SOMA-RP-v1", "diffusion_steps": 100, "sample": 2}

@@ -1,0 +1,73 @@
+"""Manifest edits shared by the extension and any other front end."""
+from __future__ import annotations
+
+import unittest
+
+from support import fresh
+
+from animation_authoring.core import editing, manifest
+
+
+def model() -> manifest.Manifest:
+    return manifest.from_data(fresh())
+
+
+class EditingTests(unittest.TestCase):
+    def test_unique_take_ids_are_numbered(self) -> None:
+        project = model()
+        self.assertEqual(editing.unique_take_id(project, "new_take"), "new_take")
+        self.assertEqual(editing.unique_take_id(project, "walk_forward"), "walk_forward_2")
+
+    def test_variants_are_unique_per_category(self) -> None:
+        project = model()
+        with self.assertRaises(ValueError):
+            editing.add_variant(project, "idle", "default", ["calm"], "stands")
+        variant = editing.add_variant(project, "idle", "tired", ["tired"], "slouches")
+        with self.assertRaises(ValueError):
+            editing.update_variant(project, variant, "default", ["tired"], "slouches")
+        editing.update_variant(project, variant, "weary", ["weary"], "sags")
+        self.assertIs(project.variant("idle", "weary"), variant)
+        with self.assertRaises(ValueError):
+            editing.add_variant(project, "action", "wave", ["wave"], "waves")
+
+    def test_both_and_per_body_entries_replace_each_other(self) -> None:
+        variant = model().variant("idle", "default")
+        editing.assign(variant, "loop", "both", "x")
+        self.assertEqual(variant.roles["loop"], {"both": "x"})
+        editing.assign(variant, "loop", "female", "y")
+        self.assertEqual(variant.roles["loop"], {"female": "y"})
+        editing.unassign(variant, "loop", "female")
+        self.assertNotIn("loop", variant.roles)
+
+    def test_removed_take_leaves_no_reference(self) -> None:
+        project = model()
+        take = project.take("walk_forward")
+        editing.remove_take(project, take)
+        self.assertIsNone(project.take("walk_forward"))
+        self.assertNotIn("forward", project.variant("locomotion", "default").roles)
+
+    def test_added_take_needs_a_new_valid_id(self) -> None:
+        project = model()
+        template = project.take("walk_forward")
+        with self.assertRaises(ValueError):
+            editing.add_take(project, template)
+        with self.assertRaises(ValueError):
+            editing.add_take(project, manifest.Take(**{**template.__dict__, "id": "Bad Id"}))
+
+    def test_range_change_clears_measurements_and_approval(self) -> None:
+        take = model().take("walk_forward")
+        self.assertEqual(take.approval, "approved")
+        editing.set_range(take, *take.range)
+        self.assertEqual(take.approval, "approved")
+        editing.set_range(take, 50, 10_000)
+        self.assertEqual(take.range, [50, take.frames["count"]])
+        self.assertEqual((take.approval, take.measurements), ("candidate", {}))
+
+    def test_bodies_for_take(self) -> None:
+        project = model()
+        self.assertEqual(editing.bodies_for(project.take("walk_forward")), ("both",))
+        self.assertEqual(editing.bodies_for(project.take("idle_default_male")), ("male",))
+
+
+if __name__ == "__main__":
+    unittest.main()

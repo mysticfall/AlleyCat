@@ -1,0 +1,180 @@
+"""Headless Blender checks of the extension's workspace: project creation, take import, saving and reopening.
+
+Skipped when Blender is not installed. Runs against a temporary game directory whose calibrated setups are the
+repository's own, linked read-only; the test checks they are left untouched.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from support import TOOL_ROOT
+
+REPOSITORY = TOOL_ROOT.parents[1]
+GAME = REPOSITORY / "game"
+AUTHORING = GAME / "assets" / "animations" / "authoring"
+IDLE_SOURCE = GAME / "assets" / "animations" / "idle" / "default_male" / "source" / "idle_default_male.blend"
+IDLE_ACTION = "kimodo_4k6pphw0"
+BLENDER = shutil.which(os.environ.get("BLENDER", "blender"))
+
+SCRIPT = textwrap.dedent('''
+    import json, sys
+    from pathlib import Path
+    sys.path.insert(0, sys.argv[sys.argv.index("--") + 1])
+    import bpy
+    import animation_authoring
+    from animation_authoring.blender import state, workspace
+    from animation_authoring.core import editing, projects
+
+    idle_source, idle_action, scratch = sys.argv[sys.argv.index("--") + 2:]
+    ops = bpy.ops.animation_authoring
+    result = {}
+    animation_authoring.register()
+
+    assert ops.open_project(owner="core") == {"FINISHED"}
+    rig = workspace.project_rig()
+    bones = [bone.name for bone in rig.data.bones]
+    result["rig"] = {"name": rig.name, "bones": len(bones),
+                     "helpers": [name for name in bones if workspace.is_helper_bone(name)],
+                     "constraints": sum(len(bone.constraints) for bone in rig.pose.bones)}
+    result["previews"] = sorted(c.name for c in bpy.data.collections if c.get(workspace.BODY_TAG))
+    result["preview_rigs"] = [workspace.preview_rig(body) is not None for body in ("female", "male")]
+
+    assert ops.add_variant(category="idle", variant_id="default", tags="calm relaxed",
+                           description="stands calmly") == {"FINISHED"}
+    assert ops.import_take(filepath=idle_source, action=idle_action, role="loop", body="male") == {"FINISHED"}
+    st = state.require()
+    take = state.selected_take(st)
+    result["take"] = {"id": take.id, "frames": take.frames, "provenance": take.provenance["kind"]}
+
+    scene = workspace.workspace_scene()
+    scene.use_preview_range = True
+    start = workspace.frame_start(workspace.take_actions()[take.action])
+    scene.frame_preview_start, scene.frame_preview_end = start + 10, start + 129
+    assert ops.set_range() == {"FINISHED"}
+    result["range"] = state.selected_take(st).range
+    def outcome(operator, **arguments):
+        try:
+            return list(operator(**arguments))
+        except RuntimeError:
+            return ["CANCELLED"]
+
+    result["approval_without_measurement"] = outcome(ops.set_approval, approval="approved")
+    result["approval_after_refusal"] = state.selected_take(st).approval
+    assert ops.assign_take(role="loop") == {"FINISHED"}
+
+    # An Action that keys a calibration helper is refused (TR12).
+    helper = bpy.data.actions.new("helper_keys")
+    carrier = bpy.data.objects.new("helper_carrier", rig.data)
+    carrier.animation_data_create().action = helper
+    curve = helper.fcurve_ensure_for_datablock(carrier, 'pose.bones["thigh_l_RET"].location', index=0)
+    curve.keyframe_points.insert(1, 0.0)
+    curve.keyframe_points.insert(10, 0.1)
+    bpy.data.objects.remove(carrier)
+    helper_keyed = sorted(workspace.animated_bones(helper))
+    helper_blend = str(Path(scratch) / "helper.blend")
+    bpy.data.libraries.write(helper_blend, {helper}, fake_user=True)
+    bpy.data.actions.remove(helper)
+    result["helper_keyed"] = helper_keyed
+    result["helper_import"] = outcome(ops.import_take, filepath=helper_blend, action="helper_keys", role="loop",
+                                      body="female")
+    result["actions_after_helper"] = sorted(workspace.take_actions())
+
+    assert ops.save_project() == {"FINISHED"}
+    owner = state.owner_from_key(Path(scratch) / "game", "core")
+    result["saved_state"] = owner.state
+
+    with bpy.data.libraries.load(str(owner.blend)) as (data, _):
+        result["saved"] = {kind: sorted(getattr(data, kind)) for kind in
+                           ("objects", "armatures", "meshes", "materials", "images", "actions", "scenes",
+                            "collections")}
+
+    workspace.close_project()
+    assert ops.open_project(owner="core") == {"FINISHED"}
+    reopened = state.parsed(state.require())[0]
+    result["reopened"] = {"variants": [v.id for v in reopened.variants], "takes": [t.id for t in reopened.takes],
+                          "actions": sorted(workspace.take_actions()),
+                          "rigs": sum(1 for o in bpy.data.objects if o.get(workspace.PROJECT_TAG))}
+    animation_authoring.unregister()
+    print("WORKSPACE_RESULT=" + json.dumps(result))
+''')
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@unittest.skipIf(BLENDER is None, "Blender is not installed")
+class BlenderWorkspaceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        setups = sorted(AUTHORING.glob("reference/*/kimodo_retarget_setup.blend"))
+        before = {path: _digest(path) for path in setups}
+        with tempfile.TemporaryDirectory(dir=GAME / "temp" if (GAME / "temp").is_dir() else None) as scratch:
+            game = Path(scratch) / "game"
+            (game / "assets" / "animations").mkdir(parents=True)
+            (game / "assets" / "animations" / "authoring").symlink_to(AUTHORING)
+            env = dict(os.environ, ANIMATION_AUTHORING_GAME_ROOT=str(game))
+            completed = subprocess.run(
+                [BLENDER, "--background", "--factory-startup", "--python-exit-code", "1", "--python-expr", SCRIPT,
+                 "--", str(TOOL_ROOT), str(IDLE_SOURCE), IDLE_ACTION, scratch],
+                capture_output=True, text=True, env=env, timeout=600, check=False)
+        cls.after = {path: _digest(path) for path in setups}
+        cls.before = before
+        marker = next((line for line in completed.stdout.splitlines() if line.startswith("WORKSPACE_RESULT=")), None)
+        if completed.returncode != 0 or marker is None:
+            raise AssertionError(f"Blender failed ({completed.returncode}):\n{completed.stdout[-4000:]}\n"
+                                 f"{completed.stderr[-4000:]}")
+        cls.result = json.loads(marker.split("=", 1)[1])
+
+    def test_project_rig_is_the_bare_soma_source(self) -> None:
+        rig = self.result["rig"]
+        self.assertEqual(rig["name"], "Kimodo_Source")
+        self.assertEqual(rig["bones"], 78)
+        self.assertEqual(rig["helpers"], [])
+        self.assertEqual(rig["constraints"], 0)
+
+    def test_setups_are_linked_for_preview_and_left_untouched(self) -> None:
+        self.assertEqual(self.result["previews"], ["Female Preview", "Male Preview"])
+        self.assertEqual(self.result["preview_rigs"], [True, True])
+        self.assertEqual(self.before, self.after)
+
+    def test_imported_take_is_a_named_candidate(self) -> None:
+        take = self.result["take"]
+        self.assertEqual(take["id"], "default_loop")
+        self.assertEqual(take["provenance"], "imported")
+        self.assertEqual(take["frames"], {"count": 300, "rate": 30})
+        self.assertEqual(self.result["range"], [10, 130])
+        self.assertEqual(self.result["approval_without_measurement"], ["CANCELLED"])
+        self.assertEqual(self.result["approval_after_refusal"], "candidate")
+
+    def test_helper_keys_are_refused(self) -> None:
+        self.assertIn("thigh_l_RET", self.result["helper_keyed"])
+        self.assertEqual(self.result["helper_import"], ["CANCELLED"])
+        self.assertEqual(self.result["actions_after_helper"], ["take.default_loop"])
+
+    def test_saved_blend_holds_only_the_rig_and_takes(self) -> None:
+        saved = self.result["saved"]
+        self.assertEqual(self.result["saved_state"], "complete")
+        self.assertEqual(saved["objects"], ["Kimodo_Source"])
+        self.assertEqual(len(saved["armatures"]), 1)
+        self.assertEqual(saved["actions"], ["take.default_loop"])
+        for kind in ("meshes", "materials", "images"):
+            self.assertEqual(saved[kind], [], kind)
+
+    def test_reopened_project_matches_the_saved_one(self) -> None:
+        reopened = self.result["reopened"]
+        self.assertEqual(reopened["variants"], ["default"])
+        self.assertEqual(reopened["takes"], ["default_loop"])
+        self.assertEqual(reopened["actions"], ["take.default_loop"])
+
+
+if __name__ == "__main__":
+    unittest.main()

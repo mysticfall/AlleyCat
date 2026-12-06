@@ -1,0 +1,192 @@
+"""Sidebar panels: the project, its variants, one workflow panel per category and the takes of that category.
+
+Only the selected variant's category panel is visible, so a new category adds a panel without cluttering the others.
+Categories add their own steps to their panel through `register_workflow`.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import bpy
+
+from ..core import categories
+from ..core import manifest as manifest_module
+from . import state
+
+TAB = "Animation"
+
+WorkflowDrawer = Callable[[bpy.types.UILayout, bpy.types.Context, state.AnimationAuthoringState,
+                           manifest_module.Manifest, manifest_module.Variant], None]
+
+_WORKFLOWS: dict[str, list[WorkflowDrawer]] = {}
+
+
+def register_workflow(category: str, drawer: WorkflowDrawer) -> None:
+    """Add category-specific steps, drawn below the role table of that category's panel."""
+    _WORKFLOWS.setdefault(category, []).append(drawer)
+
+
+def _approval_icon(approval: str) -> str:
+    return {"approved": "CHECKMARK", "rejected": "X"}.get(approval, "DOT")
+
+
+class _Panel(bpy.types.Panel):
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = TAB
+
+
+class ANIMAUTH_PT_project(_Panel):
+    bl_idname = "ANIMAUTH_PT_project"
+    bl_label = "Animation Project"
+
+    def draw(self, context):
+        layout = self.layout
+        st = state.get(context)
+        if st is None or not st.owner:
+            layout.operator("animation_authoring.open_project", icon="FILE_FOLDER")
+            return
+        model, issues = state.parsed(st)
+        row = layout.row(align=True)
+        row.label(text=st.owner + (" *" if st.dirty else ""), icon="ASSET_MANAGER")
+        row.operator("animation_authoring.open_project", text="", icon="FILE_FOLDER")
+        row.operator("animation_authoring.save_project", text="", icon="FILE_TICK")
+        row = layout.row(align=True)
+        for body in manifest_module.BODIES:
+            row.operator("animation_authoring.show_body", text=body.capitalize(),
+                         depress=st.body == body).body = body
+        if issues:
+            box = layout.box()
+            box.label(text=f"{len(issues)} problem(s) block saving", icon="ERROR")
+            for issue in issues[:6]:
+                box.label(text=str(issue))
+        else:
+            layout.label(text=f"{len(model.variants)} variant(s), {len(model.takes)} take(s)", icon="CHECKMARK")
+
+
+class ANIMAUTH_PT_variants(_Panel):
+    bl_idname = "ANIMAUTH_PT_variants"
+    bl_label = "Variants"
+
+    @classmethod
+    def poll(cls, context):
+        return state.is_open(context)
+
+    def draw(self, context):
+        layout = self.layout
+        st = state.get(context)
+        model = state.parsed(st)[0]
+        column = layout.column(align=True)
+        for index, variant in enumerate(model.variants):
+            bodies = manifest_module.supported_bodies(model, variant)
+            label = f"{variant.category}: {variant.id}"
+            if bodies:
+                label += f"  ({', '.join(bodies)})"
+            column.operator("animation_authoring.select_variant", text=label, depress=index == st.variant_index,
+                            emboss=True).index = index
+        row = layout.row(align=True)
+        row.operator("animation_authoring.add_variant", text="Add", icon="ADD")
+        row.operator("animation_authoring.edit_variant", text="Edit", icon="GREASEPENCIL")
+        row.operator("animation_authoring.remove_variant", text="", icon="REMOVE")
+        variant = state.selected_variant(st, model)
+        if variant is not None:
+            layout.label(text=", ".join(variant.tags) or "No tags", icon="BOOKMARKS")
+            layout.label(text=variant.description or "No description")
+
+
+class _CategoryPanel(_Panel):
+    """Base of the generated per-category workflow panels."""
+
+    category = ""
+
+    @classmethod
+    def poll(cls, context):
+        st = state.get(context)
+        if st is None or not st.owner:
+            return False
+        variant = state.selected_variant(st)
+        return variant is not None and variant.category == cls.category
+
+    def draw(self, context):
+        layout = self.layout
+        st = state.get(context)
+        model = state.parsed(st)[0]
+        variant = state.selected_variant(st, model)
+        category = categories.require(self.category)
+        selected = state.selected_take(st, model)
+        for role in category.roles:
+            box = layout.box()
+            header = box.row()
+            header.label(text=role.label, icon="ACTION")
+            if selected is not None and selected.category == category.name and selected.role == role.id:
+                header.operator("animation_authoring.assign_take", text=f"Use {selected.id}").role = role.id
+            entries = variant.roles.get(role.id, {})
+            if not entries:
+                box.label(text="No take", icon="BLANK1")
+            for body, take_id in entries.items():
+                usable = manifest_module.usable_take(model, variant, role.id,
+                                                     manifest_module.BODIES[0] if body == manifest_module.BOTH
+                                                     else body)
+                row = box.row(align=True)
+                row.operator("animation_authoring.select_take", text=f"{body}: {take_id}",
+                             icon="CHECKMARK" if usable else "ERROR",
+                             depress=st.take == take_id).take = take_id
+                clear = row.operator("animation_authoring.unassign_take", text="", icon="X")
+                clear.role = role.id
+                clear.body = body
+        for drawer in _WORKFLOWS.get(category.name, ()):
+            drawer(layout, context, st, model, variant)
+
+
+class ANIMAUTH_PT_takes(_Panel):
+    bl_idname = "ANIMAUTH_PT_takes"
+    bl_label = "Takes"
+
+    @classmethod
+    def poll(cls, context):
+        st = state.get(context)
+        return st is not None and bool(st.owner) and state.selected_variant(st) is not None
+
+    def draw(self, context):
+        layout = self.layout
+        st = state.get(context)
+        model = state.parsed(st)[0]
+        variant = state.selected_variant(st, model)
+        column = layout.column(align=True)
+        for take in model.takes:
+            if take.category != variant.category:
+                continue
+            column.operator("animation_authoring.select_take", text=f"{take.role} / {take.body}: {take.id}",
+                            icon=_approval_icon(take.approval), depress=st.take == take.id).take = take.id
+        layout.operator("animation_authoring.import_take", icon="IMPORT")
+        take = state.selected_take(st, model)
+        if take is None:
+            return
+        box = layout.box()
+        box.label(text=take.id, icon="ACTION")
+        span = f"{take.range[0]}–{take.range[1]}" if take.range else "not set"
+        box.label(text=f"{take.frames['count']} frames, range {span}")
+        box.label(text=f"Provenance: {take.provenance.get('kind', '?')}")
+        for name in take.measurements:
+            box.label(text=f"Measured: {name}", icon="DRIVER_DISTANCE")
+        box.operator("animation_authoring.set_range", icon="PREVIEW_RANGE")
+        row = box.row(align=True)
+        for approval in manifest_module.APPROVALS:
+            row.operator("animation_authoring.set_approval", text=approval.capitalize(),
+                         depress=take.approval == approval).approval = approval
+        box.operator("animation_authoring.remove_take", icon="TRASH")
+
+
+def _category_panels() -> list[type]:
+    panels = []
+    for category in categories.all_categories():
+        panels.append(type(f"ANIMAUTH_PT_category_{category.name}", (_CategoryPanel,), {
+            "bl_idname": f"ANIMAUTH_PT_category_{category.name}",
+            "bl_label": category.label,
+            "category": category.name,
+        }))
+    return panels
+
+
+def classes() -> list[type]:
+    return [ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_takes]

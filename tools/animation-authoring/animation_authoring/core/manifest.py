@@ -170,6 +170,15 @@ def _join(path: str, name: str) -> str:
     return f"{path}.{name}" if path else name
 
 
+def parse(data: Any) -> tuple[Manifest, list[Issue]]:
+    """Read decoded JSON without validating it, returning the model and any structural problems.
+
+    Editors use this for work in progress, which may be invalid until the author finishes it.
+    """
+    issues: list[Issue] = []
+    return _parse(data, issues), issues
+
+
 def _parse(data: Any, issues: list[Issue]) -> Manifest:
     manifest = Manifest()
     if not _check_fields(data, "", TOP_FIELDS, issues):

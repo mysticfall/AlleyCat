@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "animation_authoring"
+version = "0.1.0"
+name = "AlleyCat Animation Authoring"
+tagline = "Author AlleyCat animation projects with Kimodo and SOMA"
+maintainer = "AlleyCat developers"
+type = "add-on"
+
+blender_version_min = "4.4.0"
+
+license = ["SPDX:MIT"]
+
+[permissions]
+files = "Read and write animation projects and the per-machine workspace"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc"]

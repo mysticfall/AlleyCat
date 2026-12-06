@@ -9,9 +9,10 @@ format is [Animation Project Format](../../specs/tooling/animation-authoring/pro
 | Path | Purpose |
 | --- | --- |
 | `animation_authoring/` | The Blender extension package. Importing it never imports Blender. |
-| `animation_authoring/core/` | UI-free core: manifest model, categories, project discovery and paired saves. |
+| `animation_authoring/core/` | UI-free core: manifest model, categories, editing, project discovery and paired saves. |
+| `animation_authoring/blender/` | Blender layer: workspace scene, operators, panels and preferences. |
 | `commands/` | Thin command-line wrappers over the core, for automation and checks. |
-| `tests/` | Tests for the core that run without Blender. |
+| `tests/` | Core tests that run without Blender, and headless Blender tests (skipped without Blender). |
 
 ## Animation Projects
 
@@ -72,6 +73,29 @@ Unknown, missing or repeated fields are errors.
 | --- | --- |
 | `idle` | `loop` |
 | `locomotion` | `forward`, `backward`, `left_noncross`, `right_noncross`, `left_cross`, `right_cross`, `left_turn`, `right_turn` |
+
+## Blender Extension
+
+The `animation_authoring/` package is a Blender extension (`blender_manifest.toml`). For development, install it from
+the repository with Blender's *Install from Disk* on a zip of that directory, or link the directory into a local
+extension repository. The extension's preferences hold per-machine settings: the game root (detected from the
+repository when left empty, or overridden with `ANIMATION_AUTHORING_GAME_ROOT`), the `kimodo_gen` executable, offline
+mode and the Kimodo model. None of these are stored in the repository.
+
+The **Animation** tab of the 3D view sidebar has these panels:
+
+- **Project:** open or create the project of the core game or a content pack, save it, switch the preview body, and
+  see validation issues.
+- **Variants:** list, add, edit and remove variants.
+- **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
+  steps.
+- **Takes:** import, preview, set the approved range from the timeline preview range, approve, reject and remove.
+
+Opening a project builds the *Animation Workspace* scene. The project's `Kimodo_Source` rig lives in its own
+*Animation Project* scene; the female and male calibrated setups are linked read-only as library overrides for preview
+and are never modified. Saving writes only the project scene and the take Actions, so the `.blend` carries no
+characters. A new project's rig is built from the calibrated setup's SOMA source with the calibration helpers removed.
+Takes may not animate the `_RET` or `_LOOK` helpers.
 
 ## Commands
 

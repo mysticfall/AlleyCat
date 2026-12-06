@@ -1,0 +1,114 @@
+"""Editor state of the open project, kept on the workspace scene so undo and the session see one copy.
+
+The manifest is held as unvalidated JSON (``manifest.to_data``) so work in progress may be invalid; saving validates.
+"""
+from __future__ import annotations
+
+import json
+
+import bpy
+
+from ..core import manifest as manifest_module
+from ..core import projects
+from . import workspace
+
+CORE_KEY = "core"
+PACK_PREFIX = "pack:"
+
+_cache: dict[str, tuple[manifest_module.Manifest, list[manifest_module.Issue]]] = {}
+
+
+def owner_key(owner: projects.Owner) -> str:
+    return CORE_KEY if owner.kind == projects.CORE else PACK_PREFIX + owner.name
+
+
+def owner_from_key(game_root, key: str) -> projects.Owner:
+    if key == CORE_KEY:
+        return projects.core_owner(game_root)
+    if key.startswith(PACK_PREFIX):
+        return projects.pack_owner(game_root, key[len(PACK_PREFIX):])
+    raise ValueError(f"unknown owner {key!r}")
+
+
+def _body_items(self, context):
+    return [(body, body.capitalize(), f"Preview on the {body} reference body") for body in manifest_module.BODIES]
+
+
+class AnimationAuthoringState(bpy.types.PropertyGroup):
+    owner: bpy.props.StringProperty(name="Owner", description="Owner of the open project ('core' or 'pack:<name>')")
+    manifest: bpy.props.StringProperty(name="Manifest", description="Unsaved manifest of the open project")
+    dirty: bpy.props.BoolProperty(name="Unsaved Changes")
+    variant_index: bpy.props.IntProperty(name="Variant", default=-1)
+    take: bpy.props.StringProperty(name="Take", description="Selected take id")
+    body: bpy.props.EnumProperty(name="Body", items=_body_items,
+                                 update=lambda self, context: workspace.show_body(self.body))
+
+
+def get(context: bpy.types.Context | None = None) -> AnimationAuthoringState | None:
+    scene = workspace.workspace_scene(create=False)
+    return scene.animation_authoring if scene is not None else None
+
+
+def require(context: bpy.types.Context | None = None) -> AnimationAuthoringState:
+    state = get(context)
+    if state is None or not state.owner:
+        raise RuntimeError("No animation project is open")
+    return state
+
+
+def is_open(context: bpy.types.Context | None = None) -> bool:
+    state = get(context)
+    return state is not None and bool(state.owner)
+
+
+def parsed(state: AnimationAuthoringState) -> tuple[manifest_module.Manifest, list[manifest_module.Issue]]:
+    """The manifest model and its structural problems (cached by text; callers must not mutate the result)."""
+    text = state.manifest or "{}"
+    if text not in _cache:
+        if len(_cache) > 8:
+            _cache.clear()
+        data = json.loads(text) if state.manifest else {"schema": manifest_module.SCHEMA, "variants": [], "takes": []}
+        model, issues = manifest_module.parse(data)
+        if not issues:
+            issues = manifest_module.validate(model)
+        _cache[text] = (model, issues)
+    return _cache[text]
+
+
+def editable(state: AnimationAuthoringState) -> manifest_module.Manifest:
+    """A fresh model to edit; store it back with `store`."""
+    data = json.loads(state.manifest) if state.manifest else {"schema": manifest_module.SCHEMA,
+                                                                "variants": [], "takes": []}
+    model, _ = manifest_module.parse(data)
+    return model
+
+
+def store(state: AnimationAuthoringState, model: manifest_module.Manifest, dirty: bool = True) -> None:
+    state.manifest = json.dumps(manifest_module.to_data(model))
+    if dirty:
+        state.dirty = True
+
+
+def selected_variant(state: AnimationAuthoringState,
+                     model: manifest_module.Manifest | None = None) -> manifest_module.Variant | None:
+    model = model or parsed(state)[0]
+    if 0 <= state.variant_index < len(model.variants):
+        return model.variants[state.variant_index]
+    return None
+
+
+def selected_take(state: AnimationAuthoringState,
+                  model: manifest_module.Manifest | None = None) -> manifest_module.Take | None:
+    model = model or parsed(state)[0]
+    return model.take(state.take) if state.take else None
+
+
+CLASSES = (AnimationAuthoringState,)
+
+
+def register() -> None:
+    bpy.types.Scene.animation_authoring = bpy.props.PointerProperty(type=AnimationAuthoringState)
+
+
+def unregister() -> None:
+    del bpy.types.Scene.animation_authoring

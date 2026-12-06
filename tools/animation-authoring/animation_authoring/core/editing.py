@@ -1,0 +1,111 @@
+"""Manifest edits shared by every front end.
+
+Each function changes a `Manifest` model in place and keeps references consistent (a removed take leaves no body-map
+entry behind, a ``both`` entry replaces per-body entries). None of them validates: editors show `manifest.validate`
+problems and save only a valid project.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from . import categories
+from .manifest import BODIES, BOTH, BODY_KEYS, ID_PATTERN, Manifest, Take, Variant
+
+
+def unique_take_id(manifest: Manifest, stem: str) -> str:
+    """A take id based on ``stem`` that no take uses yet, such as ``walk_forward_3``."""
+    taken = {take.id for take in manifest.takes}
+    if stem not in taken:
+        return stem
+    number = 2
+    while f"{stem}_{number}" in taken:
+        number += 1
+    return f"{stem}_{number}"
+
+
+def add_variant(manifest: Manifest, category: str, variant_id: str, tags: list[str], description: str) -> Variant:
+    if categories.get(category) is None:
+        raise ValueError(f'Unknown animation category "{category}"')
+    if manifest.variant(category, variant_id) is not None:
+        raise ValueError(f'{category} variant "{variant_id}" already exists')
+    variant = Variant(category=category, id=variant_id, tags=list(tags), description=description, roles={})
+    manifest.variants.append(variant)
+    return variant
+
+
+def update_variant(manifest: Manifest, variant: Variant, variant_id: str, tags: list[str],
+                   description: str) -> None:
+    other = manifest.variant(variant.category, variant_id)
+    if other is not None and other is not variant:
+        raise ValueError(f'{variant.category} variant "{variant_id}" already exists')
+    variant.id = variant_id
+    variant.tags = list(tags)
+    variant.description = description
+
+
+def remove_variant(manifest: Manifest, variant: Variant) -> None:
+    """Remove a variant; its takes stay in the project as unreferenced candidates."""
+    manifest.variants.remove(variant)
+
+
+def assign(variant: Variant, role: str, body: str, take_id: str) -> None:
+    """Use a take for one role and body key; ``both`` replaces per-body entries and vice versa."""
+    if body not in BODY_KEYS:
+        raise ValueError(f'unknown body type "{body}"')
+    bodies = variant.roles.setdefault(role, {})
+    if body == BOTH:
+        bodies.clear()
+    else:
+        bodies.pop(BOTH, None)
+    bodies[body] = take_id
+
+
+def unassign(variant: Variant, role: str, body: str) -> None:
+    bodies = variant.roles.get(role)
+    if not bodies:
+        return
+    bodies.pop(body, None)
+    if not bodies:
+        del variant.roles[role]
+
+
+def add_take(manifest: Manifest, take: Take) -> Take:
+    if not ID_PATTERN.fullmatch(take.id):
+        raise ValueError(f'"{take.id}" is not a valid take id')
+    if manifest.take(take.id) is not None:
+        raise ValueError(f'take "{take.id}" already exists')
+    manifest.takes.append(take)
+    return take
+
+
+def remove_take(manifest: Manifest, take: Take) -> None:
+    """Remove a take and every body-map entry that uses it."""
+    manifest.takes.remove(take)
+    for variant in manifest.variants:
+        for role in list(variant.roles):
+            for body in [key for key, value in variant.roles[role].items() if value == take.id]:
+                unassign(variant, role, body)
+
+
+def set_range(take: Take, start: int, end: int) -> None:
+    """Set a take's approved range (``start`` inclusive, ``end`` exclusive, sample indices).
+
+    Changing the range invalidates measurements taken over the old range and returns the take to candidate.
+    """
+    count = take.frames["count"]
+    start = max(0, min(start, count - 1))
+    end = max(start + 1, min(end, count))
+    if take.range != [start, end]:
+        take.range = [start, end]
+        take.measurements = {}
+        if take.approval == "approved":
+            take.approval = "candidate"
+
+
+def set_measurement(take: Take, name: str, record: dict[str, Any]) -> None:
+    take.measurements = {name: record}
+
+
+def bodies_for(take: Take) -> tuple[str, ...]:
+    """Body-map keys a take may fill."""
+    return (BOTH,) if take.body == BOTH else (take.body,) if take.body in BODIES else ()
