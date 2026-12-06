@@ -2,14 +2,16 @@
 
 Open this `wiki/` directory as the Obsidian vault.
 
-- **What must the game do?** The [Project Specifications](specs/index.md) contain player requirements,
-  technical contracts and acceptance criteria, organised by system.
-- **How does a part of the game work for developers?** The developer reference covers
-  [Content Packs](docs/content-packs.md) and the generated [GDScript API](docs/gdscript-api.md).
-- **How do agents deliver work?** The [Workflow](workflow/index.md) names the roles and their responsibilities.
-- **How do I run the project?** Start with the [developer README](../README.md).
+The knowledge base is organised around three questions:
 
-Specifications link to source files outside the vault; open those in your editor.
+- **[Game](game/index.md): what are we making, and why?** The game's vision, objectives and design principles.
+- **[Engineering](engineering/index.md): how do we build it well?** Implementation principles, conventions and
+  developer reference.
+- **[Workflow](workflow/index.md): how do we work together?** How the user and AI agents collaborate, and how that
+  collaboration improves itself.
+
+To run the project, start with the [developer README](../README.md). Some pages link to source files outside the
+vault; open those in your editor.
 
 QMD helps locate a requirement, reference page or workflow rule when you do not know its filename. Read the
 matching section in this checkout before citing it. For code symbols and callers, use Trail instead.

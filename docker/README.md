@@ -62,7 +62,7 @@ Environment variables:
 See the [image documentation](https://github.com/hwdsl2/docker-whisper-live) for the full environment-variable
 reference.
 
-### kev Decision Server (`alleycat-kev-decision-api`)
+### Kev Decision Server (`alleycat-kev-decision-api`)
 
 Typed-choice decision backend: the official `ggml-org/Kev-4B-GGUF` `Q4_K_M` build served by `llama-server`
 (llama.cpp build 12110, CUDA prebuilt, both release tarballs sha256-pinned at build time) through its native
@@ -70,15 +70,15 @@ Typed-choice decision backend: the official `ggml-org/Kev-4B-GGUF` `Q4_K_M` buil
 in — on first start the entrypoint downloads them into the persisted `kev-decision-data` volume and verifies the
 sha256 before serving (later starts reuse the cached file).
 
-The entrypoint (`kev-decision-server/entrypoint.sh`) pins a VRAM-bounded configuration (`--ctx-size 4096 --parallel 1 -fa on -ctk q8_0
--ctv q8_0 -ub 128 -b 128`, full GPU offload). llama-server's default context would allocate ~11.4 GiB VRAM on a
-16 GiB card; the bounded configuration needs ~3.4 GiB, which leaves room for the Whisper and Audio2Face services on
-the same GPU. The 4096-token context covers the largest observed decision prompts (~1.1k tokens) with margin. Do
-not remove these flags.
+The entrypoint (`kev-decision-server/entrypoint.sh`) pins a VRAM-bounded configuration (`--ctx-size 4096 --parallel 1
+-fa on -ctk q8_0 -ctv q8_0 -ub 128 -b 128`, full GPU offload). llama-server's default context would allocate ~11.4 GiB
+VRAM on a 16 GiB card; the bounded configuration needs ~3.4 GiB, which leaves room for the Whisper and Audio2Face
+services on the same GPU. The 4096-token context covers the largest observed decision prompts (~1.1k tokens) with
+margin. Do not remove these flags.
 
 The game's decision client uses this service by default: with no `Decision` configuration it sends the `SystemOne`
-dialect to `http://localhost:8081/v1/systemone` (see the [decision client README](../game/src/Mind/AI/Decision/README.md)).
-To query the endpoint by hand:
+dialect to `http://localhost:8081/v1/systemone` (see the [decision client
+README](../game/src/Mind/AI/Decision/README.md)). To query the endpoint by hand:
 
 ```sh
 curl -X POST http://localhost:8081/v1/systemone -H 'Content-Type: application/json' \
@@ -96,7 +96,21 @@ or container recreation** after this one-time migration:
 2. Recreate the WhisperLive service once: `docker compose up -d whisper-api`. The first multilingual start
    downloads the `small` model into the persisted `whisper-data` volume cache, which can take a few minutes.
 3. From then on, switch spoken language by selecting a different content pack at game launch. The game sends the
-   pack-resolved language and model on every transcription request, and later pack selections require no container
-   changes.
+   pack-resolved language on every transcription request (the backend's own configuration chooses the model), and later
+   pack selections require no container changes.
 
-See [Content Packs](../wiki/docs/content-packs.md) for how each pack declares its spoken language.
+See [Content Packs](../wiki/game/content-packs.md#setting-up-a-pack) for how each pack declares its spoken language.
+
+### Live Multilingual Checks
+
+To verify a migrated deployment by hand, without changing or restarting the containers between steps:
+
+1. Start an English pack and hold a voice conversation: the player's speech should transcribe as English and NPC
+   speech should be audible English.
+2. Relaunch with a Korean pack (by [launch option](../README.md#-launch-options) or a changed default pack). Korean
+   speech should transcribe as Korean, not translated to English, and NPC dialogue should be spoken in Korean.
+3. To tell a pack problem from a backend problem, relaunch with `-- --no-content-pack`: the game starts the built-in
+   English content.
+
+To confirm which pack was selected, set the `AlleyCat.Core.Content` log level to `Debug` in `game/AlleyCat.yaml`; the
+log then names the resolved content at startup.

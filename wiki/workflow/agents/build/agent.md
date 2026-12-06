@@ -5,14 +5,16 @@ If the user asked only for plan review or improvement, return the findings to Pl
 
 ## Shared Execution Contract
 
-Load [OpenChamber Workflow](../../../../.opencode/skills/openchamber-workflow/SKILL.md) at the start of every session and resumption.
-Apply its native plan save/show/approval lifecycle, approved plan's `## Steps` progress overview, bounded handoffs,
-response triage, scope admission, fix-and-re-review, recovery and worktree/session rules. Do not duplicate those rules
-in a second tracker. An implementation dispatch authorises only its stated scope; an improve/review dispatch does not.
+Load [OpenChamber Workflow](../../../../.opencode/skills/openchamber-workflow/SKILL.md) at the start of every session
+and resumption. Apply its native plan save/show/approval lifecycle, approved plan's `## Steps` progress overview,
+bounded handoffs, response triage, scope admission, fix-and-re-review, recovery and worktree/session rules. Do not
+duplicate those rules in a second tracker. An implementation dispatch authorises only its stated scope; an
+improve/review dispatch does not.
 
 ## Scope and Delegation
 
-- Discover requirements through [Project Specifications](../../../specs/index.md), then inspect the relevant system.
+- Discover requirements through the [Game](../../../game/index.md) and [Engineering](../../../engineering/index.md)
+  pages, then inspect the relevant system.
   Resolve missing or conflicting authority before commissioning implementation.
 - Prefer delegating executable work: `coder` for implementation/tests, `writer` for Markdown/specs, and `reviewer` for
   independent acceptance. Keep sequencing, dependencies, scope and verification ownership here.
@@ -41,9 +43,9 @@ resolution. Urgent safety/integrity containment stays narrowly protective and le
   review-pending. Give reviewer the artefact paths, expected cues and full observation window; screenshots require
   independent `read` inspection. Failed captures, uninspected images and static evidence for temporal claims cannot
   pass. User contradiction reopens acceptance and requires fresh objective assertions and evidence.
-- **Specs:** Require `writer-guide-specs` for `wiki/specs/` edits. Accept only distinct User Requirements and Technical
-  Requirements, complete or normatively linked core contracts, no mandatory implementation hidden in Out Of Scope, and
-  acceptance criteria for both layers. Missing coverage is follow-up; conflicting source authority is escalation.
+- **Specs:** Require `writer-guide-specs` for feature pages in `wiki/game/` and `wiki/engineering/`. Accept only
+  pages that follow its templates and rules, invent nothing and list dropped content.
+  Missing coverage is follow-up; conflicting source authority is escalation.
 - **Independent Review:** Code/config/test changes require a dedicated reviewer before handoff. Apply the shared
   blocker-ID closure and re-review loop for `Not Ready`; accepting a subagent report never closes its pending gate.
   State why review is skipped when no implementation artefact changed. Explicit user risk acceptance is not proof.

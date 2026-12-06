@@ -1,120 +1,79 @@
 ---
 name: writer-guide-specs
-description: Writer-only guide for specification writing under wiki/specs/.
+description: Writer-only guide for feature pages, game pages in wiki/game/ and engineering pages in wiki/engineering/.
 ---
 
-# Specification Writing Guide
+# Feature Page Writing Guide
 
-Use this guide when writing, rewriting, or materially updating files under `wiki/specs/`.
+Use this guide when writing or updating a feature area's game page or engineering page.
 
-## Objective
+## Goal
 
-Produce specifications that are authoritative for:
+The two pages of an area are its single source of truth. Together they must allow a clean-room implementation that
+results in a game working much like the current one.
 
-1. user-facing behaviour and outcomes, and
-2. implementation contracts required to deliver those outcomes.
+- **Game page** (`wiki/game/<area>.md`): what the feature aims to achieve, in relation to `wiki/game/vision.md`.
+- **Engineering page** (`wiki/engineering/<area>.md`): the design, approaches and rationale that would lead to an
+  equivalent codebase, not the same one. The code documents itself.
 
-Keep both layers explicit and separate.
+Keep pages concise yet readable: drop redundant information rather than compacting expression.
 
-Specifications should supplement the code, not mirror it. Capture design purpose, intent, constraints, and context that
-are not immediately obvious from reading the implementation or interface alone.
+An area with nothing player-visible, such as Runtime Foundations, Testing or Developer Tools, is engineering-only: it
+gets an engineering page and no game page.
 
-Default starting point: `@wiki/specs/template/feature-spec-template.md`.
+For a developer tool, how it is built and how to use it are separate subjects. Its design goes on an engineering page
+in `wiki/engineering/`; its usage manual stays with the tool, in its README. `wiki/engineering/index.md` lists the
+design page under `Pages` and the manual under `Tool Manuals`, so both are easy to find.
 
-## Source Of Truth
+## Templates
 
-- User request and intended spec scope.
-- Existing related specs reachable from `@wiki/specs/index.md`.
+Start from [Game Page](templates/game-page.md) and [Engineering Page](templates/engineering-page.md). Keep their
+sections and order; omit `Limits`, `Interfaces` and `Current Gaps` when they would be empty. A game page keeps
+`Limits` whenever it has `Current Gaps`.
 
-## Required Specification Shape
+## Game Pages
 
-For feature/component specs, include or preserve sections with equivalent intent:
+- No implementation detail.
+- `Purpose` links the vision goals or principles the feature serves.
+- Each `Player Experience` item is an outcome someone can check by playing the game, as the player or content author.
+  Group items under `###` subheadings when the list is long.
+- `Limits` holds only what a reader would otherwise assume the feature does.
+- Describe an error path only when it has an alternative that lets play continue. Error notification and logging are
+  coding conventions, not page content.
 
-1. `Requirement`
-2. `Goal`
-3. `User Requirements`
-4. `Technical Requirements`
-5. `In Scope`
-6. `Out Of Scope`
-7. `Acceptance Criteria`
-8. `References`
+## Engineering Pages
 
-Parent or umbrella specs may keep details high-level, but must still identify both requirement layers and where
-normative technical contracts live.
+- Describe design and rationale, not the code: no method or class lists, signatures, field-by-field behaviour or
+  tuning constants.
+- Name only types that are extension points or configuration surfaces authors or other systems depend on (for example
+  `SpeechGenerator`); describe everything else by role.
+- Put the events, data and interfaces other systems consume, and what each guarantees, in `Design`'s `Interfaces`
+  subsection. Omit it when nothing outside the area depends on the feature.
+- `Verification` states what tests must prove, by behaviour, not a list of test files.
+- Cross-cutting principles and conventions are out of scope: note candidates for the user; don't settle them.
 
-## Brevity And Value Density
+## Both Pages
 
-- Keep specs as short as the problem allows.
-- Do not pad a simple feature spec to resemble the length of a complex systems spec.
-- Prefer concise statements of intent, constraints, and rationale over exhaustive restatement of code-visible details.
-- If a reader can learn the same fact just by reading a small interface or obvious implementation shape, omit it unless
-  the spec needs that fact to explain a non-obvious design decision.
-- Use the spec to explain why the design exists, what behaviour or boundaries matter, and what future contributors must
-  preserve.
+- Link the pair: the game page's `Design` links the engineering page; the engineering `Overview` links the game page.
+  An engineering-only area's `Overview` states that the area has no game page.
+- List each new page under `## Pages` on its section's index (`wiki/game/index.md`, `wiki/engineering/index.md`).
+- Describe the intended behaviour the user has confirmed. Where the code differs, list each difference and what
+  happens today under `Current Gaps`, pointing to it from the affected text, and remove the bullet once fixed.
+  Elsewhere, never present a gap as current behaviour.
+- One page per area. Split it into a folder only when the lint rule `AC003` page-length fails; the limit and the folder
+  convention are in the [Markdown Lint README](../../../tools/markdown-lint/README.md).
+- No spec IDs: never cite or create them.
+- State defaults that define how the feature feels, such as which engines ship by default.
+- No Acceptance Criteria, In Scope or review-contract sections.
 
-## Writing Rules
+## Changing a Page
 
-1. Keep requirement layers explicit and separate:
-   - **User Requirements** for player/user-visible behaviour and outcomes.
-   - **Technical Requirements** for implementation contracts needed to deliver those outcomes.
-2. Technical requirements must be actionable for implementers. Include concrete delivery contracts where relevant, while
-   keeping tuning values flexible where appropriate.
-3. `Out Of Scope` may defer optional extensions or unrelated systems, but must not exclude core implementation
-   requirements needed to implement, integrate, or validate the feature.
-4. Acceptance criteria must verify both user and technical requirement layers.
-5. If technical detail is intentionally defined on a child page, contract page, or implementation-notes page, link it
-   explicitly and state that it is a normative dependency for implementation.
-
-## Layering Rules
-
-- **User Requirements** define player/user-visible behaviour, interactions, and outcomes.
-- **Technical Requirements** define implementation obligations and boundaries, for example Godot node setup/topology,
-  runtime integration boundaries, state-machine architecture, data contracts, and validation hooks.
-- Keep tunable values flexible where appropriate, for example thresholds, filter constants, and tuning curves, but do
-  not omit implementation structure that delivery depends on.
-- For simple contracts, keep technical requirements focused on non-obvious behavioural or integration constraints rather
-  than copying signatures, properties, or enum members from code.
-
-## Out Of Scope Guardrails
-
-`Out Of Scope` can defer optional or unrelated work. It must not exclude mandatory implementation requirements.
-
-Allowed examples:
-
-- exact threshold numbers or final tuning constants,
-- optional expansion states/features,
-- unrelated subsystems.
-
-Disallowed examples:
-
-- required solver/node setup needed to deliver the feature,
-- required runtime wiring or state-machine architecture contracts,
-- required verification instrumentation needed by acceptance criteria.
-
-## Acceptance Traceability
-
-Acceptance criteria must verify both requirement layers.
-
-Use either:
-
-- explicit criteria that clearly cover user and technical requirements, or
-- a short traceability map: requirement group → acceptance criteria IDs.
+- Where the pages, the code and the user's decisions disagree, or something essential is unclear, ask rather than
+  guess. Invent no requirement.
+- List for the user anything removed as non-essential.
 
 ## Consistency Checks
 
-- Requirement Layer Coverage: User Requirements = pass/fail; Technical Requirements = pass/fail.
-- Out-Of-Scope Audit: pass/fail.
-- Acceptance Traceability: pass/fail.
-- Brevity Audit: pass/fail.
-- Line-Length Audit (<=120 chars): pass/fail.
-- Spec navigation remains reachable from `@wiki/specs/index.md`.
-- Links to parent, child, and related specs remain valid.
-- New requirements do not contradict accepted source-of-truth specs.
-
-If any item is `fail` or uncertain, escalate instead of guessing.
-
-## Escalate Immediately When
-
-- A request attempts to classify required implementation contracts as out of scope.
-- The requested wording introduces behaviour or implementation scope not supported by the user request or related specs.
-- Requirement ownership between specs is unclear enough that writing would create competing sources of truth.
+Report pass/fail for: template sections; game page free of implementation detail; no code description on the
+engineering page; no spec IDs; pair and vision links resolve; nothing invented; removed content listed. Escalate any
+failure or uncertainty instead of guessing.

@@ -5,7 +5,8 @@ description: General guidelines for working with Godot 3D APIs. Use this skill w
 
 # Godot 3D Guidelines
 
-This skill provides general guidance for working with Godot's 3D system, focusing on common pitfalls and conventions that are easy to get wrong.
+This skill provides general guidance for working with Godot's 3D system, focusing on common pitfalls and conventions
+that are easy to get wrong.
 
 ## Axis Conventions
 
@@ -39,7 +40,8 @@ This differs from Godot's native world-space convention where forward is -Z.
 
 **Why it matters:**
 
-If you hard-code `Vector3.Forward` (which is -Z) in code that operates on skeleton-local positions, you'll get the wrong direction on this rig. The same applies to left/right — avatar-right resolves to -X, not +X.
+If you hard-code `Vector3.Forward` (which is -Z) in code that operates on skeleton-local positions, you'll get the wrong
+direction on this rig. The same applies to left/right — avatar-right resolves to -X, not +X.
 
 **How to check:**
 
@@ -50,7 +52,8 @@ Look at the container transform in the scene file. For example, in `.tscn`:
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 ```
 
-The rotation component (the upper-left 3x3 of the Transform3D) reveals the orientation. A 180° Y rotation flips forward/back and left/right in skeleton-local terms.
+The rotation component (the upper-left 3x3 of the Transform3D) reveals the orientation. A 180° Y rotation flips
+forward/back and left/right in skeleton-local terms.
 
 **Safe pattern:**
 
@@ -65,31 +68,38 @@ HipLimitSemanticFrame frame = HipLimitSemanticFrame.ReferenceRig;
 Vector3 avatarForwardResolved = frame.AvatarForwardLocal;  // +Z — correct for this rig
 ```
 
-The `HipLimitSemanticFrame` in this project demonstrates the pattern — it encodes the avatar-relative-to-skeleton-local mapping once, so callers don't need to know the rotation.
+The `HipLimitSemanticFrame` in this project demonstrates the pattern — it encodes the avatar-relative-to-skeleton-local
+mapping once, so callers don't need to know the rotation.
 
 **Testing for this bug:**
 
-When writing tests for skeleton-local calculations, use a rig with the actual orientation, not an identity-basis skeleton. Tests on identity skeletons will pass even when the axis mapping is wrong.
+When writing tests for skeleton-local calculations, use a rig with the actual orientation, not an identity-basis
+skeleton. Tests on identity skeletons will pass even when the axis mapping is wrong.
 
 ### General 3D Guidelines
 
 #### Transform Precedences
 
-- **Global transforms** (`GlobalTransform`) are authoritative for world-space position and are rarely directly manipulated — use local transforms and let Godot's scene tree handle propagation.
+- **Global transforms** (`GlobalTransform`) are authoritative for world-space position and are rarely directly
+  manipulated — use local transforms and let Godot's scene tree handle propagation.
 - **Local transforms** (`Transform3D`) are the working level for most game logic.
-- **Basis** (`Basis`) represents rotation and scale. For rotation-only operations, prefer `Transform3D.Basis` or `Quaternion` over Euler angles to avoid gimbal lock.
+- **Basis** (`Basis`) represents rotation and scale. For rotation-only operations, prefer `Transform3D.Basis` or
+  `Quaternion` over Euler angles to avoid gimbal lock.
 
 #### Vector Directions
 
 - Godot uses a **right-handed** coordinate system.
 - **+Y is up**, **-Z is forward** in world space.
-- Be cautious with `Vector3.Up`, `Vector3.Forward`, etc. — these are world-space constants and may not match your object's local orientation.
+- Be cautious with `Vector3.Up`, `Vector3.Forward`, etc. — these are world-space constants and may not match your
+  object's local orientation.
 
 #### Skeleton Considerations
 
-- Bone positions are in **skeleton-local space** after `Skeleton3D.GetBoneGlobalRest()` is called — the returned `Transform3D.Origin` is relative to the skeleton root, not world space.
+- Bone positions are in **skeleton-local space** after `Skeleton3D.GetBoneGlobalRest()` is called — the returned
+  `Transform3D.Origin` is relative to the skeleton root, not world space.
 - When doing IK or pose math, always verify whether you're working in world, rig-container, or skeleton-local space.
-- AnimationPlayer/AnimationTree outputs are sampled into skeleton-local bone transforms — any custom IK logic must consume and produce in that same space.
+- AnimationPlayer/AnimationTree outputs are sampled into skeleton-local bone transforms — any custom IK logic must
+  consume and produce in that same space.
 
 #### Animation Position Tracks and Motion Scale
 
@@ -113,14 +123,17 @@ raw keys and evaluated positions can differ even when coordinate frames are corr
 - `PhysicsDirectSpaceState3D.IntersectRay()` returns collision points in **world space**.
 - Convert to local space before applying to character-specific logic: `to_local(point)`.
 
-#### Common Mistakes to Avoid
+#### Common Mistakes To Avoid
 
 1. **Hard-coding world-space directions** in local-space calculations — always verify the intended frame.
-2. **Confusing Transform3D multiplication order** — in Godot, `a * b` means "apply a after b", i.e., `b`'s transform is expressed in `a`'s space. This is right-to-left composition.
-3. **Ignoring scale in Basis** — `Transform3D.Basis` includes scale. If you need rotation only, extract it explicitly or normalise.
-4. **Forgetting to normalise vectors** — direction vectors from math operations may not be unit length, which causes unexpected behaviour in distance-based calculations.
+2. **Confusing Transform3D multiplication order** — in Godot, `a * b` means "apply a after b", i.e., `b`'s transform is
+   expressed in `a`'s space. This is right-to-left composition.
+3. **Ignoring scale in Basis** — `Transform3D.Basis` includes scale. If you need rotation only, extract it explicitly or
+   normalise.
+4. **Forgetting to normalise vectors** — direction vectors from math operations may not be unit length, which causes
+   unexpected behaviour in distance-based calculations.
 
 ## References
 
 - This project's skeleton axis mapping is encoded in `HipLimitSemanticFrame` (`game/src/IK/Pose/HipLimitFrame.cs`).
-- For IK-specific conventions, see the IK contract specs in `wiki/specs/ik/`.
+- For IK conventions, see the [Player Body](../../../wiki/engineering/player-body.md) engineering page.

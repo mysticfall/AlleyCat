@@ -25,6 +25,8 @@ The project provides these reusable photobooth base scenes:
 
 Photobooths are optional evidence tools. Prefer the actual scene or harness when it reproduces the report more
 representatively. When a photobooth is appropriate, use the most specific scene that matches the verification need.
+The photobooth helper API (`CameraRig`, `DebugMarker`, `Photobooth`, `SceneUtils`) is in the generated
+[GDScript API](references/gdscript-api.md).
 
 ## Debug Device, Not a Test
 

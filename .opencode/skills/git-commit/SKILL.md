@@ -19,7 +19,8 @@ description: Use this skill when preparing and creating Git commits.
 
 - Title: short, specific, and punctuated.
 - Body: explain why the change exists unless the intention and purpose are already obvious from the title.
-- Focus the body on intention, purpose, and context rather than merely enumerating changed files or implementation steps.
+- Focus the body on intention, purpose, and context rather than merely enumerating changed files or implementation
+  steps.
 
 Example title format:
 

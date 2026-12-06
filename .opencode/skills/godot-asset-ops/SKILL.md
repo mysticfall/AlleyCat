@@ -143,7 +143,7 @@ When assigning a C# script to a node in a scene, if that script defines a custom
 
 Desired `.tscn` output format:
 
-```
+```text
 script = ExtResource("1_4of4h")
 metadata/_custom_type_script = "uid://dv076impllmml"
 ```
@@ -187,7 +187,7 @@ references. Godot's `ResourceSaver.save()` often strips UID metadata from extern
 
 A scene that references another resource like this:
 
-```
+```text
 [ext_resource type="AnimationTree" path="res://path/to/resource.tres" uid="uid://abc123"]
 ```
 

@@ -21,9 +21,10 @@ At the start of every review, identify the review context and load the matching 
 
 - **Implementation, tests, tools, Godot scenes/resources, or visual acceptance**:
   `reviewer-checklist-implementation`.
-- **Specifications under `wiki/specs/`**: `reviewer-checklist-specs`.
+- **Feature pages in `wiki/game/` and `wiki/engineering/`**:
+  `reviewer-checklist-specs`.
 - **OpenCode agents, skills, commands, MCP, or configuration**: `reviewer-checklist-opencode`.
-- **Lore Markdown or graph artefacts**: `reviewer-checklist-lore`.
+- **Lore Markdown**: `reviewer-checklist-lore`.
 - **Documentation or workflow notes**: `reviewer-checklist-documentation`.
 
 When any selected checklist requires Markdown structure, navigation, or authoring-quality review, also load

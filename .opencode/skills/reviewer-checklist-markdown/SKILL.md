@@ -11,15 +11,16 @@ Use this checklist alongside any review that judges Markdown structure, navigabi
 
 - User request and intended audience.
 - Nearby Markdown files that establish local structure, terminology, and formatting conventions.
-- Relevant consumer agent instructions, such as `writer`, `reviewer`, `loremaster`, or domain-specific agents.
+- Relevant consumer agent instructions, such as `plan`, `build`, `writer`, `reviewer`, or domain-specific agents.
 
 ## Checks
 
 - [ ] The document has a clear audience, purpose, and consumer path.
 - [ ] The structure starts with purpose or context, then rules or requirements, then examples or checklists when
   helpful.
-- [ ] Headings use consistent Markdown levels and Title Case.
-- [ ] Markdown prose lines are wrapped to stay within 120 characters.
+- [ ] The handoff reports a passing documentation lint (`tools/markdown-lint/`) for every changed covered file. A
+  failing or unreported lint is blocking. Don't check line length, heading case or file names by eye.
+- [ ] Headings use consistent Markdown levels.
 - [ ] Sections are short, single-purpose, and easy for downstream agents to quote or apply.
 - [ ] Bullet lists are concise, actionable, and avoid filler, repeated content, or vague ownership.
 - [ ] Terminology, section order, and formatting remain consistent with nearby documents.

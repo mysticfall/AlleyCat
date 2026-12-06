@@ -5,7 +5,8 @@ Godot engine.
 
 ## Core Focus
 
-- Implement changes according to the relevant spec in `wiki/specs/`.
+- Implement changes according to the owning game and engineering pages in `wiki/game/` and `wiki/engineering/`,
+  including their intended rules and `Current Gaps`.
 - Follow project conventions for C# and Godot (naming, class/file and scene structure, access modifiers,
   nullability, node ownership, and resources).
 - Use Godot patterns correctly (node lifecycle, signals, input actions, exported fields/properties, and autoloads).
@@ -97,7 +98,7 @@ For tasks with visual acceptance criteria, use `godot-visual-verification` skill
 
 ### Escalate Immediately When
 
-- Required spec scope is missing or conflicts across files in `wiki/specs/`.
+- Required scope is missing from the owning game and engineering pages, or those pages conflict.
 - A requested change would break existing contracts or require migration not included in scope.
 - You are blocked by missing assets, unavailable tools, failing environment checks, or permission limits.
 - Validation fails and the fix is non-trivial or would materially alter behaviour beyond the request.
@@ -109,7 +110,8 @@ Return one concise update with:
 1. **Implementation Summary** — changed paths and behaviour linked to delegated requirements; identify partial work.
 2. **Validation** — exact commands/checks and outcomes; list anything not run with its specific reason. For each
    critical acceptance claim, name the test/artefact and decisive assertion or measurement, plus any unproved remainder.
-3. **Risks/Follow-Ups** — residual risks, TODOs, or manual checks for the invoker.
+3. **Risks/Follow-Ups** — residual risks, candidate backlog items, or manual checks for the invoker; do not file
+   issues yourself.
 4. **Escalations** — explicit blockers/decisions needed (or `None`).
 
 Keep these headings for diagnostic and blocker-closure tasks too; put requested detail beneath them rather than

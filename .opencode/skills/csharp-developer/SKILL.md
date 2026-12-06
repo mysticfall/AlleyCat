@@ -32,17 +32,18 @@ internal sealed partial class MockXrManagerCamera(Camera3D cameraNode) : XRManag
 ```
 
 ## Naming Conventions
+
 - Write abbreviations in uppercase when they appear as standalone words in identifiers. For example, `UIButton`,
   `XRInterface`, or `HTTPClient` — not `UiButton`, `XrInterface`, or `HttpClient`.
 - Apply this rule consistently to acronyms (two or more letters) such as UI, XR, HTTP, API, ID, and URL.
 
-
 ## Node Access
 
-- Use `RequireNode<T>` (defined in `AlleyCat.Common.NodeExtensions`) instead of `GetNode<T>` or `GetNodeOrNull<T>` when a component
-  **requires** a child node to function — a missing node indicates a scene-authoring bug.
+- Use `RequireNode<T>` (defined in `AlleyCat.Common.NodeExtensions`) instead of `GetNode<T>` or `GetNodeOrNull<T>` when
+  a component **requires** a child node to function — a missing node indicates a scene-authoring bug.
 - Bring the extension method into scope with `using AlleyCat.Common;`.
-- After resolving a required node in `_Ready()`, use the **null-forgiving operator (`!`)** when accessing members that are guaranteed to be non-null:
+- After resolving a required node in `_Ready()`, use the **null-forgiving operator (`!`)** when accessing members that
+  are guaranteed to be non-null:
 
 ```csharp
 using AlleyCat.Common;
@@ -54,7 +55,8 @@ Sprite2D logo = this.RequireNode<Sprite2D>("Logo/Image");
 Texture2D texture = logo!.Texture;
 ```
 
-- This approach removes defensive null-checks for nodes resolved via `RequireNode`. The assertion is appropriate because:
+- This approach removes defensive null-checks for nodes resolved via `RequireNode`. The assertion is appropriate
+  because:
   - `RequireNode` throws if the node is missing → a scene-authoring bug is caught at runtime.
   - After `_Ready()`, the node is guaranteed to exist for the lifetime of the component.
 
@@ -71,13 +73,15 @@ Label3D label = this.RequireNode<Label3D>("Label3D");
 
 ## Component and Trait Pattern
 
-For reusable gameplay behaviour, follow [CORE-003: Component/Trait System](../../../wiki/specs/core/003-component-system/index.md):
+For reusable gameplay behaviour, follow [Runtime Foundations:
+Components](../../../wiki/engineering/runtime-foundations/index.md#components):
 
 - **Components** implementing reusable capability should implement `IComponent` (defined in `AlleyCat.Core`).
-- **Holders** (entities owning components) should implement `IComponentHolder` with an explicit/cached list of components,
-  providing deterministic iteration order.
+- **Holders** (entities owning components) should implement `IComponentHolder` with an explicit/cached list of
+  components, providing deterministic iteration order.
 - Query components using extension methods on `IComponentHolder` (bring into scope with `using AlleyCat.Core;`):
-  - `RequireComponent<T>` — returns the single matching component or throws `InvalidOperationException` with clear holder/type information.
+  - `RequireComponent<T>` — returns the single matching component or throws `InvalidOperationException` with clear
+    holder/type information.
   - `TryGetComponent<T>(out T? component)` — returns `true` when exactly one match is found.
   - `GetComponents<T>()` — returns all matching components in deterministic order.
 
@@ -101,10 +105,13 @@ IReadOnlyList<ILocomotion> locomotionComponents = holder.GetComponents<ILocomoti
 
 - **Interface naming**:
   - **Capability interfaces** (what a component provides) name the behaviour: `ILocomotion`, `ISpeechGenerator`.
-  - **Trait interfaces** (what a holder can do) use adjective/noun naming: `ILocomotive`, `IAnimatable`, `ISeeing`, `ISpeaking`.
+  - **Trait interfaces** (what a holder can do) use adjective/noun naming: `ILocomotive`, `IAnimatable`, `ISeeing`,
+    `ISpeaking`.
   - Use `IHasX` naming when adjective/noun is unclear (for example `IHasInventory`).
-- **Default interface members** are permitted only for typed consumption — do not use them as true mixins to inject concrete implementation.
-- **Do not force interfaces** on every Godot node or where Godot serialisation is brittle. Prefer composition through holder pattern when appropriate.
+- **Default interface members** are permitted only for typed consumption — do not use them as true mixins to inject
+  concrete implementation.
+- **Do not force interfaces** on every Godot node or where Godot serialisation is brittle. Prefer composition through
+  holder pattern when appropriate.
 
 ## Late-Bound Dependency Convention
 

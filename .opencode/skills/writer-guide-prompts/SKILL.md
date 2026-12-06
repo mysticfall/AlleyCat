@@ -10,16 +10,16 @@ Use this guide when writing, rewriting, or editing authored prompt files under `
 ## Scope
 
 - These conventions apply only to authored prompt files (`game/prompts/*.md`).
-- They do not apply to `wiki/specs/`, tests, code, or other documentation.
+- They do not apply to feature pages in `wiki/game/` and `wiki/engineering/`, tests, code, or other documentation.
 - Lore pages (`game/lore/**`, including content-pack lore roots) follow `.opencode/skills/writer-guide-lore/SKILL.md`.
 
 ## Source Of Truth
 
 - User request and intended prompt-file scope.
-- `@wiki/specs/ai/003-prompt-api/index.md` TR-12–TR-18 for the mandatory guidance topics of `game/prompts/mind.md`,
-  including TR-18's canonical-reference and backtick presentation teaching.
-- `@wiki/specs/ai/004-lore-backstory/index.md` UR-22–UR-25 and TR-51 for the canonical ID grammar and the universal
-  backtick rule.
+- `@wiki/engineering/character-minds/prompts-and-templating.md` (Prompts) for the mandatory guidance topics of
+  `game/prompts/mind.md`, including its canonical-reference and backtick presentation teaching.
+- `@wiki/engineering/stories-and-lore.md` (Entries and Identity, Presentation) for the canonical ID grammar and the
+  universal backtick rule.
 
 ## Formatting Rules
 
@@ -46,10 +46,12 @@ the model unchanged.
 
 ## Content Ownership
 
-- The guidance content of `game/prompts/mind.md` is spec-owned: AI-003 TR-12–TR-18 define its mandatory topics
+- The guidance content of `game/prompts/mind.md` is owned by the Character Minds pages, which define its mandatory
+  topics
   (event-history interpretation, current-scene interpretation, action selection, available watch tools, and lore
   discovery/retrieval with canonical-reference teaching); exact prose stays tunable.
-- This guide licenses formatting changes only; substantive guidance changes in `mind.md` need AI-003-backed scope.
+- This guide licenses formatting changes only; substantive guidance changes in `mind.md` need scope backed by
+  the Character Minds pages.
 - Preserve the distinction taught in `mind.md`'s `# Subject References` section: prose references wrap IDs and tool
   names in backticks, while tool arguments take the exact bare ID string without backticks.
 
@@ -63,13 +65,13 @@ the model unchanged.
 - Subject-Reference Distinction: pass/fail — prose ID references remain backticked and tool-argument ID references
   remain bare.
 - Scope Audit: pass/fail — only files under `game/prompts/` changed, and `mind.md` guidance content changed only
-  under an AI-003-backed request.
+  under a request backed by the Character Minds pages.
 
 If any item is `fail` or uncertain, escalate instead of guessing.
 
 ## Escalate Immediately When
 
-- A request changes `mind.md` guidance content beyond formatting without AI-003 backing.
+- A request changes `mind.md` guidance content beyond formatting without backing from the Character Minds pages.
 - A requested edit would break the backticked-prose versus bare-tool-argument distinction in `# Subject References`,
   or reintroduce authoring dot-handle or other non-canonical lore references.
-- The task targets lore pages, `wiki/specs/`, tests, or code; use the matching guide or stop.
+- The task targets lore pages, feature pages, tests, or code; use the matching guide or stop.

@@ -1,24 +1,47 @@
 ---
 name: writer-guide-lore
-description: Writer-only guide for delegated perspective lore writing.
+description: >-
+  Perspective lore guide: content context, canon ownership and authoring rules for game/lore/ and content-pack lore.
+  Load when planning, delegating, writing or checking lore entries.
 ---
 
 # Lore Writing Guide
 
-Use this guide when `loremaster` delegates perspective lore writing under `game/lore/` or
-`game/content/<content-id>/lore/`. The formatting conventions below apply equally to both roots; applying them
-within a content pack is that pack's authors' responsibility, and delegated lore edits do not retrofit existing
-pack content to conform.
+Use this guide for perspective lore work under `game/lore/` or `game/content/<content-id>/lore/`, whether Build or
+Plan leads it or `writer` drafts it. The formatting conventions below apply equally to both roots; applying them
+within a content pack is that pack's authors' responsibility, and lore edits do not retrofit existing pack content to
+conform.
 
 ## Source Of Truth
 
-- `loremaster` delegation packet.
-- Approved source material supplied by `loremaster`.
-- `@wiki/specs/ai/004-lore-backstory/index.md`.
+- `@wiki/engineering/stories-and-lore.md` — normative for layout, identity, selection, and current boundaries.
+- Markdown under the active lore root — the human source of truth for each character perspective.
+- The invoking agent's brief and the source material the user approved for canon use.
+
+When the Stories And Lore engineering page or this guide changes, check that the other and the affected lore files still
+conform; report any drift instead of completing silently.
+
+## Content Context Selection
+
+Every lore task has an active content id and lore root:
+
+- use `default` with `game/lore/` when no content pack is named and the request fits the default content root,
+- use `game/content/<content-id>/lore/` when the user names a content pack or the affected files are already there,
+- ask the user before choosing when several content contexts could apply.
+
+## Canon Decisions
+
+Canon decisions belong to the user, not to any agent. Ask the user before:
+
+- promoting AI-inferred concepts, facts, or relation changes into canon,
+- merging duplicates or making destructive edits,
+- blending omniscient canonical constraints into character belief lore — suggest system or developer rules, or a
+  future narrator/game-master channel, instead,
+- selecting a lore root when the content context is ambiguous.
 
 ## Invocation Requirements
 
-If delegated lore writing lacks any item below, ask the invoker for clarification before editing:
+If lore writing lacks any item below, ask the invoking agent for clarification before editing:
 
 1. active content id and lore root,
 2. observer full ID and perspective path (for example `char:vadim` and `perspectives/char/vadim/`),
@@ -28,11 +51,11 @@ If delegated lore writing lacks any item below, ask the invoker for clarificatio
 6. intended reader/consumer of the entry, especially whether it is prompt-available.
 
 When a perspective entry is bound to a canonical counterpart, the canonical path must be supplied or unambiguously
-derivable from the target entry path. If it is not, stop and ask the invoker which canonical entry owns the structure.
+derivable from the target entry path. If it is not, stop and ask which canonical entry owns the structure.
 
 ## Writing Rules
 
-1. Treat `loremaster` as the canon decision owner. Write only within the active content id, lore root, source paths,
+1. Treat the user as the canon decision owner. Write only within the active content id, lore root, source paths,
    observer id, and intended perspective supplied by the invocation.
 2. Write character perspective entries as observer-available knowledge: beliefs, memories, assumptions, or available
    context, not omniscient canon plus a belief overlay.
@@ -87,7 +110,8 @@ derivable from the target entry path. If it is not, stop and ask the invoker whi
    - use sentence case with an initial capital, on a single line, with no authoring notes or source paths,
    - existing lowercase metadata keys, `type` values, and boolean tokens stay lowercase.
 8. Do not use canonical lore as an automatic fallback. A missing perspective entry means no prompt-available contextual
-   knowledge for that observer and subject.
+   knowledge for that observer and subject. Do not duplicate every canonical entry for every character; add a
+   perspective entry only when that observer should know or reason about the subject.
 9. Do not invent lore facts, relationships, memories, aliases, tags, links, or concrete prompt-usable facts.
 10. If a concrete detail may affect dialogue or action, either state the supplied value, state that it is unknown,
     unavailable, or not prompt-relevant, or omit it.
@@ -99,9 +123,9 @@ derivable from the target entry path. If it is not, stop and ask the invoker whi
     - place the entry under `perspectives/<observer-type>/<observer-id>/` at the canonical path mirroring the wiki
       layout — `characters/<subject-id>.md` and `locations/<subject-id>.md` sit directly in their collections, named
       after the subject they bind, and `world/**/*.md` nests at any depth — so the kind and subject binding derive
-      from the tree position, never from frontmatter; `dialogue.md` (AI-012 dialogue examples) is opaque to lore
+      from the tree position, never from frontmatter; `dialogue.md` (dialogue examples) is opaque to lore
       parsing and follows its own speaker-label convention,
-    - keep the same collection/category and filename stem unless the invoker explicitly approves a remap,
+    - keep the same collection/category and filename stem unless the invoking agent explicitly approves a remap,
     - keep the same Markdown heading outline, including section order and heading levels, under the H1-less
       convention where authored sections start at `#`,
     - keep perspective-specific prose inside the matching canonical sections instead of adding, removing, or reordering
@@ -121,7 +145,7 @@ derivable from the target entry path. If it is not, stop and ask the invoker whi
 14. Preserve valid frontmatter, aliases, tags, wiki links, typed links, and existing authored wording unless the request
     explicitly scopes a change.
 15. Keep prose concise and perspective-safe: prefer direct statements the observer can use over meta-commentary about
-    canon, tooling, or compilation.
+    canon or tooling.
 16. Start entry body content directly after the frontmatter: do not author a title H1 duplicating the frontmatter
     `title`, and start authored sections at `#`. Author each paragraph on a single line, with no linebreaks inside
     sentences and exactly one blank line between paragraphs; never hard-wrap prose.
@@ -164,7 +188,7 @@ Display titles (frontmatter `title`, Title Case, independent of IDs):
 ## Consistency Checks
 
 - Active content id, lore root, observer perspective, and target collection are explicit.
-- The entry remains reachable through the active lore root and AI-004 layout: perspective entries sit at
+- The entry remains reachable through the active lore root and the Stories And Lore layout: perspective entries sit at
   `perspectives/<observer-type>/<observer-id>/<canonical path>` mirroring the wiki tree, with flat subject-named
   `characters/` and `locations/` pages and `world/` nesting at any depth.
 - Counterpart comparison is reported for perspective-bound entries, including canonical path, path/category result,
@@ -194,7 +218,8 @@ Display titles (frontmatter `title`, Title Case, independent of IDs):
   and a label of display name plus the target entry's backticked composed canonical full ID in parentheses; annotated
   pipe references carry the target's canonical full ID as their annotated ID.
 - Prompt-usable concrete facts are stated, scoped as unknown/unavailable/not prompt-relevant, or omitted.
-- The edit does not introduce canonical fallback, omniscient constraints, or unsupported graph/compiler workflow scope.
+- The edit does not introduce canonical fallback, omniscient constraints, or work outside the Stories And Lore page's
+  current scope.
 
 ## Escalate Immediately When
 
@@ -203,8 +228,9 @@ Display titles (frontmatter `title`, Title Case, independent of IDs):
   counterpart without explicit approval.
 - A requested edit would introduce `subject_id`, a composed full ID as a frontmatter value, or any other frontmatter
   restatement of path-derived identity.
-- Requested lore would promote AI-inferred concepts, relation changes, duplicate merges, ontology additions, or
-  omniscient constraints into canon without user approval.
+- Requested lore would promote AI-inferred concepts, relation changes, duplicate merges, or omniscient constraints
+  into canon without user approval.
 - Requested lore would force prompt consumers to infer unstated concrete facts such as names, ages, dates,
   registrations, employment history, or relationships.
-- The task asks `writer` to decide canon, merge duplicates, select a lore root, or resolve source conflicts.
+- The task asks an agent to decide canon, merge duplicates, select an ambiguous lore root, or resolve source
+  conflicts.

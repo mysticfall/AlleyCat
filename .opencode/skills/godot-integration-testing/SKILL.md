@@ -5,9 +5,10 @@ description: Use for authoring, running, triaging, or reporting Godot integratio
 
 # Godot Integration Testing
 
-Use this skill when you need to author, run, triage, or report `integration-tests/AlleyCat.IntegrationTests.csproj`.
-The contractual limits — sessions, wire protocol, outcome taxonomy, timeouts, CLI options, and the live-LLM gate — are
-specified in [TEST-001](../../../wiki/specs/testing/001-test-framework/index.md); this skill owns the operational workflow.
+Use this skill when you need to author, run, triage, or report `integration-tests/AlleyCat.IntegrationTests.csproj`. The
+contractual limits — sessions, wire protocol, outcome taxonomy, timeouts, CLI options, and the live-LLM gate — are
+specified on the [Testing](../../../wiki/engineering/testing/index.md) engineering pages; this skill owns the
+operational workflow.
 
 ## Quick Start
 
@@ -174,13 +175,16 @@ dotnet run --project integration-tests/AlleyCat.IntegrationTests.csproj -- \
 Selection is separate from the live-LLM gate: tests marked `[LiveLlm]` additionally require `--live-llm`, and no
 selector can bypass that gate. See [Live LLM Tests](#live-llm-tests).
 
+For the minimap demo, minimap editor screenshots, the agent-navigation navmesh rebake and focused MotionBricks runs,
+see [Scene and Motion Test Commands](references/scene-and-motion-commands.md).
+
 ## Live LLM Tests
 
 A small set of integration tests call real LLM providers. They are opt-in: excluded from every default, filtered,
 and exact-selected run unless `--live-llm` is supplied, which keeps routine runs free of credentials, network
 access, and provider cost. This section is the operational workflow; the gate, configuration-boundary, and harness
 contracts live in
-[TEST-001's Live LLM Testing section](../../../wiki/specs/testing/001-test-framework/index.md#live-llm-testing).
+[Testing: Live LLM Tests](../../../wiki/engineering/testing/live-llm-tests.md).
 
 ### Identifying Live Tests
 
@@ -241,7 +245,7 @@ For a single-shot judged call, follow the `LiveRoleplayIntegrationTests` pattern
 5. Do not assert exact generated sentences and do not retry a failed evaluation until it passes.
 
 For a multi-request experiment batch, follow the `llm-experiment-driven-development` skill; the harness contracts it
-uses are in TEST-001's Live LLM Testing section.
+uses are in [Testing: Live LLM Tests](../../../wiki/engineering/testing/live-llm-tests.md#experiment-harness).
 
 ### Cost and Timeouts
 
@@ -292,9 +296,9 @@ dotnet run --project integration-tests/AlleyCat.IntegrationTests.csproj -- \
 - Component, IK, pose, hand, eye, and locomotion tests should normally use minimal authored fixtures or direct resource
   setup, unless doing so would remove the reported symptom or production interaction under test.
 - Do not load MotionBricks or any other live inference system (Supertonic, Wav2Arkit and similar) unless the behaviour
-  under test needs it. Remove or disable an unneeded system in the fixture itself; the framework has no load policy
-  for it. A test that needs a real shared model carries `[IsolatedProcess]`. See
-  [TEST-001's Fixture Inference Systems](../../../wiki/specs/testing/001-test-framework/index.md#fixture-inference-systems).
+  under test needs it. Remove or disable an unneeded system in the fixture itself; the framework has no load policy for
+  it. A test that needs a real shared model carries `[IsolatedProcess]`. See [Fixture Inference
+  Systems](../../../wiki/engineering/testing/sessions-and-isolation.md#fixture-inference-systems).
 
 ### Timing Hygiene For Physics-Driven Waits
 
@@ -317,12 +321,12 @@ Tests within a session run serially, one at a time. The framework restores its r
 replaces tainted sessions; it does not provide OS-process or CLR isolation between tests, so tests must clean up
 their own static state, static event subscriptions, unmanaged singletons, shared-resource mutations, and background
 tasks. The complete contract is
-[TEST-001's Session Execution Model](../../../wiki/specs/testing/001-test-framework/index.md#session-execution-model).
+[Testing: Sessions And Isolation](../../../wiki/engineering/testing/sessions-and-isolation.md).
 
 Tests marked `[IsolatedProcess]` are part of default and filtered runs. Each runs in its own freshly started session
 process, after the host shuts down every other session, and no other session runs alongside it. A full run therefore
 covers them; an exact `--test-method` selector still runs one on its own. See
-[TEST-001's Isolated Process Tests](../../../wiki/specs/testing/001-test-framework/index.md#isolated-process-tests).
+[Isolated Process Tests](../../../wiki/engineering/testing/sessions-and-isolation.md#isolated-process-tests).
 
 ## Reading Results
 
@@ -333,19 +337,28 @@ UID. Interpret terminal outcomes operationally:
 | --- | --- | --- |
 | `passed` | The test and its post-test baseline restoration succeeded. | Continue. |
 | `failed` | A test-owned assertion, setup, or teardown failed. | Fix the test or behaviour; rerun the exact selector. |
-| `skipped` | Host precondition not met ([TEST-001 TR35][tr35]). | Check the reason, then rerun on a clean host. |
+| `skipped` | Host precondition not met ([Isolated Process Tests][isolated]). | Check the reason, then rerun on a clean host. |
 | `error` | A framework, session, runtime, preflight, timeout, process, or protocol fault. | Follow the ladder below. |
 
-[tr35]: ../../../wiki/specs/testing/001-test-framework/index.md#technical-requirements
+[isolated]: ../../../wiki/engineering/testing/sessions-and-isolation.md#isolated-process-tests
 
 Framework errors include captured session stdout and stderr. A preflight failure is reported as an `error` for
 every selected test because none can start safely. The outcome contract is
-[TEST-001's Outcome Taxonomy](../../../wiki/specs/testing/001-test-framework/index.md#outcome-taxonomy).
+[Testing: Outcomes](../../../wiki/engineering/testing/index.md#outcomes).
 
 ## Timeouts and Triage
 
 The full suite launches many Godot processes and can take several minutes. Use a command timeout that is comfortably
 above the observed suite duration before treating a run as hung.
+
+Framework timeouts are environment variables in positive milliseconds; an unset, invalid or non-positive value keeps
+the default:
+
+| Variable                             | Default | Bounds                                                         |
+|--------------------------------------|---------|----------------------------------------------------------------|
+| `ALLEYCAT_GODOT_PREFLIGHT_TIMEOUT_MS` | 30,000  | The startup probe, and each session's start until it is ready. |
+| `ALLEYCAT_GODOT_RUN_FACT_TIMEOUT_MS`  | 120,000 | One dispatched test, from `run` to its result.                 |
+| `ALLEYCAT_GODOT_CLEANUP_TIMEOUT_MS`   | 5,000   | Graceful session shutdown before the process is killed.        |
 
 When a run fails, classify the failure before acting:
 

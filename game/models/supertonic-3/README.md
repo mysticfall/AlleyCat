@@ -1,6 +1,7 @@
 # Supertonic 3 - On-Device Multilingual TTS (ONNX)
 
-ONNX models for Supertonic 3: a lightweight, on-device text-to-speech system supporting 31 languages, optimised for CPU inference.
+ONNX models for Supertonic 3: a lightweight, on-device text-to-speech system supporting 31 languages, optimised for CPU
+inference.
 
 ## Download Instructions
 
@@ -10,7 +11,7 @@ Download the model files from the HuggingFace repository:
 
 The following files should be present in this directory after download:
 
-### ONNX Model Files (`onnx/` directory)
+### ONNX Model Files (`onnx/` Directory)
 
 | File | Description |
 | --- | --- |
@@ -21,7 +22,7 @@ The following files should be present in this directory after download:
 | `tts.json` | TTS configuration |
 | `unicode_indexer.json` | Unicode indexer mapping |
 
-### Voice Style Files (`voice_styles/` directory)
+### Voice Style Files (`voice_styles/` Directory)
 
 | File | Description |
 | --- | --- |
@@ -68,7 +69,8 @@ huggingface-cli download Supertone/supertonic-3 \
 
 - **Format:** ONNX
 - **Target:** CPU-optimised inference
-- **Languages:** 31 (en, ko, ja, ar, bg, cs, da, de, el, es, et, fi, fr, hi, hr, hu, id, it, lt, lv, nl, pl, pt, ro, ru, sk, sl, sv, tr, uk, vi)
+- **Languages:** 31 (en, ko, ja, ar, bg, cs, da, de, el, es, et, fi, fr, hi, hr, hu, id, it, lt, lv, nl, pl, pt, ro, ru,
+  sk, sl, sv, tr, uk, vi)
 - **Input:** Text + voice style embedding
 - **Output:** Audio waveform (16 kHz)
 - **Parameters:** ~99M across ONNX assets

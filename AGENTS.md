@@ -3,20 +3,23 @@
 AlleyCat is a VR game made in Godot. It is an immersive sandbox where the player can interact with AI-driven
 characters.
 
-This project is developed using a spec-driven workflow. Feature and component work should be driven by the
-specifications wiki, with each spec acting as the source of truth for planning and delivery:
+This project is developed using a spec-driven workflow. Feature and component work should be driven by each feature
+area's game and engineering pages, which are the source of truth for planning and delivery:
 
-- [Project Specifications](wiki/specs/index.md) — product and technical requirements.
+- [Game](wiki/game/index.md) — vision and what each feature achieves for the player.
+- [Engineering](wiki/engineering/index.md) — design, rationale and technical rules for each feature area.
 - [Workflow](wiki/workflow/index.md) — role prompts, approval and delivery.
 
 Open `wiki/` as the Obsidian vault. Search by domain:
 
-- **Requirements, specifications, developer docs and workflow rules:** use QMD; see
+- **Requirements, specifications and workflow rules:** use QMD; see
   [Knowledge Search](#knowledge-search). Cite the matching section from the current checkout.
-- **Code (symbols, callers, implementations):** use Trail; see [Code Navigation and Worktrees](#code-navigation-and-worktrees).
+- **Code (symbols, callers, implementations):** use Trail; see [Code Navigation and
+  Worktrees](#code-navigation-and-worktrees).
 
 Don't use Trail to find requirements or QMD to find code. If the right index is unavailable or stale, fall back to
-[Project Specifications](wiki/specs/index.md) for requirements and direct file inspection for code.
+the [Game](wiki/game/index.md) and [Engineering](wiki/engineering/index.md) indexes for requirements and direct file
+inspection for code.
 
 ## Knowledge Search
 
@@ -24,8 +27,8 @@ Always scope QMD to a collection:
 
 | Question                                | Collection(s)                 |
 |-----------------------------------------|-------------------------------|
-| Player-visible or technical requirement | `specs`                       |
-| Content packs, generated GDScript API   | `docs`                        |
+| Player-visible feature outcome          | `game`                        |
+| Design, rationale or technical rule     | `engineering`                 |
 | Role duties, approval, delivery, review | `workflow` + `workflow-build` |
 
 `workflow-build` holds only the Build role prompt, which `workflow` cannot index. Search both for process questions.
@@ -36,28 +39,24 @@ Always scope QMD to a collection:
   current vector index.
 - Never run an untyped MCP `query` or a prefix-free `qmd query`: it expands the query with a local LLM and can take
   about 30 s on a cold start. If you must, pass `rerank: false` / `--no-rerank`.
-- Read the hit with `qmd get <path>:<line>:<count>` or `read` on the matching `wiki/` file. Map `qmd://specs/...` to
-  `wiki/specs/...`. More detail is in the [QMD skill](.opencode/skills/qmd/SKILL.md).
+- Read the hit with `qmd get <path>:<line>:<count>` or `read` on the matching `wiki/` file. Map
+  `qmd://<collection>/...` to the collection's folder, such as `qmd://engineering/...` to `wiki/engineering/...`.
+  More detail is in the [QMD skill](.opencode/skills/qmd/SKILL.md).
 
 Use [Readable Writing](.opencode/skills/readable-writing/SKILL.md) for replies, plans, instructions and reports.
 
 ## Primary-Agent Workflow
 
-The `plan`, `build`, `loremaster`, `brainstormer`, and `workflow` agents load
+The `plan`, `build` and `Workflow` agents load
 [OpenChamber Workflow](.opencode/skills/openchamber-workflow/SKILL.md) for native plans, approval, plan-level progress,
 delegation, recovery, and user-approved worktree/session handoffs. Role instructions retain specialist gates.
 
 ## Specification Authoring Standard
 
-- Specifications in `wiki/specs/` are authoritative for both:
-  - **User Requirements** (player/user-visible behaviour and outcomes), and
-  - **Technical Requirements** (implementation contracts needed to deliver those outcomes).
-- For new or updated feature specs, separate user and technical requirements explicitly with clear headings.
-- `Out Of Scope` may defer optional expansion work, but must not exclude core implementation requirements that are
-  necessary for delivery, validation, or integration.
-- Keep tuning values flexible where appropriate (for example thresholds and curves), while still defining implementation
-  structure, boundaries, and required validation contracts.
-- Acceptance criteria must verify both requirement layers.
+- Each feature area has an engineering page in `wiki/engineering/` (design and rationale) and, when it has anything
+  player-visible, a game page in `wiki/game/` (what it achieves for the player). A tool's design goes on an
+  engineering page; its usage manual stays in its README. Write and review these pages with the `writer-guide-specs`
+  and `reviewer-checklist-specs` skills, which hold the rules.
 - Never retain superseded code or documentation for "historical provenance": delete it or rewrite it to describe
   only the current contract — git history is the archive. This applies to specifications, code comments, tests,
   and asset metadata alike.
@@ -79,8 +78,8 @@ game/
 ├── project.godot                 # Godot project configuration
 └── AlleyCat.csproj               # Game C# project file
 wiki/                             # Obsidian vault: project knowledge
-├── specs/                        # Product and technical requirements (start at specs/index.md)
-├── docs/                         # Developer reference (content packs, generated GDScript API)
+├── game/                         # Vision and player-facing feature pages (start at game/index.md)
+├── engineering/                  # Feature design pages and tool design (start at engineering/index.md)
 └── workflow/                     # Agent role prompts, approval and delivery
 tests/
 ├── src/                          # C# unit tests without Godot API dependencies
@@ -104,6 +103,9 @@ README.md                         # Repository overview and developer onboarding
 - Run the game from the project root with `godot-mono --path game`.
 - For pre-handoff verification, also run `dotnet format --verify-no-changes AlleyCat.sln` and
   `dotnet build AlleyCat.sln -warnaserror`.
+- After changing documentation, run `tools/markdown-lint/commands/lint-doc-files.sh <changed files>` (or
+  `lint-docs.sh` for all) and report the result in your handoff's validation section. See
+  [Markdown Formatting](#markdown-formatting).
 
 ## Temporary Artefacts
 
@@ -126,7 +128,9 @@ Use British English, except when the instruction specifies otherwise.
 
 ## Markdown Formatting
 
-All Markdown headings must be written in Title Case, capitalising every word, except for articles, and conjunctions.
+Documentation lint enforces line length, Title Case headings and file names; its
+[README](tools/markdown-lint/README.md) is the one authoritative copy of the rules, coverage and setup. Don't restate
+those rules in other instructions.
 
 ## Tools
 
@@ -134,8 +138,9 @@ Always use **Context7** for API documentation, code generation, setup, or config
 libraries/frameworks. For Godot API, use `/godotengine/godot-docs` as `libraryId`.
 
 `tools/` is the home for every manually invoked developer tool. Each tool owns its commands, implementation,
-configuration where required, tests, and scope-appropriate README. See [Developer Tool Layout](wiki/specs/tooling/index.md)
-for the authoritative contract and tool-specific README links.
+configuration where required, tests, and scope-appropriate README. See [Tool
+Layout](wiki/engineering/developer-tools/index.md#tool-layout) for the authoritative contract, and the
+[Engineering index](wiki/engineering/index.md#tool-manuals) for each tool's README.
 
 When you encounter an image that you need to analyse, use the `read` tool to load the image file. The tool returns image
 contents for direct inspection.

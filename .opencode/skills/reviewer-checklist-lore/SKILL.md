@@ -1,20 +1,20 @@
 ---
 name: reviewer-checklist-lore
-description: Reviewer-only checklist for lore Markdown and graph-artefact reviews.
+description: Reviewer-only checklist for lore Markdown reviews.
 ---
 
 # Lore Review Checklist
 
-Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdown or graph-compatible lore artefacts.
+Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdown.
 
 ## Source Of Truth
 
 - User-requested lore scope, active content id, and active lore root.
-- @wiki/specs/ai/004-lore-backstory/index.md
+- @wiki/engineering/stories-and-lore.md
 - Canonical counterpart Markdown under the same active lore root's `wiki/` tree for every changed perspective-bound
   entry, when such a counterpart exists or is supplied by the invoker.
-- `writer-guide-lore` when `writer` drafted prose or frontmatter.
-- `loremaster` delegation packet and any `writer` response when prose/frontmatter drafting was delegated.
+- `writer-guide-lore`, which governs lore authoring by any agent.
+- The invoking agent's brief and any `writer` response when prose/frontmatter drafting was delegated.
 
 ## Checks
 
@@ -36,7 +36,7 @@ Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdo
   which no longer exists), and the same Markdown heading outline with
   section order and heading levels preserved under the H1-less convention (authored sections start at `#`). Titles may
   differ between canonical and perspective entries because each follows the observer-appropriate display-title rule.
-- [ ] World, location, and character entries follow the AI-004 perspective layout and frontmatter rules.
+- [ ] World, location, and character entries follow the Stories And Lore perspective layout and frontmatter rules.
 - [ ] No page carries `subject_id` on either base: identity is path-authoritative, and a page carrying it fails load
   validation.
 - [ ] Perspective frontmatter carries only valid fields — `title` (required on runtime-eligible pages), optional
@@ -76,14 +76,12 @@ Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdo
   scope.
 - [ ] Entries start body content directly after frontmatter with no title H1; authored sections start at `#`.
   Authored headings duplicating the frontmatter `title` are flagged as an issue.
-- [ ] Canon decisions, duplicate handling, ontology additions, and omniscient/system constraints were not delegated to
-  `writer` or silently resolved during drafting.
+- [ ] Canon decisions, duplicate handling, and omniscient/system constraints were decided by the user, not by an agent
+  or silently resolved during drafting.
 - [ ] Missing perspective entries are treated as absent prompt-available knowledge, not as a cue for canonical fallback.
 - [ ] Concrete prompt-usable facts are stated, scoped as unknown/unavailable/not prompt-relevant, or omitted rather than
   left for the LLM to infer.
-- [ ] Markdown structure passes the Markdown checklist and remains valid for the relevant lore compiler or consumer.
-- [ ] Required graph-compatible metadata, links, or identifiers are present and consistent when graph artefacts are in
-  scope.
+- [ ] Markdown structure passes the Markdown checklist and remains valid for the runtime lore loader.
 - [ ] Cross-references do not introduce stale, orphaned, or contradictory lore facts.
 - [ ] Missing source material or unresolved canon conflicts are escalated.
 
@@ -97,9 +95,8 @@ Use this checklist with `reviewer-checklist-markdown` when reviewing lore Markdo
   identity, or Markdown outline without explicit approval from the invoker/user. Title differences alone are not
   divergence.
 - Canon meaning is ambiguous, or a duplicate merge would change authored meaning.
-- The request asks to promote AI-inferred concepts, relation changes, duplicate merges, or ontology additions into canon
-  without user approval.
+- The request asks to promote AI-inferred concepts, relation changes, or duplicate merges into canon without user
+  approval.
 - The request asks to blend omniscient canonical constraints into character belief lore.
-- Ontology, compiled graph, suggestions, broad regeneration, dynamic retrieval, save snapshots, auditor workflows, or
-  gameplay-time lore mutation are introduced without explicit scope or an updated AI-004 contract.
-- Validation cannot distinguish source error from compiler-output drift.
+- Dynamic retrieval, save snapshots, auditor workflows, or gameplay-time lore mutation are introduced without explicit
+  scope or an updated Stories And Lore engineering page.

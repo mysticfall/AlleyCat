@@ -1,17 +1,16 @@
 collections:
-  specs:
-    path: ./wiki/specs
-    pattern: "**/*.md"
-    ignore:
-      - "**/{raw,_raw,archive,archives,archived,_archive,_archives,_archived,stage,staged,staging,_stage,_staged,_staging,history,_history,historical,_historical,journal,journals,_journal,_journals,generated,_generated}/**"
-    context:
-      /: Authoritative AlleyCat user requirements, technical contracts and acceptance criteria.
-      index.md: Start here for specifications by subsystem.
-  docs:
-    path: ./wiki/docs
+  game:
+    path: ./wiki/game
     pattern: "**/*.md"
     context:
-      /: Developer reference for AlleyCat, including content packs and the generated GDScript API.
+      /: Authoritative AlleyCat vision and game pages, stating what each feature achieves for the player.
+      index.md: Start here for the vision and game pages by feature area.
+  engineering:
+    path: ./wiki/engineering
+    pattern: "**/*.md"
+    context:
+      /: Authoritative AlleyCat engineering pages, stating each feature area's design, rationale and technical rules.
+      index.md: Start here for engineering pages by feature area and for tool manuals.
   workflow:
     path: ./wiki/workflow
     pattern: "**/*.md"

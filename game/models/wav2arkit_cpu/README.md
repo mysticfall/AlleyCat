@@ -1,4 +1,4 @@
-# Wav2ARKit - Audio to Facial Expression (ONNX)
+# Wav2ARKit - Audio To Facial Expression (ONNX)
 
 ONNX model that converts audio waveforms into 52 ARKit blendshape coefficients at 30 fps, optimised for CPU inference.
 

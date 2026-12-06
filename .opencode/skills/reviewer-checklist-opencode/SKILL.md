@@ -30,9 +30,10 @@ agents, skills, commands, MCP configuration, or permission rules.
   reproduction, blocker-only readiness, and restart-state preservation.
 - [ ] Shared workflow changes preserve native save/show/wait approval, returned plan paths, conflict-safe replacements,
   evidence-backed execution-only step ticks, and the approved plan's `## Steps` as the sole execution overview.
-- [ ] Native TODOs remain project backlog, not session progress; adoption does not mutate, delete or migrate live TODOs.
+- [ ] The backlog is GitHub issues governed by the `github-backlog` skill, not session progress; instructions link
+  that skill rather than restating its template. Existing native TODOs are not mutated, deleted or migrated.
 - [ ] Parallel tasks use separate plans; session pins do not imply private storage. Continuations retain canonical plan
-  IDs/paths, preserve concurrent user edits, and do not require session-progress TODO ownership bookkeeping.
+  IDs/paths, preserve concurrent user edits, and do not require session-progress backlog ownership bookkeeping.
 - [ ] Walkthroughs distinguish review from implementation authority, cancellation from unexpected abort, and internal
   delegation from user-requested session dispatch. Named worktree movement and Goal Mode require user authorisation.
 - [ ] Two supporting delegations without parent-outcome evidence or improvement pause before a third; restart does not

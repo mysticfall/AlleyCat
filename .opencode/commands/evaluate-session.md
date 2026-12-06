@@ -14,7 +14,7 @@ Optional Focus Context: $ARGUMENTS
 Review this session against:
 
 - `@AGENTS.md`
-- `@wiki/specs/index.md` and any referenced spec paths used in the session
+- `@wiki/game/index.md`, `@wiki/engineering/index.md` and any game or engineering pages used in the session
 - `wiki/workflow/agents/`
 - `.opencode/skills/`
 

@@ -47,7 +47,8 @@ approval. In blocker follow-ups, retain issue IDs and report only the changed wo
 
 At the start of every task, identify the writing context and load the matching writer-only skill:
 
-- **Specifications under `wiki/specs/`**: `writer-guide-specs`.
+- **Feature pages in `wiki/game/` and `wiki/engineering/`**:
+  `writer-guide-specs`.
 - **Lore Markdown under `game/lore/` or `game/content/<content-id>/lore/`**:
   `writer-guide-lore`.
 - **General documentation, workflow notes, agent instructions, skills, or commands**: use this file's core Markdown
@@ -62,15 +63,13 @@ If multiple contexts apply, combine the relevant guidance and make conflicts exp
 
 - Prioritise **conciseness and clarity** over descriptive prose.
 - Use short sections, explicit headings, and compact bullet lists.
-- Wrap Markdown prose so each line stays within 120 characters.
 - Avoid filler language, vague statements, and repeated content.
+- Line length, heading case and file names are enforced by the documentation lint described in `AGENTS.md`
+  ("Markdown Formatting"); write to pass it.
 
 ### Heading Consistency
 
 - Use Markdown headings consistently (`#`, `##`, `###`).
-- Use Title Case as defined by `AGENTS.md`, keeping articles and conjunctions lowercase.
-    - Good: `## Output Contract`
-    - Bad: `## output contract`
 
 ### AI-Optimised Structure
 
@@ -90,16 +89,16 @@ If multiple contexts apply, combine the relevant guidance and make conflicts exp
 
 ### Consumer-Aware Documentation
 
-- Always identify which agent(s) will consume the document (for example, `plan`, `coder`, `reviewer`, `workflow`) and
+- Always identify which agent(s) will consume the document (for example, `plan`, `coder`, `reviewer`, `Workflow`) and
   optimise structure for that consumer.
 - Treat `@AGENTS.md` as the global entrypoint; ensure new or updated docs are reachable through a clear reference chain
   from there.
 - When writing or updating a page, validate the access path an agent would follow, then reduce unnecessary intermediary
   hops.
 - Balance discoverability and focus:
-    - expose task-critical links early,
-    - defer niche or unrelated details to dedicated pages,
-    - avoid forcing agents through irrelevant sections.
+  - expose task-critical links early,
+  - defer niche or unrelated details to dedicated pages,
+  - avoid forcing agents through irrelevant sections.
 
 ## Guardrails
 
@@ -113,7 +112,6 @@ A writing task is complete when:
 
 1. Content is accurate, concise, and unambiguous.
 2. Formatting is consistent with repository conventions.
-3. Headings follow Title Case.
-4. Markdown prose lines stay within 120 characters.
-5. The result is easy for another agent to execute without extra interpretation.
-6. The selected writer guidance has been applied and cited in the final report.
+3. The documentation lint passes on every changed covered file, and its result is reported in Consistency Checks.
+4. The result is easy for another agent to execute without extra interpretation.
+5. The selected writer guidance has been applied and cited in the final report.

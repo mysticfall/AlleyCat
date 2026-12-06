@@ -1,18 +1,19 @@
 # Silero VAD Model
 
 This directory holds the Silero voice-activity-detection (VAD) ONNX model used by the automatic player voice input
-feature (SPCH-008). The model is a committed repository asset stored through Git LFS: there is no user download or
-configuration step, and the model path is fixed in code at `res://models/silero/silero_vad.onnx`.
+feature (see [Speech](../../../wiki/engineering/speech.md#hands-free-speech-lifecycle)). The model is a committed
+repository asset stored through Git LFS: there is no user download or configuration step, and the model path is fixed
+in code at `res://models/silero/silero_vad.onnx`.
 
 ## Provenance
 
 | Field | Value |
 | --- | --- |
-| Upstream project | `snakers4/silero-vad` (https://github.com/snakers4/silero-vad) |
+| Upstream project | `snakers4/silero-vad` (<https://github.com/snakers4/silero-vad>) |
 | Release tag | `v6.2.1` |
 | Tag commit | `7e30209a3e901f9842f81b225f3e93d8199902b1` |
 | Upstream path | `src/silero_vad/data/silero_vad.onnx` |
-| Upstream URL | https://github.com/snakers4/silero-vad/blob/7e30209a3e901f9842f81b225f3e93d8199902b1/src/silero_vad/data/silero_vad.onnx |
+| Upstream URL | <https://github.com/snakers4/silero-vad/blob/7e30209a3e901f9842f81b225f3e93d8199902b1/src/silero_vad/data/silero_vad.onnx> |
 | File size | 2,327,524 bytes |
 | SHA-256 | `1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3` |
 | Licence | MIT — Silero Team (see `LICENSE` in this directory) |

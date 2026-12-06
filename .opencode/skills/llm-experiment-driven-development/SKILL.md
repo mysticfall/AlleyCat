@@ -95,7 +95,7 @@ occlusion, crowd density, dialogue states — before promoting it.
 - Ad-hoc export pattern — OpenAI-compatible request bodies under `game/temp/adhoc/` for manual testing in external
   tools.
 
-Contracts for these entry points: [TEST-001](../../../wiki/specs/testing/001-test-framework/index.md#live-llm-testing).
+Contracts for these entry points: [Testing: Live LLM Tests](../../../wiki/engineering/testing/live-llm-tests.md).
 
 ## Status
 

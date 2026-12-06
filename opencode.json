@@ -19,31 +19,7 @@
         }
       ]
     },
-    "brainstormer": {
-      "mode": "primary",
-      "description": "Explore ideas and hand an agreed brief to Plan.",
-      "system": "{file:wiki/workflow/agents/brainstormer/agent.md}",
-      "permissions": [
-        {
-          "action": "edit",
-          "resource": "*",
-          "effect": "deny"
-        }
-      ]
-    },
-    "loremaster": {
-      "mode": "primary",
-      "description": "Manage perspective lore and delegate authorised drafting and validation.",
-      "system": "{file:wiki/workflow/agents/loremaster/agent.md}",
-      "permissions": [
-        {
-          "action": "edit",
-          "resource": "*",
-          "effect": "deny"
-        }
-      ]
-    },
-    "workflow": {
+    "Workflow": {
       "mode": "primary",
       "description": "Maintain collaboration and review gates.",
       "system": "{file:wiki/workflow/agents/workflow/agent.md}"
@@ -62,11 +38,6 @@
       "mode": "subagent",
       "description": "Independently verify changes and decide handoff readiness.",
       "system": "{file:wiki/workflow/agents/reviewer/agent.md}"
-    },
-    "lore-compiler": {
-      "mode": "subagent",
-      "description": "Validate perspective lore and compile approved graph artefacts.",
-      "system": "{file:wiki/workflow/agents/lore-compiler/agent.md}"
     }
   },
   "lsp": {
