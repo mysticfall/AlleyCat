@@ -7,7 +7,7 @@ import bpy
 
 from ..core import categories, editing, generation, projects
 from ..core import manifest as manifest_module
-from . import idle, locomotion, preferences, runs, state, workspace
+from . import gait_loop, idle, locomotion, preferences, runs, state, workspace
 
 
 # Static items, because Blender reads callback-built enum items without holding a reference. Ungendered motion is
@@ -808,6 +808,50 @@ class ANIMAUTH_OT_measure_take(_ProjectOperator):
         return {"FINISHED"}
 
 
+class ANIMAUTH_OT_gait_loop(_ProjectOperator):
+    """Make a seamless walk loop take of several strides from the selected gait take, blending the seam"""
+
+    bl_idname = "animation_authoring.gait_loop"
+    bl_label = "Make Seamless Walk Loop"
+    bl_options = {"REGISTER", "UNDO"}
+
+    width: bpy.props.IntProperty(name="Crossfade Frames", default=15, min=3, max=120,
+                                 description="Frames blended on each side of the seam")
+    use_timeline: bpy.props.BoolProperty(
+        name="Use Timeline Range", default=False,
+        description="Loop the timeline preview range instead of proposing the longest run of whole strides")
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.editable(st)
+        take = state.selected_take(st, model)
+        if take is None or take.category != "locomotion":
+            self.report({"ERROR"}, "Select a locomotion gait take first")
+            return {"CANCELLED"}
+        selected = None
+        if self.use_timeline:
+            action = workspace.take_actions().get(take.action)
+            selected = workspace.preview_range(action) if action is not None else None
+            if selected is None:
+                self.report({"ERROR"}, "Set a timeline preview range first")
+                return {"CANCELLED"}
+        try:
+            variant = state.selected_variant(st, model)
+            derived, summary = gait_loop.prepare_loop(model, st.owner, take, selected, self.width,
+                                                      variant_id=variant.id if variant else "")
+        except (gait_loop.GaitLoopError, ValueError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.take = derived.id
+        state.store(st, model)
+        _sync_preview(st)
+        strides = f"{summary['strides']} strides" if summary["strides"] else "strides unknown"
+        self.report({"INFO"}, f"Walk loop {derived.id}: {strides}, {summary['period']} frames "
+                              f"(source {summary['start']}-{summary['end']}), travel {summary['travel_m']:.2f} m, "
+                              f"{summary['speed']:.2f} m/s")
+        return {"FINISHED"}
+
+
 CLASSES = (
     ANIMAUTH_OT_open_project,
     ANIMAUTH_OT_save_project,
@@ -835,4 +879,5 @@ CLASSES = (
     ANIMAUTH_OT_pick_sample,
     ANIMAUTH_OT_prepare_loop,
     ANIMAUTH_OT_measure_take,
+    ANIMAUTH_OT_gait_loop,
 )

@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 import bpy
 
-from ..core import categories
+from ..core import categories, locomotion
 from ..core import manifest as manifest_module
 from . import runs, state
 
@@ -290,6 +290,16 @@ def _draw_locomotion(layout, context, st, model, variant) -> None:
             elif "signed_span_radians" in record:
                 box.label(text=f"{name}: {record['signed_span_radians'] * 57.2958:.0f} degrees "
                                f"in {record['duration_seconds']:.2f} s")
+    if take.role not in locomotion.GAIT_ROLES:
+        return
+    loop = layout.box()
+    loop.label(text="Walk Loop", icon="FILE_REFRESH")
+    if take.provenance.get("kind") == "derived":
+        loop.label(text="Select a generated or imported take to make a walk loop from it")
+        return
+    row = loop.row(align=True)
+    row.operator("animation_authoring.gait_loop", text="Make Seamless Walk Loop").use_timeline = False
+    row.operator("animation_authoring.gait_loop", text="Loop Timeline Range").use_timeline = True
 
 
 register_workflow("locomotion", _draw_locomotion)

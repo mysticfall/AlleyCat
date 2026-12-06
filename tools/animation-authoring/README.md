@@ -152,6 +152,23 @@ episode nearest the middle and its turn reference (signed span, angular rate and
 landmarks). To override the proposal, set the timeline preview range and press **Measure Timeline Range**. Measuring
 sets the take's range and measurement; approving the take then makes it usable.
 
+A single measured stride repeats visibly. To loop several strides instead, select a generated or imported gait take
+and press **Make Seamless Walk Loop** in the **Walk Loop** box. The tool finds the stride with the gait cycle search,
+then proposes the longest whole number of strides in the take's middle (the first and last 1.5 s excluded) whose seam
+matches best, letting each end move by up to three frames. **Loop Timeline Range** loops the timeline preview range
+instead. Near the seam, every bone blends into the take one loop period earlier or later, over **Crossfade Frames** on
+each side (15 by default), as idle loops do. The bone that carries the root travel (`Root` when its location moves,
+otherwise `Hips`) blends in world space against the take moved by the loop's travel: a planar translation and a yaw,
+averaged over the crossfade frames. The loop's last frame is its first moved by that travel, so each repeat continues
+where the previous one ended.
+
+The result is a derived take of the same role and body with operation `gait_loop`. Its range is the whole loop, and
+its `gait_cycle` measurement covers that range, so the game repeats the loop as one unit and moves the character by
+its travel. The take is named after its context, like an idle loop, and a source holding that name becomes
+`<name>_raw`. The tool refuses turn roles, ranges that travel less than 10 cm or turn by more than 20°, and seams that
+need more correction than the idle limits allow (the travelling bone may move by up to 5 cm). The report gives the
+strides, frames and travel. Approve the loop and assign it to the role in place of the source take.
+
 ## Commands
 
 Validate every discovered project, or one manifest:
