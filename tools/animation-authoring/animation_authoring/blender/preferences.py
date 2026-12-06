@@ -48,6 +48,8 @@ class AnimationAuthoringPreferences(bpy.types.AddonPreferences):
         if not self.game_root:
             if detected is not None:
                 layout.label(text=f"Using {detected}", icon="INFO")
+            elif os.environ.get(GAME_ROOT_VARIABLE):
+                layout.label(text=f"Using {os.environ[GAME_ROOT_VARIABLE]} from {GAME_ROOT_VARIABLE}", icon="INFO")
             else:
                 layout.label(text="Set the game directory: it cannot be detected from this install", icon="ERROR")
         layout.prop(self, "kimodo_gen")

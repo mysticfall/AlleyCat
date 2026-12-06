@@ -82,7 +82,8 @@ The `animation_authoring/` package is a Blender extension (`blender_manifest.tom
 directory into a local extension repository, so Blender always runs the checkout's code:
 
 1. In *Preferences → Get Extensions → Repositories*, add a **Local** repository and note its directory.
-2. Link the package into it: `ln -s "$PWD/tools/animation-authoring/animation_authoring" <repository>/animation_authoring`.
+2. Link the package into it, from the repository root:
+   `ln -s "$PWD/tools/animation-authoring/animation_authoring" <repository>/animation_authoring`.
 3. Restart Blender (or refresh the repository) and enable **AlleyCat Animation Authoring**.
 
 The extension's preferences hold per-machine settings: the game directory, the `kimodo_gen` executable, offline mode,
@@ -93,8 +94,8 @@ missing. Generation also needs `ffmpeg` on `PATH` to tile sample grids.
 
 The **Animation** tab of the 3D view sidebar has these panels:
 
-- **Animation Project:** open or create the project of the core game or a content pack, save it, switch the preview body, and
-  see validation issues.
+- **Animation Project:** open or create the project of the core game or a content pack, save it, switch the preview
+  body, and see validation issues.
 - **Variants:** list, add, edit and remove variants.
 - **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
   steps. The play button beside each role starts a generation run for it.
