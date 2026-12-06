@@ -64,7 +64,7 @@ SCRIPT = textwrap.dedent('''
         def column(self, **_): return self._child("column")
         def grid_flow(self, **_): return self._child("grid")
         def label(self, text="", **_): self._child("label", text)
-        def prop(self, *args, **_): self._child("prop")
+        def prop(self, *args, text="", **_): self._child("prop", text)
         def separator(self, **_): pass
         def template_list(self, *args, **_): self._child("list", args[0])
 
@@ -88,22 +88,50 @@ SCRIPT = textwrap.dedent('''
         return found
 
 
-    model = manifest.from_data(json.loads(project))
+    data = json.loads(project)
+    spare = dict(data["takes"][0], id="idle_spare", body="both", approval="candidate")
+    data["takes"].append(spare)
+    data["variants"].append({"category": "idle", "id": "arms_up", "tags": ["lively"],
+                              "description": "raises both arms", "roles": {}})
+    model = manifest.from_data(data)
     state.store(st, model)
-    st.variant_index = 0  # idle
-    st.take = "idle_default_male"
-    idle = draw(panels._CategoryPanel, category="idle")
-    boxes = [child for child in idle["children"] if child["kind"] == "box"]
-    plays = find(boxes[0], lambda e: e["operator"] == "animation_authoring.play_take")
+
+
+    def role_box(variant_index, take=""):
+        st.variant_index, st.take = variant_index, take
+        panel = draw(panels._CategoryPanel, category="idle")
+        boxes = [child for child in panel["children"] if child["kind"] == "box"]
+        return panel, boxes
+
+
+    def plays(box):
+        return [[e["text"], e["props"]["take"], e["depress"]]
+                for e in find(box, lambda e: e["operator"] == "animation_authoring.play_take")]
+
+
+    def labels(box):
+        return [e["text"] for e in find(box, lambda e: e["kind"] == "label")]
+
+
+    idle, boxes = role_box(0, "idle_default_male")
     result = {
         "idle_boxes": len(boxes),
-        "idle_plays": [[e["props"]["take"], e["props"]["body"], e["depress"]] for e in plays],
-        "idle_used": [e["text"] for e in find(boxes[0], lambda e: e["kind"] == "label" and
-                                               e["text"].startswith("Used"))],
+        "idle_plays": plays(boxes[0]),
+        "idle_labels": labels(boxes[0]),
+        "idle_unassign": [e["props"]["body"] for e in find(boxes[0], lambda e: e["operator"] ==
+                                                           "animation_authoring.unassign_take")],
         "idle_box_operators": sorted({e["operator"] for e in find(boxes[0], lambda e: e["operator"])}),
         "idle_panel_operators": [button["operator"] for row in idle["children"] if row["kind"] == "row"
                                  for button in row["children"] if button["operator"]],
     }
+    _, boxes = role_box(2)
+    result["new_plays"] = plays(boxes[0])
+    result["new_labels"] = labels(boxes[0])
+    result["new_props"] = [e["text"] for e in find(boxes[0], lambda e: e["kind"] == "prop")]
+    st.show_other_takes = True
+    _, boxes = role_box(2)
+    result["new_expanded_plays"] = plays(boxes[0])
+    st.show_other_takes = False
     st.variant_index = 1  # locomotion
     st.take = "walk_forward"
     walk = draw(panels._CategoryPanel, category="locomotion")
@@ -159,11 +187,30 @@ class BlenderPanelTests(unittest.TestCase):
                                  f"{completed.stderr[-4000:]}")
         cls.result = json.loads(marker.split("=", 1)[1])
 
-    def test_role_box_lists_its_takes_and_marks_their_use(self) -> None:
+    def test_role_box_lists_the_variants_takes_per_body_then_unused_takes(self) -> None:
         self.assertEqual(self.result["idle_boxes"], 1)
-        self.assertEqual(self.result["idle_plays"], [["idle_default_female", "female", False],
-                                                     ["idle_default_male", "male", True]])
-        self.assertEqual(self.result["idle_used"], ["Used: female", "Used: male"])
+        self.assertEqual(self.result["idle_plays"], [["Female: idle_default_female", "idle_default_female", False],
+                                                     ["Male: idle_default_male", "idle_default_male", True],
+                                                     ["Both: idle_spare", "idle_spare", False]])
+        self.assertEqual(self.result["idle_unassign"], ["female", "male"])
+        labels = self.result["idle_labels"]
+        self.assertIn("Used by default:", labels)
+        self.assertIn("Unused takes (no variant uses them):", labels)
+
+    def test_new_variant_shows_empty_bodies_and_hides_other_variants_takes(self) -> None:
+        labels = self.result["new_labels"]
+        self.assertIn("Used by arms_up:", labels)
+        self.assertIn("Female: none", labels)
+        self.assertIn("Male: none", labels)
+        self.assertIn("Select an unused take below and use it, or generate or import one", labels)
+        self.assertEqual(self.result["new_plays"], [["Both: idle_spare", "idle_spare", False]])
+        self.assertEqual(self.result["new_props"], ["Used by other variants: default (2)"])
+
+    def test_other_variants_takes_are_listed_with_their_variant_when_expanded(self) -> None:
+        self.assertEqual(self.result["new_expanded_plays"], [
+            ["Both: idle_spare", "idle_spare", False],
+            ["Female: idle_default_female (in default)", "idle_default_female", False],
+            ["Male: idle_default_male (in default)", "idle_default_male", False]])
 
     def test_selected_take_opens_its_details_and_steps_in_its_role_box(self) -> None:
         operators = self.result["idle_box_operators"]

@@ -98,20 +98,22 @@ The **Animation** tab of the 3D view sidebar has these panels:
   writes `animations.blend` and `animations.json` together; Blender's own *File → Save* is not needed), switch the
   preview body, and see validation issues.
 - **Variants:** list, add, edit and remove variants.
-- **One workflow panel for the selected variant's category:** one box per role listing that role's takes, with each
-  take's status (candidate, approved or rejected), id and body. **Used: <body>** beside a take marks the body-map entry
-  of the selected variant that uses it (red when that entry is not yet usable, for example because the take is not
-  approved); its **X** clears the entry. Clicking a take selects it, switches to the matching character, and loops
-  the take over its range. The selected take opens its details in place: rename, frames and range, provenance,
-  measurements, **Use Preview Range**, the status buttons, **Use for <body>** (assigns it to the role) and **Delete
-  Take**, followed by the category's own steps for it (see below). *Candidate* takes are under review, *approved*
-  takes (which need a range and the role's measurement) are the only ones exported to the game, and *rejected* takes
-  stay in the project for reference until deleted. **Import Take** and **Clear Takes** (by default only takes no
-  variant uses) sit at the bottom of the panel. **Generate…** beside each role opens the run dialog, where the prompt
-  (prefilled from the role's recipe), duration, sample count and seed are set. The sample grid previews on the
-  character the Female/Male toggle shows; that choice decides nothing about the take. When picking a sample, **Use
-  For** decides which characters play the take: *Both* (the default) for ungendered motion, or *Female* or *Male* for
-  one gender's take of a role.
+- **One workflow panel for the selected variant's category:** one box per role. **Used by <variant>** lists the take the
+  selected variant uses for each body (*Female: <take>*, *Male: <take>*, or *Both: <take>*), or *none* with a hint to
+  pick, generate or import one; **Not usable yet** marks an entry whose take cannot reach the game yet (for example
+  because it is not approved), and its **X** clears the entry. **Unused takes** lists the role's takes no variant uses,
+  ready to be used. Takes of other variants stay under a collapsed **Used by other variants** line, each labelled with
+  its variant. Every take shows its status icon (candidate, approved or rejected). Clicking a take selects it, switches
+  to the matching character, and loops the take over its range. The selected take opens its details in place: rename,
+  frames and range, provenance, measurements, **Use Preview Range**, the status buttons, **Use for <body>** (assigns it
+  to the role) and **Delete Take**, followed by the category's own steps for it (see below). *Candidate* takes are under
+  review, *approved* takes (which need a range and the role's measurement) are the only ones exported to the game, and
+  *rejected* takes stay in the project for reference until deleted. **Import Take** and **Clear Takes** (by default only
+  takes no variant uses) sit at the bottom of the panel. **Generate…** beside each role opens the run dialog, where the
+  prompt (prefilled from the role's recipe), duration, sample count and seed are set. The sample grid previews on the
+  character the Female/Male toggle shows; that choice decides nothing about the take. When picking a sample, **Use For**
+  decides which characters play the take: *Both* (the default) for ungendered motion, or *Female* or *Male* for one
+  gender's take of a role.
 - **Generation Runs:** a list of the owner's runs, newest first, with each run's role, body, prompt and state
   (running, ready, failed or cancelled). The selected run shows its progress, cancelling, the sample grid, loading
   samples into the workspace, previewing one, and picking it as a take. **Remove Run** deletes the selected run

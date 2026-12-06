@@ -145,6 +145,41 @@ def role_takes(manifest: Manifest, variant: Variant, role: str) -> list[tuple[Ta
             for take in manifest.takes if (take.category, take.role) == (variant.category, role)]
 
 
+def role_slots(variant: Variant, role: str) -> list[tuple[str, str | None]]:
+    """The body-map slots a variant's role shows, each with its take id or ``None``: ``both`` when the role has a
+    shared take, otherwise one slot per body."""
+    entries = variant.roles.get(role, {})
+    keys = [BOTH, *(body for body in BODIES if body in entries)] if BOTH in entries else list(BODIES)
+    return [(key, entries.get(key)) for key in keys]
+
+
+def unused_role_takes(manifest: Manifest, variant: Variant, role: str) -> list[Take]:
+    """The takes of a variant's category and role that no variant uses, so any variant may take them."""
+    used = _used_take_ids(manifest, variant.category, role)
+    return [take for take in manifest.takes
+            if (take.category, take.role) == (variant.category, role) and take.id not in used]
+
+
+def other_variants_role_takes(manifest: Manifest, variant: Variant, role: str) -> list[tuple[Take, list[str]]]:
+    """The takes of a variant's category and role used by other variants but not this one, each with those variants'
+    ids."""
+    own = set(variant.roles.get(role, {}).values())
+    result = []
+    for take in manifest.takes:
+        if (take.category, take.role) != (variant.category, role) or take.id in own:
+            continue
+        users = [other.id for other in manifest.variants if other is not variant and other.category == variant.category
+                 and take.id in other.roles.get(role, {}).values()]
+        if users:
+            result.append((take, users))
+    return result
+
+
+def _used_take_ids(manifest: Manifest, category: str, role: str) -> set[str]:
+    return {take_id for variant in manifest.variants if variant.category == category
+            for take_id in variant.roles.get(role, {}).values()}
+
+
 def set_range(take: Take, start: int, end: int) -> None:
     """Set a take's approved range (``start`` inclusive, ``end`` exclusive, sample indices).
 

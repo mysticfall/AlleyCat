@@ -69,6 +69,9 @@ class AnimationAuthoringState(bpy.types.PropertyGroup):
     sample: bpy.props.IntProperty(name="Sample", default=-1, description="Selected sample of the run")
     runs: bpy.props.CollectionProperty(type=AnimationAuthoringRun)
     run_index: bpy.props.IntProperty(name="Run", default=-1, update=_run_index_changed)
+    show_other_takes: bpy.props.BoolProperty(
+        name="Show Takes of Other Variants",
+        description="List the takes of each role that other variants use, so this variant can reuse them")
 
 
 def get(context: bpy.types.Context | None = None) -> AnimationAuthoringState | None:

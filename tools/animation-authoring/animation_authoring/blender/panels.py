@@ -122,36 +122,73 @@ class _CategoryPanel(_Panel):
 
 
 def _draw_role(box, context, st, model, variant, role) -> None:
+    """A role's box: the takes this variant uses per body, then the takes no variant uses, then (collapsed) the takes
+    of other variants. Takes of other variants never appear as if this variant used them."""
     header = box.row()
     header.label(text=role.label, icon="ACTION")
     header.operator("animation_authoring.generate", text="Generate…", icon="REC").role = role.id
-    listed = editing.role_takes(model, variant, role.id)
     entries = variant.roles.get(role.id, {})
-    known = {take.id for take, _ in listed}
-    if not listed and not entries:
-        box.label(text="No takes yet: generate or import one", icon="BLANK1")
-    for body, take_id in entries.items():
-        if take_id not in known:
-            row = box.row(align=True)
-            row.alert = True
-            row.label(text=f"{body}: missing take {take_id}", icon="ERROR")
-            clear = row.operator("animation_authoring.unassign_take", text="", icon="X")
-            clear.role, clear.body = role.id, body
-    for take, used in listed:
+    box.label(text=f"Used by {variant.id}:")
+    empty = False
+    for body, take_id in editing.role_slots(variant, role.id):
+        take = model.take(take_id) if take_id else None
         row = box.row(align=True)
-        play = row.operator("animation_authoring.play_take", text=f"{take.id} · {take.body}",
-                            icon=_approval_icon(take.approval), depress=st.take == take.id)
-        play.take, play.body = take.id, take.body
-        for body in used:
+        if take_id is None:
+            empty = True
+            row.label(text=f"{_body_label(body)}: none", icon="BLANK1")
+            continue
+        if take is None:
+            row.alert = True
+            row.label(text=f"{_body_label(body)}: missing take {take_id}", icon="ERROR")
+        else:
+            _play_button(row, st, take, f"{_body_label(body)}: {take.id}")
             usable = manifest_module.usable_take(model, variant, role.id,
                                                  manifest_module.BODIES[0] if body == manifest_module.BOTH else body)
-            mark = row.row(align=True)
-            mark.alert = usable is None
-            mark.label(text=f"Used: {body}", icon="LINKED" if usable is not None else "ERROR")
-            clear = mark.operator("animation_authoring.unassign_take", text="", icon="X")
-            clear.role, clear.body = role.id, body
-        if st.take == take.id:
-            _draw_take(box.box(), context, st, model, variant, take, used)
+            if usable is None:
+                mark = row.row(align=True)
+                mark.alert = True
+                mark.label(text="Not usable yet", icon="ERROR")
+        clear = row.operator("animation_authoring.unassign_take", text="", icon="X")
+        clear.role, clear.body = role.id, body
+        if take is not None and st.take == take.id:
+            _draw_take(box.box(), context, st, model, variant, take,
+                       [key for key, used_id in entries.items() if used_id == take.id])
+    unused = editing.unused_role_takes(model, variant, role.id)
+    if empty:
+        box.label(text="Select an unused take below and use it, or generate or import one" if unused
+                  else "Generate or import a take, then use it for a body", icon="INFO")
+    if unused:
+        box.label(text="Unused takes (no variant uses them):")
+        for take in unused:
+            _draw_listed_take(box, context, st, model, variant, take, f"{_body_label(take.body)}: {take.id}")
+    others = editing.other_variants_role_takes(model, variant, role.id)
+    if not others:
+        return
+    expanded = st.show_other_takes or any(take.id == st.take for take, _ in others)
+    users = sorted({user for _, take_users in others for user in take_users})
+    box.prop(st, "show_other_takes", text=f"Used by other variants: {', '.join(users)} ({len(others)})",
+             icon="DISCLOSURE_TRI_DOWN" if expanded else "DISCLOSURE_TRI_RIGHT", emboss=False)
+    if expanded:
+        for take, take_users in others:
+            _draw_listed_take(box, context, st, model, variant, take,
+                              f"{_body_label(take.body)}: {take.id} (in {', '.join(take_users)})")
+
+
+def _body_label(body: str) -> str:
+    return body.capitalize()
+
+
+def _play_button(row, st, take, text: str) -> None:
+    play = row.operator("animation_authoring.play_take", text=text, icon=_approval_icon(take.approval),
+                        depress=st.take == take.id)
+    play.take, play.body = take.id, take.body
+
+
+def _draw_listed_take(box, context, st, model, variant, take, text: str) -> None:
+    """A take this variant does not use: a play button, and its details when selected."""
+    _play_button(box.row(align=True), st, take, text)
+    if st.take == take.id:
+        _draw_take(box.box(), context, st, model, variant, take, [])
 
 
 def _draw_take(box, context, st, model, variant, take, used) -> None:

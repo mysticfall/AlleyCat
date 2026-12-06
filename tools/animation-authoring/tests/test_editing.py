@@ -95,6 +95,28 @@ class RoleTakeTests(unittest.TestCase):
         self.assertEqual([(take.id, used) for take, used in editing.role_takes(project, walk, "forward")],
                          [("walk_forward", ["both"])])
 
+    def test_role_box_sections_keep_other_variants_takes_apart(self):
+        # A new variant must not see the default variant's takes as its own: they are listed with their variant,
+        # apart from the takes no variant uses.
+        project = manifest.from_data(fresh())
+        editing.add_take(project, manifest.Take(id="spare", category="idle", role="loop", body="both",
+                                                provenance={"kind": "authored", "range": [0, 10]},
+                                                frames={"count": 10, "rate": 30}))
+        project.variants.append(manifest.Variant(category="idle", id="arms_up", tags=["lively"],
+                                                 description="raises both arms", roles={}))
+        fresh_variant = project.variant("idle", "arms_up")
+        self.assertEqual(editing.role_slots(fresh_variant, "loop"), [("female", None), ("male", None)])
+        self.assertEqual([take.id for take in editing.unused_role_takes(project, fresh_variant, "loop")], ["spare"])
+        self.assertEqual([(take.id, users) for take, users in
+                          editing.other_variants_role_takes(project, fresh_variant, "loop")],
+                         [("idle_default_female", ["default"]), ("idle_default_male", ["default"])])
+        idle = project.variant("idle", "default")
+        self.assertEqual(editing.role_slots(idle, "loop"),
+                         [("female", "idle_default_female"), ("male", "idle_default_male")])
+        self.assertEqual(editing.other_variants_role_takes(project, idle, "loop"), [])
+        walk = project.variant("locomotion", "default")
+        self.assertEqual(editing.role_slots(walk, "forward"), [("both", "walk_forward")])
+
 
 class TakeIdTests(unittest.TestCase):
     def test_default_ids_come_from_variant_role_and_body(self):
