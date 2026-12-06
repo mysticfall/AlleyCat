@@ -108,18 +108,18 @@ class GenerationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             generation.find_samples(self.root / "missing" / "sample", 3)
 
-    def test_grid_fills_column_first(self) -> None:
-        # Nine samples in a 3x3 grid: 00, 01, 02 run down the first column, so 03 tops the second.
+    def test_grid_fills_row_first(self) -> None:
+        # Nine samples in a 3x3 grid: 00, 01, 02 run along the top row, so 03 starts the second.
         self.assertEqual([generation.grid_position(index, 9) for index in range(9)],
-                         [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)])
-        # Five samples in 3 columns of 2 rows leave the last column's bottom cell empty.
+                         [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (0, 2), (1, 2), (2, 2)])
+        # Five samples in 3 columns of 2 rows leave the bottom row's last cell empty.
         self.assertEqual([generation.grid_position(index, 5) for index in range(5)],
-                         [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)])
+                         [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)])
         width, height = generation.TILE
         command = generation.grid_command("ffmpeg", [Path(f"{index:02d}.mp4") for index in range(9)], Path("g.mp4"))
         graph = command[command.index("-filter_complex") + 1]
         layout = graph.split("layout=")[1].split(":")[0].split("|")
-        self.assertEqual(layout[:4], ["0_0", f"0_{height}", f"0_{2 * height}", f"{width}_0"])
+        self.assertEqual(layout[:4], ["0_0", f"{width}_0", f"{2 * width}_0", f"0_{height}"])
         self.assertEqual(layout[8], f"{2 * width}_{2 * height}")
 
     def test_picked_runs_are_recognised_by_their_provenance(self) -> None:

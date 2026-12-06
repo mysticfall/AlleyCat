@@ -213,9 +213,9 @@ def grid_layout(count: int) -> tuple[int, int]:
 
 
 def grid_position(index: int, count: int) -> tuple[int, int]:
-    """Column and row of a sample in the grid, filled column first: sample 00, 01, 02 run down the first column."""
-    _, rows = grid_layout(count)
-    return index // rows, index % rows
+    """Column and row of a sample in the grid, filled row first: sample 00, 01, 02 run along the top row."""
+    columns, _ = grid_layout(count)
+    return index % columns, index // columns
 
 
 def picked(run: Run, provenances: Iterable[dict[str, Any]]) -> bool:

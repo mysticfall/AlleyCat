@@ -132,7 +132,7 @@ Takes may not animate the `_RET` or `_LOOK` helpers.
 A run generates one role: `kimodo_gen` runs as a background subprocess (offline unless the preferences allow
 downloads) with the category's recipe prompt, duration and constraints, which the dialog lets you change. Each sample
 is rendered on the chosen calibrated body in a background Blender, and the previews are tiled into a grid (3×3 for the
-default nine samples) filled column first: samples 00, 01 and 02 run down the first column, and the panel's sample
+default nine samples) filled row first: samples 00, 01 and 02 run along the top row, and the panel's sample
 buttons follow the same order. Everything a run produces stays in the per-machine workspace,
 `game/temp/animation-authoring/<owner>/runs/<run>/`: `run.json` (prompt, durations, seed, model, steps, constraints),
 the Kimodo output, logs, previews and `grid.mp4`. Loaded samples are workspace Actions named `sample.<run>.<NN>` that

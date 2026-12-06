@@ -225,8 +225,8 @@ class BlenderPanelTests(unittest.TestCase):
                                     "animation_authoring.remove_take"])
         self.assertTrue(all(not box for box in steps[1:]))
 
-    def test_sample_buttons_fill_column_first_like_the_grid(self) -> None:
-        self.assertEqual(self.result["sample_rows"], [["00", "02", "04"], ["01", "03", ""]])
+    def test_sample_buttons_fill_row_first_like_the_grid(self) -> None:
+        self.assertEqual(self.result["sample_rows"], [["00", "01", "02"], ["03", "04", ""]])
 
     def test_runs_panel_lists_runs_with_remove_and_clear(self) -> None:
         self.assertEqual(self.result["run_buttons"], ["animation_authoring.remove_run",

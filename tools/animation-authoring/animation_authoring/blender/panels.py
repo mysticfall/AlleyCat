@@ -269,7 +269,7 @@ class ANIMAUTH_PT_runs(_Panel):
         row = box.row(align=True)
         row.operator("animation_authoring.open_grid", icon="FILE_MOVIE")
         row.operator("animation_authoring.load_samples", icon="IMPORT")
-        # Buttons sit where the samples sit in the grid video: filled column first.
+        # Buttons sit where the samples sit in the grid video: filled row first.
         columns, rows = generation.grid_layout(selected.samples)
         cells = {generation.grid_position(sample, selected.samples): sample for sample in range(selected.samples)}
         grid = box.column(align=True)
