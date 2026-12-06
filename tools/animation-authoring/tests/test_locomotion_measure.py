@@ -83,6 +83,11 @@ class GaitCycleTests(unittest.TestCase):
         with self.assertRaises(measure.MeasureError):
             measure.find_gait_cycle(_walk(frames=15))
 
+    def test_short_takes_still_find_the_full_cycle(self):
+        # Four seconds leave too little room inside the margins for a 33-frame stride.
+        start, end = measure.find_gait_cycle(_walk(frames=120, period=33))
+        self.assertEqual(end - start, 33)
+
     def test_missing_joints_are_refused(self):
         with self.assertRaises(measure.MeasureError):
             measure.Motion(["Hips"], [[(0.0, 0.0, 0.0)]])

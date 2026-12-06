@@ -10,20 +10,27 @@ from ..core import manifest as manifest_module
 from . import idle, locomotion, preferences, runs, state, workspace
 
 
+# Blender does not keep callback-built enum items alive, so each callback stores its latest list here.
+_enum_items: dict[str, list[tuple[str, str, str]]] = {}
+
+
 def _owner_items(self, context):
     try:
         owners = projects.discover(preferences.game_root(context))
     except Exception:  # noqa: BLE001 - enum callbacks must not raise
-        return [("", "No game directory", "Set the game directory in the preferences")]
-    items = []
-    for owner in owners:
-        suffix = {"missing": " (new)", "incomplete": " (incomplete)"}.get(owner.state, "")
-        items.append((state.owner_key(owner), owner.label.capitalize() + suffix, str(owner.directory)))
+        items = [("", "No game directory", "Set the game directory in the preferences")]
+    else:
+        items = []
+        for owner in owners:
+            suffix = {"missing": " (new)", "incomplete": " (incomplete)"}.get(owner.state, "")
+            items.append((state.owner_key(owner), owner.label.capitalize() + suffix, str(owner.directory)))
+    _enum_items["owner"] = items
     return items
 
 
 def _category_items(self, context):
-    return [(category.name, category.label, "") for category in categories.all_categories()]
+    _enum_items["category"] = [(category.name, category.label, "") for category in categories.all_categories()]
+    return _enum_items["category"]
 
 
 def _parse_tags(text: str) -> list[str]:
@@ -412,8 +419,9 @@ class ANIMAUTH_OT_unassign_take(_ProjectOperator):
         return {"FINISHED"}
 
 
-def _body_choices(self, context):
-    return [(body, body.capitalize(), "") for body in (*manifest_module.BODIES, manifest_module.BOTH)]
+# Static items: Blender reads callback-built enum items without holding a reference, so they can come back empty.
+PREVIEW_BODIES = tuple((body, body.capitalize(), "") for body in manifest_module.BODIES)
+TAKE_BODIES = (*PREVIEW_BODIES, (manifest_module.BOTH, manifest_module.BOTH.capitalize(), ""))
 
 
 class ANIMAUTH_OT_generate(_ProjectOperator):
@@ -424,8 +432,7 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
     bl_options = {"REGISTER"}
 
     role: bpy.props.StringProperty(name="Role")
-    body: bpy.props.EnumProperty(name="Preview Body", items=lambda self, context: [
-        (body, body.capitalize(), "") for body in manifest_module.BODIES])
+    body: bpy.props.EnumProperty(name="Preview Body", items=PREVIEW_BODIES)
     prompt: bpy.props.StringProperty(name="Prompt")
     duration: bpy.props.FloatProperty(name="Duration", default=8.0, min=0.5, max=60.0, unit="TIME_ABSOLUTE")
     samples: bpy.props.IntProperty(name="Samples", default=generation.SAMPLES, min=1, max=16)
@@ -565,7 +572,7 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
     bl_label = "Pick Sample"
     bl_options = {"REGISTER", "UNDO"}
 
-    body: bpy.props.EnumProperty(name="Body", items=_body_choices,
+    body: bpy.props.EnumProperty(name="Body", items=TAKE_BODIES,
                                  description="Body types the take serves")
     take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id")
 

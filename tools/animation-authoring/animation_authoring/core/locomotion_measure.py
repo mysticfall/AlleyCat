@@ -124,7 +124,8 @@ def find_gait_cycle(motion: Motion, min_period: int = MIN_PERIOD, max_period: in
         margin = round(MARGIN_SECONDS * motion.fps)
     count = len(motion)
     first, last = margin, count - 1 - margin
-    if last - first < min_period:
+    # A window too short for the longest period would force a short partial cycle; give up the margins instead.
+    if last - first < max_period:
         first, last = 0, count - 1
     if last - first < min_period:
         raise MeasureError(f"The take is too short for a gait cycle of {min_period} frames")

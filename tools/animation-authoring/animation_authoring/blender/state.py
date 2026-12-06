@@ -30,8 +30,8 @@ def owner_from_key(game_root, key: str) -> projects.Owner:
     raise ValueError(f"unknown owner {key!r}")
 
 
-def _body_items(self, context):
-    return [(body, body.capitalize(), f"Preview on the {body} reference body") for body in manifest_module.BODIES]
+BODY_ITEMS = tuple((body, body.capitalize(), f"Preview on the {body} reference body")
+                   for body in manifest_module.BODIES)
 
 
 class AnimationAuthoringState(bpy.types.PropertyGroup):
@@ -40,7 +40,7 @@ class AnimationAuthoringState(bpy.types.PropertyGroup):
     dirty: bpy.props.BoolProperty(name="Unsaved Changes")
     variant_index: bpy.props.IntProperty(name="Variant", default=-1)
     take: bpy.props.StringProperty(name="Take", description="Selected take id")
-    body: bpy.props.EnumProperty(name="Body", items=_body_items,
+    body: bpy.props.EnumProperty(name="Body", items=BODY_ITEMS,
                                  update=lambda self, context: workspace.show_body(self.body))
     run: bpy.props.StringProperty(name="Run", description="Workspace directory of the selected generation run")
     sample: bpy.props.IntProperty(name="Sample", default=-1, description="Selected sample of the run")
