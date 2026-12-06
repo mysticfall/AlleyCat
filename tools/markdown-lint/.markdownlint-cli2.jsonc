@@ -1,0 +1,34 @@
+// markdownlint-cli2 configuration for AlleyCat project documentation.
+// Run it through tools/markdown-lint/commands/; implementation/coverage.cjs decides which files are linted.
+{
+  "config": {
+    "default": true,
+    "MD013": {
+      "line_length": 120,
+      "heading_line_length": 120,
+      "code_blocks": false,
+      "tables": false,
+      "stern": true
+    },
+    "MD010": { "code_blocks": false },
+    "MD024": { "siblings_only": true },
+    "MD025": { "front_matter_title": "" },
+    "MD029": false,
+    "MD033": false,
+    "MD038": false,
+    "MD041": false,
+    "MD060": false,
+    "file-name-kebab-case": { "allowed": ["AGENTS.md", "README.md", "SKILL.md"] },
+    "page-length": {
+      "maximum": 400,
+      "paths": ["wiki/game/**/*.md", "wiki/engineering/**/*.md", "wiki/workflow/**/*.md"]
+    }
+  },
+  "customRules": [
+    "./rules/heading-title-case.cjs",
+    "./rules/file-name-kebab-case.cjs",
+    "./rules/page-length.cjs"
+  ],
+  "noBanner": true,
+  "noProgress": true
+}

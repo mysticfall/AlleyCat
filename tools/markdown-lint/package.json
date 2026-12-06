@@ -1,0 +1,12 @@
+{
+  "name": "alleycat-markdown-lint",
+  "private": true,
+  "description": "Deterministic Markdown lint for AlleyCat project documentation.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2"
+  }
+}

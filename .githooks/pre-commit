@@ -1,6 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+echo "Running Markdown lint on staged documentation..."
+
+# Lint only staged Markdown; the lint command skips files outside its coverage.
+mapfile -d '' staged_markdown < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.md')
+if [[ ${#staged_markdown[@]} -gt 0 ]]; then
+  tools/markdown-lint/commands/lint-doc-files.sh "${staged_markdown[@]}"
+else
+  echo "No staged Markdown files."
+fi
+
+echo "Checking staged files for retired specification citations..."
+
+# Check only staged files; the command skips files outside its coverage, deleted files and binaries.
+mapfile -d '' staged_files < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [[ ${#staged_files[@]} -gt 0 ]]; then
+  tools/spec-citation-check/commands/check-spec-citation-files.sh "${staged_files[@]}"
+else
+  echo "No staged files."
+fi
+
 echo "Running format and lint checks..."
 
 dotnet format --verify-no-changes AlleyCat.sln
