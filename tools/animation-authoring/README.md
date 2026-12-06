@@ -78,16 +78,22 @@ Unknown, missing or repeated fields are errors.
 
 ## Blender Extension
 
-The `animation_authoring/` package is a Blender extension (`blender_manifest.toml`). For development, install it from
-the repository with Blender's *Install from Disk* on a zip of that directory, or link the directory into a local
-extension repository. The extension's preferences hold per-machine settings: the game root (detected from the
-repository when left empty, or overridden with `ANIMATION_AUTHORING_GAME_ROOT`), the `kimodo_gen` executable, offline
-mode, the Kimodo model and how many preview renders run in parallel. None of these are stored in the repository.
-Generation also needs `ffmpeg` on `PATH` to tile sample grids.
+The `animation_authoring/` package is a Blender extension (`blender_manifest.toml`). Install it by linking the
+directory into a local extension repository, so Blender always runs the checkout's code:
+
+1. In *Preferences → Get Extensions → Repositories*, add a **Local** repository and note its directory.
+2. Link the package into it: `ln -s "$PWD/tools/animation-authoring/animation_authoring" <repository>/animation_authoring`.
+3. Restart Blender (or refresh the repository) and enable **AlleyCat Animation Authoring**.
+
+The extension's preferences hold per-machine settings: the game directory, the `kimodo_gen` executable, offline mode,
+the Kimodo model and how many preview renders run in parallel. None of these are stored in the repository. A linked
+install detects the game directory from the checkout. *Install from Disk* on a zip also works, but the copy cannot
+find the checkout, so set **Game Directory** (or `ANIMATION_AUTHORING_GAME_ROOT`); the preferences warn while it is
+missing. Generation also needs `ffmpeg` on `PATH` to tile sample grids.
 
 The **Animation** tab of the 3D view sidebar has these panels:
 
-- **Project:** open or create the project of the core game or a content pack, save it, switch the preview body, and
+- **Animation Project:** open or create the project of the core game or a content pack, save it, switch the preview body, and
   see validation issues.
 - **Variants:** list, add, edit and remove variants.
 - **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own

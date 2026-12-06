@@ -63,12 +63,16 @@ class ANIMAUTH_OT_open_project(bpy.types.Operator):
     owner: bpy.props.EnumProperty(name="Owner", items=_owner_items)
 
     def invoke(self, context, event):
+        st = state.get(context)
+        if st is not None and st.owner and st.dirty:
+            return context.window_manager.invoke_props_dialog(
+                self, title="Open a project and discard unsaved changes?", confirm_text="Discard and Open")
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, context):
-        game_root = preferences.game_root(context)
-        owner = state.owner_from_key(game_root, self.owner)
         try:
+            game_root = preferences.game_root(context)
+            owner = state.owner_from_key(game_root, self.owner)
             if owner.state == "incomplete":
                 raise RuntimeError(f"The project of {owner.label} is missing its .blend or its manifest")
             scene = workspace.workspace_scene()
@@ -262,7 +266,8 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
     role: bpy.props.StringProperty(name="Role")
     body: bpy.props.EnumProperty(name="Body", items=[(key, key.capitalize(), "") for key in
                                                      manifest_module.BODY_KEYS])
-    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to derive one")
+    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to derive one",
+                                      options={"SKIP_SAVE"})
 
     @classmethod
     def poll(cls, context):
@@ -431,12 +436,13 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
     bl_label = "Generate Samples"
     bl_options = {"REGISTER"}
 
-    role: bpy.props.StringProperty(name="Role")
+    role: bpy.props.StringProperty(name="Role", options={"HIDDEN", "SKIP_SAVE"})
     body: bpy.props.EnumProperty(name="Preview Body", items=PREVIEW_BODIES)
-    prompt: bpy.props.StringProperty(name="Prompt")
+    prompt: bpy.props.StringProperty(name="Prompt", options={"SKIP_SAVE"})
     duration: bpy.props.FloatProperty(name="Duration", default=8.0, min=0.5, max=60.0, unit="TIME_ABSOLUTE")
     samples: bpy.props.IntProperty(name="Samples", default=generation.SAMPLES, min=1, max=16)
-    seed: bpy.props.IntProperty(name="Seed", default=0, min=0, description="0 picks a random seed")
+    seed: bpy.props.IntProperty(name="Seed", default=0, min=0, description="0 picks a random seed",
+                               options={"SKIP_SAVE"})
     use_constraints: bpy.props.BoolProperty(name="Use Recipe Constraints", default=True)
 
     def invoke(self, context, event):
@@ -446,7 +452,7 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
             return {"CANCELLED"}
         recipe = categories.require(variant.category).recipes.get(self.role)
         if recipe is not None:
-            self.prompt = self.prompt or recipe.prompt
+            self.prompt = recipe.prompt
             self.duration = recipe.duration
         self.body = st.body
         return context.window_manager.invoke_props_dialog(self, width=420)
@@ -574,7 +580,8 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
 
     body: bpy.props.EnumProperty(name="Body", items=TAKE_BODIES,
                                  description="Body types the take serves")
-    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id")
+    take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id",
+                                      options={"SKIP_SAVE"})
 
     def invoke(self, context, event):
         st = state.require(context)

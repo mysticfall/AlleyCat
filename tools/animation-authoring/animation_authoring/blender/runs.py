@@ -46,7 +46,7 @@ def start(context: bpy.types.Context, run: generation.Run) -> Path:
     item.start()
     _jobs[str(layout.directory)] = item
     if not bpy.app.timers.is_registered(_tick):
-        bpy.app.timers.register(_tick, first_interval=POLL_SECONDS)
+        bpy.app.timers.register(_tick, first_interval=POLL_SECONDS, persistent=True)
     return layout.directory
 
 
