@@ -39,7 +39,7 @@ class AnimationAuthoringPreferences(bpy.types.AddonPreferences):
     )
     model: bpy.props.StringProperty(name="Model", default="Kimodo-SOMA-RP-v1")
     jobs: bpy.props.IntProperty(name="Render Jobs", description="Sample previews rendered in parallel",
-                                default=3, min=1, max=16)
+                                default=6, min=1, max=16)
 
     def draw(self, context: bpy.types.Context) -> None:
         layout = self.layout

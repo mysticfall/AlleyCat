@@ -42,7 +42,7 @@ def start(context: bpy.types.Context, run: generation.Run) -> Path:
 
     layout = generation.layout(game_root, run)
     item = generation.RunJob(run, layout, kimodo, ffmpeg, preview,
-                             offline=prefs.offline if prefs else True, jobs=prefs.jobs if prefs else 3)
+                             offline=prefs.offline if prefs else True, jobs=prefs.jobs if prefs else 6)
     item.start()
     _jobs[str(layout.directory)] = item
     if not bpy.app.timers.is_registered(_tick):

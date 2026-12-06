@@ -265,7 +265,7 @@ class RunJob:
     ffmpeg: str
     preview: Callable[[int, Path, Path], list[str]]
     offline: bool = True
-    jobs: int = 3
+    jobs: int = 6
     state: str = "pending"
     message: str = ""
     samples: list[Path] = field(default_factory=list)

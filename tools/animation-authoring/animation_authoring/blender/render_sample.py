@@ -26,8 +26,10 @@ from animation_authoring.blender import motion  # noqa: E402
 
 SOURCE_RIG = "Kimodo_Source"
 PELVIS = "pelvis"
-# The grid shows each sample as a 320x360 tile, so rendering larger only costs time.
-RESOLUTION = (320, 360)
+# Previews only screen out obviously bad samples before closer inspection in Blender, so they render small and at
+# half the frame rate; the grid scales each tile to 320x360.
+RESOLUTION = (240, 270)
+FRAME_STEP = 2
 DISTANCE = 4.2
 HEIGHT = 0.95
 
@@ -115,6 +117,9 @@ def render(arguments: argparse.Namespace) -> None:
     scene.display.shading.color_type = "MATERIAL"
     scene.display.shading.show_shadows = True
     scene.render.resolution_x, scene.render.resolution_y = RESOLUTION
+    # Skipping frames keeps the playback speed only if the video's frame rate drops by the same factor.
+    scene.frame_step = FRAME_STEP
+    scene.render.fps = max(1, round(scene.render.fps / FRAME_STEP))
     scene.render.resolution_percentage = 100
     scene.render.use_stamp = True
     for option in ("date", "time", "render_time", "frame_range", "memory", "hostname", "camera", "lens",
