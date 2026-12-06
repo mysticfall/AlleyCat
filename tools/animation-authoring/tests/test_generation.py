@@ -22,7 +22,7 @@ if os.environ.get("STUB_FAIL"):
     print("stub failure"); sys.exit(3)
 output = Path(value("--output"))
 count = int(value("--num_samples"))
-folder = output / output.name
+folder = output  # real kimodo_gen writes <stem>/<name>_NN.bvh
 folder.mkdir(parents=True, exist_ok=True)
 for index in range(count):
     (folder / f"{{output.name}}_{{index:02d}}.bvh").write_text("HIERARCHY\\n")

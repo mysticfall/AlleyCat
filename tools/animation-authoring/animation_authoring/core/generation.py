@@ -199,8 +199,8 @@ def find_samples(output: Path, samples: int) -> list[Path]:
         single = output.with_suffix(".bvh")
         if single.is_file():
             return [single]
-    found = sorted(output.glob(f"{output.name}/{output.name}_*.bvh")) or sorted(
-        output.parent.glob(f"{output.name}_*.bvh"))
+    # Kimodo treats a multi-sample output stem as a directory and writes <stem>/<name>_NN.bvh into it.
+    found = sorted(output.glob(f"{output.name}_*.bvh")) or sorted(output.parent.glob(f"{output.name}_*.bvh"))
     if len(found) != samples:
         raise RuntimeError(f"Expected {samples} sample BVH files under {output}, found {len(found)}")
     return found

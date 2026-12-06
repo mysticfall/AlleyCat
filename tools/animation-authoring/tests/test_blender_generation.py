@@ -64,7 +64,7 @@ SCRIPT = textwrap.dedent('''
     layout = generation.layout(Path(game), run)
     generation.save_run(layout.directory, run)
     for sample in range(2):
-        path = layout.output / layout.output.name / f"{layout.output.name}_{sample:02d}.bvh"
+        path = layout.output / f"{layout.output.name}_{sample:02d}.bvh"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(Path(bvh).read_text())
 
