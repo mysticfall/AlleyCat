@@ -94,13 +94,15 @@ missing. Generation also needs `ffmpeg` on `PATH` to tile sample grids.
 
 The **Animation** tab of the 3D view sidebar has these panels:
 
-- **Animation Project:** open or create the project of the core game or a content pack, save it, switch the preview
-  body, and see validation issues.
+- **Animation Project:** open or create the project of the core game or a content pack, **Save Project** (which
+  writes `animations.blend` and `animations.json` together; Blender's own *File → Save* is not needed), switch the
+  preview body, and see validation issues.
 - **Variants:** list, add, edit and remove variants.
 - **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
   steps. **Generate…** beside each role opens the run dialog, where the prompt (prefilled from the role's recipe),
-  duration, sample count, seed and preview body are set. When picking a sample, **Use For** decides whether the take
-  serves female, male or both bodies; choose *Both* for ungendered motion.
+  duration, sample count and seed are set. The sample grid previews on the character the Female/Male toggle shows;
+  that choice decides nothing about the take. When picking a sample, **Use For** decides which characters play the
+  take: *Both* (the default) for ungendered motion, or *Female* or *Male* for one gender's take of a role.
 - **Generation Runs:** the owner's recent runs, their progress, cancelling, the sample grid, loading samples into the
   workspace, previewing one, and picking it as a take.
 - **Takes:** import, preview, set the approved range from the timeline preview range, set the status, delete a take,

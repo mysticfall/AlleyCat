@@ -33,8 +33,11 @@ SCRIPT = textwrap.dedent("""
         "generate.role": flags(ops.generate, "role"),
         "pick_sample.take_id": flags(ops.pick_sample, "take_id"),
         "import_take.take_id": flags(ops.import_take, "take_id"),
-        "generate.body": [item.identifier for item in
-                          ops.generate.get_rna_type().properties["body"].enum_items],
+        "generate.properties": sorted(ops.generate.get_rna_type().properties.keys()),
+        "use_for": {name: {"items": [item.identifier for item in operator.get_rna_type().properties["body"].enum_items],
+                           "default": operator.get_rna_type().properties["body"].default,
+                           "skip_save": operator.get_rna_type().properties["body"].is_skip_save}
+                    for name, operator in (("pick_sample", ops.pick_sample), ("import_take", ops.import_take))},
     }
     print("PROPERTIES_RESULT=" + json.dumps(result))
 """)
@@ -61,8 +64,15 @@ class OperatorPropertyTests(unittest.TestCase):
     def test_role_is_set_by_the_panel_not_the_dialog(self):
         self.assertTrue(self.result["generate.role"]["hidden"])
 
-    def test_preview_bodies_are_always_offered(self):
-        self.assertEqual(self.result["generate.body"], ["female", "male"])
+    def test_generation_previews_on_the_panel_body(self):
+        # The preview body is the panel's Female/Male toggle, not a choice that looks like it genders the take.
+        self.assertNotIn("body", self.result["generate.properties"])
+
+    def test_takes_serve_both_bodies_unless_a_gender_is_chosen(self):
+        for name, body in self.result["use_for"].items():
+            self.assertEqual(body["items"], ["both", "female", "male"], name)
+            self.assertEqual(body["default"], "both", name)
+            self.assertTrue(body["skip_save"], name)
 
 
 if __name__ == "__main__":

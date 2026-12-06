@@ -50,7 +50,7 @@ class ANIMAUTH_PT_project(_Panel):
         row = layout.row(align=True)
         row.label(text=st.owner + (" *" if st.dirty else ""), icon="ASSET_MANAGER")
         row.operator("animation_authoring.open_project", text="", icon="FILE_FOLDER")
-        row.operator("animation_authoring.save_project", text="", icon="FILE_TICK")
+        row.operator("animation_authoring.save_project", text="Save Project", icon="FILE_TICK")
         row = layout.row(align=True)
         for body in manifest_module.BODIES:
             row.operator("animation_authoring.show_body", text=body.capitalize(),
@@ -157,7 +157,7 @@ class ANIMAUTH_PT_takes(_Panel):
         for take in model.takes:
             if take.category != variant.category:
                 continue
-            column.operator("animation_authoring.select_take", text=f"{take.role} / {take.body}: {take.id}",
+            column.operator("animation_authoring.select_take", text=f"{take.id}  ({take.role}, {take.body})",
                             icon=_approval_icon(take.approval), depress=st.take == take.id).take = take.id
         row = layout.row(align=True)
         row.operator("animation_authoring.import_take", icon="IMPORT")

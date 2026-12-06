@@ -10,6 +10,12 @@ from ..core import manifest as manifest_module
 from . import idle, locomotion, preferences, runs, state, workspace
 
 
+# Static items, because Blender reads callback-built enum items without holding a reference. Ungendered motion is
+# the common case, so Both comes first and is the default; a gender is opted into.
+TAKE_BODIES = ((manifest_module.BOTH, "Both", "Every character plays this take"),
+               *((body, body.capitalize(), f"Only {body} characters play this take")
+                 for body in manifest_module.BODIES))
+
 # Blender does not keep callback-built enum items alive, so each callback stores its latest list here.
 _enum_items: dict[str, list[tuple[str, str, str]]] = {}
 
@@ -266,8 +272,8 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
     filepath: bpy.props.StringProperty(name="File", subtype="FILE_PATH")
     action: bpy.props.StringProperty(name="Action")
     role: bpy.props.StringProperty(name="Role")
-    body: bpy.props.EnumProperty(name="Body", items=[(key, key.capitalize(), "") for key in
-                                                     manifest_module.BODY_KEYS])
+    body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES, default=manifest_module.BOTH,
+                                 options={"SKIP_SAVE"})
     take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty to derive one",
                                       options={"SKIP_SAVE"})
 
@@ -469,10 +475,6 @@ class ANIMAUTH_OT_unassign_take(_ProjectOperator):
         return {"FINISHED"}
 
 
-# Static items: Blender reads callback-built enum items without holding a reference, so they can come back empty.
-PREVIEW_BODIES = tuple((body, body.capitalize(), "") for body in manifest_module.BODIES)
-TAKE_BODIES = (*PREVIEW_BODIES, (manifest_module.BOTH, manifest_module.BOTH.capitalize(), ""))
-
 
 class ANIMAUTH_OT_generate(_ProjectOperator):
     """Generate a grid of Kimodo samples for this role in the background"""
@@ -482,7 +484,6 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
     bl_options = {"REGISTER"}
 
     role: bpy.props.StringProperty(name="Role", options={"HIDDEN", "SKIP_SAVE"})
-    body: bpy.props.EnumProperty(name="Preview Body", items=PREVIEW_BODIES)
     prompt: bpy.props.StringProperty(name="Prompt", options={"SKIP_SAVE"})
     duration: bpy.props.FloatProperty(name="Duration", default=8.0, min=0.5, max=60.0, unit="TIME_ABSOLUTE")
     samples: bpy.props.IntProperty(name="Samples", default=generation.SAMPLES, min=1, max=16)
@@ -499,7 +500,6 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
         if recipe is not None:
             self.prompt = recipe.prompt
             self.duration = recipe.duration
-        self.body = st.body
         return context.window_manager.invoke_props_dialog(self, width=420)
 
     def execute(self, context):
@@ -513,7 +513,8 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
         if self.use_constraints and recipe is not None and recipe.constraints is not None:
             constraints = recipe.constraints(self.duration)
         try:
-            run = generation.new_run(st.owner, category.name, self.role, self.body, self.prompt, [self.duration],
+            # The grid previews on whichever reference character the panel shows; it decides nothing about the take.
+            run = generation.new_run(st.owner, category.name, self.role, st.body, self.prompt, [self.duration],
                                      seed=self.seed or None, samples=self.samples, constraints=constraints,
                                      model=_model(context))
             directory = runs.start(context, run)
@@ -623,9 +624,9 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
     bl_label = "Pick Sample"
     bl_options = {"REGISTER", "UNDO"}
 
-    body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES,
-                                 description="Which characters play the take: female, male, or both for an "
-                                             "ungendered motion")
+    body: bpy.props.EnumProperty(name="Use For", items=TAKE_BODIES, default=manifest_module.BOTH,
+                                 options={"SKIP_SAVE"},
+                                 description="Which characters play the take: both, or only female or male ones")
     take_id: bpy.props.StringProperty(name="Take ID", description="Leave empty for a generated id",
                                       options={"SKIP_SAVE"})
 
@@ -634,8 +635,6 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
         if st.sample < 0:
             self.report({"ERROR"}, "Preview a sample first")
             return {"CANCELLED"}
-        run = generation.load_run(Path(st.run))
-        self.body = run.body
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, context):
