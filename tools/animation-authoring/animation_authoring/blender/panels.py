@@ -118,7 +118,7 @@ class _CategoryPanel(_Panel):
             box = layout.box()
             header = box.row()
             header.label(text=role.label, icon="ACTION")
-            header.operator("animation_authoring.generate", text="Generate…", icon="PLAY").role = role.id
+            header.operator("animation_authoring.generate", text="Generate…", icon="REC").role = role.id
             if selected is not None and selected.category == category.name and selected.role == role.id:
                 header.operator("animation_authoring.assign_take", text=f"Use {selected.id}").role = role.id
             entries = variant.roles.get(role.id, {})
@@ -132,11 +132,35 @@ class _CategoryPanel(_Panel):
                 row.operator("animation_authoring.select_take", text=f"{body}: {take_id}",
                              icon="CHECKMARK" if usable else "ERROR",
                              depress=st.take == take_id).take = take_id
+                play = row.operator("animation_authoring.play_take", text="", icon="PLAY")
+                play.take = take_id
+                play.body = body
                 clear = row.operator("animation_authoring.unassign_take", text="", icon="X")
                 clear.role = role.id
                 clear.body = body
         for drawer in _WORKFLOWS.get(category.name, ()):
             drawer(layout, context, st, model, variant)
+
+
+class ANIMAUTH_UL_takes(bpy.types.UIList):
+    """The project's takes in the selected variant's category; selecting one plays it."""
+
+    bl_idname = "ANIMAUTH_UL_takes"
+
+    def draw_item(self, context, layout, data, item, icon, active_data, active_property, index=0, flt_flag=0):
+        row = layout.row(align=True)
+        row.label(text=item.name, icon=_approval_icon(item.approval))
+        row.label(text=f"{item.role} · {item.body}")
+
+    def filter_items(self, context, data, property):
+        st = state.get(context)
+        variant = state.selected_variant(st) if st is not None else None
+        category = variant.category if variant is not None else None
+        items = getattr(data, property)
+        flags = [self.bitflag_filter_item if item.category == category else 0 for item in items]
+        if self.filter_name:
+            flags = [flag if self.filter_name.lower() in item.name.lower() else 0 for flag, item in zip(flags, items)]
+        return flags, []
 
 
 class ANIMAUTH_PT_takes(_Panel):
@@ -153,12 +177,7 @@ class ANIMAUTH_PT_takes(_Panel):
         st = state.get(context)
         model = state.parsed(st)[0]
         variant = state.selected_variant(st, model)
-        column = layout.column(align=True)
-        for take in model.takes:
-            if take.category != variant.category:
-                continue
-            column.operator("animation_authoring.select_take", text=f"{take.id}  ({take.role}, {take.body})",
-                            icon=_approval_icon(take.approval), depress=st.take == take.id).take = take.id
+        layout.template_list("ANIMAUTH_UL_takes", "", st, "takes", st, "take_index", rows=5)
         row = layout.row(align=True)
         row.operator("animation_authoring.import_take", icon="IMPORT")
         row.operator("animation_authoring.clear_takes", icon="TRASH")
@@ -235,7 +254,8 @@ def _category_panels() -> list[type]:
 
 
 def classes() -> list[type]:
-    return [ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_runs, ANIMAUTH_PT_takes]
+    return [ANIMAUTH_UL_takes, ANIMAUTH_PT_project, ANIMAUTH_PT_variants, *_category_panels(), ANIMAUTH_PT_runs,
+            ANIMAUTH_PT_takes]
 
 
 def _draw_idle(layout, context, st, model, variant) -> None:

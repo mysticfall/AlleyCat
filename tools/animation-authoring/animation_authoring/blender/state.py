@@ -34,16 +34,38 @@ BODY_ITEMS = tuple((body, body.capitalize(), f"Preview on the {body} reference b
                    for body in manifest_module.BODIES)
 
 
+class AnimationAuthoringTake(bpy.types.PropertyGroup):
+    """Read-only mirror of one manifest take, so Blender's list widget can show it."""
+
+    name: bpy.props.StringProperty(name="Take")
+    category: bpy.props.StringProperty()
+    role: bpy.props.StringProperty()
+    body: bpy.props.StringProperty()
+    approval: bpy.props.StringProperty()
+
+
+_syncing = False
+
+
+def _take_index_changed(state: "AnimationAuthoringState", context) -> None:
+    if _syncing or not 0 <= state.take_index < len(state.takes):
+        return
+    state.take = state.takes[state.take_index].name
+    preview_selected(state)
+
+
 class AnimationAuthoringState(bpy.types.PropertyGroup):
     owner: bpy.props.StringProperty(name="Owner", description="Owner of the open project ('core' or 'pack:<name>')")
     manifest: bpy.props.StringProperty(name="Manifest", description="Unsaved manifest of the open project")
     dirty: bpy.props.BoolProperty(name="Unsaved Changes")
     variant_index: bpy.props.IntProperty(name="Variant", default=-1)
     take: bpy.props.StringProperty(name="Take", description="Selected take id")
-    body: bpy.props.EnumProperty(name="Body", items=BODY_ITEMS,
-                                 update=lambda self, context: workspace.show_body(self.body))
+    # Switching is done by the show_body operator: an update lambda here runs where module names are unbound.
+    body: bpy.props.EnumProperty(name="Body", items=BODY_ITEMS)
     run: bpy.props.StringProperty(name="Run", description="Workspace directory of the selected generation run")
     sample: bpy.props.IntProperty(name="Sample", default=-1, description="Selected sample of the run")
+    takes: bpy.props.CollectionProperty(type=AnimationAuthoringTake)
+    take_index: bpy.props.IntProperty(name="Take", default=-1, update=_take_index_changed)
 
 
 def get(context: bpy.types.Context | None = None) -> AnimationAuthoringState | None:
@@ -89,6 +111,39 @@ def store(state: AnimationAuthoringState, model: manifest_module.Manifest, dirty
     state.manifest = json.dumps(manifest_module.to_data(model))
     if dirty:
         state.dirty = True
+    sync_takes(state)
+
+
+def sync_takes(state: AnimationAuthoringState) -> None:
+    """Refresh the take list mirror and its selection without previewing anything."""
+    global _syncing
+    model = parsed(state)[0]
+    _syncing = True
+    try:
+        state.takes.clear()
+        for take in model.takes:
+            item = state.takes.add()
+            item.name, item.category, item.role = take.id, take.category, take.role
+            item.body, item.approval = take.body, take.approval
+        state.take_index = next((index for index, take in enumerate(model.takes) if take.id == state.take), -1)
+    finally:
+        _syncing = False
+
+
+def select_take(state: AnimationAuthoringState, take_id: str) -> None:
+    """Select a take, keep the list's highlight in step, and play it on the reference bodies."""
+    state.take = take_id
+    sync_takes(state)
+    preview_selected(state)
+
+
+def preview_selected(state: AnimationAuthoringState) -> None:
+    take = selected_take(state)
+    if take is None:
+        return
+    action = workspace.take_actions().get(take.action)
+    if action is not None:
+        workspace.preview(action, take.range)
 
 
 def selected_variant(state: AnimationAuthoringState,
@@ -105,7 +160,7 @@ def selected_take(state: AnimationAuthoringState,
     return model.take(state.take) if state.take else None
 
 
-CLASSES = (AnimationAuthoringState,)
+CLASSES = (AnimationAuthoringTake, AnimationAuthoringState)
 
 
 def register() -> None:

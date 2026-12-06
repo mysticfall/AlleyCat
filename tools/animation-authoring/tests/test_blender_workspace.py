@@ -66,6 +66,14 @@ SCRIPT = textwrap.dedent('''
     st = state.require()
     take = state.selected_take(st)
     result["take"] = {"id": take.id, "frames": take.frames, "provenance": take.provenance["kind"]}
+    st.take = ""
+    state.sync_takes(st)
+    result["list"] = {"names": [item.name for item in st.takes], "index_before": st.take_index}
+    st.take_index = 0
+    result["list"]["selected_by_index"] = st.take
+    assert ops.play_take(take=take.id, body="male") == {"FINISHED"}
+    result["list"]["after_play"] = {"index": st.take_index, "body": st.body,
+                                    "action": workspace.preview_rig("male").animation_data.action.name}
 
     scene = workspace.workspace_scene()
     scene.use_preview_range = True
@@ -146,6 +154,13 @@ class BlenderWorkspaceTests(unittest.TestCase):
             raise AssertionError(f"Blender failed ({completed.returncode}):\n{completed.stdout[-4000:]}\n"
                                  f"{completed.stderr[-4000:]}")
         cls.result = json.loads(marker.split("=", 1)[1])
+
+    def test_the_take_list_mirrors_the_project_and_drives_selection(self):
+        listing = self.result["list"]
+        self.assertEqual(listing["names"], ["default_loop"])
+        self.assertEqual(listing["index_before"], -1)
+        self.assertEqual(listing["selected_by_index"], "default_loop")
+        self.assertEqual(listing["after_play"], {"index": 0, "body": "male", "action": "take.default_loop"})
 
     def test_the_body_toggle_switches_the_visible_character(self):
         self.assertEqual(self.result["body_switch"], [["Male"], ["Female"]])

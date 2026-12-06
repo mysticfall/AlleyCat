@@ -44,13 +44,7 @@ def _parse_tags(text: str) -> list[str]:
 
 
 def _sync_preview(st: state.AnimationAuthoringState) -> None:
-    model = state.parsed(st)[0]
-    take = state.selected_take(st, model)
-    if take is None:
-        return
-    action = workspace.take_actions().get(take.action)
-    if action is not None:
-        workspace.preview(action, take.range)
+    state.select_take(st, st.take)
 
 
 class _ProjectOperator(bpy.types.Operator):
@@ -99,6 +93,7 @@ class ANIMAUTH_OT_open_project(bpy.types.Operator):
         state.store(st, model, dirty=owner.state != "complete")
         st.variant_index = 0 if model.variants else -1
         st.take = ""
+        state.sync_takes(st)
         workspace.show_body(st.body)
         actions = {name: workspace.frame_count(action) for name, action in workspace.take_actions().items()}
         for issue in projects.check_actions(model, actions):
@@ -240,9 +235,30 @@ class ANIMAUTH_OT_select_take(_ProjectOperator):
     take: bpy.props.StringProperty()
 
     def execute(self, context):
+        state.select_take(state.require(context), self.take)
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_play_take(_ProjectOperator):
+    """Play this take on the matching reference character, looping over its range"""
+
+    bl_idname = "animation_authoring.play_take"
+    bl_label = "Play Take"
+    bl_options = {"INTERNAL"}
+
+    take: bpy.props.StringProperty()
+    body: bpy.props.StringProperty(description="Body to show; empty or 'both' keeps the current one")
+
+    def execute(self, context):
         st = state.require(context)
-        st.take = self.take
-        _sync_preview(st)
+        if self.body in manifest_module.BODIES:
+            st.body = self.body
+            workspace.show_body(self.body)
+        state.select_take(st, self.take)
+        # Playback loops over the take's range, which preview() sets as the timeline's preview range.
+        screen = context.screen
+        if screen is not None and not screen.is_animation_playing:
+            bpy.ops.screen.animation_play()
         return {"FINISHED"}
 
 
@@ -333,6 +349,7 @@ class ANIMAUTH_OT_remove_take(_ProjectOperator):
         workspace.remove_action(take.id)
         state.store(st, model)
         st.take = ""
+        state.sync_takes(st)
         return {"FINISHED"}
 
 
@@ -738,6 +755,7 @@ CLASSES = (
     ANIMAUTH_OT_remove_variant,
     ANIMAUTH_OT_select_variant,
     ANIMAUTH_OT_select_take,
+    ANIMAUTH_OT_play_take,
     ANIMAUTH_OT_show_body,
     ANIMAUTH_OT_import_take,
     ANIMAUTH_OT_remove_take,
