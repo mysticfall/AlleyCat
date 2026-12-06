@@ -9,19 +9,32 @@ from __future__ import annotations
 from typing import Any
 
 from . import categories
-from .manifest import BODIES, BOTH, BODY_KEYS, ID_PATTERN, Manifest, Take, Variant
+from .manifest import BODIES, BOTH, BODY_KEYS, ID_PATTERN, Manifest, Take, Variant, reserved_take_id
 
 
-def default_take_id(manifest: Manifest, variant_id: str, role: str, body: str) -> str:
-    """The id a new take gets from its context: ``<variant>_<role>``, plus the body for a gendered take."""
-    stem = f"{variant_id}_{role}" if body == BOTH else f"{variant_id}_{role}_{body}"
-    return unique_take_id(manifest, stem)
+def take_id_stem(category: str, variant_id: str, role: str, body: str) -> str:
+    """The id a take gets from its context: the variant, the role when the category has several, and the body for a
+    gendered take, such as ``default``, ``default_male`` or ``default_forward_male``."""
+    parts = [variant_id]
+    if len(categories.require(category).roles) > 1:
+        parts.append(role)
+    if body != BOTH:
+        parts.append(body)
+    return "_".join(parts)
+
+
+def default_take_id(manifest: Manifest, category: str, variant_id: str, role: str, body: str) -> str:
+    """:func:`take_id_stem`, numbered when a take already uses it."""
+    return unique_take_id(manifest, take_id_stem(category, variant_id, role, body))
 
 
 def rename_take(manifest: Manifest, take: Take, new_id: str) -> None:
     """Rename a take, keeping every body-map entry and derived take that refers to it."""
     if not ID_PATTERN.fullmatch(new_id):
         raise ValueError(f'"{new_id}" is not a valid take id (lowercase letters, digits and underscores)')
+    if reserved_take_id(new_id):
+        raise ValueError(f'"{new_id}" ends with a suffix Godot reserves for looping (_loop, _cycle, _loop_mode); '
+                         "looping follows the take's role")
     if new_id == take.id:
         return
     if manifest.take(new_id) is not None:

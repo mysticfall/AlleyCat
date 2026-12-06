@@ -136,7 +136,7 @@ def _write_action(rig, name: str, first: int, plan: idle_loop.LoopPlan, props: d
 
 def prepare_loop(model: manifest_module.Manifest, owner_key: str, take: manifest_module.Take,
                  loop_range: list[int] | None, width: int = idle_loop.WIDTH, search: int = 0,
-                 take_id: str = "") -> tuple[manifest_module.Take, dict]:
+                 take_id: str = "", variant_id: str = "") -> tuple[manifest_module.Take, dict]:
     """Add a derived loop take made from ``loop_range`` of ``take``; returns the take and the seam summary.
 
     The loop crossfades into the take's own continuation (see ``core.idle_loop``) and keeps the source untouched.
@@ -163,7 +163,14 @@ def prepare_loop(model: manifest_module.Manifest, owner_key: str, take: manifest
     except idle_loop.LoopError as error:
         raise IdleError(str(error)) from error
 
-    take_id = take_id or editing.unique_take_id(model, f"{take.id}_seamless")
+    if not take_id:
+        # The loop is what the game plays, so it gets the context's name; a source holding it becomes <name>_raw.
+        stem = editing.take_id_stem(take.category, variant_id or take.id, take.role, take.body)
+        if take.id == stem:
+            old_id = take.id
+            editing.rename_take(model, take, editing.unique_take_id(model, f"{stem}_raw"))
+            workspace.rename_action(old_id, take.id)
+        take_id = editing.unique_take_id(model, stem)
     action = _write_action(rig, f"loop.{take_id}", first, plan, props)
     try:
         looped = _sample_joints(rig, action, names, first, plan.period + 1)

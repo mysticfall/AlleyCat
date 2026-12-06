@@ -115,7 +115,7 @@ class BlenderIdleTests(unittest.TestCase):
 
     def test_loop_is_a_derived_take_with_its_measurement(self) -> None:
         derived = self.result["derived"]
-        self.assertEqual(derived["id"], "breathing_seamless")
+        self.assertEqual(derived["id"], "default")
         self.assertEqual(derived["provenance"]["kind"], "derived")
         self.assertEqual(derived["provenance"]["take"], "breathing")
         self.assertEqual(derived["provenance"]["operation"], "idle_loop")
@@ -131,7 +131,7 @@ class BlenderIdleTests(unittest.TestCase):
         self.assertEqual(self.result["supported"], ["female", "male"])
 
     def test_source_and_loop_are_saved(self) -> None:
-        self.assertEqual(self.result["saved_actions"], ["take.breathing", "take.breathing_seamless"])
+        self.assertEqual(self.result["saved_actions"], ["take.breathing", "take.default"])
 
 
 if __name__ == "__main__":

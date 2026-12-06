@@ -105,6 +105,11 @@ def action_name(take_id: str) -> str:
 GODOT_LOOP_SUFFIXES = ("loop_mode", "loop", "cycle")
 
 
+def reserved_take_id(take_id: str) -> bool:
+    """Whether Godot would rename the take's Animation because its id ends with a reserved looping suffix."""
+    return godot_animation_name(take_id) != f"take_{take_id}"
+
+
 def godot_animation_name(take_id: str) -> str:
     """The Animation name Godot's scene import gives a take's Action.
 
@@ -272,12 +277,9 @@ def validate(manifest: Manifest) -> list[Issue]:
         _validate_take(take, f"takes[{index}]", issues)
         if take.id in takes:
             issues.append(Issue(f"takes[{index}].id", f'repeats take "{take.id}"'))
-        else:
-            imported = godot_animation_name(take.id)
-            clash = next((other for other in takes.values() if godot_animation_name(other.id) == imported), None)
-            if clash is not None:
-                issues.append(Issue(f"takes[{index}].id", f'imports into Godot under the same name as take '
-                                    f'"{clash.id}" ({imported}); rename one of them'))
+        if reserved_take_id(take.id):
+            issues.append(Issue(f"takes[{index}].id", "ends with a suffix Godot reserves for looping (_loop, _cycle, "
+                                "_loop_mode); looping follows the take's role, so rename the take"))
         takes[take.id] = take
     seen: set[tuple[str, str]] = set()
     for index, variant in enumerate(manifest.variants):

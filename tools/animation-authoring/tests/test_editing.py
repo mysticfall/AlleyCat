@@ -83,11 +83,29 @@ class ClearTakeTests(unittest.TestCase):
 class TakeIdTests(unittest.TestCase):
     def test_default_ids_come_from_variant_role_and_body(self):
         project = model()
-        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "both"), "waiting_loop")
-        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "male"), "waiting_loop_male")
-        taken = project.takes[0]
-        editing.rename_take(project, taken, "waiting_loop")
-        self.assertEqual(editing.default_take_id(project, "waiting", "loop", "both"), "waiting_loop_2")
+        # Idle has a single role, so the role adds nothing; locomotion names it.
+        self.assertEqual(editing.default_take_id(project, "idle", "waiting", "loop", "both"), "waiting")
+        self.assertEqual(editing.default_take_id(project, "idle", "waiting", "loop", "male"), "waiting_male")
+        self.assertEqual(editing.default_take_id(project, "locomotion", "waiting", "forward", "male"),
+                         "waiting_forward_male")
+        editing.rename_take(project, project.takes[0], "waiting")
+        self.assertEqual(editing.default_take_id(project, "idle", "waiting", "loop", "both"), "waiting_2")
+
+    def test_default_ids_never_end_with_a_reserved_suffix(self):
+        project = model()
+        for category, role in (("idle", "loop"), *(("locomotion", r) for r in ("forward", "left_turn"))):
+            for body in ("both", "female", "male"):
+                take_id = editing.default_take_id(project, category, "default", role, body)
+                self.assertFalse(manifest.reserved_take_id(take_id), take_id)
+
+    def test_reserved_suffixes_are_refused(self):
+        project = model()
+        with self.assertRaises(ValueError):
+            editing.rename_take(project, project.takes[0], "walk_loop")
+        data = fresh()
+        data["takes"][0]["id"] = "spin_cycle_2"
+        issues = manifest.validate(manifest.parse(data)[0])
+        self.assertTrue(any("reserves for looping" in issue.message for issue in issues), issues)
 
     def test_rename_keeps_role_entries_and_derived_takes(self):
         project = model()

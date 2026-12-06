@@ -308,7 +308,8 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
         st = state.require(context)
         model = state.parsed(st)[0]
         variant = state.selected_variant(st, model)
-        default = editing.default_take_id(model, variant.id, self.role, self.body) if variant and self.role else ""
+        default = (editing.default_take_id(model, variant.category, variant.id, self.role, self.body)
+                   if variant and self.role else "")
         layout.prop(self, "take_id", placeholder=default)
 
     def execute(self, context):
@@ -319,7 +320,8 @@ class ANIMAUTH_OT_import_take(_ProjectOperator):
         if self.role not in category.role_ids:
             self.report({"ERROR"}, f'{category.label} has no role "{self.role}" ({", ".join(category.role_ids)})')
             return {"CANCELLED"}
-        take_id = self.take_id or editing.default_take_id(model, variant.id, self.role, self.body)
+        take_id = self.take_id or editing.default_take_id(model, variant.category, variant.id, self.role,
+                                                          self.body)
         try:
             path = Path(bpy.path.abspath(self.filepath))
             action = workspace.import_action(path, self.action, take_id, st.owner)
@@ -695,7 +697,8 @@ class ANIMAUTH_OT_pick_sample(_RunOperator):
         st = state.require(context)
         variant = state.selected_variant(st, model)
         run = generation.load_run(Path(st.run))
-        return editing.default_take_id(model, variant.id if variant else run.category, run.role, self.body)
+        return editing.default_take_id(model, run.category, variant.id if variant else run.category, run.role,
+                                       self.body)
 
     def invoke(self, context, event):
         st = state.require(context)
@@ -750,7 +753,9 @@ class ANIMAUTH_OT_prepare_loop(_ProjectOperator):
         action = workspace.take_actions().get(take.action)
         selected = workspace.preview_range(action) if action is not None else None
         try:
-            derived, summary = idle.prepare_loop(model, st.owner, take, selected, self.width, self.search)
+            variant = state.selected_variant(st, model)
+            derived, summary = idle.prepare_loop(model, st.owner, take, selected, self.width, self.search,
+                                                 variant_id=variant.id if variant else "")
         except (idle.IdleError, ValueError) as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
