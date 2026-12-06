@@ -17,6 +17,8 @@ const CONTENT_ROOT := "res://content/"
 const PROJECT_META := "animation_project"
 const ERROR_META := "animation_project_error"
 const TAKE_PREFIX := "take_"
+## Suffixes Godot's scene import strips from animation names (turning looping on), in the order it tests them.
+const GODOT_LOOP_SUFFIXES: Array[String] = ["loop_mode", "loop", "cycle"]
 const BODIES: Array[String] = ["female", "male"]
 const BOTH := "both"
 const APPROVALS: Array[String] = ["candidate", "approved", "rejected"]
@@ -129,7 +131,7 @@ static func process(scene: Node, source: String) -> String:
 	var trimmed := {}
 	for take_id: String in kept:
 		var take: Dictionary = takes[take_id]
-		var source_animation := library.get_animation(TAKE_PREFIX + take_id)
+		var source_animation := library.get_animation(imported_name(take_id))
 		var loops: bool = CATEGORIES[take["category"]][take["role"]]
 		var animation := _trim(source_animation, take["range"], take["frames"]["rate"], loops, take["frames"]["count"])
 		animation.resource_name = TAKE_PREFIX + take_id
@@ -141,10 +143,13 @@ static func process(scene: Node, source: String) -> String:
 		animation.set_meta("measurements", take["measurements"])
 		trimmed[TAKE_PREFIX + take_id] = animation
 
+	var imported_takes := {}
+	for take_id: String in takes:
+		imported_takes[imported_name(take_id)] = take_id
 	for name: StringName in library.get_animation_list():
-		var take_id := String(name).trim_prefix(TAKE_PREFIX)
+		var take_id: String = imported_takes.get(String(name), "")
 		if not kept.has(take_id):
-			if takes.has(take_id):
+			if not take_id.is_empty():
 				reports.append("take \"%s\" (%s) is not used by any supported variant and was dropped" % [
 					take_id, takes[take_id]["approval"],
 				])
@@ -297,9 +302,27 @@ static func _usable(variant: Dictionary, role: String, body: String, takes: Dict
 	var take: Dictionary = takes[take_id]
 	if take["approval"] != "approved" or take["range"] == null:
 		return ""
-	if not library.has_animation(TAKE_PREFIX + take_id):
+	if not library.has_animation(imported_name(take_id)):
 		return ""
 	return take_id
+
+
+## The name Godot's scene import gives a take's Action `take.<id>`. The dot becomes an underscore, and like
+## `ResourceImporterScene`, a trailing `_loop`, `_cycle` or `_loop_mode` (after trailing digits and underscores) is
+## removed, so a take such as `default_male_loop` arrives as `take_default_male`. Kept Animations are renamed back to
+## `take_<id>`.
+static func imported_name(take_id: String) -> String:
+	var name := TAKE_PREFIX + take_id
+	for suffix in GODOT_LOOP_SUFFIXES:
+		var stem := name
+		while not stem.is_empty() and (stem[-1].is_valid_int() or stem[-1] == "_" or stem.unicode_at(stem.length() - 1) <= 32):
+			stem = stem.left(-1)
+		var ending := name.substr(stem.length())
+		for separator in ["_", "-"]:
+			if stem.to_lower().ends_with(separator + suffix):
+				name = stem.left(stem.length() - suffix.length() - 1) + ending
+				break
+	return name
 
 
 ## Samples [param source] at every frame inside [param take_range] (sample indices, end exclusive) into a new

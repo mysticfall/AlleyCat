@@ -98,8 +98,28 @@ class Manifest:
 
 
 def action_name(take_id: str) -> str:
-    """The Blender Action (and Godot Animation) name of a take."""
+    """The Blender Action name of a take."""
     return f"take.{take_id}"
+
+
+GODOT_LOOP_SUFFIXES = ("loop_mode", "loop", "cycle")
+
+
+def godot_animation_name(take_id: str) -> str:
+    """The Animation name Godot's scene import gives a take's Action.
+
+    Like Godot's ``ResourceImporterScene``, the dot becomes an underscore and a trailing ``_loop``, ``_cycle`` or
+    ``_loop_mode`` (after trailing digits and underscores) is removed, so ``walk_loop`` and ``walk`` would collide.
+    """
+    name = f"take_{take_id}"
+    for suffix in GODOT_LOOP_SUFFIXES:
+        stem = name.rstrip("0123456789_ ")
+        ending = name[len(stem):]
+        for separator in ("_", "-"):
+            if stem.lower().endswith(separator + suffix):
+                name = stem[:-len(suffix) - 1] + ending
+                break
+    return name
 
 
 def take_id_of(action: str) -> str | None:
@@ -252,6 +272,12 @@ def validate(manifest: Manifest) -> list[Issue]:
         _validate_take(take, f"takes[{index}]", issues)
         if take.id in takes:
             issues.append(Issue(f"takes[{index}].id", f'repeats take "{take.id}"'))
+        else:
+            imported = godot_animation_name(take.id)
+            clash = next((other for other in takes.values() if godot_animation_name(other.id) == imported), None)
+            if clash is not None:
+                issues.append(Issue(f"takes[{index}].id", f'imports into Godot under the same name as take '
+                                    f'"{clash.id}" ({imported}); rename one of them'))
         takes[take.id] = take
     seen: set[tuple[str, str]] = set()
     for index, variant in enumerate(manifest.variants):

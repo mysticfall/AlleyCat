@@ -163,7 +163,7 @@ def prepare_loop(model: manifest_module.Manifest, owner_key: str, take: manifest
     except idle_loop.LoopError as error:
         raise IdleError(str(error)) from error
 
-    take_id = take_id or editing.unique_take_id(model, f"{take.id}_loop")
+    take_id = take_id or editing.unique_take_id(model, f"{take.id}_seamless")
     action = _write_action(rig, f"loop.{take_id}", first, plan, props)
     try:
         looped = _sample_joints(rig, action, names, first, plan.period + 1)

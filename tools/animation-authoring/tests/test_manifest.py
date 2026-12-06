@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import copy
 import unittest
 
 from support import fresh
@@ -157,6 +158,21 @@ class UsabilityTests(unittest.TestCase):
         project = manifest.from_data(data)
         self.assertEqual(manifest.supported_bodies(project, project.variants[1]), ())
 
+
+class GodotNameTests(unittest.TestCase):
+    def test_godot_strips_loop_suffixes(self):
+        self.assertEqual(manifest.godot_animation_name("default_male_loop"), "take_default_male")
+        self.assertEqual(manifest.godot_animation_name("walk_loop_2"), "take_walk_2")
+        self.assertEqual(manifest.godot_animation_name("spin_cycle"), "take_spin")
+        self.assertEqual(manifest.godot_animation_name("default_forward_male"), "take_default_forward_male")
+
+    def test_takes_that_godot_would_merge_are_rejected(self):
+        data = fresh()
+        clone = copy.deepcopy(data["takes"][0])
+        clone["id"] = data["takes"][0]["id"] + "_loop"
+        data["takes"].append(clone)
+        issues = manifest.validate(manifest.parse(data)[0])
+        self.assertTrue(any("same name" in issue.message for issue in issues), issues)
 
 if __name__ == "__main__":
     unittest.main()
