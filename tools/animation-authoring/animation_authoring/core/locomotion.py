@@ -1,6 +1,7 @@
 """Locomotion category: six gait cycles and two stationary turns, each generated in its own run."""
 from __future__ import annotations
 
+from . import locomotion_constraints
 from .categories import GAIT_CYCLE, TURN_REFERENCE, Category, Recipe, Role, register
 
 GAIT_ROLES = ("forward", "backward", "left_noncross", "right_noncross", "left_cross", "right_cross")
@@ -33,6 +34,7 @@ LOCOMOTION = register(Category(
     label="Locomotion",
     roles=tuple(Role(role, _LABELS[role], GAIT_CYCLE, loops=True) for role in GAIT_ROLES)
     + tuple(Role(role, _LABELS[role], TURN_REFERENCE, loops=False) for role in TURN_ROLES),
-    recipes={role: Recipe(prompt=_PROMPTS[role], duration=8.0 if role in GAIT_ROLES else 6.0)
+    recipes={role: Recipe(prompt=_PROMPTS[role], duration=8.0 if role in GAIT_ROLES else 6.0,
+                          constraints=lambda duration, role=role: locomotion_constraints.build(role, duration))
              for role in (*GAIT_ROLES, *TURN_ROLES)},
 ))

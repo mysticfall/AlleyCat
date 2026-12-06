@@ -246,3 +246,25 @@ def _draw_idle(layout, context, st, model, variant) -> None:
 
 
 register_workflow("idle", _draw_idle)
+
+
+def _draw_locomotion(layout, context, st, model, variant) -> None:
+    take = state.selected_take(st, model)
+    box = layout.box()
+    box.label(text="Measurement", icon="DRIVER_DISTANCE")
+    if take is None or take.category != "locomotion":
+        box.label(text="Select a locomotion take to measure its cycle or turn")
+        return
+    row = box.row(align=True)
+    row.operator("animation_authoring.measure_take", text="Propose and Measure").use_timeline = False
+    row.operator("animation_authoring.measure_take", text="Measure Timeline Range").use_timeline = True
+    if take.measurements:
+        for name, record in take.measurements.items():
+            if "period" in record:
+                box.label(text=f"{name}: {record['period']} frames, {record['speed']:.2f} m/s")
+            elif "signed_span_radians" in record:
+                box.label(text=f"{name}: {record['signed_span_radians'] * 57.2958:.0f} degrees "
+                               f"in {record['duration_seconds']:.2f} s")
+
+
+register_workflow("locomotion", _draw_locomotion)

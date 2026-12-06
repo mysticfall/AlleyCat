@@ -7,7 +7,7 @@ import bpy
 
 from ..core import categories, editing, generation, projects
 from ..core import manifest as manifest_module
-from . import idle, preferences, runs, state, workspace
+from . import idle, locomotion, preferences, runs, state, workspace
 
 
 def _owner_items(self, context):
@@ -453,7 +453,7 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
         recipe = category.recipes.get(self.role)
         constraints = None
         if self.use_constraints and recipe is not None and recipe.constraints is not None:
-            constraints = recipe.constraints()
+            constraints = recipe.constraints(self.duration)
         try:
             run = generation.new_run(st.owner, category.name, self.role, self.body, self.prompt, [self.duration],
                                      seed=self.seed or None, samples=self.samples, constraints=constraints,
@@ -630,6 +630,47 @@ class ANIMAUTH_OT_prepare_loop(_ProjectOperator):
         return {"FINISHED"}
 
 
+class ANIMAUTH_OT_measure_take(_ProjectOperator):
+    """Measure the selected locomotion take over a proposed range or the timeline preview range"""
+
+    bl_idname = "animation_authoring.measure_take"
+    bl_label = "Measure Take"
+    bl_options = {"REGISTER", "UNDO"}
+
+    use_timeline: bpy.props.BoolProperty(
+        name="Use Timeline Range", default=False,
+        description="Measure the timeline preview range instead of proposing a cycle or turn episode")
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.editable(st)
+        take = state.selected_take(st, model)
+        if take is None or take.category != "locomotion":
+            self.report({"ERROR"}, "Select a locomotion take first")
+            return {"CANCELLED"}
+        selected = None
+        if self.use_timeline:
+            action = workspace.take_actions().get(take.action)
+            selected = workspace.preview_range(action) if action is not None else None
+            if selected is None:
+                self.report({"ERROR"}, "Set a timeline preview range first")
+                return {"CANCELLED"}
+        try:
+            record = locomotion.measure(take, selected)
+        except (locomotion.LocomotionError, ValueError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        state.store(st, model)
+        _sync_preview(st)
+        if "period" in record:
+            self.report({"INFO"}, f"Cycle {take.range[0]}-{take.range[1]}: {record['period']} frames, "
+                                  f"{record['speed']:.2f} m/s")
+        else:
+            self.report({"INFO"}, f"Turn {take.range[0]}-{take.range[1]}: "
+                                  f"{record['signed_span_radians'] * 57.2958:.0f} degrees")
+        return {"FINISHED"}
+
+
 CLASSES = (
     ANIMAUTH_OT_open_project,
     ANIMAUTH_OT_save_project,
@@ -653,4 +694,5 @@ CLASSES = (
     ANIMAUTH_OT_preview_sample,
     ANIMAUTH_OT_pick_sample,
     ANIMAUTH_OT_prepare_loop,
+    ANIMAUTH_OT_measure_take,
 )

@@ -39,8 +39,9 @@ class Recipe:
 
     prompt: str
     duration: float
-    constraints: Callable[[], list[dict[str, Any]]] | None = None
-    """Builds a Kimodo constraint list for the run, or ``None`` for an unconstrained run."""
+    constraints: Callable[[float], list[dict[str, Any]]] | None = None
+    """Builds a Kimodo constraint list for a run of the given duration in seconds, or ``None`` for an
+    unconstrained run."""
 
 
 @dataclass(frozen=True)
