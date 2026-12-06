@@ -55,7 +55,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
     [Fact]
     public async Task ChangeStance_FocusedObserverReceivesTheDescription()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync();
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync();
         await harness.WarmUpAsync();
         var catalogue = AnimationCatalogue.RequireFor(harness.Actor);
         await using Observer observer = await Observer.StartAsync(harness);
@@ -64,10 +64,10 @@ public sealed class AnimationMindEndToEndTests : IDisposable
         Assert.True(observer.Perception.IsSubscribed);
         // First look at the standing NPC describes its displayed stance only (Observation Of Changes item 4).
         string actorId = ((ICharacter)harness.Actor).FullId;
-        AnimationEntry sad = catalogue.Idle.Find("sad")!;
+        AnimationEntry standing = catalogue.Idle.Find("default")!;
         Assert.Equal(AnimationCategory.Idle, harness.Navigation.DisplayedCategory);
         Assert.Equal(
-            [(actorId, AnimationCategory.Idle, sad.Description)],
+            [(actorId, AnimationCategory.Idle, standing.Description)],
             observer.Mind.Timeline.OfType<ObservedAnimationChange>().Select(static c => (c.SubjectId, c.Category, c.Description)));
 
         IReadOnlyList<AnimationPreferenceTool> tools = AgenticMind.CreateAnimationPreferenceTools(harness.Actor);
@@ -82,7 +82,8 @@ public sealed class AnimationMindEndToEndTests : IDisposable
         Assert.Equal("slump", catalogue.Idle.Preference);
         Assert.Contains("`slump`", accepted, StringComparison.Ordinal);
 
-        foreach (string refused in new[] { "dance", "default_female" })
+        // "brood" is installed in the fixture pack project but not selected for this NPC.
+        foreach (string refused in new[] { "dance", "brood" })
         {
             string? message = await InvokeAsync(functions["change_stance"], refused);
             Assert.StartsWith("You cannot take up the stance", message, StringComparison.Ordinal);
@@ -117,7 +118,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
     [Fact]
     public async Task CatalogueFragmentAndStatusLine_RenderFromTheNpcCatalogue()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync(includeIncompatible: true, replaceSad: true);
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync(includeIncompatible: true, replaceDefault: true);
         CharacterSceneContext scene = new(harness.Actor);
         PromptSectionBuildContext buildContext = new(Game.Instance, scene, harness.Actor);
         var catalogue = AnimationCatalogue.RequireFor(harness.Actor);
@@ -137,19 +138,19 @@ public sealed class AnimationMindEndToEndTests : IDisposable
         {
             Assert.Contains($"- `{entry.ID}`: {string.Join(", ", entry.Tags)}", source, StringComparison.Ordinal);
             Assert.DoesNotContain(entry.Description, source, StringComparison.Ordinal);
-            Assert.DoesNotContain(entry.AuthoredPath, source, StringComparison.Ordinal);
+            Assert.DoesNotContain(entry.ProjectPath, source, StringComparison.Ordinal);
         }
 
         Assert.Contains("- `slump`:", source, StringComparison.Ordinal);
         Assert.Contains("- `stroll`:", source, StringComparison.Ordinal);
-        Assert.Equal("- `sad`: tired, slumped", Assert.Single(source.Split('\n'),
-            line => line.StartsWith("- `sad`:", StringComparison.Ordinal)));
-        Assert.DoesNotContain("- `sad`: sad, slumped, downcast", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("stands with slumped shoulders and a lowered gaze, shifting weight listlessly", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("walk_forward", source, StringComparison.Ordinal);
-        Assert.Contains(catalogue.Entries, entry => entry.ID == "incompatible");
-        Assert.DoesNotContain("`incompatible`", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("`unselected`", source, StringComparison.Ordinal);
+        // The replacement is listed once, with the pack entry's tags rather than the inherited core entry's.
+        AnimationEntry replacement = AnimationProject.Load(AnimationFixtureVariants.PackProject, AnimationFixtureVariants.Pack).Entries
+            .Single(entry => entry is { Category: AnimationCategory.Idle, ID: "default" });
+        Assert.Equal(replacement.ProjectPath, catalogue.Idle.Find("default")!.ProjectPath);
+        Assert.Equal($"- `default`: {string.Join(", ", replacement.Tags)}", Assert.Single(source.Split('\n'),
+            line => line.StartsWith("- `default`:", StringComparison.Ordinal) && source.IndexOf(line, StringComparison.Ordinal) < source.IndexOf(section.GaitHeading, StringComparison.Ordinal)));
+        Assert.Contains(catalogue.Entries, entry => entry.ID == "brood");
+        Assert.DoesNotContain("`brood`", source, StringComparison.Ordinal);
 
         AgenticMind mind = Assert.Single(harness.Actor.GetChildren().OfType<AgenticMind>());
         var projectors = SceneStatusProjectorRegistry.Discover(mind);
@@ -165,7 +166,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
             projectors);
 
         string before = await compiled.RenderAsync(StatusContext(harness.Actor, scene));
-        AssertStatus(before, catalogue.Idle.Find("sad")!, catalogue.Locomotion.Effective);
+        AssertStatus(before, catalogue.Idle.Find("default")!, catalogue.Locomotion.Effective);
 
         Assert.True(harness.Navigation.SetIdlePreference("slump"));
         string after = await compiled.RenderAsync(StatusContext(harness.Actor, scene));
@@ -180,7 +181,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
     [Fact]
     public async Task SessionComposition_OffersStanceAndGaitToolsForAnNpcWithACatalogue()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync(includeIncompatible: true);
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync(includeIncompatible: true);
         // Never entered into the tree, so no session starts; only the composition boundary runs.
         CallSiteMind mind = new(harness.Actor);
 
@@ -208,7 +209,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
                 new AIFunctionArguments(new Dictionary<string, object?> { ["id"] = "slump" })))?.ToString(),
                 StringComparison.Ordinal);
             Assert.Equal("slump", AnimationCatalogue.RequireFor(harness.Actor).Idle.Preference);
-            foreach (string excluded in new[] { "unselected", "incompatible" })
+            foreach (string excluded in new[] { "dance", "brood" })
             {
                 object? refusal = await tools["change_stance"].InvokeAsync(
                     new AIFunctionArguments(new Dictionary<string, object?> { ["id"] = excluded }));
@@ -275,7 +276,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
     {
         private readonly Node3D _root = new();
 
-        private Observer(NativeIdleTransitionHarness harness)
+        private Observer(IdleTransitionHarness harness)
         {
             Eyes = new EyesBehaviour { VisualSurveyIntervalSeconds = 30d };
             Character = new ObserverCharacter(Eyes);
@@ -316,7 +317,7 @@ public sealed class AnimationMindEndToEndTests : IDisposable
             get;
         }
 
-        public static async Task<Observer> StartAsync(NativeIdleTransitionHarness harness)
+        public static async Task<Observer> StartAsync(IdleTransitionHarness harness)
         {
             Observer observer = new(harness);
             await TestUtils.WaitForFramesAsync(TestUtils.GetSceneTree(), 2);

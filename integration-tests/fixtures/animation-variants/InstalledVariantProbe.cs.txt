@@ -8,16 +8,21 @@ using Microsoft.Extensions.Logging;
 
 namespace AlleyCat.Testing;
 
-/// <summary>Process-level proof run outside the normal integration host's bypass.</summary>
+/// <summary>
+/// Process-level ANIM-003 VAR-AC-002 proof run outside the normal integration host's CORE-008 bypass. Before the run,
+/// copy <c>base/</c> to <c>res://assets/testing/animation_variants/</c> (with this file as <c>InstalledVariantProbe.cs</c>),
+/// <c>pack/</c> to <c>res://content/animation_variant_probe/</c>, and the repository fixture pack project
+/// <c>game/tests/animation/catalogue/fixture_pack/animations/</c> to <c>res://content/animation_variant_probe/animations/</c>,
+/// then import normally and launch with the pack active.
+/// </summary>
 public partial class InstalledVariantProbe : Node
 {
     private const string BaseFixture = "res://assets/testing/animation_variants/";
     private const string PackID = "animation_variant_probe";
     private const string Pack = "res://content/" + PackID + "/";
+    private const string PackProject = Pack + "animations/animations.blend";
+    private const string CoreProject = "res://assets/animations/animations.blend";
     private const string ShippedBaseTemplate = "res://assets/characters/templates/reference_female/reference_female_base.tscn";
-    private const string BaseSad = "res://assets/animations/idle/sad/";
-    private const string BaseGait = "res://assets/animations/locomotion/default_female/";
-    private const string SourceSHA256 = "dd5837bd66f83a5117ca06d3305b5789d377f447673743961f2a198f8fd023af";
 
     /// <inheritdoc />
     public override void _Ready() => Callable.From(() => _ = RunAsync()).CallDeferred();
@@ -34,35 +39,31 @@ public partial class InstalledVariantProbe : Node
             ContentContext active = resolver.GetCurrentContentContext();
             string start = resolver.ResolveStartScenePath("res://not_the_active_pack.tscn");
             Check(active.ContentID == PackID && active.RootPath == Pack && start == Pack + "start.tscn",
-                $"Did not select the real fixture pack: {active}, start='{start}'.");
+                $"CORE-008 did not select the real fixture pack: {active}, start='{start}'.");
             logger.LogInformation("VARIANT_PROOF_ACTIVE {ContentID} {Root} {Start}", active.ContentID, active.RootPath, start);
 
             Character.Character baseActor = await InstallAsync(BaseFixture + "base_actor.tscn");
             var baseCatalogue = AnimationCatalogue.RequireFor(baseActor);
-            CheckLayers(baseCatalogue, [ShippedBaseTemplate], ["BaseVariants"]);
-            CheckKeys(baseCatalogue, ["idle/sad", "locomotion/default_female"]);
-            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "idle_sad.tres", logger);
+            CheckLayers(baseCatalogue, [ShippedBaseTemplate], ["BaseVariants"], [1]);
+            CheckKeys(baseCatalogue, ["idle/default", "locomotion/default"]);
+            CheckIdle(baseActor, baseCatalogue, "default", "default", CoreProject, logger);
             AnimationEntry gait = CheckGait(baseCatalogue, logger);
-            Check(baseActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation").CurrentIdle?.ResourcePath == BaseSad + "idle_sad.tres",
-                "The installed base NPC did not start in the selected native sad clip.");
+            Check(baseActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation").CurrentIdle?.ProjectPath == CoreProject,
+                "The installed base NPC did not start in the core project's default idle.");
 
             Character.Character derivedActor = await InstallAsync(start);
             var derived = AnimationCatalogue.RequireFor(derivedActor);
-            CheckLayers(derived, [ShippedBaseTemplate, Pack + "derived_template.tscn"], ["BaseVariants", "FixtureVariants"]);
-            CheckKeys(derived, ["locomotion/default_female", "idle/quiet", "idle/sad"]);
-            CheckIdle(derivedActor, derived, "quiet", PackID, Pack + "idle/quiet/variant.json", Pack + "idle/quiet/quiet.tres", logger);
-            CheckIdle(derivedActor, derived, "sad", PackID, Pack + "idle/sad/variant.json", Pack + "idle/sad/replacement.tres", logger);
+            CheckLayers(derived, [ShippedBaseTemplate, Pack + "derived_template.tscn"], ["BaseVariants", "FixtureVariants"], [1, 2]);
+            CheckKeys(derived, ["locomotion/default", "idle/slump", "idle/default"]);
+            CheckIdle(derivedActor, derived, "slump", PackID, PackProject, logger);
+            CheckIdle(derivedActor, derived, "default", PackID, PackProject, logger);
             AnimationEntry inheritedGait = CheckGait(derived, logger);
-            Check(gait.ID == inheritedGait.ID && gait.Category == inheritedGait.Category
-                && gait.DescriptorPath == inheritedGait.DescriptorPath && gait.ResourcePath == inheritedGait.ResourcePath
-                && gait.OwnerID == inheritedGait.OwnerID && gait.Description == inheritedGait.Description
-                && gait.Tags.SequenceEqual(inheritedGait.Tags), "The inherited gait entry changed.");
-            Check(derived.Idle.TemplateDefault == "sad" && derivedActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation")
-                .CurrentIdle?.ResourcePath == Pack + "idle/sad/replacement.tres",
-                "The replacement did not supply the inherited default's active native clip.");
-            CheckIdle(baseActor, baseCatalogue, "sad", "default", BaseSad + "variant.json", BaseSad + "idle_sad.tres", logger);
+            Check(ReferenceEquals(gait, inheritedGait), "The inherited gait entry changed.");
+            Check(derived.Idle.TemplateDefault == "default" && derivedActor.GetNode<MotionBricksNavigation>("MotionBricksNavigation")
+                .CurrentIdle?.ProjectPath == PackProject, "The replacement did not supply the inherited default's active idle.");
+            CheckIdle(baseActor, baseCatalogue, "default", "default", CoreProject, logger);
 
-            logger.LogInformation("VARIANT_PROOF_PASS installed base and derived NPCs bind exact owner-local payloads");
+            logger.LogInformation("VARIANT_PROOF_PASS installed base and derived NPCs bind exact owner-local projects");
             Game.Instance.RequestExit();
         }
         catch (Exception error)
@@ -84,7 +85,7 @@ public partial class InstalledVariantProbe : Node
         {
             MotionBricksNavigation? navigation = actor.GetNodeOrNull<MotionBricksNavigation>("MotionBricksNavigation");
             Check(string.IsNullOrEmpty(navigation?.Failure), navigation?.Failure ?? "");
-            if (navigation?.NativeIdleOwnsBody == true)
+            if (navigation?.IdleOwnsBody == true)
             {
                 Check(AnimationCatalogue.RequireFor(actor).IsBuilt, $"'{scenePath}' did not build the runtime catalogue.");
                 return actor;
@@ -93,10 +94,10 @@ public partial class InstalledVariantProbe : Node
             _ = await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         }
 
-        throw new InvalidOperationException($"'{scenePath}' never installed and entered native idle.");
+        throw new InvalidOperationException($"'{scenePath}' never installed and entered its idle.");
     }
 
-    private static void CheckLayers(AnimationCatalogue catalogue, string[] sources, string[] names)
+    private static void CheckLayers(AnimationCatalogue catalogue, string[] sources, string[] names, int[] operations)
     {
         AnimationVariantLayer[] layers = [.. catalogue.GetChildren().OfType<AnimationVariantLayer>()];
         Check(layers.Length == sources.Length,
@@ -104,7 +105,7 @@ public partial class InstalledVariantProbe : Node
         for (int index = 0; index < sources.Length; index++)
         {
             AnimationVariantLayer layer = layers.Single(item => item.Name == names[index]);
-            Check(layer.Operations.Length == 2
+            Check(layer.Operations.Length == operations[index]
                 && layer.Operations.All(operation => operation.ResourcePath.StartsWith(sources[index] + "::", StringComparison.Ordinal)),
                 $"Layer '{layer.Name}' lost declaration ownership '{sources[index]}'.");
         }
@@ -115,29 +116,28 @@ public partial class InstalledVariantProbe : Node
             $"Unexpected installed keys: {string.Join(", ", catalogue.Entries)}.");
 
     private static void CheckIdle(
-        Character.Character actor, AnimationCatalogue catalogue, string id, string owner, string descriptor, string payload, ILogger logger)
+        Character.Character actor, AnimationCatalogue catalogue, string id, string owner, string project, ILogger logger)
     {
         AnimationEntry? entry = catalogue.Idle.Find(id);
-        Animation clip = catalogue.Idle.GetClip(id);
-        Skeleton3D skeleton = actor.RequireMotionTarget();
-        Check(entry is { Category: AnimationCategory.Idle } && entry.OwnerID == owner && entry.DescriptorPath == descriptor
-            && entry.ResourcePath == payload && clip.ResourcePath == payload, $"Idle {id} resolved the wrong owner, descriptor or payload.");
-        Check(skeleton.FindBone("Hips") >= 0 && AnimationCatalogue.ReadBoneTracks(clip).Any(track => track.Bone == "Hips"),
-            $"Idle {id} has no binding for Hips on the installed native skeleton.");
-        logger.LogInformation("VARIANT_PROOF_IDLE {Actor} idle/{Id} owner={Owner} descriptor={Descriptor} payload={Payload} tracks={Tracks}",
-            actor.Name, id, owner, descriptor, payload, clip.GetTrackCount());
+        var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
+        SomaTake take = catalogue.Idle.GetClip(data, id);
+        Check(entry is { Category: AnimationCategory.Idle } && entry.OwnerID == owner && entry.ProjectPath == project
+            && take.Name == entry.Take(AnimationBody.Female, AnimationCategoryNames.IdleLoop),
+            $"Idle {id} resolved the wrong owner, project or take.");
+        logger.LogInformation("VARIANT_PROOF_IDLE {Actor} idle/{Id} owner={Owner} project={Project} take={Take} frames={Frames}",
+            actor.Name, id, owner, project, take.Name, take.FrameCount);
     }
 
     private static AnimationEntry CheckGait(AnimationCatalogue catalogue, ILogger logger)
     {
         AnimationEntry gait = catalogue.Locomotion.Effective;
-        Check(gait is { Category: AnimationCategory.Locomotion, ID: "default_female", OwnerID: "default" }
-            && gait.DescriptorPath == BaseGait + "variant.json" && gait.ResourcePath == BaseGait + "set.json", "Wrong inherited gait.");
+        Check(gait is { Category: AnimationCategory.Locomotion, ID: "default", OwnerID: "default", ProjectPath: CoreProject },
+            "Wrong inherited gait.");
         var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        ReviewedRoleSampler sampler = catalogue.Locomotion.CreateSampler(data);
-        Check(sampler.RoleSourceSHA256("forward") == SourceSHA256, "The gait did not bind the unchanged reviewed source.");
-        logger.LogInformation("VARIANT_PROOF_GAIT locomotion/default_female owner={Owner} descriptor={Descriptor} set={Set} take={SHA256}",
-            gait.OwnerID, gait.DescriptorPath, gait.ResourcePath, SourceSHA256);
+        LocomotionRoleSampler sampler = catalogue.Locomotion.CreateSampler(data);
+        Check(sampler.RoleSource("forward") == gait.Take(AnimationBody.Female, "forward"), "The gait did not bind the core project's take.");
+        logger.LogInformation("VARIANT_PROOF_GAIT locomotion/default owner={Owner} project={Project} forward={Take}",
+            gait.OwnerID, gait.ProjectPath, sampler.RoleSource("forward"));
         return gait;
     }
 

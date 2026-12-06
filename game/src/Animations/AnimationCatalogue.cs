@@ -17,6 +17,7 @@ public partial class AnimationCatalogue : Node
     private IdleAnimationView? _idle;
     private LocomotionAnimationView? _locomotion;
     private IReadOnlyList<AnimationEntry> _entries = [];
+    private AnimationBody? _body;
 
     /// <summary>Template default idle id.</summary>
     [Export]
@@ -56,7 +57,8 @@ public partial class AnimationCatalogue : Node
     }
 
     /// <summary>
-    /// Builds the catalogue against the character's native reference skeleton. Later calls are no-ops.
+    /// Builds the catalogue for its character: the body type follows the character's SOMA motion model, and SOMA
+    /// presentation requires the native skeleton under a retarget modifier (ANIM TR4). Later calls are no-ops.
     /// </summary>
     public void Build(Skeleton3D skeleton)
     {
@@ -65,18 +67,36 @@ public partial class AnimationCatalogue : Node
         {
             ContentContext active = Game.Instance.GetRequiredService<IContentResolver>().GetCurrentContentContext();
             PackedScene? template = null;
+            AnimationBody? body = null;
             if (GetParent() is Character.Character character)
             {
                 RigRoleTemplateSceneInstaller? installer = character.GetNodeOrNull<RigRoleTemplateSceneInstaller>("PlayerCharacterInstaller")
                     ?? character.GetNodeOrNull<RigRoleTemplateSceneInstaller>("NPCCharacterInstaller");
                 template = installer?.Template;
+                body = BodyOf(character);
             }
 
-            Build(skeleton, active, GameLoggerResolver.ResolveRequired<AnimationCatalogue>(), template);
+            Build(body, skeleton.GetParent() is RetargetModifier3D, active, GameLoggerResolver.ResolveRequired<AnimationCatalogue>(), template);
         }
     }
 
-    internal void Build(Skeleton3D skeleton, ContentContext active, ILogger logger, PackedScene? template = null)
+    /// <summary>The body type of a character's SOMA motion model, or <see langword="null" /> when it has none.</summary>
+    public static AnimationBody? BodyOf(Character.Character character)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+        return AnimationBodyNames.TryParse(character.MotionModel, out AnimationBody body) ? body : null;
+    }
+
+    /// <summary>
+    /// Composes the layers and filters entries for a body type (ANIM-003 TR6–TR11). Throws without publishing a
+    /// partial catalogue when composition fails.
+    /// </summary>
+    /// <param name="body">The character's body type, or <see langword="null" /> when it cannot present SOMA motion.</param>
+    /// <param name="presentable">Whether the character has a SOMA presentation rig.</param>
+    /// <param name="active">The active content context.</param>
+    /// <param name="logger">Logger for exclusions and summary.</param>
+    /// <param name="template">The installed character template, when installed through a template chain.</param>
+    internal void Build(AnimationBody? body, bool presentable, ContentContext active, ILogger logger, PackedScene? template = null)
     {
         if (IsBuilt)
         {
@@ -86,60 +106,44 @@ public partial class AnimationCatalogue : Node
         AnimationVariantLayer[] variantLayers = [.. GetChildren().OfType<AnimationVariantLayer>()];
         if (template is not null)
         {
-            AnimationVariantLoader.RequireTemplateOwners(template, active);
+            AnimationProjectPaths.RequireTemplateOwners(template, active);
             variantLayers = AnimationVariantSelection.InTemplateOrder(template, variantLayers);
         }
 
-        IReadOnlyList<AnimationEntry> entries = AnimationVariantSelection.Compose(variantLayers, active, GodotAnimationVariantResources.Instance);
+        IReadOnlyList<AnimationEntry> entries = AnimationVariantSelection.Compose(variantLayers, active,
+            path => AnimationProject.Load(path, active).Entries);
 
         List<AnimationEntry> idles = [];
-        Dictionary<AnimationEntry, Animation> clips = [];
         List<AnimationEntry> locomotion = [];
-        bool presentable = skeleton.GetParent() is RetargetModifier3D;
         foreach (AnimationEntry entry in entries)
         {
-            switch (entry.Category)
+            string? reason = !presentable ? "the character has no SOMA presentation rig"
+                : body is not { } type ? "the character has no SOMA body type"
+                : !entry.Supports(type) ? $"it has no {type.ToName()} takes"
+                : null;
+            if (reason is not null)
             {
-                case AnimationCategory.Idle:
-                    Animation clip = ResourceLoader.Load<Animation>(entry.ResourcePath);
-                    IReadOnlyList<string> unresolved = IdleClipCompatibility.FindUnresolvedMappedTracks(
-                        ReadBoneTracks(clip), skeleton.Name, bone => skeleton.FindBone(bone) >= 0);
-                    if (unresolved.Count > 0)
-                    {
-                        logger.LogWarning(
-                            "Animation catalogue: excluding {Entry} for skeleton {Skeleton}; unresolved SOMA-mapped tracks: {Tracks}",
-                            entry, skeleton.Name, string.Join(", ", unresolved));
-                        continue;
-                    }
-
-                    idles.Add(entry);
-                    clips.Add(entry, clip);
-                    break;
-                case AnimationCategory.Locomotion:
-                    if (!presentable)
-                    {
-                        logger.LogWarning(
-                            "Animation catalogue: excluding {Entry} for skeleton {Skeleton}; the character has no MotionBricks presentation rig",
-                            entry, skeleton.Name);
-                        continue;
-                    }
-
-                    locomotion.Add(entry);
-                    break;
-                default:
-                    throw new InvalidOperationException($"Unsupported animation category {entry.Category}.");
+                logger.LogWarning("Animation catalogue: excluding {Entry}; {Reason}", entry, reason);
+                continue;
             }
+
+            (entry.Category == AnimationCategory.Idle ? idles : locomotion).Add(entry);
         }
 
-        var locomotionView = new LocomotionAnimationView(locomotion.AsReadOnly(), DefaultLocomotion, logger);
-        var idleView = new IdleAnimationView(idles.AsReadOnly(), clips, DefaultIdle, logger);
+        AnimationBody resolved = body ?? AnimationBody.Female;
+        var locomotionView = new LocomotionAnimationView(locomotion.AsReadOnly(), resolved, DefaultLocomotion, logger);
+        var idleView = new IdleAnimationView(idles.AsReadOnly(), resolved, DefaultIdle, logger);
         _entries = entries;
+        _body = body;
         _locomotion = locomotionView;
         _idle = idleView;
         logger.LogInformation(
-            "Animation catalogue {Catalogue} built from {LayerCount} layers: {IdleCount} idle and {LocomotionCount} locomotion entries compatible",
-            Name, variantLayers.Length, idles.Count, locomotion.Count);
+            "Animation catalogue {Catalogue} built from {LayerCount} layers for body {Body}: {IdleCount} idle and {LocomotionCount} locomotion entries compatible",
+            Name, variantLayers.Length, body?.ToName() ?? "(none)", idles.Count, locomotion.Count);
     }
+
+    /// <summary>The character's body type, once built; <see langword="null" /> when it cannot present SOMA motion.</summary>
+    public AnimationBody? Body => EnsureBuilt()._body;
 
     private AnimationCatalogue EnsureBuilt()
     {
@@ -149,31 +153,10 @@ public partial class AnimationCatalogue : Node
             Skeleton3D skeleton = parent is Character.Character character
                 ? character.RequireMotionTarget()
                 : throw new InvalidOperationException(
-                    $"Animation catalogue '{Name}' is not under a character; call {nameof(Build)} with the native skeleton.");
+                    $"Animation catalogue '{Name}' is not under a character; call {nameof(Build)} with the body type.");
             Build(skeleton);
         }
 
         return this;
-    }
-
-    /// <summary>Reads a clip's bone tracks as (skeleton node name, bone name) pairs.</summary>
-    internal static IEnumerable<(string SkeletonNode, string Bone)> ReadBoneTracks(Animation clip)
-    {
-        for (int i = 0; i < clip.GetTrackCount(); i++)
-        {
-            Animation.TrackType type = clip.TrackGetType(i);
-            if (type is not (Animation.TrackType.Position3D or Animation.TrackType.Rotation3D or Animation.TrackType.Scale3D))
-            {
-                continue;
-            }
-
-            NodePath path = clip.TrackGetPath(i);
-            if (path.GetSubNameCount() == 0 || path.GetNameCount() == 0)
-            {
-                continue;
-            }
-
-            yield return (path.GetName(path.GetNameCount() - 1), path.GetSubName(0));
-        }
     }
 }

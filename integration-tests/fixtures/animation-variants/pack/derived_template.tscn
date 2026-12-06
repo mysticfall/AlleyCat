@@ -6,14 +6,16 @@
 
 [sub_resource type="Resource" id="Resource_add"]
 script = ExtResource("3_operation")
-Descriptor = "res://content/animation_variant_probe/idle/quiet/variant.json"
+Project = "res://content/animation_variant_probe/animations/animations.blend"
+Category = "idle"
+EntryID = "slump"
 
 [sub_resource type="Resource" id="Resource_replace"]
 script = ExtResource("3_operation")
 Kind = 2
-Descriptor = "res://content/animation_variant_probe/idle/sad/variant.json"
+Project = "res://content/animation_variant_probe/animations/animations.blend"
 Category = "idle"
-EntryID = "sad"
+EntryID = "default"
 
 [node name="Female" instance=ExtResource("1_base")]
 

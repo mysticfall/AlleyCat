@@ -101,7 +101,8 @@ public sealed class AnimationMindLiveSessionTests
         TestUtils.EnsureCharacterRuntimeInstalled(b);
 
         var catalogue = AnimationCatalogue.RequireFor(a);
-        AnimationFixtureVariants.AddAlternates(catalogue);
+        catalogue.AddChild(AnimationFixtureVariants.Alternates());
+        AnimationFixtureVariants.BuildWithPack(a, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
 
         LiveClientProvider provider = new(context);
         AgenticMind mindA = a.GetNode<AgenticMind>("Mind");
@@ -131,7 +132,7 @@ public sealed class AnimationMindLiveSessionTests
         try
         {
             await WaitUntilAsync(tree, () => a.HasComponentProjection && a.Voice is AIVoice
-                && a.Navigation is MotionBricksNavigation { NativeIdleOwnsBody: true }, deadline, "A's installation");
+                && a.Navigation is MotionBricksNavigation { IdleOwnsBody: true }, deadline, "A's installation");
             MotionBricksNavigation navigation = Assert.IsType<MotionBricksNavigation>(a.Navigation);
             Assert.Equal("", navigation.Failure);
             navigation.TransitionStarted += transitions.Add;
@@ -161,7 +162,7 @@ public sealed class AnimationMindLiveSessionTests
             string? gait = catalogue.Locomotion.Preference;
             if (stance is not null)
             {
-                await WaitUntilAsync(tree, () => navigation.NativeIdleOwnsBody && navigation.Phase == "settled-idle"
+                await WaitUntilAsync(tree, () => navigation.IdleOwnsBody && navigation.Phase == "settled-idle"
                     && transitions.Any(t => t.Category == AnimationCategory.Idle && t.Entry.ID == stance), deadline, "the stance bridge", required: false);
             }
 

@@ -55,79 +55,128 @@ internal static class AnimationVariantSelection
             ? order.Depth : int.MaxValue)];
     }
 
+    /// <summary>
+    /// Applies the layers from base to most derived (ANIM-003 TR7–TR8). Any conflict fails the whole composition;
+    /// no partial result is returned.
+    /// </summary>
     public static IReadOnlyList<AnimationEntry> Compose(
-        IReadOnlyList<AnimationVariantLayer> layers, ContentContext active, IAnimationVariantResources resources)
+        IReadOnlyList<AnimationVariantLayer> layers, ContentContext active, Func<string, IReadOnlyList<AnimationEntry>> project)
     {
         List<AnimationEntry> entries = [];
         Dictionary<(AnimationCategory, string), (AnimationEntry Entry, string Declaration)> selected = [];
         foreach (AnimationVariantLayer layer in layers)
         {
-            HashSet<(AnimationCategory, string)> touched = [];
-            Dictionary<(AnimationCategory, string), string> declarations = [];
+            Dictionary<(AnimationCategory, string), string> touched = [];
             for (int index = 0; index < layer.Operations.Length; index++)
             {
                 AnimationVariantOperation operation = layer.Operations[index]
                     ?? throw new InvalidOperationException($"Variant layer '{layer.Name}' has an empty operation at index {index}.");
-                string declaration = $"{operation.ResourcePath} ({layer.Name}[{index}]: {operation.Kind})";
-                _ = AnimationVariantLoader.RequireOwner(operation.ResourcePath.Split("::", 2)[0], active);
-                AnimationEntry? entry = null;
-                if (operation.Kind is AnimationVariantOperation.Action.Add or AnimationVariantOperation.Action.Replace)
+                string declaration = $"{operation.ResourcePath} ({layer.Name}[{index}]: {operation.Kind}"
+                    + (operation.Project.Length != 0 ? $" '{operation.Project}'" : "") + ")";
+                _ = AnimationProjectPaths.RequireFileOwner(operation.ResourcePath.Split("::", 2)[0], active);
+                AnimationCategory? category = null;
+                if (operation.Category.Length != 0)
                 {
-                    entry = AnimationVariantLoader.Load(operation.Descriptor, active, resources);
+                    category = AnimationCategoryNames.TryParse(operation.Category, out AnimationCategory parsed)
+                        ? parsed
+                        : throw Conflict($"invalid category '{operation.Category}'");
                 }
 
-                (AnimationCategory Category, string ID) key;
-                if (operation.Kind == AnimationVariantOperation.Action.Add)
+                if (operation.EntryID.Length != 0 && !AnimationProjectMetadata.IsIdentifier(operation.EntryID))
                 {
-                    if (operation.Category.Length != 0 || operation.EntryID.Length != 0)
-                    {
-                        throw Conflict("add derives its key from the descriptor");
-                    }
-
-                    key = (entry!.Category, entry.ID);
-                }
-                else if ((operation.Kind is AnimationVariantOperation.Action.Remove or AnimationVariantOperation.Action.Replace)
-                         && AnimationCategoryNames.TryParse(operation.Category, out AnimationCategory category)
-                         && AnimationVariantLoader.IsIdentifier(operation.EntryID))
-                {
-                    key = (category, operation.EntryID);
-                    if (entry is not null && (entry.Category, entry.ID) != key)
-                    {
-                        throw Conflict($"replacement descriptor '{operation.Descriptor}' does not match {KeyName(key)}");
-                    }
-
-                    if (operation.Kind == AnimationVariantOperation.Action.Remove && operation.Descriptor.Length != 0)
-                    {
-                        throw Conflict($"remove of {KeyName(key)} cannot include a descriptor");
-                    }
-                }
-                else
-                {
-                    throw Conflict("invalid operation or inherited category/id");
+                    throw Conflict($"invalid id '{operation.EntryID}'");
                 }
 
-                if (!touched.Add(key))
+                List<AnimationEntry> chosen = [];
+                switch (operation.Kind)
                 {
-                    throw Conflict($"multiple operations on {KeyName(key)} in one layer, first from {declarations[key]}");
+                    case AnimationVariantOperation.Action.Add:
+                        if (operation.Project.Length == 0)
+                        {
+                            throw Conflict("add requires a project");
+                        }
+
+                        chosen.AddRange(Load().Where(entry => (category is null || entry.Category == category)
+                            && (operation.EntryID.Length == 0 || entry.ID == operation.EntryID)));
+                        if (chosen.Count == 0)
+                        {
+                            throw Conflict($"project has no entry matching {Filter()}");
+                        }
+
+                        foreach (AnimationEntry entry in chosen)
+                        {
+                            (AnimationCategory, string) key = (entry.Category, entry.ID);
+                            Touch(key);
+                            if (selected.TryGetValue(key, out (AnimationEntry Entry, string Declaration) existing))
+                            {
+                                throw Conflict($"cannot add existing {KeyName(key)} selected by {existing.Declaration}");
+                            }
+                        }
+
+                        break;
+                    case AnimationVariantOperation.Action.Remove or AnimationVariantOperation.Action.Replace:
+                        if (category is null || operation.EntryID.Length == 0)
+                        {
+                            throw Conflict($"{operation.Kind.ToString().ToLowerInvariant()} requires the inherited category and id");
+                        }
+
+                        (AnimationCategory, string) target = (category.Value, operation.EntryID);
+                        if (operation.Kind == AnimationVariantOperation.Action.Remove)
+                        {
+                            if (operation.Project.Length != 0)
+                            {
+                                throw Conflict($"remove of {KeyName(target)} cannot name a project");
+                            }
+                        }
+                        else
+                        {
+                            if (operation.Project.Length == 0)
+                            {
+                                throw Conflict($"replace of {KeyName(target)} requires a project");
+                            }
+
+                            chosen.Add(Load().FirstOrDefault(entry => (entry.Category, entry.ID) == target)
+                                ?? throw Conflict($"replacement project has no {KeyName(target)}"));
+                        }
+
+                        Touch(target);
+                        _ = selected.Remove(target, out (AnimationEntry Entry, string Declaration) inherited)
+                            ? entries.Remove(inherited.Entry)
+                            : throw Conflict($"no inherited {KeyName(target)}");
+                        break;
+                    default:
+                        throw Conflict("invalid operation");
                 }
 
-                declarations.Add(key, declaration);
-                if (operation.Kind == AnimationVariantOperation.Action.Add)
+                foreach (AnimationEntry entry in chosen)
                 {
-                    if (selected.TryGetValue(key, out (AnimationEntry Entry, string Declaration) existing))
-                    {
-                        throw Conflict($"cannot add existing {KeyName(key)} selected by {existing.Declaration}");
-                    }
-                }
-                else
-                {
-                    _ = selected.Remove(key, out (AnimationEntry Entry, string Declaration) inherited) ? entries.Remove(inherited.Entry) : throw Conflict($"no inherited {KeyName(key)}");
-                }
-
-                if (entry is not null)
-                {
-                    selected.Add(key, (entry, declaration));
+                    selected.Add((entry.Category, entry.ID), (entry, declaration));
                     entries.Add(entry);
+                }
+
+                IReadOnlyList<AnimationEntry> Load()
+                {
+                    try
+                    {
+                        return project(operation.Project);
+                    }
+                    catch (InvalidOperationException error)
+                    {
+                        throw Conflict(error.Message);
+                    }
+                }
+
+                void Touch((AnimationCategory, string) key)
+                {
+                    if (!touched.TryAdd(key, declaration))
+                    {
+                        throw Conflict($"multiple operations on {KeyName(key)} in one layer, first from {touched[key]}");
+                    }
+                }
+
+                string Filter()
+                {
+                    return (category?.ToName() ?? "any category") + "/" + (operation.EntryID.Length != 0 ? operation.EntryID : "any id");
                 }
 
                 InvalidOperationException Conflict(string reason)

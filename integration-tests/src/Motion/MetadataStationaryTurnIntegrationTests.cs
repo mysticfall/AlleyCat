@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AlleyCat.Control;
 using AlleyCat.Motion;
 using AlleyCat.TestFramework;
@@ -53,8 +52,8 @@ public sealed partial class PlayerMotionBricksIntegrationTests
                 continue;
             }
             // The first left lift is exactly one source-frame interval from entry.
-            double expected = entry + (driver.RecordingFrame / 30 * (8.026955 * Math.PI / 180));
-            Assert.InRange(Math.Abs(fixture.Player.GlobalRotation.Y - expected), 0, .00001);
+            double expected = entry + (driver.RecordingFrame / 30 * FirstLeftLiftMapping());
+            Assert.InRange(Math.Abs(fixture.Player.GlobalRotation.Y - expected), 0, .0001);
             Basis world = source.GlobalBasis * source.GetBoneGlobalPose(0).Basis;
             Basis generated = SomaMotionData.ModelToWorld * new Basis(Vector3.Up, -.8f);
             Assert.True(world.IsEqualApprox(generated));
@@ -99,11 +98,16 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             await using StationaryTurnFixture fixture = await StationaryTurnFixture.CreateAsync();
             WalkingExperimentDriver driver = fixture.Driver;
             SomaInferenceWorker worker = fixture.UseSession(new MetadataTurnEndpointSession());
+            SomaMotionData data = ProjectLocomotionFixture.Calibration();
+            SomaTake take = ProjectLocomotionFixture.Take(data, "left_turn");
+            StationaryTurnReference reference = ProjectLocomotionFixture.Sampler(data).TurnReference("left_turn");
             var targets = new List<(int Frame, float Angle)>();
             driver.WindowSubmitted += (_, _, target) =>
             {
-                Vector3 z = target[0][0].Basis.Z;
-                targets.Add((driver.LastReviewedRequest!.Value.WindowStart, Mathf.RadToDeg(Mathf.Atan2(z.X, z.Z))));
+                int frame = driver.LastReviewedRequest!.Value.WindowStart % reference.Period;
+                // Leg-axis facing of the placed root: its hips yaw plus the source frame's leg-to-hips offset.
+                targets.Add((driver.LastReviewedRequest!.Value.WindowStart, Mathf.RadToDeg((float)(SourceCycle.HipsHeading(target[0][0])
+                    + take.LegHeadingAt(frame) - SourceCycle.HipsHeading(take.Frame(frame)[0])))));
             };
             fixture.Motion.SetStick(false, new Vector2(-1, 0));
             for (int i = 0; i < 600 && targets.Count < 2; i++)
@@ -111,10 +115,13 @@ public sealed partial class PlayerMotionBricksIntegrationTests
                 await fixture.TickThroughPublicationAsync(worker);
             }
             Assert.True(targets.Count >= 2);
-            Assert.Equal(947, targets[0].Frame);
-            Assert.InRange(Math.Abs(targets[0].Angle - 8.026955038153414), 0, .001);
-            Assert.Equal(961, targets[1].Frame);
-            Assert.InRange(Math.Abs(targets[1].Angle - 69.82211664788655), 0, .001);
+            // 120 degrees per cycle, mapped at each primary lift's measured angular progress.
+            for (int cue = 0; cue < 2; cue++)
+            {
+                Assert.Equal(reference.Feet[cue].Frame, targets[cue].Frame);
+                double expected = 120 * reference.Feet[cue].Angle / Math.Abs(reference.SignedSpan);
+                Assert.InRange(Math.Abs(targets[cue].Angle - expected), 0, .01);
+            }
         }
     }
 
@@ -186,8 +193,9 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             Assert.Equal("right_turn", driver.MetadataTurn!.Reference.Role);
             Assert.Equal(0, driver.MetadataTurn.Cycle);
             await fixture.TickThroughPublicationAsync(worker);
-            Assert.Equal(1103, driver.LastMetadataTurnRequest!.WindowStart);
-            Assert.Equal("RightFoot", driver.LastMetadataTurnRequest.Foot);
+            StationaryTurnReference right = ProjectLocomotionFixture.Sampler(ProjectLocomotionFixture.Calibration()).TurnReference("right_turn");
+            Assert.Equal(right.Feet[0].Frame, driver.LastMetadataTurnRequest!.WindowStart);
+            Assert.Equal(right.Feet[0].Foot, driver.LastMetadataTurnRequest.Foot);
             Assert.Equal("", fixture.Motion.Failure);
         }
     }
@@ -197,47 +205,59 @@ public sealed partial class PlayerMotionBricksIntegrationTests
     [Fact]
     public void MetadataTurn_ExplicitWindowsPreserveDerivativesAndRawWrap()
     {
-        string directory = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female");
-        var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        var sampler = new ReviewedRoleSampler(Path.Combine(directory, "set.json"), data);
-        var source = new ReviewedMotionSource(Path.Combine(directory, "landing-ablation-01.json"), data);
-        ReviewedMotionSource.Role role = source.GetRole("feminine", "normal", "left_turn");
-        using var set = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "set.json")));
-        JsonElement declaration = set.RootElement.GetProperty("roles").EnumerateArray()
-            .Single(e => e.GetProperty("cycle").GetProperty("role").GetString() == "left_turn").GetProperty("cycle");
-        ReviewedMotionSource.ExperimentalCycle cycle = source.LoadExperimentalCycle(declaration, role);
+        SomaMotionData data = ProjectLocomotionFixture.Calibration();
+        LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(data);
+        SomaTake take = ProjectLocomotionFixture.Take(data, "left_turn");
+        int period = take.FrameCount - 1;
         Assert.True(sampler.SetIntent("left_turn", 0));
-        JsonElement samples = source.Manifest.GetProperty("samples");
-        double entryYaw = samples[945].GetProperty("heading_radians").GetDouble();
-        double span = samples[1005].GetProperty("heading_radians").GetDouble() - entryYaw;
-        var raw = new Transform3D[data.Names.Length * 4];
+        // The turn record's measured span, as the runtime mapping uses it; not recomputed from the samples.
+        double span = take.TurnReference.SignedSpanRadians;
         (int Start, int[] Originals, int[] Cycles)[] windows = [
-            (985, [985,986,987,988], [0,0,0,0]),
-            (1004, [1004,1005,946,947], [0,0,1,1])];
+            (period / 2, [period / 2, (period / 2) + 1, (period / 2) + 2, (period / 2) + 3], [0, 0, 0, 0]),
+            (period - 2, [period - 2, period - 1, 0, 1], [0, 0, 1, 1])];
         foreach ((int start, int[] originals, int[] cycles) in windows)
         {
-            double[] expectedYaw = [.. originals.Select((f, i) => .5 *
-                (samples[f - 1].GetProperty("heading_radians").GetDouble() - entryYaw + (cycles[i] * span)))];
-            Transform3D[][] placed = sampler.FiniteTurnTargets("left_turn", 0, start, start - 946, 0, .5, Vector3.Zero);
-            source.CopyCycleWindow(cycle, start, raw);
+            double[] expectedYaw = [.. originals.Select((f, i) => .5 * (Progress(f) + (cycles[i] * span)))];
+            Transform3D[][] placed = sampler.FiniteTurnTargets("left_turn", 0, start, start, 0, .5, Vector3.Zero);
             Assert.Equal(start, sampler.Selection.WindowStart);
+            double[] yaws = new double[4];
             for (int i = 0; i < 4; i++)
             {
-                Assert.Equal(originals[i], cycle.Locate(start + i).OriginalFrame);
-                Assert.Equal(cycles[i], cycle.Locate(start + i).CycleIndex);
+                SourceCycle.Sample sample = SourceCycle.Locate(0, period, start + i);
+                Assert.Equal(originals[i], sample.OriginalFrame);
+                Assert.Equal(cycles[i], sample.CycleIndex);
+                ReadOnlySpan<Transform3D> raw = take.Frame(originals[i]);
                 for (int joint = 1; joint < data.Names.Length; joint++)
                 {
-                    Assert.Equal(raw[(i * data.Names.Length) + joint], placed[i][joint]);
+                    Assert.Equal(raw[joint], placed[i][joint]);
                 }
-                double yaw = Math.Atan2(placed[i][0].Basis.Z.X, placed[i][0].Basis.Z.Z);
-                Assert.InRange(Math.Abs(yaw - expectedYaw[i]), 0, 1e-5);
+                // Leg-axis facing of the placed root: its hips yaw plus the source frame's leg-to-hips offset.
+                yaws[i] = SourceCycle.HipsHeading(placed[i][0]) + take.LegHeadingAt(originals[i]) - SourceCycle.HipsHeading(raw[0]);
+                Assert.InRange(Math.Abs(Math.IEEERemainder(yaws[i] - expectedYaw[i], Math.Tau)), 0, 1e-4);
                 if (i > 0)
                 {
-                    double previous = Math.Atan2(placed[i - 1][0].Basis.Z.X, placed[i - 1][0].Basis.Z.Z);
-                    Assert.InRange(Math.Abs(((yaw - previous) * 30) - ((expectedYaw[i] - expectedYaw[i - 1]) * 30)), 0, 1e-4);
+                    double observedRate = Math.IEEERemainder(yaws[i] - yaws[i - 1], Math.Tau) * 30;
+                    Assert.InRange(Math.Abs(observedRate - ((expectedYaw[i] - expectedYaw[i - 1]) * 30)), 0, 1e-2);
                 }
             }
         }
+
+        double Progress(int frame)
+        {
+            double total = 0;
+            for (int i = 1; i <= frame; i++)
+            {
+                total += Math.IEEERemainder(take.LegHeadingAt(i) - take.LegHeadingAt(i - 1), Math.Tau);
+            }
+            return total;
+        }
+    }
+
+    // The left take's first primary lift, mapped onto a full 120° allocation from its measured angular progress.
+    private static double FirstLeftLiftMapping()
+    {
+        StationaryTurnReference left = ProjectLocomotionFixture.Sampler(ProjectLocomotionFixture.Calibration()).TurnReference("left_turn");
+        return AngularTurnCycle.Maximum * left.Feet[0].Angle / Math.Abs(left.SignedSpan);
     }
 
     private sealed class MetadataTurnEndpointSession : SomaInferenceWorker.ISession

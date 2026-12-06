@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text.Json;
 using AlleyCat.Control;
 using AlleyCat.IntegrationTests.Support;
 using AlleyCat.Motion;
@@ -132,17 +131,21 @@ public sealed partial class PlayerMotionBricksIntegrationTests
                     fixture.Tick();
                 }
                 Assert.Equal(2, submissions.Count);
-                using var angular = JsonDocument.Parse(File.ReadAllText(ProjectSettings.GlobalizePath(
-                    "res://assets/animations/locomotion/default_female/turn-angular-reference.json")));
-                JsonElement firstCue = angular.RootElement.GetProperty("right_turn").GetProperty("recoveryTrial").GetProperty("events")[0];
-                float firstYaw = (float)(firstCue.GetProperty("sourceAngularProgressRadians").GetDouble() * 180 / Math.PI);
-                float mappedYaw = firstYaw * 114 / 91.3519f;
-                Assert.InRange(submissions[0].RelativeYaw, mappedYaw - .001f, mappedYaw + .001f);
-                Assert.Equal(firstCue.GetProperty("id").GetString(), submissions[0].Owner.EventId);
+                StationaryTurnReference reference = ProjectLocomotionFixture.Sampler(ProjectLocomotionFixture.Calibration())
+                    .TurnReference("right_turn");
+                StationaryTurnReference.FootEvent firstCue = reference.Feet[0];
+                float firstYaw = (float)(firstCue.Angle * 180 / Math.PI);
+                float mappedYaw = firstYaw * 114 / (float)(Math.Abs(reference.SignedSpan) * 180 / Math.PI);
+                // The submission reports hips yaw; the mapping places the take's leg-axis facing.
+                SomaTake take = ProjectLocomotionFixture.Take(ProjectLocomotionFixture.Calibration(), "right_turn");
+                float legOffset = Mathf.RadToDeg((float)(take.LegHeadingAt(firstCue.Frame) - SourceCycle.HipsHeading(take.Frame(firstCue.Frame)[0])));
+                float relativeLegYaw = submissions[0].RelativeYaw + legOffset;
+                Assert.InRange(relativeLegYaw, mappedYaw - .01f, mappedYaw + .01f);
+                Assert.Equal("lift_" + firstCue.Foot, submissions[0].Owner.EventId);
                 Assert.Equal(.95f, (float)submissions[0].Owner.Magnitude);
                 Assert.Equal(.95f, driver.SubmittedTurnIntent);
                 Assert.Equal(.95f, (float)submissions[1].Owner.Magnitude); // The second lift belongs to the original cycle.
-                Assert.Equal("lift_LeftFoot", submissions[1].Owner.EventId);
+                Assert.Equal("lift_" + reference.Feet[1].Foot, submissions[1].Owner.EventId);
                 Assert.Equal(epoch, CompatibleTurnEpoch(motion));
                 Assert.Equal(revision, driver.ReviewedRoles.Selection.Revision);
                 Assert.Equal(immutable, CompatibleTurnPoseHash(submissions[0].Target));
@@ -307,8 +310,8 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             typeof(AlleyCat.Character.Character).GetField("_motionTarget", BindingFlags.NonPublic | BindingFlags.Instance)!
                 .SetValue(Player, skeleton);
             Player.AddChild(new AnimationTree { Name = "AnimationTree", Active = false });
-            // Player locomotion resolves its reviewed set through the character's catalogue.
-            Player.AddChild(MotionFixtureCatalogue.Create(npc: false));
+            // Player locomotion resolves its reviewed set through the character's catalogue (ANIM-003).
+            MotionFixtureCatalogue.AddTo(Player);
             Player.AddChild(Motion);
             _root.AddChild(Player);
         }

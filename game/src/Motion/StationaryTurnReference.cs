@@ -1,147 +1,115 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace AlleyCat.Motion;
 
-/// <summary>Bound measured turn metadata. Joint-origin landmarks are not contact observations.</summary>
+/// <summary>
+/// A turn take's approved episode bound to its measured turn reference (ANIM-002 TR1–TR2 and the stationary-turn
+/// angular mapping). Frames are local to the trimmed take: frame 0 is the episode start and <see cref="Period" /> its
+/// end. Joint-origin landmarks are source cues, not contact observations.
+/// </summary>
 internal sealed class StationaryTurnReference
 {
-    [JsonConverter(typeof(JsonStringEnumConverter<LandmarkKind>))]
-    internal enum LandmarkKind
-    {
-        [JsonStringEnumMemberName("primary_lift")]
-        PrimaryLift,
-        [JsonStringEnumMemberName("recovery")]
-        Recovery
-    }
+    /// <summary>The facing convention the runtime implements.</summary>
+    internal const string FacingConvention = "Facing is the horizontal direction perpendicular to RightLeg->LeftLeg, measured as "
+        + "atan2(forward.x, forward.z); +Y up, canonical forward +Z, left positive.";
 
-    internal sealed record Landmark(string Id, LandmarkKind Kind, string SubjectFoot, int Frame,
-        int PhaseFrames, double PhaseSeconds, double Angle);
+    /// <summary>The sign convention the runtime implements.</summary>
+    internal const string SignConvention = "Angular progress is the unwrapped facing change from the range start; positive turns left, "
+        + "negative turns right.";
+
+    /// <summary>One primary foot cue: its lift with the associated toe and recovery landmarks, in local frames.</summary>
     internal sealed record FootEvent(string Foot, int Frame, double PhaseSeconds, double Angle,
-        double Height, int ToeFrame, double ToeAngle, double ToeHeight);
+        int ToeFrame, double ToeAngle, int RecoveryFrame, double RecoveryAngle);
 
+    private const double AngleTolerance = 1e-3;
     private readonly double[] _angles;
+
     internal string Role
     {
         get;
     }
-    internal int First
-    {
-        get;
-    }
+
+    /// <summary>First episode frame; always 0 for a trimmed take.</summary>
+    internal static int First => 0;
+
     internal int Period
     {
         get;
     }
+
     internal double SignedSpan
     {
         get;
     }
+
     internal double Sign => Math.Sign(SignedSpan);
+
     internal double Rate => Math.Abs(SignedSpan) * SourcePhaseClock.FramesPerSecond / Period;
+
+    /// <summary>Primary foot cues ordered by lift frame.</summary>
     internal IReadOnlyList<FootEvent> Feet
     {
         get;
     }
-    internal IReadOnlyList<Landmark> Landmarks
-    {
-        get;
-    }
 
-    internal StationaryTurnReference(string role, JsonElement metadata, JsonElement source, string hash, int first, int end)
+    /// <summary>Binds a turn record to the facing of each episode frame.</summary>
+    /// <param name="role"><c>left_turn</c> or <c>right_turn</c>.</param>
+    /// <param name="headings">Facing of frames 0 to <see cref="Period" /> under the record's convention.</param>
+    /// <param name="record">The take's turn reference record.</param>
+    /// <param name="rangeStart">Approved range start within the original take; landmark frames are relative to it.</param>
+    /// <exception cref="InvalidDataException">Thrown when the record disagrees with the episode.</exception>
+    internal StationaryTurnReference(string role, IReadOnlyList<double> headings, TurnMeasurement record, int rangeStart)
     {
+        ArgumentNullException.ThrowIfNull(headings);
+        ArgumentNullException.ThrowIfNull(record);
         Role = role;
-        First = first;
-        Period = end - first;
-        Check(metadata.GetProperty("schemaProposal").GetString() == "stationary_turn_angular_reference_v1" &&
-            metadata.GetProperty("sourceBundleSHA256").GetString() == hash &&
-            metadata.GetProperty("first").GetInt32() == first && metadata.GetProperty("endExclusive").GetInt32() == end &&
-            metadata.GetProperty("periodFrames").GetInt32() == Period && Period > 0 &&
-            metadata.GetProperty("sourceFPS").GetInt32() == SourcePhaseClock.FramesPerSecond, "Turn metadata identity/bounds mismatch.");
-        Check(metadata.GetProperty("facingConvention").GetString() ==
-            "atan2(evaluated canonical Hips Basis.Z.x, Basis.Z.z); +Y up, canonical forward +Z; left positive; apply existing ModelToWorld conversion" &&
-            metadata.GetProperty("orderedAngularProgression").GetString() ==
-            "Bound full source samples[].heading_radians; unwrap in source order, including holds/reversals. No inverse yaw clock." &&
-            metadata.GetProperty("liftMeasurement").GetString() ==
-            "canonical FK foot/toe joint origin +Y, including source root; not sole clearance/contact" &&
-            metadata.GetProperty("toePeaksAreAnnotationsNotAdditionalEndpointPromises").GetBoolean(), "Unsupported turn measurement convention.");
-        SignedSpan = Number(metadata, "measuredSignedSpanRadians");
-        double duration = Number(metadata, "durationSeconds"), rate = Number(metadata, "representativeAngularRateRadiansPerSecond");
-        Check(Math.Abs(SignedSpan) > 1e-6 && Math.Sign(SignedSpan) == (role == "left_turn" ? 1 : -1) &&
-            Math.Abs(duration - (Period / 30.0)) < 1e-6 && Math.Abs(rate - (SignedSpan / duration)) < 1e-6,
-            "Turn span/duration/rate mismatch.");
-        JsonElement samples = source.GetProperty("samples");
-        int offset = samples[0].GetProperty("frame").GetInt32();
+        Period = headings.Count - 1;
+        Check(Period > 0 && role is "left_turn" or "right_turn", "Turn episode requires a turn role and at least two frames.");
+        Check(record.FacingConvention == FacingConvention && record.SignConvention == SignConvention,
+            "Unsupported turn facing or sign convention.");
+        SignedSpan = record.SignedSpanRadians;
+        Check(Math.Sign(SignedSpan) == (role == "left_turn" ? 1 : -1), "Turn span has the wrong sign for its role.");
+        Check(Math.Abs(record.DurationSeconds - (Period / (double)SourcePhaseClock.FramesPerSecond)) < 1e-3
+            && Math.Abs(record.AngularRateRadiansPerSecond - (SignedSpan / record.DurationSeconds)) < 1e-3,
+            "Turn duration or rate disagrees with the episode.");
         _angles = new double[Period + 1];
-        double previous = 0, accumulated = 0;
+        double accumulated = 0;
+        double[] progress = new double[Period + 1];
+        for (int i = 1; i <= Period; i++)
+        {
+            Check(double.IsFinite(headings[i]), "Non-finite turn facing.");
+            accumulated += Math.IEEERemainder(headings[i] - headings[i - 1], Math.Tau);
+            progress[i] = accumulated;
+        }
+
         for (int i = 0; i <= Period; i++)
         {
-            JsonElement sample = samples[first + i - offset];
-            Check(sample.GetProperty("frame").GetInt32() == first + i, "Unordered turn samples.");
-            double heading = Number(sample, "heading_radians");
-            if (i > 0)
-            {
-                accumulated += Math.IEEERemainder(heading - previous, Math.Tau);
-            }
-            _angles[i] = accumulated * Sign;
-            previous = heading;
+            _angles[i] = progress[i] * Sign;
         }
-        Check(Math.Abs(accumulated - SignedSpan) < 1e-6, "Measured turn span disagrees with source.");
+
+        Check(Math.Abs(accumulated - SignedSpan) < AngleTolerance, "Measured turn span disagrees with the episode.");
         var feet = new List<FootEvent>();
-        foreach (JsonElement item in metadata.GetProperty("primaryFootEvents").EnumerateArray())
+        foreach (TurnFoot foot in record.Feet.OrderBy(foot => foot.Lift.Frame))
         {
-            string foot = item.GetProperty("foot").GetString()!;
-            int frame = item.GetProperty("frame").GetInt32(), toe = item.GetProperty("associatedToePeakFrame").GetInt32();
-            double phase = Number(item, "phaseSeconds"), angle = Number(item, "sourceAngularProgressRadians");
-            double height = Number(item, "jointOriginHeightMetres"), toeAngle = Number(item, "associatedToeSourceAngularProgressRadians"),
-                toeHeight = Number(item, "associatedToeOriginHeightMetres");
-            Check((foot is "LeftFoot" or "RightFoot") && frame >= first && frame < end && toe >= first && toe < end &&
-                (feet.Count == 0 || frame > feet[^1].Frame) && feet.All(f => f.Foot != foot), "Invalid ordered turn foot identity/bounds.");
-            Check(Math.Abs(phase - ((frame - first) / 30.0)) < 1e-6 &&
-                Math.Abs(angle - (Sign * Angle(frame - first))) < 1e-6 && Math.Abs(toeAngle - (Sign * Angle(toe - first))) < 1e-6,
-                "Turn foot phase/angular association disagrees with source.");
-            feet.Add(new FootEvent(foot, frame, phase, angle, height, toe, toeAngle, toeHeight));
+            int lift = Local(foot.Lift), toe = Local(foot.Toe), recovery = Local(foot.Recovery);
+            Check(recovery > lift && (feet.Count == 0 || lift > feet[^1].Frame), "Turn foot cues are out of order.");
+            feet.Add(new FootEvent(foot.Foot, lift, lift / (double)SourcePhaseClock.FramesPerSecond, Sign * Angle(lift),
+                toe, Sign * Angle(toe), recovery, Sign * Angle(recovery)));
         }
-        Check(feet.Count == 2, "Both turn foot cues are required.");
+
+        Check(feet.Count == 2 && feet[0].Foot != feet[1].Foot, "Both turn foot cues are required.");
         Feet = feet.AsReadOnly();
-        JsonElement trial = metadata.GetProperty("recoveryTrial");
-        Check(trial.GetProperty("schema").GetString() == "stationary_turn_recovery_trial_v1" &&
-            trial.GetProperty("status").GetString() == "EXPERIMENTAL_NOT_ADMITTED" &&
-            trial.GetProperty("sourceBundleSHA256").GetString() == hash &&
-            trial.GetProperty("measurementConvention").GetString() == metadata.GetProperty("liftMeasurement").GetString() &&
-            trial.GetProperty("primaryFootEventsRemainAuthoritative").GetBoolean() &&
-            !string.IsNullOrWhiteSpace(trial.GetProperty("criterion").GetString()), "Unbound/unsupported recovery trial.");
-        JsonElement events = trial.GetProperty("events");
-        Check(events.GetArrayLength() == 4, "Recovery trial requires four ordered landmarks.");
-        var landmarks = new List<Landmark>(4);
-        for (int i = 0; i < 4; i++)
+
+        int Local(TurnLandmark landmark)
         {
-            JsonElement item = events[i];
-            FootEvent primary = feet[i / 2];
-            bool lift = i % 2 == 0;
-            string id = (lift ? "lift_" : "recover_after_") + primary.Foot;
-            Check(item.GetProperty("id").GetString() == id &&
-                item.GetProperty("kind").GetString() == (lift ? "primary_lift" : "recovery") &&
-                item.TryGetProperty(lift ? "foot" : "recoveringFoot", out JsonElement subject) && subject.GetString() == primary.Foot &&
-                !item.TryGetProperty(lift ? "recoveringFoot" : "foot", out _), "Invalid landmark identity/kind/foot relationship.");
-            int frame = item.GetProperty("frame").GetInt32(), phase = item.GetProperty("phaseFrames").GetInt32();
-            double seconds = Number(item, "phaseSeconds"), angle = Number(item, "sourceAngularProgressRadians");
-            Check(frame >= first && frame < end && phase == frame - first &&
-                (i == 0 || phase > landmarks[^1].PhaseFrames), "Invalid landmark source order/bounds.");
-            Check(lift ? frame == primary.Frame : frame > primary.Frame &&
-                frame < (i == 1 ? feet[1].Frame : feet[0].Frame + Period) && frame + 3 < end,
-                "Recovery must lie strictly between lifts with a seam-free original four-pose window.");
-            Check(Math.Abs(seconds - (phase / 30.0)) < 1e-6 && Math.Abs(angle - (Sign * Angle(phase))) < 1e-6 &&
-                (!lift || Math.Abs(angle - primary.Angle) < 1e-6), "Landmark timing/angle disagrees with source/primary reference.");
-            Check(lift || ((Sign * angle) > (Sign * primary.Angle) && (Sign * angle) <
-                ((Sign * feet[((i / 2) + 1) % 2].Angle) + (i == 3 ? Math.Abs(SignedSpan) : 0))),
-                "Recovery angular association must lie between its adjacent primary lifts.");
-            landmarks.Add(new Landmark(id, lift ? LandmarkKind.PrimaryLift : LandmarkKind.Recovery, primary.Foot,
-                frame, phase, seconds, angle));
+            int frame = landmark.Frame - rangeStart;
+            Check(frame >= 0 && frame < Period, "Turn landmark lies outside the episode.");
+            Check(Math.Abs(landmark.Phase - (frame / (double)Period)) < 1e-4
+                && Math.Abs(landmark.ProgressRadians - progress[frame]) < AngleTolerance,
+                "Turn landmark phase or angular progress disagrees with the episode.");
+            return frame;
         }
-        Landmarks = landmarks.AsReadOnly();
     }
 
+    /// <summary>Positive angular progress at a (possibly fractional, multi-cycle) phase in frames.</summary>
     internal double Angle(double phase)
     {
         if (!double.IsFinite(phase) || phase < 0)
@@ -150,14 +118,8 @@ internal sealed class StationaryTurnReference
         }
         double cycle = Math.Floor(phase / Period), local = phase - (cycle * Period);
         int frame = (int)Math.Floor(local);
-        return (cycle * Math.Abs(SignedSpan)) + _angles[frame] + ((local - frame) * (_angles[frame + 1] - _angles[frame]));
-    }
-
-    private static double Number(JsonElement item, string key)
-    {
-        double value = item.GetProperty(key).GetDouble();
-        Check(double.IsFinite(value), "Non-finite turn metadata.");
-        return value;
+        double next = frame + 1 <= Period ? _angles[frame + 1] : _angles[frame];
+        return (cycle * Math.Abs(SignedSpan)) + _angles[frame] + ((local - frame) * (next - _angles[frame]));
     }
 
     private static void Check(bool valid, string message)

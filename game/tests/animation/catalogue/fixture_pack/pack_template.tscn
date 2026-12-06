@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bibq37gjbxvhn" path="res://assets/characters/templates/reference_female/reference_female_npc.tscn" id="1_role"]
+[ext_resource type="Script" path="res://src/Animations/AnimationVariantLayer.cs" id="2_layer"]
+[ext_resource type="Script" path="res://src/Animations/AnimationVariantOperation.cs" id="3_operation"]
+
+[sub_resource type="Resource" id="Resource_add"]
+script = ExtResource("3_operation")
+Project = "res://tests/animation/catalogue/fixture_pack/animations/animations.blend"
+Category = "idle"
+EntryID = "slump"
+
+[sub_resource type="Resource" id="Resource_replace"]
+script = ExtResource("3_operation")
+Kind = 2
+Project = "res://tests/animation/catalogue/fixture_pack/animations/animations.blend"
+Category = "idle"
+EntryID = "default"
+
+[node name="Female" unique_id=1792987446 instance=ExtResource("1_role")]
+
+[node name="AnimationCatalogue" parent="."]
+DefaultIdle = "slump"
+
+[node name="PackVariants" type="Node" parent="AnimationCatalogue" index="1"]
+script = ExtResource("2_layer")
+Operations = [SubResource("Resource_add"), SubResource("Resource_replace")]

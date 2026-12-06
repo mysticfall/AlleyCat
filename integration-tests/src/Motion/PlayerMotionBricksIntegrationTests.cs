@@ -32,7 +32,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             int finger = skeleton.FindBone("LeftIndexProximal");
             var authored = new Quaternion(Vector3.Right, 0.4f);
             skeleton.SetBonePoseRotation(finger, authored);
-            rig.Apply(ReviewedPoseFixture.Pose(data));
+            rig.Apply(ProjectLocomotionFixture.Pose(data));
             source.Advance(1.0 / 30);
             Assert.Equal(authored, skeleton.GetBonePoseRotation(finger));
         }
@@ -57,7 +57,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         motion.SetStick(true, new Vector2(0, 0.4f));
         Assert.Equal(new Vector2(0, 0.4f), motion.MovementIntent);
         Assert.Equal(0.6f, motion.TurnIntent); // Right input steers the active travel intent.
-        Assert.Equal("forward", ReviewedRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
+        Assert.Equal("forward", LocomotionRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
         motion.SetStick(true, new Vector2(0, 0.9f));
         Assert.True(new Vector2(0, 0.9f).IsEqualApprox(motion.MovementIntent));
         Assert.Equal(0.6f, motion.TurnIntent);
@@ -65,11 +65,11 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         Assert.True(new Vector2(0, 0.9f).IsEqualApprox(motion.MovementIntent));
         Assert.Equal(0, motion.TurnIntent); // Releasing steering does not release travel.
         motion.SetStick(false, new Vector2(-0.6f, 0));
-        Assert.Equal("forward", ReviewedRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
+        Assert.Equal("forward", LocomotionRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
         motion.SetStick(true, Vector2.Zero);
         Assert.Equal(Vector2.Zero, motion.MovementIntent);
         Assert.Equal(-0.6f, motion.TurnIntent);
-        Assert.Equal("left_turn", ReviewedRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
+        Assert.Equal("left_turn", LocomotionRoleSampler.Classify(motion.MovementIntent, motion.TurnIntent, motion.Deadzone));
         motion.ClearInput();
         Assert.Equal(Vector2.Zero, motion.MovementIntent);
         Assert.Equal(0, motion.TurnIntent);

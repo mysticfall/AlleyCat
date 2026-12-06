@@ -7,9 +7,12 @@ const SphericalGrabPointGizmoPlugin := preload("res://addons/alleycat_editor/sph
 var _cylindrical_grab_point_gizmo_plugin: EditorNode3DGizmoPlugin
 var _spherical_grab_point_gizmo_plugin: EditorNode3DGizmoPlugin
 var _last_selected_nodes: Array[Node] = []
+var _animation_project_import: EditorScenePostImportPlugin
 
 
 func _enter_tree() -> void:
+	_animation_project_import = AnimationProjectPostImportPlugin.new()
+	add_scene_post_import_plugin(_animation_project_import)
 	var selection := get_editor_interface().get_selection()
 	_last_selected_nodes = selection.get_selected_nodes()
 	_cylindrical_grab_point_gizmo_plugin = CylindricalGrabPointGizmoPlugin.new(selection)
@@ -20,6 +23,10 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	if _animation_project_import != null:
+		remove_scene_post_import_plugin(_animation_project_import)
+		_animation_project_import = null
+
 	var selection := get_editor_interface().get_selection()
 	if selection.selection_changed.is_connected(_on_selection_changed):
 		selection.selection_changed.disconnect(_on_selection_changed)

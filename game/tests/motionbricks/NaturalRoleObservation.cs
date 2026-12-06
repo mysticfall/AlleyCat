@@ -145,7 +145,7 @@ public partial class NaturalRoleObservation : Node
         heading = Heading(),
         _nav.ReviewedRole,
         _nav.RoleDecision,
-        source = Field<ReviewedRoleSampler>("_reviewed").Selection,
+        source = Field<LocomotionRoleSampler>("_reviewed").Selection,
         outcomes = _nav.TerminalOutcomes.ToArray(),
         unavailable = Field<bool>("_unavailable"),
         route = _nav.CurrentPath.Select(Pack).ToArray()

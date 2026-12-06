@@ -27,6 +27,18 @@ internal sealed class CapturingLogger : ILogger
 internal static class VariantTestEntries
 {
     public static IReadOnlyList<AnimationEntry> Entries(params (AnimationCategory Category, string ID)[] entries)
-        => [.. entries.Select(entry => new AnimationEntry(entry.ID, entry.Category, ["tag"], $"{entry.ID} fixture",
-            "default", $"{entry.ID}.tres", $"res://{entry.ID}.tres"))];
+        => [.. entries.Select(entry => Entry(entry.ID, entry.Category, ["tag"], $"{entry.ID} fixture"))];
+
+    /// <summary>An entry supporting both body types with one take name per role.</summary>
+    public static AnimationEntry Entry(string id, AnimationCategory category, IReadOnlyList<string> tags, string description,
+        string owner = "default")
+    {
+        IReadOnlyDictionary<string, string> roles = category.Roles().ToDictionary(role => role, role => $"take_{id}_{role}");
+        return new AnimationEntry(id, category, tags, description, owner, "res://assets/animations/animations.blend",
+            new Dictionary<AnimationBody, IReadOnlyDictionary<string, string>>
+            {
+                [AnimationBody.Female] = roles,
+                [AnimationBody.Male] = roles
+            });
+    }
 }

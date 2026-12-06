@@ -1,0 +1,587 @@
+{
+  "schema": "animation_project_v1",
+  "variants": [
+    {
+      "category": "idle",
+      "id": "slump",
+      "tags": [
+        "sad",
+        "tired"
+      ],
+      "description": "stands with slumped shoulders",
+      "roles": {
+        "loop": {
+          "both": "slump"
+        }
+      }
+    },
+    {
+      "category": "idle",
+      "id": "default",
+      "tags": [
+        "calm"
+      ],
+      "description": "stands quietly with a lowered gaze",
+      "roles": {
+        "loop": {
+          "both": "quiet"
+        }
+      }
+    },
+    {
+      "category": "idle",
+      "id": "brood",
+      "tags": [
+        "brooding"
+      ],
+      "description": "stands brooding, weight on one leg",
+      "roles": {
+        "loop": {
+          "male": "brood"
+        }
+      }
+    },
+    {
+      "category": "locomotion",
+      "id": "stroll",
+      "tags": [
+        "leisurely"
+      ],
+      "description": "strolls along at an unhurried pace",
+      "roles": {
+        "forward": {
+          "both": "stroll_female_forward"
+        },
+        "backward": {
+          "both": "stroll_female_backward"
+        },
+        "left_noncross": {
+          "both": "stroll_female_left_noncross"
+        },
+        "right_noncross": {
+          "both": "stroll_female_right_noncross"
+        },
+        "left_cross": {
+          "both": "stroll_female_left_cross"
+        },
+        "right_cross": {
+          "both": "stroll_female_right_cross"
+        },
+        "left_turn": {
+          "both": "stroll_female_left_turn"
+        },
+        "right_turn": {
+          "both": "stroll_female_right_turn"
+        }
+      }
+    }
+  ],
+  "takes": [
+    {
+      "id": "slump_raw",
+      "category": "idle",
+      "role": "loop",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/idle/sad/source/idle_sad.blend",
+        "action": "kimodo_m0a3dyf0"
+      },
+      "frames": {
+        "count": 151,
+        "rate": 30
+      },
+      "range": [
+        0,
+        150
+      ],
+      "approval": "candidate",
+      "measurements": {}
+    },
+    {
+      "id": "slump",
+      "category": "idle",
+      "role": "loop",
+      "body": "both",
+      "provenance": {
+        "kind": "derived",
+        "take": "slump_raw",
+        "range": [
+          20,
+          130
+        ],
+        "operation": "idle_loop"
+      },
+      "frames": {
+        "count": 111,
+        "rate": 30
+      },
+      "range": [
+        0,
+        110
+      ],
+      "approval": "approved",
+      "measurements": {
+        "idle_loop": {}
+      }
+    },
+    {
+      "id": "quiet_raw",
+      "category": "idle",
+      "role": "loop",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/idle/sad/source/idle_sad.blend",
+        "action": "kimodo_m0a3dyf0"
+      },
+      "frames": {
+        "count": 151,
+        "rate": 30
+      },
+      "range": [
+        0,
+        150
+      ],
+      "approval": "candidate",
+      "measurements": {}
+    },
+    {
+      "id": "quiet",
+      "category": "idle",
+      "role": "loop",
+      "body": "both",
+      "provenance": {
+        "kind": "derived",
+        "take": "quiet_raw",
+        "range": [
+          20,
+          130
+        ],
+        "operation": "idle_loop"
+      },
+      "frames": {
+        "count": 111,
+        "rate": 30
+      },
+      "range": [
+        0,
+        110
+      ],
+      "approval": "approved",
+      "measurements": {
+        "idle_loop": {}
+      }
+    },
+    {
+      "id": "brood_raw",
+      "category": "idle",
+      "role": "loop",
+      "body": "male",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/idle/default_male/source/idle_default_male.blend",
+        "action": "kimodo_4k6pphw0"
+      },
+      "frames": {
+        "count": 151,
+        "rate": 30
+      },
+      "range": [
+        0,
+        150
+      ],
+      "approval": "candidate",
+      "measurements": {}
+    },
+    {
+      "id": "brood",
+      "category": "idle",
+      "role": "loop",
+      "body": "male",
+      "provenance": {
+        "kind": "derived",
+        "take": "brood_raw",
+        "range": [
+          20,
+          130
+        ],
+        "operation": "idle_loop"
+      },
+      "frames": {
+        "count": 111,
+        "rate": 30
+      },
+      "range": [
+        0,
+        110
+      ],
+      "approval": "approved",
+      "measurements": {
+        "idle_loop": {}
+      }
+    },
+    {
+      "id": "stroll_female_forward",
+      "category": "locomotion",
+      "role": "forward",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 67,
+        "rate": 30
+      },
+      "range": [
+        15,
+        51
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 36,
+          "travel": [
+            -0.013811,
+            0.009682,
+            0.679527
+          ],
+          "facing_radians": -0.004254,
+          "speed": 0.56639,
+          "direction": [
+            -0.02032,
+            0.0,
+            0.999794
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_backward",
+      "category": "locomotion",
+      "role": "backward",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 70,
+        "rate": 30
+      },
+      "range": [
+        15,
+        54
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 39,
+          "travel": [
+            0.024212,
+            0.007655,
+            -0.794229
+          ],
+          "facing_radians": 0.033671,
+          "speed": 0.611229,
+          "direction": [
+            0.030471,
+            0.0,
+            -0.999536
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_left_noncross",
+      "category": "locomotion",
+      "role": "left_noncross",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 61,
+        "rate": 30
+      },
+      "range": [
+        15,
+        45
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 30,
+          "travel": [
+            0.30288,
+            0.002001,
+            -0.00226
+          ],
+          "facing_radians": -0.004313,
+          "speed": 0.302889,
+          "direction": [
+            0.999972,
+            0.0,
+            -0.007463
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_right_noncross",
+      "category": "locomotion",
+      "role": "right_noncross",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 61,
+        "rate": 30
+      },
+      "range": [
+        15,
+        45
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 30,
+          "travel": [
+            -0.323058,
+            0.002177,
+            -0.01144
+          ],
+          "facing_radians": 0.002008,
+          "speed": 0.323261,
+          "direction": [
+            -0.999374,
+            0.0,
+            -0.03539
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_left_cross",
+      "category": "locomotion",
+      "role": "left_cross",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 61,
+        "rate": 30
+      },
+      "range": [
+        15,
+        45
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 30,
+          "travel": [
+            0.477544,
+            -0.000484,
+            0.002214
+          ],
+          "facing_radians": 0.007244,
+          "speed": 0.477549,
+          "direction": [
+            0.999989,
+            0.0,
+            0.004637
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_right_cross",
+      "category": "locomotion",
+      "role": "right_cross",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 61,
+        "rate": 30
+      },
+      "range": [
+        15,
+        45
+      ],
+      "approval": "approved",
+      "measurements": {
+        "gait_cycle": {
+          "period": 30,
+          "travel": [
+            -0.505982,
+            0.001191,
+            -0.004424
+          ],
+          "facing_radians": -0.006644,
+          "speed": 0.506001,
+          "direction": [
+            -0.999962,
+            0.0,
+            -0.008744
+          ]
+        }
+      }
+    },
+    {
+      "id": "stroll_female_left_turn",
+      "category": "locomotion",
+      "role": "left_turn",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 91,
+        "rate": 30
+      },
+      "range": [
+        15,
+        75
+      ],
+      "approval": "approved",
+      "measurements": {
+        "turn_reference": {
+          "signed_span_radians": 1.164311,
+          "duration_seconds": 2.0,
+          "angular_rate_radians_per_second": 0.582156,
+          "feet": [
+            {
+              "foot": "LeftFoot",
+              "lift": {
+                "frame": 16,
+                "phase": 0.016667,
+                "progress_radians": 0.078305
+              },
+              "toe": {
+                "frame": 15,
+                "phase": 0.0,
+                "progress_radians": 0.0
+              },
+              "recovery": {
+                "frame": 20,
+                "phase": 0.083333,
+                "progress_radians": 0.316377
+              }
+            },
+            {
+              "foot": "RightFoot",
+              "lift": {
+                "frame": 30,
+                "phase": 0.25,
+                "progress_radians": 0.683476
+              },
+              "toe": {
+                "frame": 33,
+                "phase": 0.3,
+                "progress_radians": 0.792864
+              },
+              "recovery": {
+                "frame": 70,
+                "phase": 0.916667,
+                "progress_radians": 1.194488
+              }
+            }
+          ],
+          "conventions": {
+            "facing": "Facing is the horizontal direction perpendicular to RightLeg->LeftLeg, measured as atan2(forward.x, forward.z); +Y up, canonical forward +Z, left positive.",
+            "sign": "Angular progress is the unwrapped facing change from the range start; positive turns left, negative turns right.",
+            "lift_measurement": "Foot and toe height is the canonical joint origin +Y, including the source root; it is not sole clearance or contact."
+          }
+        }
+      }
+    },
+    {
+      "id": "stroll_female_right_turn",
+      "category": "locomotion",
+      "role": "right_turn",
+      "body": "both",
+      "provenance": {
+        "kind": "imported",
+        "file": "assets/animations/locomotion/default_female/source/locomotion_default_female.blend",
+        "action": "source_feminine_landing_ablation_01"
+      },
+      "frames": {
+        "count": 91,
+        "rate": 30
+      },
+      "range": [
+        15,
+        75
+      ],
+      "approval": "approved",
+      "measurements": {
+        "turn_reference": {
+          "signed_span_radians": -1.593531,
+          "duration_seconds": 2.0,
+          "angular_rate_radians_per_second": -0.796766,
+          "feet": [
+            {
+              "foot": "RightFoot",
+              "lift": {
+                "frame": 22,
+                "phase": 0.116667,
+                "progress_radians": -0.362602
+              },
+              "toe": {
+                "frame": 18,
+                "phase": 0.05,
+                "progress_radians": -0.12661
+              },
+              "recovery": {
+                "frame": 26,
+                "phase": 0.183333,
+                "progress_radians": -0.679802
+              }
+            },
+            {
+              "foot": "LeftFoot",
+              "lift": {
+                "frame": 39,
+                "phase": 0.4,
+                "progress_radians": -1.439863
+              },
+              "toe": {
+                "frame": 39,
+                "phase": 0.4,
+                "progress_radians": -1.439863
+              },
+              "recovery": {
+                "frame": 71,
+                "phase": 0.933333,
+                "progress_radians": -1.593876
+              }
+            }
+          ],
+          "conventions": {
+            "facing": "Facing is the horizontal direction perpendicular to RightLeg->LeftLeg, measured as atan2(forward.x, forward.z); +Y up, canonical forward +Z, left positive.",
+            "sign": "Angular progress is the unwrapped facing change from the range start; positive turns left, negative turns right.",
+            "lift_measurement": "Foot and toe height is the canonical joint origin +Y, including the source root; it is not sole clearance or contact."
+          }
+        }
+      }
+    }
+  ]
+}

@@ -117,7 +117,7 @@ internal sealed partial class AgentNavigationSubject : CharacterHub
         };
         subject.AddChild(navigation);
         subject.Navigation = navigation;
-        subject.AddChild(MotionFixtureCatalogue.Create(npc: true));
+        MotionFixtureCatalogue.AddTo(subject);
         subject.AddChild(new AgenticMind { Name = "Mind" });
         subject.AddChild(TestUtils.LoadPackedScene(ActorMarkerPath).Instantiate());
         subject.AddChild(new RigRoleTemplateSceneInstaller

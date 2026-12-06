@@ -144,6 +144,20 @@ python3 tools/animation-authoring/commands/validate_project.py --game-root game
 python3 tools/animation-authoring/commands/validate_project.py --manifest path/to/animations.json
 ```
 
+Validate imported projects and composed character templates with the game's catalogue validation (ANIM-003),
+the same checks catalogue loading applies. Build the game (`dotnet build AlleyCat.sln`) and import the projects
+(`godot-mono --headless --path game --xr-mode off --import`) first. Invalid defaults and body-type
+incompatibility fail the command only with `--require-compatible`:
+
+```bash
+godot-mono --headless --xr-mode off --path game \
+  --script "$PWD/tools/animation-authoring/godot/commands/validate_catalogue.gd" -- \
+  --project=res://assets/animations/animations.blend \
+  --template=res://assets/characters/templates/reference_female/reference_female_npc.tscn \
+  --template=res://assets/characters/templates/reference_male/reference_male_npc.tscn \
+  --require-compatible
+```
+
 ## Tests
 
 ```bash

@@ -1,4 +1,5 @@
 using AlleyCat.Animations;
+using AlleyCat.IntegrationTests.Animations;
 using AlleyCat.IntegrationTests.Support;
 using AlleyCat.Navigation;
 using AlleyCat.Rigging.Installation;
@@ -41,38 +42,69 @@ public sealed class NPCRoleInstallationTests : IDisposable
     [Fact]
     public Task RenamedRootNPC_InstallsOnOriginalSkeleton() => CheckInstallation(ReferenceMaleNPC, rename: true, catalogueCheck: AssertMaleCatalogue);
 
-    /// <summary>Independent default override and clear survive real template installation without changing entries.</summary>
+    /// <summary>
+    /// A cleared idle default and an inherited-entry replacement in a base-owned test template survive real template
+    /// installation: the replacement moves to the end and the idle resolves through the fallback.
+    /// </summary>
     [Fact]
     public Task TemplateChainVariantDefaults_SurviveInstallation()
         => CheckInstallation("res://tests/animation/catalogue/chain/chain_npc.tscn", catalogueCheck: catalogue =>
         {
-            Assert.Equal(("slump", ""), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
+            Assert.Equal(("", "default"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
             Assert.Equal(["BaseVariants", "LocalVariants"],
                 catalogue.GetChildren().OfType<AnimationVariantLayer>().Select(layer => layer.Name.ToString()));
-            Assert.Equal(["idle/default_female", "idle/sad", "locomotion/default_female", "idle/slump"],
-                catalogue.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
-            Assert.Equal("slump", catalogue.Idle.Effective.ID);
-            Assert.Equal("default_female", catalogue.Locomotion.Effective.ID);
-            catalogue.Idle.Preference = "sad";
-            Assert.Equal("sad", catalogue.Idle.Effective.ID);
-            Assert.Equal("default_female", catalogue.Locomotion.Effective.ID);
+            Assert.Equal(["locomotion/default", "idle/default"], catalogue.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
+            Assert.Equal("default", catalogue.Idle.Effective.ID);
+            Assert.Equal(AnimationFixtureVariants.CoreProject, catalogue.Idle.Effective.ProjectPath);
+            Assert.Equal("default", catalogue.Locomotion.Effective.ID);
         });
 
-    // Reference NPC templates: base declares the locomotion default and the NPC role the idle default.
-    private static void AssertReferenceCatalogue(AnimationCatalogue catalogue) =>
-        AssertReferenceCatalogue(catalogue, "default_female");
+    /// <summary>
+    /// ANIM-003 VAR-AC-002 with an injected pack context: a pack-owned derived template installed through the real
+    /// role installer adds a pack idle and replaces the inherited idle with the pack's entry of the same key, both
+    /// bound to the pack project, while the inherited gait still binds the core project.
+    /// </summary>
+    [Fact]
+    public Task PackTemplateVariants_ResolveInsideThePackAfterInstallation()
+        => CheckInstallation("res://tests/animation/catalogue/fixture_pack/pack_npc.tscn", pack: true, catalogueCheck: catalogue =>
+        {
+            Assert.Equal(("slump", "default"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
+            Assert.Equal(["BaseVariants", "PackVariants"],
+                catalogue.GetChildren().OfType<AnimationVariantLayer>().Select(layer => layer.Name.ToString()));
+            Assert.Equal(["locomotion/default", "idle/slump", "idle/default"],
+                catalogue.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
+            foreach (string id in new[] { "slump", "default" })
+            {
+                AnimationEntry idle = Assert.Single(catalogue.Entries, entry => (entry.Category, entry.ID) == (AnimationCategory.Idle, id));
+                Assert.Equal((AnimationFixtureVariants.Pack.ContentID, AnimationFixtureVariants.PackProject), (idle.OwnerID, idle.ProjectPath));
+            }
 
+            AnimationEntry gait = catalogue.Locomotion.Effective;
+            Assert.Equal(("default", "default", AnimationFixtureVariants.CoreProject), (gait.ID, gait.OwnerID, gait.ProjectPath));
+            Assert.Equal("slump", catalogue.Idle.Effective.ID);
+        });
+
+    // Reference NPC templates inherit the base template's defaults.
     private static void AssertMaleCatalogue(AnimationCatalogue catalogue) =>
-        AssertReferenceCatalogue(catalogue, "default_male");
+        AssertReferenceCatalogue(catalogue, AnimationBody.Male);
 
-    private static void AssertReferenceCatalogue(AnimationCatalogue catalogue, string locomotion)
+    private static void AssertReferenceCatalogue(AnimationCatalogue catalogue) =>
+        AssertReferenceCatalogue(catalogue, AnimationBody.Female);
+
+    private static void AssertReferenceCatalogue(AnimationCatalogue catalogue, AnimationBody body)
     {
-        Assert.Equal(("sad", locomotion), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
-        Assert.Equal("sad", catalogue.Idle.Effective.ID);
-        Assert.Equal(locomotion, catalogue.Locomotion.Effective.ID);
+        Assert.Equal(("default", "default"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
+        Assert.Equal(body, catalogue.Body);
+        Assert.Equal("default", catalogue.Idle.Effective.ID);
+        Assert.Equal("default", catalogue.Locomotion.Effective.ID);
     }
 
-    private static async Task CheckInstallation(string scene, bool rename = false, bool renameModel = false, Action<AnimationCatalogue>? catalogueCheck = null)
+    private static async Task CheckInstallation(
+        string scene,
+        bool rename = false,
+        bool renameModel = false,
+        Action<AnimationCatalogue>? catalogueCheck = null,
+        bool pack = false)
     {
         SceneTree tree = TestUtils.GetSceneTree();
         var viewport = new SubViewport { OwnWorld3D = true };
@@ -115,6 +147,12 @@ public sealed class NPCRoleInstallationTests : IDisposable
             if (rename)
             {
                 actor.Name = "InstallationProbeRoot";
+            }
+            if (pack)
+            {
+                // Runs after installation and before navigation's deferred initialisation first uses the catalogue.
+                actor.Ready += () => Callable.From(() => AnimationFixtureVariants.BuildWithPack(actor,
+                    Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance)).CallDeferred();
             }
             viewport.AddChild(actor);
             Assert.True(actor.IsNodeReady());

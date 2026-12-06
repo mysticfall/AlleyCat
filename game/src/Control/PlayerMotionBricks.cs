@@ -148,9 +148,7 @@ public partial class PlayerMotionBricks : Node
             _observed = new Transform3D[_pose.Length];
             _rig = new NativeSomaRig(_data, _skeleton);
             _history = new RealisedPoseHistory(_pose.Length);
-            ReviewedRoleSampler reviewedRoles = AnimationCatalogue.RequireFor(character).Locomotion.CreateSampler(_data);
-            _ = reviewedRoles.TurnReference("left_turn");
-            _ = reviewedRoles.TurnReference("right_turn");
+            LocomotionRoleSampler reviewedRoles = AnimationCatalogue.RequireFor(character).Locomotion.CreateSampler(_data);
             {
                 string? configured = System.Environment.GetEnvironmentVariable("MOTIONBRICKS_MODEL");
                 string model = ProjectSettings.GlobalizePath(string.IsNullOrWhiteSpace(configured) ? ModelPath : configured);

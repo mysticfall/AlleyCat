@@ -3,8 +3,8 @@ namespace AlleyCat.Animations;
 /// <summary>What the body presents when a new bridge is installed.</summary>
 public enum BridgeSource
 {
-    /// <summary>A native catalogue idle clip owns the body.</summary>
-    NativeIdle,
+    /// <summary>A catalogue idle owns the body.</summary>
+    Idle,
 
     /// <summary>A bridge between idles, with the actor held in place, is still playing.</summary>
     StationaryBridge,
@@ -12,12 +12,12 @@ public enum BridgeSource
     /// <summary>A bridge into or out of locomotion, with the actor travelling, is still playing.</summary>
     TravellingBridge,
 
-    /// <summary>Ordinary locomotion, or a held pose after a navigation interruption.</summary>
+    /// <summary>Ordinary locomotion, or a held pose after a NAV interruption.</summary>
     Locomotion
 }
 
-/// <summary>How a bridge is played.</summary>
-/// <param name="EaseIn">Apply the settle ease-in at the bridge start (bridges starting from a native idle).</param>
+/// <summary>How a bridge is played (ANIM-003 TR18–TR20).</summary>
+/// <param name="EaseIn">Apply the settle ease-in at the bridge start (bridges starting from a catalogue idle).</param>
 /// <param name="EaseOut">Apply the settle ease-out into the target idle's frame 0.</param>
 /// <param name="Stationary">Hold the actor in place and present the generated hips in full.</param>
 /// <param name="VelocityBlend">Blend from the still-moving outgoing presentation over a few frames.</param>
@@ -31,7 +31,7 @@ public readonly record struct IdleBridgePlan(
 
 /// <summary>
 /// Decides how a MotionBricks bridge into or out of a catalogue idle is played. Settle easing is limited to
-/// catalogue-idle bridges; interruptions blend from the current presentation.
+/// catalogue-idle bridges (TR18); interruptions blend from the current presentation (TR20).
 /// </summary>
 public static class IdleBridgePlanner
 {
@@ -40,8 +40,7 @@ public static class IdleBridgePlanner
     /// <param name="from">The category the body was presenting or heading into.</param>
     /// <param name="to">The bridge target category.</param>
     /// <param name="travellingTarget">
-    /// The idle target is placed away from the actor (a navigation arrival), so the bridge must carry the actor there
-    /// even
+    /// The idle target is placed away from the actor (a NAV arrival), so the bridge must carry the actor there even
     /// when it starts from an idle. Only an in-place idle change holds the actor.
     /// </param>
     public static IdleBridgePlan Plan(
@@ -50,7 +49,7 @@ public static class IdleBridgePlanner
         AnimationCategory to,
         bool travellingTarget = false)
     {
-        bool idleSource = source is BridgeSource.NativeIdle or BridgeSource.StationaryBridge;
+        bool idleSource = source is BridgeSource.Idle or BridgeSource.StationaryBridge;
         AnimationCategory origin = idleSource ? AnimationCategory.Idle : from;
         AnimationTransitionKind kind = (origin, to) switch
         {
@@ -60,7 +59,7 @@ public static class IdleBridgePlanner
             _ => AnimationTransitionKind.LocomotionToLocomotion
         };
         return new IdleBridgePlan(
-            EaseIn: source == BridgeSource.NativeIdle,
+            EaseIn: source == BridgeSource.Idle,
             EaseOut: to == AnimationCategory.Idle,
             Stationary: idleSource && to == AnimationCategory.Idle && !travellingTarget,
             VelocityBlend: source != BridgeSource.Locomotion,

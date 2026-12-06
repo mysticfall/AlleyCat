@@ -1,32 +1,33 @@
-using System.Text.Json;
 using AlleyCat.Animations;
+using AlleyCat.Core.Content;
+using AlleyCat.Rigging.Installation;
 using Godot;
+using Microsoft.Extensions.Logging;
+using CharacterHub = AlleyCat.Character.Character;
 
 namespace AlleyCat.IntegrationTests.Animations;
 
+/// <summary>
+/// Repository-owned animation fixtures (ANIM-003 variant format, Installed Fixture): the core project and a fixture
+/// content pack whose project provides <c>idle/slump</c>, a replacement <c>idle/default</c>, the male-only
+/// <c>idle/brood</c> and <c>locomotion/stroll</c>.
+/// </summary>
 internal static class AnimationFixtureVariants
 {
-    public const string DefaultFemaleIdle = "res://assets/animations/idle/default_female/variant.json";
-    public const string DefaultMaleIdle = "res://assets/animations/idle/default_male/variant.json";
-    public const string Sad = "res://assets/animations/idle/sad/variant.json";
-    public const string DefaultFemale = "res://assets/animations/locomotion/default_female/variant.json";
-    public const string DefaultMale = "res://assets/animations/locomotion/default_male/variant.json";
-    public const string Slump = "res://tests/animation/catalogue/fixture/idle/variant.json";
+    public const string CoreProject = "res://assets/animations/animations.blend";
 
-    // The alternate selection uses identical reviewed data. Materialise its owner-adjacent files in scratch rather
-    // than duplicating a protected export in the repository or permitting a cross-directory descriptor shortcut.
-    private static readonly Lazy<string> _stroll = new(CreateAlternateGait);
+    public const string PackRoot = "res://tests/animation/catalogue/fixture_pack/";
 
-    public static string Stroll => _stroll.Value;
+    public const string PackProject = PackRoot + "animations/animations.blend";
 
-    public static string GaitWithIdleID()
-    {
-        string descriptor = Stroll;
-        string original = ProjectSettings.GlobalizePath(descriptor);
-        string alternate = Path.Combine(Path.GetDirectoryName(original)!, "sad.json");
-        File.WriteAllText(alternate, File.ReadAllText(original).Replace("\"id\":\"stroll\"", "\"id\":\"sad\"", StringComparison.Ordinal));
-        return descriptor[..descriptor.LastIndexOf('/')] + "/sad.json";
-    }
+    /// <summary>Base-owned test declaration file, for operations authored in base content.</summary>
+    public const string BaseDeclaration = "res://tests/animation/catalogue/chain/chain_template.tscn";
+
+    /// <summary>Pack-owned declaration file, for operations authored in the fixture pack.</summary>
+    public const string PackDeclaration = PackRoot + "pack_template.tscn";
+
+    /// <summary>The fixture pack as an explicitly injected content context.</summary>
+    public static ContentContext Pack { get; } = new("anim_fixture_pack", PackRoot);
 
     public static AnimationVariantLayer Layer(string name, params AnimationVariantOperation[] operations)
         => new()
@@ -35,43 +36,36 @@ internal static class AnimationFixtureVariants
             Operations = operations
         };
 
-    public static AnimationVariantOperation Add(string descriptor)
-        => Operation(AnimationVariantOperation.Action.Add, descriptor: descriptor);
+    public static AnimationVariantOperation Add(string project, string category = "", string id = "", string declaration = BaseDeclaration)
+        => Operation(AnimationVariantOperation.Action.Add, category, id, project, declaration);
 
     public static AnimationVariantOperation Operation(AnimationVariantOperation.Action kind,
-        string category = "", string id = "", string descriptor = "")
+        string category = "", string id = "", string project = "", string declaration = BaseDeclaration)
         => new()
         {
             Kind = kind,
             Category = category,
             EntryID = id,
-            Descriptor = descriptor,
-            ResourcePath = $"res://tests/animation/catalogue/chain/chain_template.tscn::Fixture_{Guid.NewGuid():N}"
+            Project = project,
+            ResourcePath = $"{declaration}::Fixture_{Guid.NewGuid():N}"
         };
 
-    public static void AddAlternates(AnimationCatalogue catalogue)
-        => catalogue.AddChild(Layer("TestVariants", Add(Slump), Add(Stroll)));
+    /// <summary>Pack-owned alternates: the fixture idle <c>slump</c> and gait <c>stroll</c>.</summary>
+    public static AnimationVariantLayer Alternates()
+        => Layer("TestVariants",
+            Add(PackProject, "idle", "slump", PackDeclaration),
+            Add(PackProject, "locomotion", "stroll", PackDeclaration));
 
-    private static string CreateAlternateGait()
+    /// <summary>
+    /// Builds an installed character's catalogue with the fixture pack as active content, before navigation first
+    /// uses it. The template chain, installer and body type are the character's own.
+    /// </summary>
+    public static void BuildWithPack(CharacterHub actor, ILogger logger)
     {
-        string relative = $"temp/category-first-animation-variants/test-gaits/{Guid.NewGuid():N}";
-        string directory = ProjectSettings.GlobalizePath("res://" + relative);
-        _ = Directory.CreateDirectory(directory);
-        string source = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female");
-        foreach (string file in new[] { "set.json", "landing-ablation-01.json", "turn-angular-reference.json" })
-        {
-            File.Copy(Path.Combine(source, file), Path.Combine(directory, file));
-        }
-
-        File.WriteAllText(Path.Combine(directory, "variant.json"), JsonSerializer.Serialize(new
-        {
-            schema = "anim003_variant_v1",
-            category = "locomotion",
-            id = "stroll",
-            tags = new[] { "leisurely" },
-            description = "strolls along at an unhurried pace",
-            set = relative + "/set.json"
-        }));
-        return "res://" + relative + "/variant.json";
+        var catalogue = AnimationCatalogue.RequireFor(actor);
+        RigRoleTemplateSceneInstaller? installer = actor.GetNodeOrNull<RigRoleTemplateSceneInstaller>("NPCCharacterInstaller")
+            ?? actor.GetNodeOrNull<RigRoleTemplateSceneInstaller>("PlayerCharacterInstaller");
+        catalogue.Build(AnimationCatalogue.BodyOf(actor), actor.RequireMotionTarget().GetParent() is RetargetModifier3D,
+            Pack, logger, installer?.Template);
     }
 }

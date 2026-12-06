@@ -50,7 +50,7 @@ public partial class MotionBricksNavigation
         }
         if (_reviewed is null)
         {
-            throw new InvalidOperationException("Native handoff probe requires reviewed navigation roles.");
+            throw new InvalidOperationException("Native handoff probe requires reviewed NAV roles.");
         }
 
         ObservationTime += delta;
@@ -144,7 +144,7 @@ public partial class MotionBricksNavigation
             }
             else if (ReplacesMovingPresentation(packet) && ObservationTime - packet.ContextAt > MaxBridgeContextAge)
             {
-                // The body kept moving during a slow (cold) generation. Regenerate this bridge (idle
+                // ANIM-003 TR20: the body kept moving during a slow (cold) generation. Regenerate this bridge (idle
                 // target or departure) from fresh realised context instead of starting from a stale pose.
                 _pending = false;
                 _nativePending = null;
@@ -163,8 +163,9 @@ public partial class MotionBricksNavigation
             else
             {
                 Transform3D[][] incoming = result.Poses!;
-                // A bridge replacing a native idle or still-moving bridge playback starts at the time already elapsed
-                // since its realised context, as overlap packets do, so the velocity blend never runs backwards.
+                // A bridge replacing a catalogue idle or still-moving bridge playback starts at the time already elapsed
+                // since its realised context, as overlap packets do, so the velocity blend never runs backwards
+                // (ANIM-003 TR20).
                 double age = packet.Overlap || ReplacesMovingPresentation(packet) ? ObservationTime - packet.ContextAt : 0;
                 double remaining = _segment is null ? 0 : ((_segment.Length - 1) / 30.0) - _phaseTime;
                 var next = new Transform3D[_pose.Length];
@@ -241,16 +242,16 @@ public partial class MotionBricksNavigation
             BlendFromOutgoing(delta);
             if (_finiteTurn is not null && _activeNativeTicket == _finiteTicket)
             {
-                // Navigation plan headings use atan2(forward.X,forward.Z); Godot actor yaw faces -Z at zero.
+                // NAV plan headings use atan2(forward.X,forward.Z); Godot actor yaw faces -Z at zero.
                 double heading = _finitePlayback.AtFrame(_phaseTime * 30, _segment.Length - 1);
                 _actor!.GlobalBasis = new Basis(Vector3.Up, (float)(heading - Math.PI));
             }
             PlaybackObserved?.Invoke(_activeNativeTicket, _segment, Math.Clamp(_phaseTime * 30, 0, _segment.Length - 1));
             if (_phaseTime >= (_segment.Length - 1) / 30.0)
             {
-                // The bridge's last frame is the target idle's frame 0; the native clip continues from there.
+                // The bridge's last frame is the target idle's first frame; the idle continues from there.
                 FinishBridgeSegment();
-                enteredIdle = NativeIdleOwnsBody;
+                enteredIdle = IdleOwnsBody;
                 _segment = null;
                 _endpoint = true;
                 _finiteAwaitingObservation = _finiteTurn is { FinishedCues: false } && !_arrival && _activeNativeTicket == _finiteTicket;
@@ -259,16 +260,16 @@ public partial class MotionBricksNavigation
         else if (_outgoing is not null)
         {
             StepOutgoingBridge(delta);
-            enteredIdle = NativeIdleOwnsBody;
+            enteredIdle = IdleOwnsBody;
             if (!enteredIdle)
             {
                 BlendFromOutgoing(delta);
             }
         }
 
-        if (NativeIdleOwnsBody)
+        if (IdleOwnsBody)
         {
-            StepNativeIdle(enteredIdle ? 0 : delta);
+            StepIdle(enteredIdle ? 0 : delta);
             return;
         }
 

@@ -1,8 +1,0 @@
-{
-  "schema": "anim003_variant_v1",
-  "category": "idle",
-  "id": "quiet",
-  "tags": ["quiet"],
-  "description": "holds still with an even stance",
-  "clip": "idle/quiet/quiet.tres"
-}

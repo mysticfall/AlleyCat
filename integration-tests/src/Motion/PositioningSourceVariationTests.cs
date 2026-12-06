@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AlleyCat.Motion;
 using AlleyCat.Navigation;
 using AlleyCat.TestFramework;
@@ -16,8 +15,9 @@ public sealed partial class PlayerMotionBricksIntegrationTests
     {
         const double precision = .000002;
         var errors = new List<string>();
-        var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        using var set = JsonDocument.Parse(File.ReadAllText(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/set.json")));
+        SomaMotionData data = ProjectLocomotionFixture.Calibration();
+        LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(data);
+        int joints = data.Names.Length;
         static Vector3 Horizontal(Vector3 p)
         {
             return new(p.X, 0, p.Z);
@@ -59,26 +59,21 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             Assert.Equal(role, snapshot.SelectedRole);
             Assert.True(contextCorrect);
             Assert.Equal(0, fixture.Provider.Faults);
-            JsonElement entry = set.RootElement.GetProperty("roles").EnumerateArray().Single(e => e.GetProperty("cycle").GetProperty("role").GetString() == role);
-            var source = new ReviewedMotionSource(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/" + entry.GetProperty("source").GetString()), data);
-            ReviewedMotionSource.Role sourceRole = source.GetRole("feminine", "normal", role);
-            ReviewedMotionSource.ExperimentalCycle cycle = source.LoadExperimentalCycle(entry.GetProperty("cycle"), sourceRole);
-            var raw = new Transform3D[source.JointCount * 4];
-            source.CopyCycleWindow(cycle, snapshot.Source.WindowStart, raw);
-            Assert.Equal(77, source.JointCount);
-            Vector3[] rawPoints = [.. Enumerable.Range(0, 4).Select(i => Horizontal(raw[i * source.JointCount].Origin))];
+            Transform3D[] raw = [.. sampler.SourceWindow(role, snapshot.Source.WindowStart).SelectMany(pose => pose)];
+            Assert.Equal(77, joints);
+            Vector3[] rawPoints = [.. Enumerable.Range(0, 4).Select(i => Horizontal(raw[i * joints].Origin))];
             Vector3[] placed = [.. submitted.Select(p => Horizontal(SomaMotionData.ModelToWorld * p[0].Origin))];
             double[] rawIncrements = [.. Enumerable.Range(0, 3).Select(i => (double)rawPoints[i].DistanceTo(rawPoints[i + 1]))];
             Assert.True(rawIncrements.Max() - rawIncrements.Min() > precision, "Raw source must distinguish flattening above transport precision.");
             for (int i = 0; i < 4; i++)
             {
-                Assert.Equal(raw[i * source.JointCount].Origin.Y, submitted[i][0].Origin.Y);
-                for (int joint = 1; joint < source.JointCount; joint++)
+                Assert.Equal(raw[i * joints].Origin.Y, submitted[i][0].Origin.Y);
+                for (int joint = 1; joint < joints; joint++)
                 {
-                    Assert.Equal(raw[(i * source.JointCount) + joint], submitted[i][joint]);
+                    Assert.Equal(raw[(i * joints) + joint], submitted[i][joint]);
                 }
 
-                Basis rawRelative = raw[0].Basis.Inverse() * raw[i * source.JointCount].Basis;
+                Basis rawRelative = raw[0].Basis.Inverse() * raw[i * joints].Basis;
                 Basis placedRelative = submitted[0][0].Basis.Inverse() * submitted[i][0].Basis;
                 Assert.True(rawRelative.IsEqualApprox(placedRelative), "Common root placement must preserve local orientation/yaw variation.");
                 Assert.InRange(Math.Abs(Mathf.Wrap(fixture.Hip(submitted[0]) - fixture.Hip(actualContext[3]), -Mathf.Pi, Mathf.Pi)), 0, .00001f);

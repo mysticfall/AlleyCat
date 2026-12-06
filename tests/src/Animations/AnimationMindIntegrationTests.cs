@@ -219,7 +219,7 @@ public sealed class AnimationMindIntegrationTests
         => new(sequence, sequence, change, new ObservationSchedulingMetadata(0f, false), IsRetained: true);
 
     private static AnimationEntry Entry(string id, AnimationCategory category, string[] tags, string description)
-        => new(id, category, tags, description, "pack", $"{id}.tres", $"res://{id}.tres");
+        => VariantTestEntries.Entry(id, category, tags, description, "pack");
 
     private sealed class FakeVariantControl(string[] idles, string[] gaits) : IAnimationVariantControl
     {

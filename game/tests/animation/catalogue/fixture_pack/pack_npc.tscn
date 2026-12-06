@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://u5lgtgrohlyk" path="res://assets/characters/reference/female/reference_female.blend" id="1_blend"]
+[ext_resource type="PackedScene" uid="uid://dxao507r2dgb2" path="res://assets/characters/templates/installers/npc_installer.tscn" id="2_installer"]
+[ext_resource type="PackedScene" path="res://tests/animation/catalogue/fixture_pack/pack_template.tscn" id="3_template"]
+
+[node name="PackNPC" groups=["Actors", "VisualSubjects"] instance=ExtResource("1_blend")]
+Id = "anim003_pack"
+
+[node name="NPCCharacterInstaller" parent="." index="2" instance=ExtResource("2_installer")]
+Template = ExtResource("3_template")
+TemplateBaseline = ExtResource("1_blend")

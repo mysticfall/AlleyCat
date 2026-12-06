@@ -4,13 +4,9 @@
 [ext_resource type="Script" path="res://src/Animations/AnimationVariantLayer.cs" id="2_layer"]
 [ext_resource type="Script" path="res://src/Animations/AnimationVariantOperation.cs" id="3_op"]
 
-[sub_resource type="Resource" id="Resource_sad"]
+[sub_resource type="Resource" id="Resource_core"]
 script = ExtResource("3_op")
-Descriptor = "res://assets/animations/idle/sad/variant.json"
-
-[sub_resource type="Resource" id="Resource_feminine"]
-script = ExtResource("3_op")
-Descriptor = "res://assets/animations/locomotion/default_female/variant.json"
+Project = "res://assets/animations/animations.blend"
 
 [node name="IncompatibleTemplate" type="Node3D"]
 
@@ -18,8 +14,8 @@ Descriptor = "res://assets/animations/locomotion/default_female/variant.json"
 
 [node name="AnimationCatalogue" type="Node" parent="."]
 script = ExtResource("1_catalogue")
-DefaultIdle = "sad"
+DefaultIdle = "missing"
 
 [node name="Variants" type="Node" parent="AnimationCatalogue"]
 script = ExtResource("2_layer")
-Operations = [SubResource("Resource_sad"), SubResource("Resource_feminine")]
+Operations = [SubResource("Resource_core")]

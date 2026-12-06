@@ -85,12 +85,11 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         Assert.Equal(7392, first.Values.Length);
         Assert.Equal("right_turn", data.GetProperty("source").GetProperty("role").GetString());
         Assert.Equal(0, data.GetProperty("source").GetProperty("initialPhaseFrames").GetDouble());
-        using var angular = JsonDocument.Parse(File.ReadAllText(ProjectSettings.GlobalizePath(
-            "res://assets/animations/locomotion/default_female/turn-angular-reference.json")));
-        JsonElement firstCue = angular.RootElement.GetProperty("right_turn").GetProperty("recoveryTrial").GetProperty("events")[0];
-        Assert.Equal(firstCue.GetProperty("frame").GetInt32(),
+        StationaryTurnReference.FootEvent firstCue = ProjectLocomotionFixture.Sampler(ProjectLocomotionFixture.Calibration())
+            .TurnReference("right_turn").Feet[0];
+        Assert.Equal(firstCue.Frame,
             data.GetProperty("source").GetProperty("metadata").GetProperty("samples")[0].GetProperty("OriginalFrame").GetInt32());
-        Assert.Equal(firstCue.GetProperty("id").GetString(), data.GetProperty("metadataTurn").GetProperty("EventId").GetString());
+        Assert.Equal("lift_" + firstCue.Foot, data.GetProperty("metadataTurn").GetProperty("EventId").GetString());
         long firstTicket = data.GetProperty("ticket").GetInt64(), cancelledTicket = second.Event.GetProperty("data").GetProperty("ticket").GetInt64();
         Assert.Contains(entries, e => e.Event.GetProperty("kind").GetString() == "provider-returned" && e.Event.GetProperty("data").GetProperty("ticket").GetInt64() == cancelledTicket);
         Assert.DoesNotContain(entries, e => e.Event.GetProperty("kind").GetString() == "input-consume" && e.Event.GetProperty("data").GetProperty("ticket").GetInt64() == cancelledTicket);

@@ -8,11 +8,13 @@
 script = ExtResource("op")
 Kind = 1
 Category = "idle"
-EntryID = "sad"
+EntryID = "default"
 
 [sub_resource type="Resource" id="add"]
 script = ExtResource("op")
-Descriptor = "res://tests/animation/catalogue/fixture/idle/sad_replacement.json"
+Project = "res://assets/animations/animations.blend"
+Category = "idle"
+EntryID = "default"
 
 [node name="TwoLayers" instance=ExtResource("base")]
 

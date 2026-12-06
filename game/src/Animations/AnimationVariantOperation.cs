@@ -2,18 +2,18 @@ using Godot;
 
 namespace AlleyCat.Animations;
 
-/// <summary>A single explicit change to the inherited entries.</summary>
+/// <summary>A single explicit change to the inherited entries (ANIM-003 TR7).</summary>
 [GlobalClass]
 public partial class AnimationVariantOperation : Resource
 {
-    /// <summary>The supported operations on a category/id key.</summary>
+    /// <summary>The supported operations.</summary>
     public enum Action
     {
-        /// <summary>Append an absent key selected by a descriptor.</summary>
+        /// <summary>Append a project's entries, optionally filtered by category and id; every key must be absent.</summary>
         Add,
         /// <summary>Remove an inherited key.</summary>
         Remove,
-        /// <summary>Remove an inherited key and append its explicit replacement.</summary>
+        /// <summary>Remove an inherited key and append the entry with that key from a project.</summary>
         Replace
     }
 
@@ -24,15 +24,15 @@ public partial class AnimationVariantOperation : Resource
         get; set;
     }
 
-    /// <summary>Descriptor path for an add or replacement; empty on remove.</summary>
-    [Export(PropertyHint.File, "*.json")]
-    public string Descriptor { get; set; } = string.Empty;
+    /// <summary>Canonical <c>res://</c> path of the animation project for an add or replace; empty on remove.</summary>
+    [Export(PropertyHint.File, "*.blend")]
+    public string Project { get; set; } = string.Empty;
 
-    /// <summary>Category of the inherited key for remove or replace.</summary>
+    /// <summary>Category filter of an add, or the category of the key a remove or replace names.</summary>
     [Export(PropertyHint.Enum, ",idle,locomotion")]
     public string Category { get; set; } = string.Empty;
 
-    /// <summary>Id of the inherited key for remove or replace.</summary>
+    /// <summary>Id filter of an add, or the id of the key a remove or replace names.</summary>
     [Export]
     public string EntryID { get; set; } = string.Empty;
 }

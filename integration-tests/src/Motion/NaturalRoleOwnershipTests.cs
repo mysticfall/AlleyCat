@@ -52,7 +52,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             {
                 MotionBricksNavigation.RoleSubmission snapshot = Assert.IsType<MotionBricksNavigation.RoleSubmission>(n.SubmittedRole);
                 snapshots.Add(snapshot);
-                Assert.Equal("feminine/normal/" + snapshot.SelectedRole, snapshot.Source.Key);
+                Assert.Equal("default/female/" + snapshot.SelectedRole, snapshot.Source.Key);
                 Transform3D[][] actual = Field<RealisedPoseHistory>("_history").Context();
                 Assert.True(context.Zip(actual).All(p => p.First.SequenceEqual(p.Second)));
                 if (snapshots.Count == 1)

@@ -100,7 +100,7 @@ public partial class MotionBricksNavigation
         bool turn = decision.Role.EndsWith("_turn", StringComparison.Ordinal);
         if (decision.Inputs.PositionReached && turn)
         {
-            _finiteTurn = new(_reviewed.TurnReference(decision.Role), heading, decision.Inputs.FacingError, _reviewed.RoleSourceSHA256(decision.Role));
+            _finiteTurn = new(_reviewed.TurnReference(decision.Role), heading, decision.Inputs.FacingError, _reviewed.RoleSource(decision.Role));
             _finiteRequest = CurrentStatus.ActiveRequest;
             _finiteRouteRevision = CurrentRouteSnapshot!.RouteRevision;
             _finiteRevision++;

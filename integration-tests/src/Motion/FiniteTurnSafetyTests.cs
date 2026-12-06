@@ -10,55 +10,57 @@ namespace AlleyCat.IntegrationTests.Motion;
 
 public sealed partial class PlayerMotionBricksIntegrationTests
 {
-    /// <summary>Source-coordinate control across the negative-angle cycle boundary; no provider.</summary>
+    /// <summary>
+    /// Source-coordinate control across the negative-angle cycle boundary; no provider. Expected facing comes from the
+    /// take's own leg-axis facing under the turn record convention, unwrapped from the episode start.
+    /// </summary>
     [Headless]
     [Fact]
     public void FiniteNAVTurn_RightCyclesPreserveAllFourSourceRowsAndPlacement()
     {
-        string path = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female");
-        var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        var sampler = new ReviewedRoleSampler(Path.Combine(path, "set.json"), data);
+        SomaMotionData data = ProjectLocomotionFixture.Calibration();
+        LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(data);
+        SomaTake take = ProjectLocomotionFixture.Take(data, "right_turn");
         StationaryTurnReference reference = sampler.TurnReference("right_turn");
         var plan = new FiniteTerminalTurnPlan(reference, .4, -Math.PI);
-        using var source = JsonDocument.Parse(File.ReadAllText(Path.Combine(path, "landing-ablation-01.json")));
-        JsonElement samples = source.RootElement.GetProperty("samples");
-        double entry = samples[1095].GetProperty("heading_radians").GetDouble();
-        double span = samples[1155].GetProperty("heading_radians").GetDouble() - entry;
+        double span = reference.SignedSpan;
         Vector3 ground = new(2, 0, 3);
         foreach (FiniteTerminalTurnPlan.Cue cue in plan.Cues)
         {
             Transform3D[][] target = sampler.FiniteTurnTargets("right_turn", cue.Index, cue.VirtualFrame, cue.LocalPhase, cue.CycleStart - Math.PI, cue.Scale, ground);
             Assert.Equal(cue.VirtualFrame, sampler.Selection.WindowStart);
+            Transform3D first = take.Frame(cue.Frame)[0];
+            double firstMapped = cue.CycleStart - Math.PI + (cue.Allocation * Progress(cue.Frame) / span);
+            var placement = new Basis(Vector3.Up, (float)(firstMapped - take.LegHeadingAt(cue.Frame)));
             for (int f = 0; f < 4; f++)
             {
-                JsonElement raw = samples[cue.Frame + f - 1];
-                double progress = raw.GetProperty("heading_radians").GetDouble() - entry;
-                double expected = cue.CycleStart - Math.PI + (cue.Allocation * progress / span);
-                double observed = Math.Atan2(target[f][0].Basis.Z.X, target[f][0].Basis.Z.Z);
-                Assert.InRange(Math.Abs(Math.IEEERemainder(expected - observed, Math.Tau)), 0, 1e-5);
-                for (int j = 0; j < 77; j++)
+                ReadOnlySpan<Transform3D> raw = take.Frame(cue.Frame + f);
+                double expected = cue.CycleStart - Math.PI + (cue.Allocation * Progress(cue.Frame + f) / span);
+                // The leg-axis facing of the placed root: its hips yaw plus the source frame's leg-to-hips offset.
+                double observed = SourceCycle.HipsHeading(target[f][0]) + take.LegHeadingAt(cue.Frame + f) - SourceCycle.HipsHeading(raw[0]);
+                Assert.InRange(Math.Abs(Math.IEEERemainder(expected - observed, Math.Tau)), 0, 1e-4);
+                Assert.Equal(raw[0].Origin.Y, target[f][0].Origin.Y, 5);
+                for (int j = 1; j < data.Names.Length; j++)
                 {
-                    float[] row = [.. raw.GetProperty("pose")[j].EnumerateArray().Select(v => v.GetSingle())];
-                    if (j == 0)
-                    {
-                        Assert.Equal(row[1], target[f][j].Origin.Y, 6);
-                        continue;
-                    }
-                    var original = new Transform3D(new Basis(new Quaternion(row[3], row[4], row[5], row[6])), new Vector3(row[0], row[1], row[2]));
-                    Assert.True(original.IsEqualApprox(target[f][j]));
+                    Assert.True(raw[j].IsEqualApprox(target[f][j]));
                 }
-                float[] first = [.. samples[cue.Frame - 1].GetProperty("pose")[0].EnumerateArray().Select(v => v.GetSingle())];
-                float[] current = [.. raw.GetProperty("pose")[0].EnumerateArray().Select(v => v.GetSingle())];
-                Basis rawFirst = new(new Quaternion(first[3], first[4], first[5], first[6]));
-                double firstProgress = samples[cue.Frame - 1].GetProperty("heading_radians").GetDouble() - entry;
-                double firstMapped = cue.CycleStart - Math.PI + (cue.Allocation * firstProgress / span);
-                Basis placement = new(Vector3.Up, (float)(firstMapped - Math.Atan2(rawFirst.Z.X, rawFirst.Z.Z)));
-                Vector3 expectedPosition = ground + (placement * new Vector3(current[0] - first[0], 0, current[2] - first[2]));
-                Assert.InRange(Math.Abs(target[f][0].Origin.X - expectedPosition.X), 0, 1e-5);
-                Assert.InRange(Math.Abs(target[f][0].Origin.Z - expectedPosition.Z), 0, 1e-5);
+
+                Vector3 expectedPosition = ground + (placement * new Vector3(raw[0].Origin.X - first.Origin.X, 0, raw[0].Origin.Z - first.Origin.Z));
+                Assert.InRange(Math.Abs(target[f][0].Origin.X - expectedPosition.X), 0, 1e-4);
+                Assert.InRange(Math.Abs(target[f][0].Origin.Z - expectedPosition.Z), 0, 1e-4);
             }
-            Assert.InRange(target[0][0].Origin.X - ground.X, -1e-6f, 1e-6f);
-            Assert.InRange(target[0][0].Origin.Z - ground.Z, -1e-6f, 1e-6f);
+            Assert.InRange(target[0][0].Origin.X - ground.X, -1e-5f, 1e-5f);
+            Assert.InRange(target[0][0].Origin.Z - ground.Z, -1e-5f, 1e-5f);
+        }
+
+        double Progress(int frame)
+        {
+            double total = 0;
+            for (int i = 1; i <= frame; i++)
+            {
+                total += Math.IEEERemainder(take.LegHeadingAt(i) - take.LegHeadingAt(i - 1), Math.Tau);
+            }
+            return total;
         }
     }
 

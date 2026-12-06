@@ -88,7 +88,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
                     Assert.InRange((offset - (course * offset.Dot(course))).Length(), 0, .00001f);
                 }
                 var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-                var sampler = new ReviewedRoleSampler(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/set.json"), data);
+                LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(data);
                 _ = sampler.SetIntent("forward", sourceTime);
                 float speed = sampler.ReferenceSpeed * nav.NormalisedSpeed;
                 float horizon = speed * (49f / 30);

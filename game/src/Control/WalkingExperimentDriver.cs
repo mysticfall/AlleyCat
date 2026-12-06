@@ -35,7 +35,7 @@ internal sealed class WalkingExperimentDriver(CharacterBody3D actor, Skeleton3D 
     private Vector2 _movement;
     private float _turn;
     private bool _request;
-    internal required ReviewedRoleSampler ReviewedRoles
+    internal required LocomotionRoleSampler ReviewedRoles
     {
         get; init;
     }
@@ -200,7 +200,7 @@ internal sealed class WalkingExperimentDriver(CharacterBody3D actor, Skeleton3D 
     {
         if (movement != _movement || turn != _turn)
         {
-            bool roleChanged = ReviewedRoles.SetIntent(ReviewedRoleSampler.Classify(movement, turn, RoleDeadzone), _time, GenerationLookaheadSeconds);
+            bool roleChanged = ReviewedRoles.SetIntent(LocomotionRoleSampler.Classify(movement, turn, RoleDeadzone), _time, GenerationLookaheadSeconds);
             _inputChangedSinceSubmission = true;
             Vector2 direction = TerminalDirection(movement, turn);
             bool retainTurn = !roleChanged && RetainsStationaryTurn(movement, turn);
@@ -223,7 +223,7 @@ internal sealed class WalkingExperimentDriver(CharacterBody3D actor, Skeleton3D 
             _turn = turn;
             _frame = frame;
             {
-                string role = ReviewedRoleSampler.Classify(movement, turn, RoleDeadzone);
+                string role = LocomotionRoleSampler.Classify(movement, turn, RoleDeadzone);
                 if (role is not ("left_turn" or "right_turn"))
                 {
                     MetadataTurn?.Retire();

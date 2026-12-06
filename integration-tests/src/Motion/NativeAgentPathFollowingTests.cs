@@ -44,7 +44,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         Assert.Equal(NavigationFixedStepFixture.Corner, route.PathPoints[1]);
         Assert.InRange(route.PathPoints[0].DistanceTo(NavigationFixedStepFixture.CornerStart), 0, .005f);
         Assert.Equal("forward", nav.ReviewedRole);
-        ReviewedRoleSampler sampler = fixture.NavigationField<ReviewedRoleSampler>("_reviewed");
+        LocomotionRoleSampler sampler = fixture.NavigationField<LocomotionRoleSampler>("_reviewed");
         Transform3D[][] source = sampler.Targets(nav.ObservationTime, 49.0 / 30, Basis.Identity, Vector3.Zero);
         // The authored corner and native leg endpoint define the outgoing edge independently of the adapter.
         Vector3 corner = NavigationFixedStepFixture.Corner;

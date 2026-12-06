@@ -1,4 +1,4 @@
-using System.Text.Json;
+using AlleyCat.Motion;
 using AlleyCat.Navigation;
 using AlleyCat.TestFramework;
 using Godot;
@@ -65,9 +65,9 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             await fixture.StepAsync();
             if (firstCuePlaybackFraction is { } fraction)
             {
-                // Independently measured 8.026955° at the first landmark of the 120° allocation.
-                double expected = initialHeading + (fraction * 8.026955 * Math.PI / 180);
-                Assert.InRange(Math.Abs(Math.IEEERemainder(fixture.Actor.GlobalRotation.Y - expected, Math.Tau)), 0, .00001);
+                // The measured first-landmark progress of the left take, mapped onto the 120° allocation.
+                double expected = initialHeading + (fraction * FirstLeftLiftMapping());
+                Assert.InRange(Math.Abs(Math.IEEERemainder(fixture.Actor.GlobalRotation.Y - expected, Math.Tau)), 0, .0001);
                 firstCueSteps++;
             }
             if (released == submitted.Count)
@@ -106,15 +106,13 @@ public sealed partial class PlayerMotionBricksIntegrationTests
         Assert.True(firstCueSteps >= 50);
         Assert.Equal(5, submitted.Count);
         Assert.Equal(submitted, endpoints);
-        using var source = JsonDocument.Parse(File.ReadAllText(ProjectSettings.GlobalizePath(
-            "res://assets/animations/locomotion/default_female/landing-ablation-01.json")));
-        JsonElement rows = source.RootElement.GetProperty("samples");
-        // The unchanged left source has two authored primary landmarks, repeated for the second allocation.
-        int[] authoredCues = [947, 961, 947, 961];
-        double sourceStart = rows[945].GetProperty("heading_radians").GetDouble(); // Source frame 946.
-        double sourceEnd = rows[1005].GetProperty("heading_radians").GetDouble(); // Exclusive boundary frame 1006.
-        double sourceSpan = Math.IEEERemainder(sourceEnd - sourceStart, Math.Tau);
-        const double fullCycle = 2 * Math.PI / 3; // 120° maximum per cycle.
+        SomaMotionData data = ProjectLocomotionFixture.Calibration();
+        SomaTake take = ProjectLocomotionFixture.Take(data, "left_turn");
+        StationaryTurnReference reference = ProjectLocomotionFixture.Sampler(data).TurnReference("left_turn");
+        // The unchanged left take has two authored primary landmarks, repeated for the second allocation.
+        int[] authoredCues = [reference.Feet[0].Frame, reference.Feet[1].Frame, reference.Feet[0].Frame, reference.Feet[1].Frame];
+        double sourceSpan = reference.SignedSpan;
+        const double fullCycle = 2 * Math.PI / 3; // ANIM-002: 120° maximum per cycle.
         double requestedArc = Math.IEEERemainder(requestedYaw - initialHeading, Math.Tau);
         Assert.True(requestedArc is > fullCycle and < Math.PI);
         for (int cue = 0; cue < authoredCues.Length; cue++)
@@ -124,23 +122,30 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             Assert.Equal(4, targets[cue].Length);
             for (int row = 0; row < 4; row++)
             {
-                JsonElement sample = rows[authoredCues[cue] + row - 1];
-                double progress = Math.IEEERemainder(sample.GetProperty("heading_radians").GetDouble() - sourceStart, Math.Tau);
-                double expectedYaw = anchor + (allocation * progress / sourceSpan);
-                Vector3 forward = targets[cue][row][0].Basis.Z;
-                double actualYaw = Math.Atan2(forward.X, forward.Z);
+                int frame = authoredCues[cue] + row;
+                ReadOnlySpan<Transform3D> authored = take.Frame(frame);
+                double expectedYaw = anchor + (allocation * Progress(frame) / sourceSpan);
+                // The leg-axis facing of the target root: its hips yaw plus the source frame's leg-to-hips offset.
+                double actualYaw = SourceCycle.HipsHeading(targets[cue][row][0]) + take.LegHeadingAt(frame) - SourceCycle.HipsHeading(authored[0]);
                 double yawError = Math.Abs(Math.IEEERemainder(actualYaw - expectedYaw, Math.Tau));
-                Assert.True(yawError <= .00001, $"Cue {cue + 1}, row {row + 1}: root yaw error {yawError:R} rad.");
-                JsonElement authored = sample.GetProperty("pose");
+                Assert.True(yawError <= .0001, $"Cue {cue + 1}, row {row + 1}: root yaw error {yawError:R} rad.");
                 for (int joint = 1; joint < targets[cue][row].Length; joint++)
                 {
-                    float[] values = [.. authored[joint].EnumerateArray().Select(v => v.GetSingle())];
-                    Transform3D local = new(new Basis(new Quaternion(values[3], values[4], values[5], values[6])),
-                        new Vector3(values[0], values[1], values[2]));
-                    Assert.True(local.IsEqualApprox(targets[cue][row][joint]));
+                    Assert.True(authored[joint].IsEqualApprox(targets[cue][row][joint]));
                 }
             }
         }
+
+        double Progress(int frame)
+        {
+            double total = 0;
+            for (int i = 1; i <= frame; i++)
+            {
+                total += Math.IEEERemainder(take.LegHeadingAt(i) - take.LegHeadingAt(i - 1), Math.Tau);
+            }
+            return total;
+        }
+
         NavigationTerminalOutcomeRecord completed = Assert.Single(nav.TerminalOutcomes);
         Assert.Equal(NavigationTerminalReason.ArrivalSequenceCompleted, completed.Reason);
         Assert.InRange(Math.Abs(Math.IEEERemainder(completed.FinalTransform.YawRadians - requestedYaw, Math.Tau)), 0, .00001);

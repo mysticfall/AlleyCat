@@ -6,33 +6,31 @@ using AlleyCat.TestFramework;
 using Godot;
 using Microsoft.Extensions.Logging;
 using Xunit;
+using static AlleyCat.IntegrationTests.Animations.AnimationFixtureVariants;
 
 namespace AlleyCat.IntegrationTests.Animations;
 
 /// <summary>
-/// Against real resources, the set loader and the reference skeletons.
+/// ANIM-003 TR3–TR11 and TR24 (TAC-001) against the imported core project and the repository-owned fixture pack
+/// project: explicit project selection and ownership, layering, defaults, body-type compatibility and view resolution.
 /// </summary>
 public sealed class AnimationCatalogueIntegrationTests
 {
-    private const string FemaleBase = "res://assets/characters/templates/reference_female/reference_female_base.tscn";
-    private const string MaleBase = "res://assets/characters/templates/reference_male/reference_male_base.tscn";
-
-    /// <summary>Reference descriptors resolve exact base-owned payloads and fixture entries are never discovered.</summary>
+    /// <summary>The core project's entries resolve inside the base owner; installed pack entries are never discovered.</summary>
     [Fact]
     [Headless]
-    public void BaseCatalogue_SelectsOnlyTheDeclaredVariants()
+    public void BaseCatalogue_SelectsOnlyTheDeclaredProject()
     {
-        using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale);
+        var logger = new CapturingLogger();
+        AnimationCatalogue catalogue = Catalogue(Add(CoreProject));
         try
         {
-            catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
-            Assert.Collection(catalogue.Entries,
-                sad => Assert.Equal((AnimationCategory.Idle, "sad", "default", "res://assets/animations/idle/sad/idle_sad.tres"),
-                    (sad.Category, sad.ID, sad.OwnerID, sad.ResourcePath)),
-                gait => Assert.Equal((AnimationCategory.Locomotion, "default_female", "default", "res://assets/animations/locomotion/default_female/set.json"),
-                    (gait.Category, gait.ID, gait.OwnerID, gait.ResourcePath)));
+            catalogue.Build(AnimationBody.Female, true, ContentContext.Default, logger);
+            Assert.Contains(catalogue.Entries, entry => (entry.Category, entry.ID) == (AnimationCategory.Idle, "default"));
+            Assert.Contains(catalogue.Entries, entry => (entry.Category, entry.ID) == (AnimationCategory.Locomotion, "default"));
+            Assert.All(catalogue.Entries, entry => Assert.Equal(("default", CoreProject), (entry.OwnerID, entry.ProjectPath)));
             Assert.Null(catalogue.Idle.Find("slump"));
+            Assert.Null(catalogue.Locomotion.Find("stroll"));
         }
         finally
         {
@@ -40,27 +38,34 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    /// <summary>Remove preserves unaffected order; replacement appends; category/id, not id alone, is the key.</summary>
+    /// <summary>
+    /// Filtered pack adds append in project order, replacement appends the pack entry in the replacing layer's order,
+    /// remove keeps the others' order, and (category, id) rather than id alone is the key.
+    /// </summary>
     [Fact]
     [Headless]
     public void Layers_ApplyOperationsInOrderAndKeepCategoryKeysDistinct()
     {
-        using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale, AnimationFixtureVariants.Slump);
+        var logger = new CapturingLogger();
+        AnimationCatalogue catalogue = Catalogue(Add(CoreProject));
         try
         {
-            catalogue.AddChild(AnimationFixtureVariants.Layer("Derived",
-                AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Remove, "idle", "slump"),
-                AnimationFixtureVariants.Add(AnimationFixtureVariants.GaitWithIdleID()),
-                AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Replace, "idle", "sad",
-                    "res://tests/animation/catalogue/fixture/idle/sad_replacement.json")));
-            catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
-            Assert.Equal(["locomotion/default_female", "locomotion/sad", "idle/sad"],
+            catalogue.AddChild(Layer("Derived",
+                Add(PackProject, "idle", "slump", PackDeclaration),
+                Operation(AnimationVariantOperation.Action.Replace, "idle", "default", PackProject, PackDeclaration),
+                Add(PackProject, "locomotion", declaration: PackDeclaration)));
+            catalogue.AddChild(Layer("Later", Operation(AnimationVariantOperation.Action.Remove, "idle", "slump", declaration: PackDeclaration)));
+            catalogue.Build(AnimationBody.Female, true, Pack, logger);
+
+            Assert.Equal(["locomotion/default", "idle/default", "locomotion/stroll"],
                 catalogue.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
-            Assert.Equal("res://tests/animation/catalogue/fixture/idle/slump.tres", catalogue.Idle.GetClip().ResourcePath);
-            Assert.Equal("default_female", catalogue.Locomotion.Effective.ID);
-            var calibration = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-            Assert.NotSame(catalogue.Locomotion.CreateSampler(calibration), catalogue.Locomotion.CreateSampler(calibration, "sad"));
+            AnimationEntry replacement = catalogue.Idle.Find("default")!;
+            Assert.Equal((Pack.ContentID, PackProject), (replacement.OwnerID, replacement.ProjectPath));
+            Assert.Equal(CoreProject, catalogue.Locomotion.Find("default")!.ProjectPath);
+            SomaMotionData data = Calibration();
+            Assert.Equal(replacement.Take(AnimationBody.Female, "loop"), catalogue.Idle.GetClip(data).Name);
+            Assert.Equal("default/female", catalogue.Locomotion.CreateSampler(data).Identity);
+            Assert.Equal("stroll/female", catalogue.Locomotion.CreateSampler(data, "stroll").Identity);
         }
         finally
         {
@@ -68,28 +73,41 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    /// <summary>All conflicts leave the installed state unpublished, including when a valid earlier operation ran.</summary>
+    /// <summary>Every conflict or ineligible reference fails construction with its declaration, publishing nothing.</summary>
     [Fact]
     [Headless]
-    public void Layers_RejectConflictsWithoutPublishingPartialCatalogue()
+    public void Layers_RejectConflictsAndIneligibleProjectsWithoutPublishing()
     {
-        using var rig = new FemaleRig();
-        (AnimationVariantOperation[] Operations, string Expected)[] cases =
+        ContentContext missing = new("anim_missing_pack", "res://tests/animation/catalogue/missing_pack/");
+        (ContentContext Active, AnimationVariantOperation[] Operations, string Expected)[] cases =
         [
-            ([AnimationFixtureVariants.Add(AnimationFixtureVariants.Sad)], "cannot add existing idle/sad"),
-            ([AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Remove, "idle", "sad"),
-                AnimationFixtureVariants.Add(AnimationFixtureVariants.Sad)], "multiple operations on idle/sad"),
-            ([AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Remove, "idle", "missing")], "no inherited idle/missing"),
-            ([AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Replace, "idle", "missing", AnimationFixtureVariants.Slump)], "does not match idle/missing"),
-            ([AnimationFixtureVariants.Operation(AnimationVariantOperation.Action.Replace, "idle", "slump", AnimationFixtureVariants.Slump)], "no inherited idle/slump")
+            (Pack, [Add(PackProject, "idle", declaration: PackDeclaration)], "cannot add existing idle/default"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Remove, "idle", "default"), Add(CoreProject, "idle", "default")],
+                "multiple operations on idle/default"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Remove, "idle", "missing")], "no inherited idle/missing"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Replace, "idle", "missing", PackProject)], "replacement project has no idle/missing"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Replace, "idle", "slump", PackProject)], "no inherited idle/slump"),
+            (Pack, [Add(PackProject, "idle", "nothing")], "project has no entry matching idle/nothing"),
+            (Pack, [Add(PackProject, "sitting")], "invalid category 'sitting'"),
+            (Pack, [Add(PackProject, "idle", "Slump")], "invalid id 'Slump'"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Add, "idle", "slump")], "add requires a project"),
+            (Pack, [Operation(AnimationVariantOperation.Action.Remove, "idle", "default", CoreProject)], "cannot name a project"),
+            (ContentContext.Default, [Add(PackProject, "idle", "slump")], "is not an owner's project location"),
+            (ContentContext.Default, [Add("res://content/fixture/animations/animations.blend")], "is not the project of active content 'default'"),
+            (Pack, [Add("res://content/anim_fixture_pack/animations/animations.blend")], "is not the project of active content"),
+            (Pack, [Add("res://assets/animations/other.blend")], "is not an owner's project location"),
+            (Pack, [Add("res://assets/../assets/animations/animations.blend")], "canonical res:// file path"),
+            (Pack, [Add("/assets/animations/animations.blend")], "canonical res:// file path"),
+            (missing, [Add(missing.RootPath + "animations/animations.blend", declaration: missing.RootPath + "template.tscn")], "missing or not imported")
         ];
-        foreach ((AnimationVariantOperation[] operations, string expected) in cases)
+        foreach ((ContentContext active, AnimationVariantOperation[] operations, string expected) in cases)
         {
-            AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale);
+            AnimationCatalogue catalogue = Catalogue(Add(CoreProject));
             try
             {
-                catalogue.AddChild(AnimationFixtureVariants.Layer("Derived", operations));
-                InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger));
+                catalogue.AddChild(Layer("Derived", operations));
+                InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+                    () => catalogue.Build(AnimationBody.Female, true, active, new CapturingLogger()));
                 Assert.Contains(expected, error.Message, StringComparison.Ordinal);
                 Assert.Contains("Derived[", error.Message, StringComparison.Ordinal);
                 Assert.False(catalogue.IsBuilt);
@@ -101,25 +119,34 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    /// <summary>Preference beats category default, then fallback; an unknown preference never changes selection.</summary>
+    /// <summary>
+    /// Preference beats the template default, then the fallback; unknown preferences and a default whose entry was
+    /// removed are ignored with a log message, and selecting an entry does not set a default.
+    /// </summary>
     [Fact]
     [Headless]
     public void Views_ResolveDefaultsInOrder()
     {
-        using var rig = new FemaleRig();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad, AnimationFixtureVariants.DefaultFemale, AnimationFixtureVariants.Stroll);
+        var logger = new CapturingLogger();
+        AnimationCatalogue catalogue = Catalogue(Add(CoreProject),
+            Add(PackProject, "locomotion", "stroll", PackDeclaration), Add(PackProject, "idle", "slump", PackDeclaration));
+        catalogue.AddChild(Layer("Derived", Operation(AnimationVariantOperation.Action.Remove, "idle", "slump", declaration: PackDeclaration)));
         catalogue.DefaultLocomotion = "stroll";
+        catalogue.DefaultIdle = "slump";
         try
         {
-            catalogue.Build(rig.Skeleton, ContentContext.Default, rig.Logger);
+            catalogue.Build(AnimationBody.Female, true, Pack, logger);
             LocomotionAnimationView view = catalogue.Locomotion;
             Assert.Equal("stroll", view.Effective.ID);
-            view.Preference = "default_female";
-            Assert.Equal("default_female", view.Effective.ID);
+            view.Preference = "default";
+            Assert.Equal("default", view.Effective.ID);
             view.Preference = "sprint";
             Assert.Equal("stroll", view.Effective.ID);
-            Assert.Contains(rig.Logger.Messages, message => message.Contains("agent preference 'sprint'", StringComparison.Ordinal));
+            Assert.Contains(logger.Messages, message => message.Contains("agent preference 'sprint'", StringComparison.Ordinal));
             Assert.Equal(["stroll"], view.FindByTag("leisurely").Select(entry => entry.ID));
+
+            Assert.Equal("default", catalogue.Idle.Effective.ID);
+            Assert.Contains(logger.Messages, message => message.Contains("template default 'slump'", StringComparison.Ordinal));
         }
         finally
         {
@@ -128,99 +155,123 @@ public sealed class AnimationCatalogueIntegrationTests
     }
 
     /// <summary>
-    /// The female sad clip is compatible on the male skeleton: SOMA-mapped tracks bind and the breast tracks, absent
-    /// on the male skeleton, are optional.
+    /// TR11: takes follow the body type. Per-body entries resolve each body's own take, shared takes serve both, and
+    /// an entry lacking a take for the character's body is excluded with one log message.
     /// </summary>
     [Fact]
     [Headless]
-    public void FemaleSad_IsCompatibleOnMaleSkeleton()
+    public void BodyType_SelectsTakesAndExcludesUnsupportedEntries()
     {
-        Node male = TestUtils.LoadPackedScene(MaleBase).Instantiate();
-        try
+        SomaMotionData data = Calibration();
+        Dictionary<AnimationBody, (IdleAnimationView Idle, CapturingLogger Logger, AnimationCatalogue Catalogue)> built = [];
+        foreach (AnimationBody body in new[] { AnimationBody.Female, AnimationBody.Male })
         {
-            Skeleton3D skeleton = male.FindChild("GeneralSkeleton", true, false) as Skeleton3D
-                ?? throw new InvalidOperationException("Male base has no GeneralSkeleton.");
-            Animation clip = GD.Load<Animation>("res://assets/animations/idle/sad/idle_sad.tres");
-            Assert.True(skeleton.FindBone("breast_l") < 0);
-            Assert.Contains(Enumerable.Range(0, clip.GetTrackCount()), i => clip.TrackGetPath(i).GetSubName(0) == "breast_l");
-
             var logger = new CapturingLogger();
-            AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad);
-            catalogue.Build(skeleton, ContentContext.Default, logger);
-
-            Assert.Equal("sad", Assert.Single(catalogue.Idle.Entries).ID);
-            Assert.DoesNotContain(logger.Messages, m => m.Contains("excluding idle/", StringComparison.Ordinal));
-            catalogue.Free();
-        }
-        finally
-        {
-            male.Free();
-        }
-    }
-
-    /// <summary>A clip with an unresolved SOMA-mapped track is excluded with one log line, and the view then fails clearly.</summary>
-    [Fact]
-    [Headless]
-    public void IdleWithUnresolvedMappedTrack_IsExcluded()
-    {
-        using var skeleton = new Skeleton3D { Name = "GeneralSkeleton" };
-        foreach (string bone in new[] { "Root", "Hips", "Spine", "Chest", "UpperChest" })
-        {
-            _ = skeleton.AddBone(bone);
+            AnimationCatalogue catalogue = Catalogue(Add(CoreProject),
+                Add(PackProject, "idle", "slump", PackDeclaration), Add(PackProject, "idle", "brood", PackDeclaration));
+            catalogue.Build(body, true, Pack, logger);
+            built[body] = (catalogue.Idle, logger, catalogue);
         }
 
-        var logger = new CapturingLogger();
-        AnimationCatalogue catalogue = Catalogue(AnimationFixtureVariants.Sad);
-        catalogue.Build(skeleton, ContentContext.Default, logger);
-
-        Assert.Empty(catalogue.Idle.Entries);
-        string exclusion = Assert.Single(logger.Messages, m => m.Contains("excluding idle/sad", StringComparison.Ordinal));
-        Assert.Contains("%GeneralSkeleton:LeftFoot", exclusion, StringComparison.Ordinal);
-        Assert.DoesNotContain("breast", exclusion, StringComparison.Ordinal);
-        _ = Assert.Throws<InvalidOperationException>(() => catalogue.Idle.Effective);
-        catalogue.Free();
-    }
-
-    /// <summary>The hardcoded SOMA body map equals the humanoid-profile bones of the canonical SOMA source rig.</summary>
-    [Fact]
-    [Headless]
-    public void SomaBodyMap_MatchesSourceRig()
-    {
-        var humanoid = new SkeletonProfileHumanoid();
-        HashSet<string> profile = [.. Enumerable.Range(0, humanoid.BoneSize).Select(i => humanoid.GetBoneName(i).ToString())];
-        Skeleton3D source = TestUtils.LoadPackedScene("res://assets/animations/motionbricks/source-rest/female.tscn").Instantiate<Skeleton3D>();
         try
         {
-            HashSet<string> mapped = [.. Enumerable.Range(0, source.GetBoneCount()).Select(source.GetBoneName).Where(profile.Contains)];
-            Assert.Equal(mapped.Order(StringComparer.Ordinal), IdleClipCompatibility.SomaMappedBones.Order(StringComparer.Ordinal));
+            (IdleAnimationView female, CapturingLogger femaleLog, _) = built[AnimationBody.Female];
+            (IdleAnimationView male, CapturingLogger maleLog, _) = built[AnimationBody.Male];
+            Assert.Equal(["default", "slump"], female.Entries.Select(entry => entry.ID));
+            Assert.Equal(["default", "slump", "brood"], male.Entries.Select(entry => entry.ID));
+            _ = Assert.Single(femaleLog.Messages, message => message.Contains("excluding idle/brood", StringComparison.Ordinal)
+                && message.Contains("no female takes", StringComparison.Ordinal));
+            Assert.DoesNotContain(maleLog.Messages, message => message.Contains("excluding", StringComparison.Ordinal));
+            Assert.NotEqual(female.GetClip(data, "default").Name, male.GetClip(data, "default").Name);
+            Assert.Equal(female.GetClip(data, "slump").Name, male.GetClip(data, "slump").Name);
+            Assert.Equal(AnimationCategoryNames.IdleLoop, male.GetClip(data, "brood").Role);
         }
         finally
         {
-            source.Free();
+            foreach ((_, _, AnimationCatalogue catalogue) in built.Values)
+            {
+                catalogue.Free();
+            }
         }
     }
 
-    /// <summary>Templates declare variants and defaults: base idle and locomotion defaults, with an NPC idle override.</summary>
+    /// <summary>A character without a SOMA body type or presentation rig has no compatible entry; views fail clearly.</summary>
+    [Fact]
+    [Headless]
+    public void NoSomaPresentation_ExcludesEveryEntry()
+    {
+        foreach ((AnimationBody? body, bool presentable, string reason) in new (AnimationBody?, bool, string)[]
+                 { (null, true, "no SOMA body type"), (AnimationBody.Female, false, "no SOMA presentation rig") })
+        {
+            var logger = new CapturingLogger();
+            AnimationCatalogue catalogue = Catalogue(Add(CoreProject));
+            try
+            {
+                catalogue.Build(body, presentable, ContentContext.Default, logger);
+                Assert.Empty(catalogue.Idle.Entries);
+                Assert.Empty(catalogue.Locomotion.Entries);
+                Assert.Equal(catalogue.Entries.Count, logger.Messages.Count(message => message.Contains(reason, StringComparison.Ordinal)));
+                _ = Assert.Throws<InvalidOperationException>(() => catalogue.Idle.Effective);
+            }
+            finally
+            {
+                catalogue.Free();
+            }
+        }
+    }
+
+    /// <summary>The locomotion view yields a complete ANIM-002 set for each body: eight role takes and both turn references.</summary>
+    [Fact]
+    [Headless]
+    public void LocomotionView_YieldsCompleteSetsForBothBodies()
+    {
+        SomaMotionData data = Calibration();
+        foreach (AnimationBody body in new[] { AnimationBody.Female, AnimationBody.Male })
+        {
+            AnimationCatalogue catalogue = Catalogue(Add(CoreProject));
+            try
+            {
+                catalogue.Build(body, true, ContentContext.Default, new CapturingLogger());
+                LocomotionRoleSampler sampler = catalogue.Locomotion.CreateSampler(data);
+                AnimationEntry entry = catalogue.Locomotion.Effective;
+                foreach (string role in AnimationCategoryNames.LocomotionRoles)
+                {
+                    Assert.Equal(entry.Take(body, role), sampler.RoleSource(role));
+                }
+
+                Assert.True(sampler.TurnReferenceAngularVelocity(true) > 0);
+                Assert.True(sampler.TurnReferenceAngularVelocity(false) < 0);
+                Assert.True(sampler.ForwardReferenceSpeed > 0);
+            }
+            finally
+            {
+                catalogue.Free();
+            }
+        }
+    }
+
+    /// <summary>Templates select the core project with both defaults <c>default</c>; NPC and player roles inherit them.</summary>
     [Fact]
     [Headless]
     public void Templates_DeclareCatalogueDefaults()
     {
-        (string Scene, string Idle, string Locomotion, string IdleDescriptor, string LocomotionDescriptor)[] cases =
+        string[] scenes =
         [
-            ("res://assets/characters/templates/reference_female/reference_female_npc.tscn", "sad", "default_female", AnimationFixtureVariants.DefaultFemaleIdle, AnimationFixtureVariants.DefaultFemale),
-            ("res://assets/characters/templates/reference_male/reference_male_npc.tscn", "sad", "default_male", AnimationFixtureVariants.DefaultMaleIdle, AnimationFixtureVariants.DefaultMale),
-            ("res://assets/characters/templates/reference_female/reference_female_player.tscn", "default_female", "default_female", AnimationFixtureVariants.DefaultFemaleIdle, AnimationFixtureVariants.DefaultFemale)
+            "res://assets/characters/templates/reference_female/reference_female_npc.tscn",
+            "res://assets/characters/templates/reference_male/reference_male_npc.tscn",
+            "res://assets/characters/templates/reference_female/reference_female_player.tscn"
         ];
-        foreach ((string scene, string idle, string locomotion, string idleDescriptor, string locomotionDescriptor) in cases)
+        foreach (string scene in scenes)
         {
             Node root = TestUtils.LoadPackedScene(scene).Instantiate();
             try
             {
                 var catalogue = AnimationCatalogue.RequireFor(root);
-                Assert.Equal(idle, catalogue.DefaultIdle);
-                Assert.Equal(locomotion, catalogue.DefaultLocomotion);
+                Assert.Equal(("default", "default"), (catalogue.DefaultIdle, catalogue.DefaultLocomotion));
                 AnimationVariantLayer layer = Assert.Single(catalogue.GetChildren().OfType<AnimationVariantLayer>());
-                Assert.Equal([idleDescriptor, AnimationFixtureVariants.Sad, locomotionDescriptor], layer.Operations.Select(operation => operation.Descriptor));
+                AnimationVariantOperation operation = Assert.Single(layer.Operations);
+                Assert.Equal((AnimationVariantOperation.Action.Add, CoreProject, "", ""),
+                    (operation.Kind, operation.Project, operation.Category, operation.EntryID));
             }
             finally
             {
@@ -229,43 +280,13 @@ public sealed class AnimationCatalogueIntegrationTests
         }
     }
 
-    private static AnimationCatalogue Catalogue(params string[] descriptors)
+    private static SomaMotionData Calibration() => new(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
+
+    private static AnimationCatalogue Catalogue(params AnimationVariantOperation[] operations)
     {
         var catalogue = new AnimationCatalogue();
-        catalogue.AddChild(AnimationFixtureVariants.Layer("Base", [.. descriptors.Select(AnimationFixtureVariants.Add)]));
+        catalogue.AddChild(Layer("Base", operations));
         return catalogue;
-    }
-
-    /// <summary>A female native skeleton mounted under a retarget modifier, as native presentation requires.</summary>
-    private sealed class FemaleRig : IDisposable
-    {
-        private readonly Skeleton3D _source = new();
-
-        public FemaleRig()
-        {
-            Node female = TestUtils.LoadPackedScene(FemaleBase).Instantiate();
-            try
-            {
-                var skeleton = (Skeleton3D)((Skeleton3D)female.FindChild("GeneralSkeleton", true, false)).Duplicate(0);
-                var modifier = new RetargetModifier3D();
-                _source.AddChild(modifier);
-                modifier.AddChild(skeleton);
-                Skeleton = skeleton;
-            }
-            finally
-            {
-                female.Free();
-            }
-        }
-
-        public Skeleton3D Skeleton
-        {
-            get;
-        }
-
-        public CapturingLogger Logger { get; } = new();
-
-        public void Dispose() => _source.Free();
     }
 
     private sealed class CapturingLogger : ILogger

@@ -31,11 +31,10 @@ internal sealed class PlayerPoseRecording
             try
             {
                 string[] paths = ["assets/animations/motionbricks/poses.json", "assets/animations/motionbricks/model-frames.json",
-                    "assets/animations/locomotion/default_female/set.json", "assets/animations/locomotion/default_female/landing-ablation-01.json",
-                    "assets/animations/locomotion/default_female/turn-angular-reference.json", "src/Control/PlayerMotionBricks.cs",
+                    "assets/animations/animations.blend", "src/Motion/SomaTake.cs", "src/Control/PlayerMotionBricks.cs",
                     "src/Control/PlayerMotionBricks.InputTrace.cs", "src/Control/PlayerMotionBricks.PoseTrace.cs",
                     "src/Control/WalkingExperimentDriver.cs", "src/Control/PlayerInputTrace.cs", "src/Control/PlayerPoseRecording.cs",
-                    "src/Motion/ReviewedRoleSampler.cs", "src/Motion/SourcePhaseClock.cs", "src/Motion/SomaInference.cs",
+                    "src/Motion/LocomotionRoleSampler.cs", "src/Motion/SourcePhaseClock.cs", "src/Motion/SomaInference.cs",
                     "src/Motion/SomaModelFrames.cs", "src/Motion/NativeSomaRig.cs", "src/Motion/RealisedPoseHistory.cs",
                     "src/Motion/SomaInferenceWorker.cs", "src/IK/PlayerVRIK.cs", "src/Navigation/Recording/NavigationSessionWriter.cs",
                     "assets/characters/templates/reference_female/reference_female_player.tscn"];

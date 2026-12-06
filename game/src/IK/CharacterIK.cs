@@ -1,4 +1,3 @@
-using AlleyCat.Animations;
 using AlleyCat.IK.Pose;
 using AlleyCat.Rigging;
 using AlleyCat.Rigging.Physics;
@@ -1053,7 +1052,7 @@ public partial class CharacterIK : Node3D
         BeforeProviderTargetProcessing();
         // The canonical source-sampling epoch: simulation-driven providers advance exactly once per
         // authoritative physics-actuation tick, after the XR origin reset and before the pipelines sample
-        // source intent. Consumers read the captured epoch snapshot instead of
+        // source intent (IK-005 TR19-TR20). Consumers read the captured epoch snapshot instead of
         // phase-dependent global transforms.
         AdvanceSimulationDrivenProviders(delta);
         BeforeHandTargetActuators();
@@ -1245,8 +1244,7 @@ public partial class CharacterIK : Node3D
         for (int i = 0; i < childCount; i++)
         {
             Node child = skeleton.GetChild(i);
-            // A base-pose presenter (native idle) stays ahead of the IK pipeline.
-            if (child is SkeletonModifier3D and not IBasePoseModifier)
+            if (child is SkeletonModifier3D)
             {
                 insertionIndex = Math.Min(insertionIndex, i);
             }

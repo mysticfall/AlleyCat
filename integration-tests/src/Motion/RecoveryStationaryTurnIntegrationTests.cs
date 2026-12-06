@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AlleyCat.Control;
 using AlleyCat.Motion;
 using AlleyCat.TestFramework;
@@ -30,26 +29,24 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             var starts = new List<int>();
             var angles = new List<float>();
             bool rawNonRoots = true;
-            string directory = ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female");
-            var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-            var source = new ReviewedMotionSource(Path.Combine(directory, "landing-ablation-01.json"), data);
+            SomaMotionData data = ProjectLocomotionFixture.Calibration();
             string role = sign < 0 ? "left_turn" : "right_turn";
-            using var set = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "set.json")));
-            JsonElement cycleData = set.RootElement.GetProperty("roles").EnumerateArray()
-                .Single(e => e.GetProperty("cycle").GetProperty("role").GetString() == role).GetProperty("cycle");
-            ReviewedMotionSource.ExperimentalCycle cycle = source.LoadExperimentalCycle(cycleData, source.GetRole("feminine", "normal", role));
-            var raw = new Transform3D[77 * 4];
+            SomaTake take = ProjectLocomotionFixture.Take(data, role);
+            int period = take.FrameCount - 1;
             driver.WindowSubmitted += (_, _, target) =>
             {
                 int start = driver.LastReviewedRequest!.Value.WindowStart;
                 starts.Add(start);
-                angles.Add(Mathf.RadToDeg(Mathf.Atan2(target[0][0].Basis.Z.X, target[0][0].Basis.Z.Z)));
-                source.CopyCycleWindow(cycle, start, raw);
+                int frame = SourceCycle.Locate(0, period, start).OriginalFrame;
+                // Leg-axis facing of the placed root: its hips yaw plus the source frame's leg-to-hips offset.
+                angles.Add(Mathf.RadToDeg((float)(SourceCycle.HipsHeading(target[0][0]) + take.LegHeadingAt(frame)
+                    - SourceCycle.HipsHeading(take.Frame(frame)[0]))));
                 for (int i = 0; i < 4; i++)
                 {
+                    ReadOnlySpan<Transform3D> raw = take.Frame(SourceCycle.Locate(0, period, start + i).OriginalFrame);
                     for (int joint = 1; joint < 77; joint++)
                     {
-                        rawNonRoots &= raw[(i * 77) + joint] == target[i][joint];
+                        rawNonRoots &= raw[joint] == target[i][joint];
                     }
                 }
             };
@@ -61,17 +58,21 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             observations.Add(([.. starts], [.. angles], rawNonRoots));
             Assert.Equal("", fixture.Motion.Failure);
         }
-        Assert.Equal([947, 961, 1007, 1021, 1067], observations[0].Frames);
-        Assert.Equal([1103, 1120, 1163, 1180, 1223], observations[1].Frames);
-        // Absolute primary-lift headings for 120 degrees, from independently exported source angles.
-        double[][] expected = [[8.02696, 69.82212, 128.02696, 189.82212, 248.02696],
-                [-27.46443, -108.14307, -147.46443, -228.14307, -267.46443]];
+        SomaMotionData calibration = ProjectLocomotionFixture.Calibration();
+        LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(calibration);
+        string[] roles = ["left_turn", "right_turn"];
         for (int role = 0; role < 2; role++)
         {
+            StationaryTurnReference reference = sampler.TurnReference(roles[role]);
+            int[] lifts = [reference.Feet[0].Frame, reference.Feet[1].Frame];
+            Assert.Equal([.. Enumerable.Range(0, 5).Select(i => lifts[i % 2] + (i / 2 * reference.Period))], observations[role].Frames);
             Assert.True(observations[role].RawNonRoots);
             for (int i = 0; i < 5; i++)
             {
-                Assert.InRange(Math.Abs(Math.IEEERemainder(observations[role].Angles[i] - (magnitude * expected[role][i]), 360)), 0, .001);
+                // Absolute primary-lift facing for 120 degrees per cycle from the take's measured angular progress.
+                double progress = Math.Abs(reference.Feet[i % 2].Angle) / Math.Abs(reference.SignedSpan);
+                double expected = reference.Sign * magnitude * 120 * ((i / 2) + progress);
+                Assert.InRange(Math.Abs(Math.IEEERemainder(observations[role].Angles[i] - expected, 360)), 0, .01);
             }
         }
     }

@@ -4,26 +4,29 @@ using AlleyCat.IntegrationTests.Animations;
 namespace AlleyCat.IntegrationTests.Motion;
 
 /// <summary>
-/// Builds the animation catalogue a hand-assembled MotionBricks fixture character needs: locomotion
-/// and idles resolve through the character's catalogue, mirroring the reference templates' selected variants and defaults.
+/// Builds the animation catalogue a hand-assembled MotionBricks fixture character needs (ANIM-003 TR6–TR11): idles and
+/// locomotion resolve through the character's catalogue from the core project, with the reference templates' defaults.
 /// </summary>
 internal static class MotionFixtureCatalogue
 {
-
     /// <summary>
-    /// Creates the catalogue: the base template's idle and locomotion defaults, with the NPC role's idle override
-    /// when <paramref name="npc" /> is set.
+    /// Adds the catalogue to a fixture actor, giving it the female SOMA body type when it has none. Hand-assembled
+    /// actors have no role installer, so the body type does not mount a second presentation rig.
     /// </summary>
-    public static AnimationCatalogue Create(bool npc)
+    public static void AddTo(AlleyCat.Character.Character actor)
     {
+        if (actor.MotionModel.Length == 0)
+        {
+            actor.MotionModel = "Female";
+        }
+
         AnimationCatalogue catalogue = new()
         {
             Name = "AnimationCatalogue",
-            DefaultLocomotion = "default_female",
-            DefaultIdle = npc ? "sad" : "default_female",
+            DefaultLocomotion = "default",
+            DefaultIdle = "default",
         };
-        catalogue.AddChild(AnimationFixtureVariants.Layer("FixtureBase",
-            AnimationFixtureVariants.Add(AnimationFixtureVariants.DefaultFemaleIdle), AnimationFixtureVariants.Add(AnimationFixtureVariants.Sad), AnimationFixtureVariants.Add(AnimationFixtureVariants.DefaultFemale)));
-        return catalogue;
+        catalogue.AddChild(AnimationFixtureVariants.Layer("FixtureBase", AnimationFixtureVariants.Add(AnimationFixtureVariants.CoreProject)));
+        actor.AddChild(catalogue);
     }
 }

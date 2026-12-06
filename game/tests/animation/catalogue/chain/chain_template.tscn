@@ -4,16 +4,18 @@
 [ext_resource type="Script" path="res://src/Animations/AnimationVariantLayer.cs" id="2_layer"]
 [ext_resource type="Script" path="res://src/Animations/AnimationVariantOperation.cs" id="3_operation"]
 
-[sub_resource type="Resource" id="Resource_slump"]
+[sub_resource type="Resource" id="Resource_replace"]
 script = ExtResource("3_operation")
-Descriptor = "res://tests/animation/catalogue/fixture/idle/variant.json"
+Kind = 2
+Project = "res://assets/animations/animations.blend"
+Category = "idle"
+EntryID = "default"
 
 [node name="Female" unique_id=1792987446 instance=ExtResource("1_role")]
 
 [node name="AnimationCatalogue" parent="."]
-DefaultIdle = "slump"
-DefaultLocomotion = ""
+DefaultIdle = ""
 
 [node name="LocalVariants" type="Node" parent="AnimationCatalogue" index="1"]
 script = ExtResource("2_layer")
-Operations = [SubResource("Resource_slump")]
+Operations = [SubResource("Resource_replace")]

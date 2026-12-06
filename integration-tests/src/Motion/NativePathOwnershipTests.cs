@@ -49,7 +49,7 @@ public sealed partial class PlayerMotionBricksIntegrationTests
             };
             n.WindowSubmitted += (ticket, context, _) =>
             {
-                sourceFrames.Add(Field<ReviewedRoleSampler>("_reviewed").Selection.SourceFrame);
+                sourceFrames.Add(Field<LocomotionRoleSampler>("_reviewed").Selection.SourceFrame);
                 Transform3D[][] actual = Field<RealisedPoseHistory>("_history").Context();
                 Assert.True(context.Zip(actual).All(p => p.First.SequenceEqual(p.Second)));
                 if (sourceFrames.Count == 1)

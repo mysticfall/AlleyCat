@@ -141,5 +141,3 @@ AvoidanceHeight = 1.0
 AvoidanceMaxSpeed = 10.0
 metadata/_custom_type_script = "uid://tcvnill3txtq"
 
-[node name="AnimationCatalogue" parent="."]
-DefaultIdle = "sad"

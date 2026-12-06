@@ -93,12 +93,10 @@ public sealed class MotionBricksIntegrationTests
         // Production defaults keep this suite-runnable without environment setup; explicit overrides still win.
         string path = ResolveInferenceInput("MOTIONBRICKS_MODEL", "res://models/motionbricks/onnx/mmm_v6_soma_fp32.onnx");
         string frames = ResolveInferenceInput("MOTIONBRICKS_FRAMES", "res://assets/animations/motionbricks/model-frames.json");
-        // The four authored frames leading into the target window form a realistic realised context.
-        Transform3D[][] context = ReviewedPoseFixture.Window(data, 54);
-        var source = new ReviewedMotionSource(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/landing-ablation-01.json"), data);
-        var raw = new Transform3D[data.Names.Length * 4];
-        source.CopyWindow(source.GetRole("feminine", "normal", "forward"), 58, raw);
-        Transform3D[][] target = [.. Enumerable.Range(0, 4).Select(f => raw.AsSpan(f * data.Names.Length, data.Names.Length).ToArray())];
+        // The four authored cycle frames leading into the target window form a realistic realised context.
+        int period = ProjectLocomotionFixture.Take(data, "forward").FrameCount;
+        Transform3D[][] context = ProjectLocomotionFixture.Window(data, period - 4);
+        Transform3D[][] target = ProjectLocomotionFixture.Window(data, 0);
         foreach (Transform3D[] pose in target)
         {
             pose[0].Origin += new Vector3(0, 0, 0.9f);
@@ -248,7 +246,7 @@ public sealed class MotionBricksIntegrationTests
     public async Task ActorYaw_PreservesPhysicalPoseAndWorldFeedback()
     {
         SomaMotionData data = Data();
-        Transform3D[] authoredPose = ReviewedPoseFixture.Pose(data);
+        Transform3D[] authoredPose = ProjectLocomotionFixture.Pose(data);
         var model = new Node3D { Basis = SomaMotionData.ModelToWorld };
         SceneTree tree = Support.TestUtils.GetSceneTree();
         try
@@ -346,7 +344,7 @@ public sealed class MotionBricksIntegrationTests
     public async Task SkinReadyFeedback_ObservesTargetPerturbation()
     {
         var data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        Transform3D[] authoredPose = ReviewedPoseFixture.Pose(data);
+        Transform3D[] authoredPose = ProjectLocomotionFixture.Pose(data);
         var holder = new Node3D { Transform = new Transform3D(SomaMotionData.ModelToWorld, new Vector3(1, 0, -2)) };
         SceneTree tree = Support.TestUtils.GetSceneTree();
         try

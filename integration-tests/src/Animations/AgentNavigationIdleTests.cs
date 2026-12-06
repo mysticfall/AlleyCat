@@ -3,7 +3,7 @@ using AlleyCat.Mind.AI.Tool;
 using AlleyCat.TestFramework;
 using Godot;
 using Xunit;
-using Frame = AlleyCat.IntegrationTests.Animations.NativeIdleTransitionHarness.Frame;
+using Frame = AlleyCat.IntegrationTests.Animations.IdleTransitionHarness.Frame;
 
 namespace AlleyCat.IntegrationTests.Animations;
 
@@ -12,7 +12,7 @@ namespace AlleyCat.IntegrationTests.Animations;
 /// through the
 /// production <see cref="CoordinateNavigationController" /> to the installed NPC's real MotionBricks navigation, leave a
 /// native idle or an idle→idle bridge without a pose pop, and a stop while walking settles into the preferred idle
-/// through an arrival bridge. Seam bounds are those of <see cref="NativeIdleTransitionTests" />.
+/// through an arrival bridge. Seam bounds are those of <see cref="CatalogueIdleTransitionTests" />.
 /// </summary>
 [IsolatedProcess]
 public sealed class AgentNavigationIdleTests
@@ -25,9 +25,9 @@ public sealed class AgentNavigationIdleTests
     /// ease-out bridge and no velocity blend.
     /// </summary>
     [Fact]
-    public async Task WalkToFromNativeIdle_ThenStopWhileWalking_SettlesIntoPreferredIdle()
+    public async Task WalkToFromIdle_ThenStopWhileWalking_SettlesIntoPreferredIdle()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync();
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync();
         await harness.WarmUpAsync();
         using AgentTools tools = new(harness);
         await harness.PhysicsFramesAsync(30);
@@ -36,11 +36,11 @@ public sealed class AgentNavigationIdleTests
 
         Assert.False(await tools.StopAsync(), "stop from a native idle must be a no-op.");
         await harness.PhysicsFramesAsync(10);
-        Assert.True(harness.Navigation.NativeIdleOwnsBody);
+        Assert.True(harness.Navigation.IdleOwnsBody);
         Assert.Empty(harness.Transitions);
 
         Assert.True(await tools.WalkAsync(WalkMetres), tools.LastMessage);
-        await harness.WaitUntilAsync(() => !harness.Navigation.NativeIdleOwnsBody, 240, "departure");
+        await harness.WaitUntilAsync(() => !harness.Navigation.IdleOwnsBody, 240, "departure");
         IdleBridgePlan departure = Assert.NotNull(harness.Navigation.ActiveBridgePlan);
         // Stop during ordinary walking: after the departure bridge has ended, so the arrival interrupts no bridge.
         // (Stopping while the departure bridge still plays is an interruption and blends velocity.)
@@ -55,7 +55,7 @@ public sealed class AgentNavigationIdleTests
         await harness.WaitUntilAsync(() =>
         {
             arrival ??= harness.Transitions.Count == 2 ? harness.Navigation.ActiveBridgePlan : null;
-            return harness.Navigation.NativeIdleOwnsBody && harness.Navigation.Phase == "settled-idle";
+            return harness.Navigation.IdleOwnsBody && harness.Navigation.Phase == "settled-idle";
         }, 900, "stop into idle");
         await harness.PhysicsFramesAsync(60);
         harness.StopRecording();
@@ -64,17 +64,17 @@ public sealed class AgentNavigationIdleTests
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(true, false, false, true, AnimationTransitionKind.IdleToLocomotion), departure);
         Assert.Equal(new IdleBridgePlan(false, true, false, false, AnimationTransitionKind.LocomotionToIdle), arrival);
-        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default_female"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
+        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default"), (AnimationTransitionKind.LocomotionToIdle, "default")],
             harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
-        Assert.Equal("sad", harness.Navigation.CurrentIdle?.ID);
+        Assert.Equal("default", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);
         Assert.Equal(NavigationOutcomeKind.Stopped, outcome.Kind);
         float overrun = harness.Actor.GlobalPosition.DistanceTo(stoppedAt);
         float remaining = harness.Actor.GlobalPosition.DistanceTo(tools.Destination);
-        NativeIdleTransitionTests.Note($"agent stop: settled {overrun:F3} m past the stop point, {remaining:F3} m short of the destination");
+        CatalogueIdleTransitionTests.Note($"agent stop: settled {overrun:F3} m past the stop point, {remaining:F3} m short of the destination");
         Assert.True(remaining > .5f, $"The stopped walk still reached its destination ({remaining:F3} m away).");
-        NativeIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
-        NativeIdleTransitionTests.AssertUnmappedBlend(harness.Frames);
+        CatalogueIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
+        CatalogueIdleTransitionTests.AssertUnmappedBlend(harness.Frames);
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ public sealed class AgentNavigationIdleTests
     [Fact]
     public async Task StopDuringDepartureBridge_ArrivalReplacesItWithVelocityBlend()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync();
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync();
         await harness.WarmUpAsync();
         using AgentTools tools = new(harness);
         await harness.PhysicsFramesAsync(30);
@@ -93,7 +93,7 @@ public sealed class AgentNavigationIdleTests
         await harness.PhysicsFramesAsync(20);
 
         Assert.True(await tools.WalkAsync(WalkMetres), tools.LastMessage);
-        await harness.WaitUntilAsync(() => !harness.Navigation.NativeIdleOwnsBody, 240, "departure");
+        await harness.WaitUntilAsync(() => !harness.Navigation.IdleOwnsBody, 240, "departure");
         await harness.PhysicsFramesAsync(6);
         Assert.Equal(AnimationTransitionKind.IdleToLocomotion, harness.Navigation.ActiveBridgePlan?.Kind);
 
@@ -103,7 +103,7 @@ public sealed class AgentNavigationIdleTests
         await harness.WaitUntilAsync(() =>
         {
             arrival ??= harness.Transitions.Count == 2 ? harness.Navigation.ActiveBridgePlan : null;
-            return harness.Navigation.NativeIdleOwnsBody && harness.Navigation.Phase == "settled-idle";
+            return harness.Navigation.IdleOwnsBody && harness.Navigation.Phase == "settled-idle";
         }, 900, "stop into idle");
         await harness.PhysicsFramesAsync(60);
         harness.StopRecording();
@@ -111,22 +111,22 @@ public sealed class AgentNavigationIdleTests
 
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(false, true, false, true, AnimationTransitionKind.LocomotionToIdle), arrival);
-        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default_female"), (AnimationTransitionKind.LocomotionToIdle, "sad")],
+        Assert.Equal([(AnimationTransitionKind.IdleToLocomotion, "default"), (AnimationTransitionKind.LocomotionToIdle, "default")],
             harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
-        Assert.Equal("sad", harness.Navigation.CurrentIdle?.ID);
+        Assert.Equal("default", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);
         Assert.Equal(NavigationOutcomeKind.Stopped, outcome.Kind);
-        NativeIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
+        CatalogueIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
 
         IReadOnlyList<Frame> frames = harness.Frames;
         int install = frames.ToList().FindIndex(f => f.Tick > stopTick && f.Blend);
         Assert.True(install > 4, "No blended arrival install was observed.");
         double acceleration = Enumerable.Range(install, 8).Where(i => i < frames.Count)
-            .Max(i => NativeIdleTransitionHarness.MaxAcceleration(frames[i - 4], frames[i - 2], frames[i]));
-        NativeIdleTransitionTests.Note($"agent stop during departure: arrival install acceleration {acceleration:F3}°/frame²");
-        Assert.True(acceleration <= NativeIdleTransitionTests.SeamAccelerationBound,
+            .Max(i => IdleTransitionHarness.MaxAcceleration(frames[i - 4], frames[i - 2], frames[i]));
+        CatalogueIdleTransitionTests.Note($"agent stop during departure: arrival install acceleration {acceleration:F3}°/frame²");
+        Assert.True(acceleration <= CatalogueIdleTransitionTests.SeamAccelerationBound,
             $"The arrival replacing the departure bridge kinked by {acceleration:F3}°/frame².");
-        NativeIdleTransitionTests.AssertUnmappedBlend(frames);
+        CatalogueIdleTransitionTests.AssertUnmappedBlend(frames);
     }
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed class AgentNavigationIdleTests
     [Fact]
     public async Task WalkToMidIdleBridge_RestartsFromRealisedPoseWithoutPop()
     {
-        await using NativeIdleTransitionHarness harness = await NativeIdleTransitionHarness.StartAsync();
+        await using IdleTransitionHarness harness = await IdleTransitionHarness.StartAsync();
         await harness.WarmUpAsync();
         using AgentTools tools = new(harness);
         await harness.PhysicsFramesAsync(30);
@@ -145,50 +145,50 @@ public sealed class AgentNavigationIdleTests
         await harness.PhysicsFramesAsync(20);
 
         Assert.True(harness.Navigation.SetIdlePreference("slump"));
-        await harness.WaitUntilAsync(() => !harness.Navigation.NativeIdleOwnsBody, 120, "slump bridge");
+        await harness.WaitUntilAsync(() => !harness.Navigation.IdleOwnsBody, 120, "slump bridge");
         await harness.PhysicsFramesAsync(8);
         Assert.False(await tools.StopAsync(), "stop during an idle bridge must be a no-op.");
         await harness.PhysicsFramesAsync(8);
-        Assert.False(harness.Navigation.NativeIdleOwnsBody, "The idle bridge ended before the walk request.");
+        Assert.False(harness.Navigation.IdleOwnsBody, "The idle bridge ended before the walk request.");
         _ = Assert.Single(harness.Transitions);
 
         long walkTick = (long)Engine.GetPhysicsFrames();
         Assert.True(await tools.WalkAsync(1.6f), tools.LastMessage);
         await harness.WaitUntilAsync(() => harness.Transitions.Count == 2, 240, "departure from the bridge");
         IdleBridgePlan departure = Assert.NotNull(harness.Navigation.ActiveBridgePlan);
-        await harness.WaitUntilAsync(() => harness.Navigation.NativeIdleOwnsBody && harness.Navigation.Phase == "settled-idle", 900, "arrival into idle");
+        await harness.WaitUntilAsync(() => harness.Navigation.IdleOwnsBody && harness.Navigation.Phase == "settled-idle", 900, "arrival into idle");
         await harness.PhysicsFramesAsync(60);
         harness.StopRecording();
         harness.Dump("agent_walk_mid_bridge");
 
         Assert.Equal("", harness.Navigation.Failure);
         Assert.Equal(new IdleBridgePlan(false, false, false, true, AnimationTransitionKind.IdleToLocomotion), departure);
-        Assert.Equal([(AnimationTransitionKind.IdleToIdle, "slump"), (AnimationTransitionKind.IdleToLocomotion, "default_female"),
+        Assert.Equal([(AnimationTransitionKind.IdleToIdle, "slump"), (AnimationTransitionKind.IdleToLocomotion, "default"),
             (AnimationTransitionKind.LocomotionToIdle, "slump")], harness.Transitions.Select(t => (t.Kind, t.Entry.ID)));
         Assert.Equal("slump", harness.Navigation.CurrentIdle?.ID);
         ObservedNavigationOutcome outcome = Assert.Single(tools.Outcomes);
         Assert.Equal(NavigationOutcomeKind.Arrived, outcome.Kind);
-        NativeIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
+        CatalogueIdleTransitionTests.AssertSeams(harness.Frames, expected: 2);
 
         IReadOnlyList<Frame> frames = harness.Frames;
         int install = frames.ToList().FindIndex(f => f.Tick > walkTick && f.Blend);
         Assert.True(install > 4, "No blended departure install was observed.");
         double acceleration = Enumerable.Range(install, 8).Where(i => i < frames.Count)
-            .Max(i => NativeIdleTransitionHarness.MaxAcceleration(frames[i - 4], frames[i - 2], frames[i]));
-        NativeIdleTransitionTests.Note($"agent walk mid-bridge: departure install acceleration {acceleration:F3}°/frame²");
-        Assert.True(acceleration <= NativeIdleTransitionTests.SeamAccelerationBound,
+            .Max(i => IdleTransitionHarness.MaxAcceleration(frames[i - 4], frames[i - 2], frames[i]));
+        CatalogueIdleTransitionTests.Note($"agent walk mid-bridge: departure install acceleration {acceleration:F3}°/frame²");
+        Assert.True(acceleration <= CatalogueIdleTransitionTests.SeamAccelerationBound,
             $"Departure from the bridge kinked by {acceleration:F3}°/frame².");
-        NativeIdleTransitionTests.AssertUnmappedBlend(frames);
+        CatalogueIdleTransitionTests.AssertUnmappedBlend(frames);
     }
 
     /// <summary>The production tool functions and controller bound to the harness NPC's navigation.</summary>
     private sealed class AgentTools : IDisposable
     {
-        private readonly NativeIdleTransitionHarness _harness;
+        private readonly IdleTransitionHarness _harness;
         private readonly CoordinateNavigationController _controller;
         private readonly CoordinateNavigationToolFunctions _functions;
 
-        public AgentTools(NativeIdleTransitionHarness harness)
+        public AgentTools(IdleTransitionHarness harness)
         {
             _harness = harness;
             _controller = new CoordinateNavigationController(

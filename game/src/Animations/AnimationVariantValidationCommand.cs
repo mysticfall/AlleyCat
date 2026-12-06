@@ -1,11 +1,12 @@
 using System.Text.Json;
 using AlleyCat.Core.Content;
+using AlleyCat.Motion;
 using Godot;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AlleyCat.Animations;
 
-/// <summary>Read-only descriptor and template validation, exposed to the pipeline command.</summary>
+/// <summary>Read-only ANIM-003 project and template validation, exposed to the authoring tool's validation command.</summary>
 [GlobalClass]
 public partial class AnimationVariantValidationCommand : RefCounted
 {
@@ -47,13 +48,13 @@ public partial class AnimationVariantValidationCommand : RefCounted
     internal static (AnimationVariantValidationReport? Report, string? Usage) Execute(IReadOnlyList<string> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
-        List<string> descriptors = [];
+        List<string> projects = [];
         List<string> templates = [];
         foreach (string argument in arguments)
         {
-            if (argument.StartsWith("--variant=", StringComparison.Ordinal) && argument.Length > 10)
+            if (argument.StartsWith("--project=", StringComparison.Ordinal) && argument.Length > 10)
             {
-                descriptors.Add(argument[10..]);
+                projects.Add(argument[10..]);
             }
             else if (argument.StartsWith("--template=", StringComparison.Ordinal) && argument.Length > 11)
             {
@@ -65,9 +66,9 @@ public partial class AnimationVariantValidationCommand : RefCounted
             }
         }
 
-        if (descriptors.Count == 0 && templates.Count == 0)
+        if (projects.Count == 0 && templates.Count == 0)
         {
-            return (null, "at least one --variant=res://... or --template=res://... is required");
+            return (null, "at least one --project=res://... or --template=res://... is required");
         }
 
         List<string> errors = [];
@@ -85,16 +86,15 @@ public partial class AnimationVariantValidationCommand : RefCounted
             return (new AnimationVariantValidationReport([error.Message], [], [], []), null);
         }
 
-        foreach (string path in descriptors)
+        foreach (string path in projects)
         {
             try
             {
-                AnimationEntry entry = AnimationVariantLoader.Load(path, active, GodotAnimationVariantResources.Instance);
-                findings.Add($"{entry}: '{path}' binds '{entry.ResourcePath}'.");
+                ValidateProject(path, active, findings);
             }
             catch (Exception error) when (IsValidationError(error))
             {
-                errors.Add($"Descriptor '{path}': {error.Message}");
+                errors.Add($"Project '{path}': {error.Message}");
             }
         }
 
@@ -114,14 +114,38 @@ public partial class AnimationVariantValidationCommand : RefCounted
     }
 
     private static bool IsValidationError(Exception error)
-        => error is InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException;
+        => error is InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException
+            or ArgumentException or KeyNotFoundException;
+
+    // Loads the project as the catalogue does, then samples every take of every entry onto the SOMA layout and binds
+    // each locomotion set with its measurement records.
+    private static void ValidateProject(string path, ContentContext active, List<string> findings)
+    {
+        var project = AnimationProject.Load(path, active);
+        SomaMotionData calibration = Calibration();
+        foreach (AnimationEntry entry in project.Entries)
+        {
+            foreach ((AnimationBody body, IReadOnlyDictionary<string, string> roles) in entry.Takes)
+            {
+                var takes = roles.ToDictionary(role => role.Key, role => project.Take(role.Value, calibration));
+                if (entry.Category == AnimationCategory.Locomotion)
+                {
+                    _ = new LocomotionRoleSampler($"{entry.ID}/{body.ToName()}", takes, calibration);
+                }
+            }
+
+            findings.Add($"{entry}: supports {string.Join(", ", entry.Takes.Keys.Select(body => body.ToName()))}.");
+        }
+    }
+
+    private static SomaMotionData Calibration() => new(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
 
     private static void ValidateTemplate(string path, ContentContext active, List<string> findings, List<string> incompatible, List<string> defaults)
     {
-        _ = AnimationVariantLoader.RequireOwner(path, active);
+        _ = AnimationProjectPaths.RequireFileOwner(path, active);
         PackedScene template = ResourceLoader.Load<PackedScene>(path)
             ?? throw new InvalidOperationException("not a loadable character template");
-        AnimationVariantLoader.RequireTemplateOwners(template, active);
+        AnimationProjectPaths.RequireTemplateOwners(template, active);
         Node root = template.Instantiate();
         try
         {
@@ -133,6 +157,7 @@ public partial class AnimationVariantValidationCommand : RefCounted
             }
 
             Skeleton3D skeleton = skeletons[0];
+            AnimationBody? body = null;
             if (root is Character.Character { MotionModel.Length: > 0 } actor)
             {
                 // Use the same presentation mount as installed characters, without entering the tree or starting models.
@@ -141,21 +166,23 @@ public partial class AnimationVariantValidationCommand : RefCounted
                 {
                     throw new InvalidOperationException("could not mount the template's MotionBricks presentation rig");
                 }
+
+                body = AnimationCatalogue.BodyOf(actor);
             }
 
-            catalogue.Build(skeleton, active, NullLogger.Instance, template);
+            catalogue.Build(body, skeleton.GetParent() is RetargetModifier3D, active, NullLogger.Instance, template);
             foreach (AnimationEntry entry in catalogue.Entries)
             {
                 AnimationCategoryView view = entry.Category == AnimationCategory.Idle ? catalogue.Idle : catalogue.Locomotion;
                 if (view.Find(entry.ID) is null)
                 {
-                    string failure = $"Template '{path}': {entry} ('{entry.DescriptorPath}') is incompatible with '{skeleton.Name}'.";
+                    string failure = $"Template '{path}': {entry} is incompatible with body {body?.ToName() ?? "(none)"}.";
                     incompatible.Add(failure);
                     findings.Add(failure);
                 }
                 else
                 {
-                    findings.Add($"Template '{path}': {entry} binds '{entry.ResourcePath}' on '{skeleton.Name}'.");
+                    findings.Add($"Template '{path}': {entry} binds its {body!.Value.ToName()} takes.");
                 }
             }
 

@@ -31,7 +31,7 @@ internal sealed class FiniteTerminalTurnPlan
     {
         get;
     }
-    internal string SourceSHA256
+    internal string SourceTake
     {
         get;
     }
@@ -42,7 +42,7 @@ internal sealed class FiniteTerminalTurnPlan
     internal bool FinishedCues => Served == Cues.Count;
     internal Cue Current => Cues[Served];
 
-    internal FiniteTerminalTurnPlan(StationaryTurnReference reference, double startingWorldYaw, double signedAngle, string sourceSHA256 = "")
+    internal FiniteTerminalTurnPlan(StationaryTurnReference reference, double startingWorldYaw, double signedAngle, string sourceTake = "")
     {
         if (!double.IsFinite(startingWorldYaw + signedAngle) || signedAngle * reference.Sign <= 0 || Math.Abs(signedAngle) > Math.PI + 1e-6)
         {
@@ -52,7 +52,7 @@ internal sealed class FiniteTerminalTurnPlan
         StartingWorldYaw = startingWorldYaw;
         SignedAngle = signedAngle;
         SourceSignedSpan = reference.SignedSpan;
-        SourceSHA256 = sourceSHA256;
+        SourceTake = sourceTake;
         var allocations = new List<double>();
         var cues = new List<Cue>();
         double remaining = Math.Abs(signedAngle), start = startingWorldYaw;
@@ -64,7 +64,7 @@ internal sealed class FiniteTerminalTurnPlan
             allocations.Add(allocation);
             foreach (StationaryTurnReference.FootEvent foot in reference.Feet.OrderBy(f => f.Frame))
             {
-                int phase = foot.Frame - reference.First;
+                int phase = foot.Frame - StationaryTurnReference.First;
                 cues.Add(new(cues.Count, cycle, foot.Frame, foot.Foot, allocation, start, mapping.Scale, phase,
                     foot.Frame + (cycle * reference.Period), mapping.YawAt(phase)));
             }

@@ -82,8 +82,8 @@ public sealed class IdleTransitionTests
 
     /// <summary>Easing only touches catalogue-idle bridges; interruptions blend; idle↔idle holds the actor.</summary>
     [Theory]
-    [InlineData(BridgeSource.NativeIdle, AnimationCategory.Idle, AnimationCategory.Idle, true, true, true, true, AnimationTransitionKind.IdleToIdle)]
-    [InlineData(BridgeSource.NativeIdle, AnimationCategory.Idle, AnimationCategory.Locomotion, true, false, false, true, AnimationTransitionKind.IdleToLocomotion)]
+    [InlineData(BridgeSource.Idle, AnimationCategory.Idle, AnimationCategory.Idle, true, true, true, true, AnimationTransitionKind.IdleToIdle)]
+    [InlineData(BridgeSource.Idle, AnimationCategory.Idle, AnimationCategory.Locomotion, true, false, false, true, AnimationTransitionKind.IdleToLocomotion)]
     [InlineData(BridgeSource.StationaryBridge, AnimationCategory.Idle, AnimationCategory.Idle, false, true, true, true, AnimationTransitionKind.IdleToIdle)]
     [InlineData(BridgeSource.StationaryBridge, AnimationCategory.Idle, AnimationCategory.Locomotion, false, false, false, true, AnimationTransitionKind.IdleToLocomotion)]
     [InlineData(BridgeSource.TravellingBridge, AnimationCategory.Idle, AnimationCategory.Locomotion, false, false, false, true, AnimationTransitionKind.IdleToLocomotion)]
@@ -100,7 +100,7 @@ public sealed class IdleTransitionTests
     /// holds the actor (a short successor destination from a settled idle must move).
     /// </summary>
     [Theory]
-    [InlineData(BridgeSource.NativeIdle)]
+    [InlineData(BridgeSource.Idle)]
     [InlineData(BridgeSource.StationaryBridge)]
     public void Planner_TravellingIdleTargetIsNotStationary(BridgeSource source)
     {

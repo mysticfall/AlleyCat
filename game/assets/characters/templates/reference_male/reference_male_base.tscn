@@ -44,18 +44,10 @@ angle = 0.4886922
 [sub_resource type="JointLimitationCone3D" id="JointLimitationCone3D_n6ra7"]
 angle = 0.55850536
 
-[sub_resource type="Resource" id="Resource_6s10y"]
+[sub_resource type="Resource" id="Resource_core_project"]
 script = ExtResource("anim003_operation")
-Descriptor = "res://assets/animations/idle/default_male/variant.json"
+Project = "res://assets/animations/animations.blend"
 metadata/_custom_type_script = "uid://drfdvx0lb0vx7"
-
-[sub_resource type="Resource" id="Resource_sad_variant"]
-script = ExtResource("anim003_operation")
-Descriptor = "res://assets/animations/idle/sad/variant.json"
-
-[sub_resource type="Resource" id="Resource_locomotion_variant"]
-script = ExtResource("anim003_operation")
-Descriptor = "res://assets/animations/locomotion/default_male/variant.json"
 
 [node name="Male" unique_id=504240789 node_paths=PackedStringArray("Eyes", "LeftHand", "RightHand", "AuthoredVisualCues") groups=["Actors", "VisualSubjects"] instance=ExtResource("1_5molt")]
 MotionModel = "Male"
@@ -552,11 +544,11 @@ metadata/_custom_type_script = "uid://4ecsil8doyft"
 
 [node name="AnimationCatalogue" type="Node" parent="."]
 script = ExtResource("anim003_catalogue")
-DefaultIdle = "default_male"
-DefaultLocomotion = "default_male"
+DefaultIdle = "default"
+DefaultLocomotion = "default"
 metadata/_custom_type_script = "uid://cmp8jqdcl6ebv"
 
 [node name="BaseVariants" type="Node" parent="AnimationCatalogue"]
 script = ExtResource("anim003_layer")
-Operations = [SubResource("Resource_6s10y"), SubResource("Resource_sad_variant"), SubResource("Resource_locomotion_variant")]
+Operations = [SubResource("Resource_core_project")]
 metadata/_custom_type_script = "uid://s36ojqhyw4vw"

@@ -246,7 +246,11 @@ public sealed class AnimationChangePerceptionTests
     }
 
     private static AnimationEntry Entry(string id, AnimationCategory category, string description)
-        => new(id, category, [$"{id}-tag"], description, "fixture", $"{id}.tres", $"res://{id}.tres");
+        => new(id, category, [$"{id}-tag"], description, "fixture", AnimationFixtureVariants.PackProject,
+            new Dictionary<AnimationBody, IReadOnlyDictionary<string, string>>
+            {
+                [AnimationBody.Female] = category.Roles().ToDictionary(role => role, role => $"take_{id}_{role}")
+            });
 
     private sealed class Fixture : IAsyncDisposable
     {

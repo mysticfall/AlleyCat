@@ -4,26 +4,54 @@ using AlleyCat.TestFramework;
 using Godot;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using static AlleyCat.IntegrationTests.Animations.AnimationFixtureVariants;
 
 namespace AlleyCat.IntegrationTests.Animations;
 
-/// <summary>Exercise shared validation against real descriptors, clips, sets and template chains.</summary>
+/// <summary>
+/// ANIM-003 VAR-AC-001: the shared validator accepts shipped and fixture projects and composed templates, and each
+/// rejection class fails with a diagnostic naming the project or template.
+/// </summary>
 public sealed class AnimationVariantValidationIntegrationTests
 {
     private const string Invalid = "res://tests/animation/catalogue/fixture/invalid/";
     private const string Female = "res://assets/characters/templates/reference_female/reference_female_npc.tscn";
     private const string Male = "res://assets/characters/templates/reference_male/reference_male_npc.tscn";
-    private const string IdleFixtures = "res://tests/animation/catalogue/fixture/idle/";
 
-    /// <summary>A terminal newline in an otherwise valid id is not part of a lowercase identifier.</summary>
+    /// <summary>The core project validates with every take sampled and both bodies' locomotion sets bound.</summary>
     [Fact]
     [Headless]
-    public void Descriptor_RejectsTrailingNewlineInID() => AssertInvalidVariant(IdleFixtures + "trailing_newline_id.json", "id");
+    public void Validator_AcceptsTheCoreProject()
+    {
+        (AnimationVariantValidationReport? report, string? usage) = AnimationVariantValidationCommand.Execute([$"--project={CoreProject}"]);
+        Assert.Null(usage);
+        Assert.NotNull(report);
+        Assert.True(report.IsValid, string.Join(System.Environment.NewLine, report.Errors));
+        Assert.Contains(report.Findings, line => line.StartsWith("idle/default (owner 'default'", StringComparison.Ordinal)
+            && line.EndsWith("supports female, male.", StringComparison.Ordinal));
+        Assert.Contains(report.Findings, line => line.StartsWith("locomotion/default (owner 'default'", StringComparison.Ordinal)
+            && line.EndsWith("supports female, male.", StringComparison.Ordinal));
+    }
 
-    /// <summary>A terminal newline in an otherwise valid tag is not part of a lowercase word.</summary>
+    /// <summary>The fixture pack project loads as its own owner when active and is rejected when it is not.</summary>
     [Fact]
     [Headless]
-    public void Descriptor_RejectsTrailingNewlineInTag() => AssertInvalidVariant(IdleFixtures + "trailing_newline_tag.json", "tags");
+    public void FixturePackProject_IsEligibleOnlyWhenActive()
+    {
+        var project = AnimationProject.Load(PackProject, Pack);
+        Assert.Equal(["idle/slump", "idle/default", "idle/brood", "locomotion/stroll"],
+            project.Entries.Select(entry => $"{entry.Category.ToName()}/{entry.ID}"));
+        Assert.All(project.Entries, entry => Assert.Equal(Pack.ContentID, entry.OwnerID));
+        Assert.Equal([AnimationBody.Male], project.Entries.Single(entry => entry.ID == "brood").Takes.Keys);
+
+        (AnimationVariantValidationReport? report, string? usage) = AnimationVariantValidationCommand.Execute([$"--project={PackProject}"]);
+        Assert.Null(usage);
+        Assert.NotNull(report);
+        Assert.False(report.IsValid);
+        string error = Assert.Single(report.Errors);
+        Assert.Contains(PackProject, error, StringComparison.Ordinal);
+        Assert.Contains("owner's project location", error, StringComparison.Ordinal);
+    }
 
     /// <summary>Remove then add in two nodes of one authored template cannot implement an implicit replacement.</summary>
     [Fact]
@@ -36,9 +64,8 @@ public sealed class AnimationVariantValidationIntegrationTests
         try
         {
             var catalogue = AnimationCatalogue.RequireFor(root);
-            var skeleton = (Skeleton3D)root.FindChild("GeneralSkeleton", true, false);
             InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-                catalogue.Build(skeleton, ContentContext.Default, NullLogger.Instance, template));
+                catalogue.Build(AnimationBody.Female, true, ContentContext.Default, NullLogger.Instance, template));
             Assert.False(catalogue.IsBuilt);
             Assert.Contains(path, error.Message, StringComparison.Ordinal);
             Assert.Contains("multiple layers", error.Message, StringComparison.Ordinal);
@@ -58,89 +85,39 @@ public sealed class AnimationVariantValidationIntegrationTests
         Assert.Contains("multiple layers", Assert.Single(report.Errors), StringComparison.Ordinal);
     }
 
-    private static void AssertInvalidVariant(string path, string field)
-    {
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-            AnimationVariantLoader.Load(path, ContentContext.Default, GodotAnimationVariantResources.Instance));
-        Assert.Contains($"field '{field}'", error.Message, StringComparison.Ordinal);
-        (AnimationVariantValidationReport? report, string? usage) = AnimationVariantValidationCommand.Execute([$"--variant={path}"]);
-        Assert.Null(usage);
-        Assert.NotNull(report);
-        Assert.False(report.IsValid);
-        Assert.Empty(report.Findings);
-        Assert.Contains($"field '{field}'", Assert.Single(report.Errors), StringComparison.Ordinal);
-    }
-
-    /// <summary>Each independently corrupted declaration identifies the descriptor and affected field.</summary>
+    /// <summary>Unknown arguments and missing inputs are usage errors, not validation results.</summary>
     [Fact]
     [Headless]
-    public void InvalidDescriptors_ReportTheActualFailure()
+    public void Validator_RejectsBadArguments()
     {
-        (string File, string Field, string Message)[] cases =
-        [
-            ("malformed_json", "descriptor/payload", "field"),
-            ("wrong_schema", "schema", "must be anim003_variant_v1"),
-            ("bad_category", "category", "must be idle or locomotion"),
-            ("bad_id", "id", "lowercase identifier"),
-            ("bad_tag", "tags", "lowercase words"),
-            ("empty_tags", "tags", "non-empty array"),
-            ("unknown_field", "mood", "unknown"),
-            ("wrong_category_field", "set", "wrong-category"),
-            ("duplicate_field", "id", "duplicate field"),
-            ("missing_description", "description", "must not be blank"),
-            ("blank_description", "description", "must not be blank"),
-            ("bad_description_type", "description", "must not be blank"),
-            ("absolute_path", "clip", "owner-root-relative"),
-            ("resource_url", "clip", "owner-root-relative"),
-            ("escaping_path", "clip", "parent traversal"),
-            ("missing_clip", "clip", "owner-root-relative"),
-            ("missing_file", "clip", "does not exist"),
-            ("not_adjacent", "clip", "must be adjacent"),
-            ("wrong_owner", "clip", "outside the base owner"),
-            ("clip_not_animation", "clip", "loadable native Animation resource, found Curve"),
-            ("rejected-set/variant", "set", "the reviewed-set loader rejects the set")
-        ];
-        foreach ((string name, string field, string message) in cases)
-        {
-            string path = Invalid + name + ".json";
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-                AnimationVariantLoader.Load(path, ContentContext.Default, GodotAnimationVariantResources.Instance));
-            Assert.Contains(path, error.Message, StringComparison.Ordinal);
-            Assert.Contains($"field '{field}'", error.Message, StringComparison.Ordinal);
-            Assert.Contains(message, error.Message, StringComparison.Ordinal);
-        }
+        Assert.Null(AnimationVariantValidationCommand.Execute([]).Report);
+        Assert.Null(AnimationVariantValidationCommand.Execute(["--variant=res://x.json"]).Report);
+        Assert.Null(AnimationVariantValidationCommand.Execute(["--project="]).Report);
     }
 
-    /// <summary>An inactive content owner is ineligible even before its descriptor is read.</summary>
-    [Fact]
-    [Headless]
-    public void InactiveOwner_IsNotBaseContent()
-    {
-        const string path = "res://content/fixture/variant.json";
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-            AnimationVariantLoader.Load(path, ContentContext.Default, GodotAnimationVariantResources.Instance));
-        Assert.Contains(path, error.Message, StringComparison.Ordinal);
-        Assert.Contains("not owned by active content 'default'", error.Message, StringComparison.Ordinal);
-    }
-
-    /// <summary>Validate composed templates and report metadata, invalid defaults and compatibility separately.</summary>
+    /// <summary>
+    /// Composed templates report bindings, invalid defaults and incompatibility separately; only malformed content
+    /// and invalid operations make the report invalid.
+    /// </summary>
     [Fact]
     [Headless]
     public void Validator_ReportsCompositionAndCompatibility()
     {
-        const string incompatible = "res://tests/animation/catalogue/fixture/invalid/incompatible_template.tscn";
+        const string incompatible = Invalid + "incompatible_template.tscn";
         (AnimationVariantValidationReport? report, string? usage) = AnimationVariantValidationCommand.Execute(
-            [$"--variant={AnimationFixtureVariants.Slump}", $"--template={Female}", $"--template={Male}", $"--template={incompatible}"]);
+            [$"--template={Female}", $"--template={Male}", $"--template={incompatible}"]);
         Assert.Null(usage);
         Assert.NotNull(report);
         Assert.True(report.IsValid, string.Join(System.Environment.NewLine, report.Errors));
         Assert.Equal(2, report.IncompatibleEntries.Count);
-        Assert.Contains("idle/sad", Assert.Single(report.InvalidDefaults), StringComparison.Ordinal);
-        foreach ((string template, string locomotion) in new[] { (Female, "default_female"), (Male, "default_male") })
+        Assert.All(report.IncompatibleEntries, line => Assert.Contains(incompatible, line, StringComparison.Ordinal));
+        Assert.Contains("idle/missing", Assert.Single(report.InvalidDefaults), StringComparison.Ordinal);
+        foreach ((string template, string body) in new[] { (Female, "female"), (Male, "male") })
         {
-            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': idle/sad (owner 'default') binds", StringComparison.Ordinal));
-            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': locomotion/{locomotion} (owner 'default') binds", StringComparison.Ordinal));
-            Assert.DoesNotContain(report.Findings, line => line.StartsWith($"Template '{template}': idle/slump", StringComparison.Ordinal));
+            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': idle/default (owner 'default'", StringComparison.Ordinal)
+                && line.EndsWith($"binds its {body} takes.", StringComparison.Ordinal));
+            Assert.Contains(report.Findings, line => line.StartsWith($"Template '{template}': locomotion/default (owner 'default'", StringComparison.Ordinal)
+                && line.EndsWith($"binds its {body} takes.", StringComparison.Ordinal));
         }
     }
 }

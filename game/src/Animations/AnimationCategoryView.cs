@@ -1,12 +1,11 @@
 using AlleyCat.Motion;
-using Godot;
 using Microsoft.Extensions.Logging;
 
 namespace AlleyCat.Animations;
 
 /// <summary>
 /// Per-category view over a character's catalogue. Lists only entries compatible with the character, in catalogue
-/// order, and resolves the effective entry.
+/// order, and resolves the effective entry (ANIM-003 TR9, TR10).
 /// </summary>
 public abstract class AnimationCategoryView
 {
@@ -106,42 +105,66 @@ public abstract class AnimationCategoryView
 }
 
 /// <summary>
-/// Idle view: resolves entries to native clips on the reference skeleton.
+/// Idle view: resolves entries to their SOMA idle take for the character's body type (ANIM-003 TR9, TR12).
 /// </summary>
 public sealed class IdleAnimationView : AnimationCategoryView
 {
-    private readonly IReadOnlyDictionary<AnimationEntry, Animation> _clips;
-
-    internal IdleAnimationView(
-        IReadOnlyList<AnimationEntry> entries,
-        IReadOnlyDictionary<AnimationEntry, Animation> clips,
-        string? templateDefault,
-        ILogger logger)
+    internal IdleAnimationView(IReadOnlyList<AnimationEntry> entries, AnimationBody body, string? templateDefault, ILogger logger)
         : base(AnimationCategory.Idle, entries, templateDefault, logger)
     {
-        _clips = clips;
+        Body = body;
     }
 
-    /// <summary>Returns the native clip of an entry id, or of the effective entry when no id is given.</summary>
-    public Animation GetClip(string? id = null) => _clips[Require(id)];
-}
-
-/// <summary>
-/// Locomotion view: resolves entries to reviewed sets, loaded by the existing set loader.
-/// </summary>
-public sealed class LocomotionAnimationView : AnimationCategoryView
-{
-    internal LocomotionAnimationView(IReadOnlyList<AnimationEntry> entries, string? templateDefault, ILogger logger)
-        : base(AnimationCategory.Locomotion, entries, templateDefault, logger)
+    /// <summary>The body type whose takes this view resolves.</summary>
+    public AnimationBody Body
     {
+        get;
     }
 
     /// <summary>
-    /// Loads a new caller-owned reviewed-set sampler for an entry id, or for the effective entry when no id is given.
+    /// Returns the SOMA idle take of an entry, or of the effective entry when no id is given, sampled once per
+    /// process from its project.
     /// </summary>
-    public ReviewedRoleSampler CreateSampler(SomaMotionData calibration, string? id = null)
+    public SomaTake GetClip(SomaMotionData calibration, string? id = null) => GetClip(calibration, Require(id));
+
+    /// <summary>Returns the SOMA idle take of a compatible entry of this view.</summary>
+    public SomaTake GetClip(SomaMotionData calibration, AnimationEntry entry)
     {
         ArgumentNullException.ThrowIfNull(calibration);
-        return new ReviewedRoleSampler(ProjectSettings.GlobalizePath(Require(id).ResourcePath), calibration);
+        ArgumentNullException.ThrowIfNull(entry);
+        return AnimationProject.Of(entry).Take(entry.Take(Body, AnimationCategoryNames.IdleLoop), calibration);
+    }
+}
+
+/// <summary>
+/// Locomotion view: resolves entries to their ANIM-002 locomotion set for the character's body type: the eight role
+/// takes and their measurement records (ANIM-003 TR9).
+/// </summary>
+public sealed class LocomotionAnimationView : AnimationCategoryView
+{
+    internal LocomotionAnimationView(IReadOnlyList<AnimationEntry> entries, AnimationBody body, string? templateDefault, ILogger logger)
+        : base(AnimationCategory.Locomotion, entries, templateDefault, logger)
+    {
+        Body = body;
+    }
+
+    /// <summary>The body type whose takes this view resolves.</summary>
+    public AnimationBody Body
+    {
+        get;
+    }
+
+    /// <summary>
+    /// Creates a new caller-owned role sampler for an entry id, or for the effective entry when no id is given.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Thrown when a role take or its measurements are unusable.</exception>
+    public LocomotionRoleSampler CreateSampler(SomaMotionData calibration, string? id = null)
+    {
+        ArgumentNullException.ThrowIfNull(calibration);
+        AnimationEntry entry = Require(id);
+        var project = AnimationProject.Of(entry);
+        return new LocomotionRoleSampler($"{entry.ID}/{Body.ToName()}",
+            AnimationCategoryNames.LocomotionRoles.ToDictionary(role => role, role => project.Take(entry.Take(Body, role), calibration)),
+            calibration);
     }
 }

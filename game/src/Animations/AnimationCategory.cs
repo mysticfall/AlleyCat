@@ -1,14 +1,14 @@
 namespace AlleyCat.Animations;
 
 /// <summary>
-/// Variant animation categories covered by the animation catalogue.
+/// Variant animation categories covered by the ANIM-003 animation catalogue.
 /// </summary>
 public enum AnimationCategory
 {
-    /// <summary>A native idle clip played on the reference character skeleton.</summary>
+    /// <summary>An idle loop played through the SOMA presentation rig.</summary>
     Idle,
 
-    /// <summary>A locomotion variant backed by one reviewed set.</summary>
+    /// <summary>A locomotion variant whose eight role takes form an ANIM-002 locomotion set.</summary>
     Locomotion
 }
 
@@ -22,6 +22,24 @@ public static class AnimationCategoryNames
 
     /// <summary>Authored name of <see cref="AnimationCategory.Locomotion" />.</summary>
     public const string Locomotion = "locomotion";
+
+    /// <summary>The single role of an idle variant: its loop.</summary>
+    public const string IdleLoop = "loop";
+
+    /// <summary>The ANIM-002 locomotion roles, in authoring order.</summary>
+    public static IReadOnlyList<string> LocomotionRoles
+    {
+        get;
+    } =
+        ["forward", "backward", "left_noncross", "right_noncross", "left_cross", "right_cross", "left_turn", "right_turn"];
+
+    /// <summary>The roles every variant of a category carries a take for.</summary>
+    public static IReadOnlyList<string> Roles(this AnimationCategory category) => category switch
+    {
+        AnimationCategory.Idle => [IdleLoop],
+        AnimationCategory.Locomotion => LocomotionRoles,
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, null)
+    };
 
     /// <summary>Returns the authored, lowercase name of a category.</summary>
     public static string ToName(this AnimationCategory category) => category switch

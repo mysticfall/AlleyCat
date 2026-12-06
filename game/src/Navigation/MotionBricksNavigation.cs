@@ -52,7 +52,7 @@ public partial class MotionBricksNavigation : NavigationBase
     private Character.Character? _actor;
     private Skeleton3D? _skeleton;
     private SomaMotionData? _data;
-    private ReviewedRoleSampler? _reviewed;
+    private LocomotionRoleSampler? _reviewed;
     private NavigationMotionIntent _intent;
     /// <summary>Forward/lateral component near-zero tolerance; same default as player input.</summary>
     [Export(PropertyHint.Range, "0,0.5,0.01")] public float RoleComponentDeadzone { get; set; } = .15f;
@@ -144,8 +144,6 @@ public partial class MotionBricksNavigation : NavigationBase
             _data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
             var catalogue = AnimationCatalogue.RequireFor(_actor);
             _reviewed = catalogue.Locomotion.CreateSampler(_data);
-            _ = _reviewed.TurnReference("left_turn");
-            _ = _reviewed.TurnReference("right_turn");
             _pose = new Transform3D[_data.Names.Length];
             _observed = new Transform3D[_pose.Length];
             _rig = new NativeSomaRig(_data, _skeleton);
@@ -187,7 +185,7 @@ public partial class MotionBricksNavigation : NavigationBase
             _skeleton.SkeletonUpdated += Observe;
             _lastGround = Ground(SomaMotionData.ModelToWorld.Inverse() * _actor.GlobalPosition);
             Phase = "initial-idle";
-            InstallNativeIdle(catalogue);
+            InstallIdle(catalogue);
             DestinationReachedDistance = 0.1f;
             PathDesiredDistance = 0.15f;
             _logger!.LogInformation("MotionBricks normal lifecycle installed on {Actor}", _actor.Name);
@@ -276,7 +274,7 @@ public partial class MotionBricksNavigation : NavigationBase
         if (Phase == "failed")
         {
             // Skeleton modifiers reset their output each tick. Retain the input pose, not their transient output;
-            // a native idle that owns the body keeps playing as the safe pose.
+            // a catalogue idle that owns the body keeps playing as the safe pose.
             HoldPresentation(delta);
             return;
         }
@@ -400,13 +398,13 @@ public partial class MotionBricksNavigation : NavigationBase
         return new Transform3D(new Basis(Vector3.Up, yaw), _actor!.GlobalPosition);
     }
 
-    // Settles navigation state once a bridge into an idle has handed the body to the native clip.
+    // Settles NAV state once a bridge into an idle has handed the body to the catalogue idle (ANIM-003 TR13).
     private void EnterIdle()
     {
-        if (!NativeIdleOwnsBody)
+        if (!IdleOwnsBody)
         {
             // Defensive: an idle phase is never presented by generated motion.
-            EnterNativeIdle(_idleClip ?? EffectiveIdleClip(), NativeIdleTime, null);
+            EnterIdlePlayback(_idleClip ?? EffectiveIdleClip(), IdleTime, null);
         }
         _lastGround = _rig!.PinnedModelGround();
         Phase = "settled-idle";
@@ -434,19 +432,19 @@ public partial class MotionBricksNavigation : NavigationBase
         _submittedIdle = null;
         _ = TryCommitFailedOutcome(CreateLifecycleTerminalContext(MeasuredTransform(), NavigationTerminalReason.MotionUnavailable), Engine.GetPhysicsFrames());
         Phase = "failed";
-        if (_rig is not null && !NativeIdleOwnsBody)
+        if (_rig is not null && !IdleOwnsBody)
         {
             _rig.Apply(_pose);
         }
     }
 
-    // Bridge from the current realised pose into the start of the effective idle: an idle
+    // Bridge from the current realised pose into the start of the effective idle (ANIM-003 TR15–TR17): an idle
     // change while settled or bridging between idles, or a stop that interrupts movement.
     private void SubmitIdleTransition()
     {
         _idleTransitionRequested = false;
-        NativeIdleClip clip = EffectiveIdleClip();
-        if (NativeIdleOwnsBody && clip == _idleClip && !_pending)
+        IdleClip clip = EffectiveIdleClip();
+        if (IdleOwnsBody && clip == _idleClip && !_pending)
         {
             // Already presenting the effective idle; nothing to bridge.
             _idleTransitionActive = false;
@@ -454,7 +452,7 @@ public partial class MotionBricksNavigation : NavigationBase
             return;
         }
         Transform3D[][] context = _history!.Context();
-        bool stationary = NativeIdleOwnsBody || ((_segment is null ? _outgoing : _bridge)?.Plan.Stationary ?? false);
+        bool stationary = IdleOwnsBody || ((_segment is null ? _outgoing : _bridge)?.Plan.Stationary ?? false);
         Transform3D[][] target = stationary
             ? IdleTargetWindow(clip, ActorYaw(), _actor!.GlobalPosition, null, true, out IdleTarget idle)
             : IdleTargetWindow(clip, ActorYaw(), _actor!.GlobalPosition, AnatomicalHeading(context[3]), false, out idle);
@@ -472,7 +470,7 @@ public partial class MotionBricksNavigation : NavigationBase
         _idleTransitionActive = _pending = true;
         _endpoint = false;
         _requestStarted = ObservationTime;
-        if (!NativeIdleOwnsBody)
+        if (!IdleOwnsBody)
         {
             Phase = "inference-hold";
         }

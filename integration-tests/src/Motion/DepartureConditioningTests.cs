@@ -11,8 +11,9 @@ namespace AlleyCat.IntegrationTests.Motion;
 public sealed class DepartureConditioningTests
 {
     private const double Horizon = 49.0 / 30;
-    // Approved left-turn metadata (turn-angular-reference.json), not the result under test.
-    private const double SourceTurnRate = 0.583303714883936;
+    // Approved left-turn measurement of the default set's female take, not the result under test.
+    private static double SourceTurnRate => Math.Abs(ProjectLocomotionFixture.Take(ProjectLocomotionFixture.Calibration(), "left_turn")
+        .TurnReference.AngularRateRadiansPerSecond);
 
     /// <summary>When the angular budget cannot face travel, shorten the first advance and suffix together.</summary>
     [Headless]
@@ -105,7 +106,7 @@ public sealed class DepartureConditioningTests
     private static ReachabilityOnlyNavigation CreateNavigation(out SomaMotionData data)
     {
         data = new SomaMotionData(ProjectSettings.GlobalizePath("res://assets/animations/motionbricks/poses.json"));
-        var sampler = new ReviewedRoleSampler(ProjectSettings.GlobalizePath("res://assets/animations/locomotion/default_female/set.json"), data);
+        LocomotionRoleSampler sampler = ProjectLocomotionFixture.Sampler(data);
         var nav = new ReachabilityOnlyNavigation();
         typeof(MotionBricksNavigation).GetField("_data", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(nav, data);
         typeof(MotionBricksNavigation).GetField("_reviewed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(nav, sampler);

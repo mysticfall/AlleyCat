@@ -51,9 +51,9 @@ internal sealed class MetadataStationaryTurn(StationaryTurnReference reference, 
             _mapping = AngularTurnCycle.Allocate(reference, _start, magnitude * AngularTurnCycle.Maximum);
         }
         StationaryTurnReference.FootEvent foot = reference.Feet[EventIndex];
-        int phase = foot.Frame - reference.First;
-        int from = EventIndex > 0 ? reference.Feet[EventIndex - 1].Frame - reference.First
-            : Cycle == 0 ? 0 : reference.Feet[^1].Frame - reference.First - reference.Period;
+        int phase = foot.Frame - StationaryTurnReference.First;
+        int from = EventIndex > 0 ? reference.Feet[EventIndex - 1].Frame - StationaryTurnReference.First
+            : Cycle == 0 ? 0 : reference.Feet[^1].Frame - StationaryTurnReference.First - reference.Period;
         Owner = new(Epoch, ++_sequence, reference.Role, checked(foot.Frame + (Cycle * reference.Period)), phase,
             foot.Foot, _magnitude, _mapping.Allocation, _start, _mapping.Scale, _mapping.YawAt(phase), Cycle, new(_previous, _mapping, from, phase));
         return Owner;
