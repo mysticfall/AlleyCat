@@ -138,6 +138,13 @@ def clearable_takes(manifest: Manifest, category: str, include_assigned: bool = 
     return [take for take in manifest.takes if take.category == category and take.id not in used]
 
 
+def role_takes(manifest: Manifest, variant: Variant, role: str) -> list[tuple[Take, list[str]]]:
+    """The takes of a variant's category and role, each with the body-map keys of the variant that use it."""
+    entries = variant.roles.get(role, {})
+    return [(take, [body for body, take_id in entries.items() if take_id == take.id])
+            for take in manifest.takes if (take.category, take.role) == (variant.category, role)]
+
+
 def set_range(take: Take, start: int, end: int) -> None:
     """Set a take's approved range (``start`` inclusive, ``end`` exclusive, sample indices).
 

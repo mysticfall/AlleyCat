@@ -67,16 +67,17 @@ SCRIPT = textwrap.dedent('''
     take = state.selected_take(st)
     result["take"] = {"id": take.id, "frames": take.frames, "provenance": take.provenance["kind"]}
     st.take = ""
-    state.sync_takes(st)
-    result["list"] = {"names": [item.name for item in st.takes], "index_before": st.take_index}
-    st.take_index = 0
-    result["list"]["selected_by_index"] = st.take
+    ops.show_body(body="female")
+    def role_listing():
+        model = state.parsed(st)[0]
+        variant = state.selected_variant(st, model)
+        return [[listed.id, used] for listed, used in editing.role_takes(model, variant, "loop")]
+    result["list"] = {"names": role_listing()}
     assert ops.play_take(take=take.id, body="male") == {"FINISHED"}
-    result["list"]["after_play"] = {"index": st.take_index, "body": st.body,
+    result["list"]["after_play"] = {"take": st.take, "body": st.body,
                                     "action": workspace.preview_rig("male").animation_data.action.name}
     assert ops.rename_take(new_id="renamed") == {"FINISHED"}
-    result["rename"] = {"take": st.take, "actions": sorted(workspace.take_actions()),
-                        "listed": [item.name for item in st.takes]}
+    result["rename"] = {"take": st.take, "actions": sorted(workspace.take_actions()), "listed": role_listing()}
     assert ops.rename_take(new_id="default_male") == {"FINISHED"}
 
     scene = workspace.workspace_scene()
@@ -161,14 +162,13 @@ class BlenderWorkspaceTests(unittest.TestCase):
 
     def test_renaming_a_take_renames_its_action(self):
         self.assertEqual(self.result["rename"], {"take": "renamed", "actions": ["take.renamed"],
-                                                 "listed": ["renamed"]})
+                                                 "listed": [["renamed", []]]})
 
-    def test_the_take_list_mirrors_the_project_and_drives_selection(self):
+    def test_the_role_lists_its_takes_and_playing_one_selects_it(self):
         listing = self.result["list"]
-        self.assertEqual(listing["names"], ["default_male"])
-        self.assertEqual(listing["index_before"], -1)
-        self.assertEqual(listing["selected_by_index"], "default_male")
-        self.assertEqual(listing["after_play"], {"index": 0, "body": "male", "action": "take.default_male"})
+        self.assertEqual(listing["names"], [["default_male", []]])
+        self.assertEqual(listing["after_play"], {"take": "default_male", "body": "male",
+                                                 "action": "take.default_male"})
 
     def test_the_body_toggle_switches_the_visible_character(self):
         self.assertEqual(self.result["body_switch"], [["Male"], ["Female"]])

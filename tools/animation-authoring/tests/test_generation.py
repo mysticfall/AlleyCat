@@ -108,6 +108,28 @@ class GenerationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             generation.find_samples(self.root / "missing" / "sample", 3)
 
+    def test_grid_fills_column_first(self) -> None:
+        # Nine samples in a 3x3 grid: 00, 01, 02 run down the first column, so 03 tops the second.
+        self.assertEqual([generation.grid_position(index, 9) for index in range(9)],
+                         [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)])
+        # Five samples in 3 columns of 2 rows leave the last column's bottom cell empty.
+        self.assertEqual([generation.grid_position(index, 5) for index in range(5)],
+                         [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)])
+        width, height = generation.TILE
+        command = generation.grid_command("ffmpeg", [Path(f"{index:02d}.mp4") for index in range(9)], Path("g.mp4"))
+        graph = command[command.index("-filter_complex") + 1]
+        layout = graph.split("layout=")[1].split(":")[0].split("|")
+        self.assertEqual(layout[:4], ["0_0", f"0_{height}", f"0_{2 * height}", f"{width}_0"])
+        self.assertEqual(layout[8], f"{2 * width}_{2 * height}")
+
+    def test_picked_runs_are_recognised_by_their_provenance(self) -> None:
+        run = generation.new_run("core", "idle", "loop", "male", "A person stands.", [5], seed=4, samples=3)
+        other = generation.new_run("core", "idle", "loop", "male", "A person stands.", [5], seed=5, samples=3)
+        picked = [run.provenance(2), {"kind": "imported", "file": "x.blend", "action": "a"}]
+        self.assertTrue(generation.picked(run, picked))
+        self.assertFalse(generation.picked(other, picked))
+        self.assertFalse(generation.picked(run, []))
+
 
 if __name__ == "__main__":
     unittest.main()

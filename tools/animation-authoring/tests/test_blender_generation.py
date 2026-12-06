@@ -83,6 +83,41 @@ SCRIPT = textwrap.dedent('''
     owner = projects.core_owner(Path(game))
     with bpy.data.libraries.load(str(owner.blend)) as (data, _):
         result["saved_actions"] = sorted(data.actions)
+
+    # A second run nothing was picked from, with its samples loaded.
+    spare = generation.new_run("core", "idle", "loop", "male", "A person sways.", [0.4], seed=8, samples=2,
+                               model=generation.MODEL)
+    spare_layout = generation.layout(Path(game), spare)
+    generation.save_run(spare_layout.directory, spare)
+    for sample in range(2):
+        path = spare_layout.output / f"{spare_layout.output.name}_{sample:02d}.bvh"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(Path(bvh).read_text())
+    runs.load_samples(spare_layout.directory)
+    runs.sync(st, bpy.context)
+    listed = [item.run_id for item in st.runs]
+    st.run_index = listed.index(run.id)
+    result["runs"] = {"listed": sorted(listed), "selected": st.run == str(layout.directory)}
+    def sample_actions():
+        return sorted(action.name for action in bpy.data.actions if action.name.startswith("sample."))
+    result["runs"]["samples_before"] = sample_actions()
+    try:
+        runs.remove(bpy.context, "core", Path(game))
+        result["runs"]["outside_refused"] = False
+    except RuntimeError:
+        result["runs"]["outside_refused"] = True
+    assert ops.clear_runs(keep_picked=True) == {"FINISHED"}
+    result["runs"]["after_clear"] = {"listed": [item.run_id for item in st.runs],
+                                     "spare_on_disk": spare_layout.directory.exists(),
+                                     "picked_on_disk": layout.directory.exists(),
+                                     "samples": sample_actions(), "selected": st.run == str(layout.directory)}
+    assert ops.remove_run() == {"FINISHED"}
+    result["runs"]["after_remove"] = {"listed": [item.run_id for item in st.runs],
+                                      "on_disk": layout.directory.exists(), "samples": sample_actions(),
+                                      "run": st.run, "index": st.run_index,
+                                      "takes": [take.id for take in state.parsed(st)[0].takes],
+                                      "actions": sorted(workspace.take_actions())}
+    result["run_ids"] = {"picked": run.id, "spare": spare.id}
     animation_authoring.unregister()
     print("GENERATION_RESULT=" + json.dumps(result))
 ''')
@@ -124,6 +159,30 @@ class BlenderGenerationTests(unittest.TestCase):
         self.assertEqual(provenance["seed"], 7)
         self.assertEqual(provenance["sample"], 1)
         self.assertEqual(provenance["durations"], [0.4])
+
+    def test_runs_are_listed_and_selecting_one_selects_its_directory(self) -> None:
+        ids = self.result["run_ids"]
+        self.assertEqual(self.result["runs"]["listed"], sorted(ids.values()))
+        self.assertTrue(self.result["runs"]["selected"])
+        self.assertEqual(len(self.result["runs"]["samples_before"]), 4)
+        self.assertTrue(self.result["runs"]["outside_refused"])
+
+    def test_clearing_runs_keeps_picked_runs_by_default(self) -> None:
+        cleared = self.result["runs"]["after_clear"]
+        self.assertEqual(cleared["listed"], [self.result["run_ids"]["picked"]])
+        self.assertFalse(cleared["spare_on_disk"])
+        self.assertTrue(cleared["picked_on_disk"])
+        self.assertEqual(cleared["samples"], self.result["samples"])
+        self.assertTrue(cleared["selected"])
+
+    def test_removing_a_run_deletes_it_but_not_its_picked_take(self) -> None:
+        removed = self.result["runs"]["after_remove"]
+        self.assertEqual(removed["listed"], [])
+        self.assertFalse(removed["on_disk"])
+        self.assertEqual(removed["samples"], [])
+        self.assertEqual((removed["run"], removed["index"]), ("", -1))
+        self.assertEqual(removed["takes"], ["loop_female"])
+        self.assertEqual(removed["actions"], ["take.loop_female"])
 
     def test_only_the_picked_take_is_saved(self) -> None:
         self.assertEqual(self.result["actions"], ["take.loop_female"])

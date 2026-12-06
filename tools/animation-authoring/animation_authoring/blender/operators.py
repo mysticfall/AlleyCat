@@ -93,7 +93,7 @@ class ANIMAUTH_OT_open_project(bpy.types.Operator):
         state.store(st, model, dirty=owner.state != "complete")
         st.variant_index = 0 if model.variants else -1
         st.take = ""
-        state.sync_takes(st)
+        runs.sync(st, context)
         workspace.show_body(st.body)
         actions = {name: workspace.frame_count(action) for name, action in workspace.take_actions().items()}
         for issue in projects.check_actions(model, actions):
@@ -359,9 +359,8 @@ class ANIMAUTH_OT_remove_take(_ProjectOperator):
             return {"CANCELLED"}
         editing.remove_take(model, take)
         workspace.remove_action(take.id)
-        state.store(st, model)
         st.take = ""
-        state.sync_takes(st)
+        state.store(st, model)
         return {"FINISHED"}
 
 
@@ -586,6 +585,7 @@ class ANIMAUTH_OT_generate(_ProjectOperator):
             return {"CANCELLED"}
         st.run = str(directory)
         st.sample = -1
+        runs.sync(st, context)
         self.report({"INFO"}, f"Started run {run.id} (seed {run.seed})")
         return {"FINISHED"}
 
@@ -602,19 +602,57 @@ class _RunOperator(_ProjectOperator):
         return st is not None and bool(st.owner) and bool(st.run)
 
 
-class ANIMAUTH_OT_select_run(_ProjectOperator):
-    """Select a generation run of this project"""
+class ANIMAUTH_OT_remove_run(_RunOperator):
+    """Delete the selected run and its loaded samples, stopping it first. Takes picked from it stay in the project"""
 
-    bl_idname = "animation_authoring.select_run"
-    bl_label = "Select Run"
-    bl_options = {"REGISTER", "INTERNAL"}
+    bl_idname = "animation_authoring.remove_run"
+    bl_label = "Remove Run"
+    bl_options = {"REGISTER"}
 
-    run: bpy.props.StringProperty()
+    def invoke(self, context, event):
+        return context.window_manager.invoke_confirm(self, event)
 
     def execute(self, context):
         st = state.require(context)
-        st.run = self.run
-        st.sample = -1
+        try:
+            runs.remove(context, st.owner, st.run)
+        except Exception as error:  # noqa: BLE001 - reported to the author
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        st.run, st.sample = "", -1
+        runs.sync(st, context)
+        return {"FINISHED"}
+
+
+class ANIMAUTH_OT_clear_runs(_ProjectOperator):
+    """Delete this project's finished runs and their loaded samples. Takes picked from them stay in the project"""
+
+    bl_idname = "animation_authoring.clear_runs"
+    bl_label = "Clear Runs"
+    bl_options = {"REGISTER"}
+
+    keep_picked: bpy.props.BoolProperty(
+        name="Keep Runs With Picked Takes", default=True, options={"SKIP_SAVE"},
+        description="Keep runs that a take of the project was picked from, to compare other samples later")
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(
+            self, title="Delete finished runs? Their samples cannot be recovered", confirm_text="Delete")
+
+    def execute(self, context):
+        st = state.require(context)
+        model = state.parsed(st)[0]
+        removed = 0
+        try:
+            for directory in runs.clearable(context, st.owner, model, self.keep_picked):
+                runs.remove(context, st.owner, directory)
+                removed += 1
+        except Exception as error:  # noqa: BLE001 - reported to the author
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        finally:
+            runs.sync(st, context)
+        self.report({"INFO"}, f"Deleted {removed} runs")
         return {"FINISHED"}
 
 
@@ -871,7 +909,8 @@ CLASSES = (
     ANIMAUTH_OT_assign_take,
     ANIMAUTH_OT_unassign_take,
     ANIMAUTH_OT_generate,
-    ANIMAUTH_OT_select_run,
+    ANIMAUTH_OT_remove_run,
+    ANIMAUTH_OT_clear_runs,
     ANIMAUTH_OT_cancel_run,
     ANIMAUTH_OT_open_grid,
     ANIMAUTH_OT_load_samples,

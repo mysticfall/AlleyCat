@@ -98,18 +98,26 @@ The **Animation** tab of the 3D view sidebar has these panels:
   writes `animations.blend` and `animations.json` together; Blender's own *File → Save* is not needed), switch the
   preview body, and see validation issues.
 - **Variants:** list, add, edit and remove variants.
-- **One workflow panel for the selected variant's category:** its roles and their body maps, plus that category's own
-  steps. Each role entry has a play button that switches to the matching character and loops the take over its range.
-  **Generate…** beside each role opens the run dialog, where the prompt (prefilled from the role's recipe),
-  duration, sample count and seed are set. The sample grid previews on the character the Female/Male toggle shows;
-  that choice decides nothing about the take. When picking a sample, **Use For** decides which characters play the
-  take: *Both* (the default) for ungendered motion, or *Female* or *Male* for one gender's take of a role.
-- **Generation Runs:** the owner's recent runs, their progress, cancelling, the sample grid, loading samples into the
-  workspace, previewing one, and picking it as a take.
-- **Takes:** a list of the category's takes (selecting one plays it), import, preview, set the approved range from the timeline preview range, set the status, delete a take,
-  and clear the category's takes (by default only those no variant uses). *Candidate* takes are under review,
-  *approved* takes (which need a range and the role's measurement) are the only ones exported to the game, and
-  *rejected* takes stay in the project for reference until deleted.
+- **One workflow panel for the selected variant's category:** one box per role listing that role's takes, with each
+  take's status (candidate, approved or rejected), id and body. **Used: <body>** beside a take marks the body-map entry
+  of the selected variant that uses it (red when that entry is not yet usable, for example because the take is not
+  approved); its **X** clears the entry. Clicking a take selects it, switches to the matching character, and loops
+  the take over its range. The selected take opens its details in place: rename, frames and range, provenance,
+  measurements, **Use Preview Range**, the status buttons, **Use for <body>** (assigns it to the role) and **Delete
+  Take**, followed by the category's own steps for it (see below). *Candidate* takes are under review, *approved*
+  takes (which need a range and the role's measurement) are the only ones exported to the game, and *rejected* takes
+  stay in the project for reference until deleted. **Import Take** and **Clear Takes** (by default only takes no
+  variant uses) sit at the bottom of the panel. **Generate…** beside each role opens the run dialog, where the prompt
+  (prefilled from the role's recipe), duration, sample count and seed are set. The sample grid previews on the
+  character the Female/Male toggle shows; that choice decides nothing about the take. When picking a sample, **Use
+  For** decides which characters play the take: *Both* (the default) for ungendered motion, or *Female* or *Male* for
+  one gender's take of a role.
+- **Generation Runs:** a list of the owner's runs, newest first, with each run's role, body, prompt and state
+  (running, ready, failed or cancelled). The selected run shows its progress, cancelling, the sample grid, loading
+  samples into the workspace, previewing one, and picking it as a take. **Remove Run** deletes the selected run
+  (stopping it first when it is running) and **Clear Runs** deletes every finished run, by default keeping runs that
+  a take was picked from. Both delete the run's workspace directory and its loaded samples; picked takes are copies in
+  the project and are unaffected.
 
 Opening a project builds the *Animation Workspace* scene. The project's `Kimodo_Source` rig lives in its own
 *Animation Project* scene; the female and male calibrated setups are linked read-only as library overrides for preview
@@ -122,7 +130,8 @@ Takes may not animate the `_RET` or `_LOOK` helpers.
 A run generates one role: `kimodo_gen` runs as a background subprocess (offline unless the preferences allow
 downloads) with the category's recipe prompt, duration and constraints, which the dialog lets you change. Each sample
 is rendered on the chosen calibrated body in a background Blender, and the previews are tiled into a grid (3×3 for the
-default nine samples). Everything a run produces stays in the per-machine workspace,
+default nine samples) filled column first: samples 00, 01 and 02 run down the first column, and the panel's sample
+buttons follow the same order. Everything a run produces stays in the per-machine workspace,
 `game/temp/animation-authoring/<owner>/runs/<run>/`: `run.json` (prompt, durations, seed, model, steps, constraints),
 the Kimodo output, logs, previews and `grid.mp4`. Loaded samples are workspace Actions named `sample.<run>.<NN>` that
 are never saved. Picking one copies it into the project as a candidate take whose `generated` provenance records the
@@ -131,7 +140,7 @@ run and sample index.
 ### Idle Loops
 
 An idle variant has one `loop` role. Select a picked idle take, set the timeline preview range to the stretch to keep,
-and press **Prepare Loop** in the idle workflow panel. The loop crossfades the end of the range into the take's own
+and press **Prepare Loop** in the take's details in the role box. The loop crossfades the end of the range into the take's own
 continuation (the frames after the range, or before it when there are none), so the interior stays untouched and the
 seam follows motion the model actually produced. Leave 30–60 frames of take after the range when you can; a range
 without any context closes by spreading the gap over the whole loop. Preparation refuses takes with root travel, seams
@@ -146,7 +155,7 @@ for turns a ±90° heading at the first and last frame with the root held in pla
 feet alternately, using stored poses that keep the pinned feet above the floor, so the character steps rather than
 strafes. Full-body pose constraints are avoided because they drag the whole take towards one posture.
 
-Select a picked take and press **Propose and Measure** in the locomotion workflow panel. Gait roles get the best
+Select a picked take and press **Propose and Measure** in its details in the role box. Gait roles get the best
 repeating cycle from the middle of the take (period, travel, facing, speed and direction); turn roles get the turn
 episode nearest the middle and its turn reference (signed span, angular rate and each foot's lift, toe and recovery
 landmarks). To override the proposal, set the timeline preview range and press **Measure Timeline Range**. Measuring

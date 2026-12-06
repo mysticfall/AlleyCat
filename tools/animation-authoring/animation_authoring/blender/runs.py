@@ -5,13 +5,14 @@ Runs live in the ignored per-owner workspace (``core.generation``). Samples are 
 """
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import bpy
 
 from ..core import editing, generation
 from ..core import manifest as manifest_module
-from . import motion, preferences, workspace
+from . import motion, preferences, state, workspace
 
 RENDER_SCRIPT = Path(__file__).with_name("render_sample.py")
 SAMPLE_TAG = "animation_authoring_sample"
@@ -162,3 +163,62 @@ def runs(context: bpy.types.Context, owner_key: str) -> list[tuple[Path, generat
         except (OSError, ValueError, KeyError, TypeError):
             continue
     return found
+
+
+def running(directory: str | Path) -> bool:
+    item = job(directory)
+    return item is not None and not item.finished
+
+
+def state_of(directory: str | Path) -> str:
+    """``running``, ``done``, ``failed`` or ``cancelled`` for a job of this session, else ``ready`` or
+    ``incomplete`` from what is on disk."""
+    item = job(directory)
+    if item is not None:
+        return "running" if not item.finished else item.state
+    return "ready" if generation.RunLayout(Path(directory)).grid.is_file() else "incomplete"
+
+
+def sync(st: state.AnimationAuthoringState, context: bpy.types.Context) -> None:
+    """Refresh the project's run list mirror and its selection; a selected run that is gone is deselected."""
+    state.syncing_runs = True
+    try:
+        st.runs.clear()
+        for directory, run in runs(context, st.owner):
+            item = st.runs.add()
+            item.name, item.run_id, item.role, item.body = str(directory), run.id, run.role, run.body
+            item.prompt, item.seed, item.samples = run.prompt, run.seed, run.samples
+        st.run_index = next((index for index, item in enumerate(st.runs) if item.name == st.run), -1)
+        if st.run_index < 0:
+            st.run, st.sample = "", -1
+    finally:
+        state.syncing_runs = False
+
+
+def remove(context: bpy.types.Context, owner_key: str, directory: str | Path) -> None:
+    """Delete a run of this owner: stop it if running, drop its loaded samples, and delete its workspace directory.
+
+    Picked takes are copies in the project, so they are unaffected.
+    """
+    directory = Path(directory)
+    root = generation.runs_root(preferences.game_root(context), owner_key)
+    if directory.parent.resolve() != root.resolve() or not (directory / generation.RUN_FILE).is_file():
+        raise RuntimeError(f"{directory} is not a generation run of this project")
+    cancel(directory)
+    _jobs.pop(str(directory), None)
+    try:
+        prefix = f"sample.{generation.load_run(directory).id}."
+    except (OSError, ValueError, KeyError, TypeError):
+        prefix = None
+    for action in list(bpy.data.actions):
+        if action.get(SAMPLE_TAG) == str(directory) or (prefix and action.name.startswith(prefix)):
+            bpy.data.actions.remove(action)
+    shutil.rmtree(directory)
+
+
+def clearable(context: bpy.types.Context, owner_key: str, model: manifest_module.Manifest,
+              keep_picked: bool) -> list[Path]:
+    """The owner's runs a clear removes: never running ones, and only unpicked ones when ``keep_picked``."""
+    provenances = [take.provenance for take in model.takes]
+    return [directory for directory, run in runs(context, owner_key)
+            if not running(directory) and not (keep_picked and generation.picked(run, provenances))]

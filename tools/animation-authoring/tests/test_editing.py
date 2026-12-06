@@ -80,6 +80,22 @@ class ClearTakeTests(unittest.TestCase):
         self.assertEqual(sorted(take.id for take in everything),
                          sorted(take.id for take in project.takes if take.category == "idle"))
 
+
+class RoleTakeTests(unittest.TestCase):
+    def test_role_lists_its_takes_with_the_entries_that_use_them(self):
+        # The role boxes show each take of the role and which body-map entries of the variant use it.
+        project = manifest.from_data(fresh())
+        spare = manifest.Take(id="spare", category="idle", role="loop", body="female",
+                              provenance={"kind": "authored", "range": [0, 10]}, frames={"count": 10, "rate": 30})
+        editing.add_take(project, spare)
+        idle = project.variant("idle", "default")
+        self.assertEqual([(take.id, used) for take, used in editing.role_takes(project, idle, "loop")],
+                         [("idle_default_female", ["female"]), ("idle_default_male", ["male"]), ("spare", [])])
+        walk = project.variant("locomotion", "default")
+        self.assertEqual([(take.id, used) for take, used in editing.role_takes(project, walk, "forward")],
+                         [("walk_forward", ["both"])])
+
+
 class TakeIdTests(unittest.TestCase):
     def test_default_ids_come_from_variant_role_and_body(self):
         project = model()

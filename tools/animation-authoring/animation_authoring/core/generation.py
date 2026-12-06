@@ -20,7 +20,7 @@ import subprocess
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 MODEL = "Kimodo-SOMA-RP-v1"
 DIFFUSION_STEPS = 100
@@ -207,12 +207,26 @@ def find_samples(output: Path, samples: int) -> list[Path]:
 
 
 def grid_layout(count: int) -> tuple[int, int]:
+    """Columns and rows of a grid of ``count`` samples."""
     columns = min(GRID_COLUMNS, max(1, math.ceil(math.sqrt(count))))
     return columns, math.ceil(count / columns)
 
 
+def grid_position(index: int, count: int) -> tuple[int, int]:
+    """Column and row of a sample in the grid, filled column first: sample 00, 01, 02 run down the first column."""
+    _, rows = grid_layout(count)
+    return index // rows, index % rows
+
+
+def picked(run: Run, provenances: Iterable[dict[str, Any]]) -> bool:
+    """Whether any of these take provenances was picked from this run."""
+    keys = ("prompt", "seed", "durations", "model", "diffusion_steps")
+    expected = run.provenance(0)
+    return any(record.get("kind") == "generated" and all(record.get(key) == expected[key] for key in keys)
+               for record in provenances)
+
+
 def grid_command(executable: str, videos: list[Path], output: Path) -> list[str]:
-    columns, _ = grid_layout(len(videos))
     width, height = TILE
     command = [executable, "-y", "-loglevel", "error"]
     for video in videos:
@@ -224,8 +238,8 @@ def grid_command(executable: str, videos: list[Path], output: Path) -> list[str]
     if len(videos) == 1:
         stacked = "[t0]copy[grid]"
     else:
-        positions = "|".join(f"{(index % columns) * width}_{(index // columns) * height}"
-                             for index in range(len(videos)))
+        cells = (grid_position(index, len(videos)) for index in range(len(videos)))
+        positions = "|".join(f"{column * width}_{row * height}" for column, row in cells)
         inputs = "".join(f"[t{index}]" for index in range(len(videos)))
         stacked = f"{inputs}xstack=inputs={len(videos)}:layout={positions}:fill=black[grid]"
     command += ["-filter_complex", scaled + stacked, "-map", "[grid]",
